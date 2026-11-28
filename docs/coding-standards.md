@@ -65,6 +65,8 @@ dictionary.allTokens.map((token) => applyColorMix({ token, dictionary }));
 
 함수 이름은 하는 일을 드러내는 동사로 시작한다. `colorMix`처럼 명사만 쓰거나 `aliasRefOf`처럼 `…Of`로 끝내지 않는다. 호출하는 코드에서 함수 이름과 값 이름이 헷갈리지 않고, 이름만 보고 함수가 무엇을 하는지 알게 하려는 것이다.
 
+단, 한 모양을 다른 모양으로 바꾸는 함수는 동사가 아니어도 JS 표준(`toString`, `toSorted`)처럼 `to`로 시작한다. 바꾼 결과가 무엇인지 이름 앞쪽에 바로 드러나기 때문이다(`toCssName`).
+
 ```ts
 // 하지 않는다
 const aliasRefOf = (token: Token): string | undefined => …;
