@@ -35,7 +35,7 @@ const toToken = ({
 
 // 토큰 JSON을 토큰 목록으로 펼친다
 describe(flattenTokenGroup.name, () => {
-  it("$value가 있는 객체만 토큰으로 모으고, 그룹의 $type을 물려준다", () => {
+  it("$value가 있는 객체만 토큰으로 펼치고, 그룹의 $type을 물려준다", () => {
     // given, when
     const tokens = flattenTokenGroup({
       group: {

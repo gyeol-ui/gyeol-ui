@@ -89,8 +89,7 @@ function groupTokensByCategory(tokens: readonly PublicToken[]): TokensByCategory
 
 | 하는 일 | 동사 | 예 |
 |---|---|---|
-| 없을 수도 있는 것을 찾는다 | `find` | `findAliasRef` |
-| 조건에 맞는 것을 고른다(없을 수도 있다) | `find` | `findRules` |
+| 조건에 맞는 것을 찾는다. 없을 수도 있다(하나면 `undefined`, 여러 개면 빈 배열) | `find` | `findAliasRef`, `findRules` |
 | 기준에 따라 나눈다 | `group…By…` | `groupTokensByCategory` |
 | 중첩된 구조를 한 줄로 펼친다 | `flatten` | `flattenTokenGroup` |
 | 문자열을 읽어 값으로 푼다 | `parse` | `parseReferencePath` |
