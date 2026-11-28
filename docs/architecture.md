@@ -184,6 +184,7 @@ tools/
 - 0.x로 시작하고, Phase 2를 마치면 1.0을 출시한다.
 - Conventional Commits를 쓰고, release-please manifest 모드로 패키지별 버전을 관리한다. 설정은 루트의 `release-please-config.json`과 `.release-please-manifest.json`이다.
   - 배포 패키지(`tokens`, `tailwind`)를 릴리스 PR 하나로 묶는다. 커밋은 패키지 경로로 걸러져 그 패키지의 CHANGELOG에만 실린다.
+  - 첫 버전은 `initial-version`으로 `0.1.0`이다. manifest의 시작 버전 `0.0.0`은 릴리스 태그가 없어서 쓰이지 않는다.
   - 0.x에서 breaking과 feat은 minor를, fix는 patch를 올린다(`bump-minor-pre-major`). 1.0은 `release-as`로 직접 정한다.
   - `node-workspace` 플러그인을 쓴다. tokens가 릴리스되면 tailwind도 patch로 올라간다. tailwind는 tokens에 `workspace:*`로 의존하고, pnpm이 배포할 때 정확한 버전으로 바꾼다. tailwind 클래스가 토큰 이름을 그대로 쓰기 때문이다(ADR-0005).
   - 태그는 npm 관례대로 `@gyeol-ui/<패키지>@<버전>`이다.
@@ -201,4 +202,6 @@ tools/
 - pnpm 12(12.15.0부터)는 trusted publishing의 OIDC 토큰 교환과 provenance를 직접 처리한다. `npm publish`는 `workspace:*`를 바꾸지 않는다.
 - release-please-action은 v5(2026-04-22)다.
 - `GITHUB_TOKEN`으로 만든 PR은 다른 워크플로를 실행하지 않는다.
+- release-please(17.11)는 manifest의 버전에 해당하는 태그를 찾지 못하면 첫 릴리스로 보고 `initial-version`(기본 `1.0.0`)을 쓴다. 직접 `--dry-run`으로 확인했다.
+- release-please는 squash 커밋 본문 전체를 Conventional Commit으로 파싱한다. 본문 파싱이 실패하면 커밋 전체를 버려 CHANGELOG에서 빠진다. #41은 본문의 `compile(entry.css + formatTheme(FIXTURE), …)` 줄에서 `unexpected token '('`로 실패했다(직접 `--dry-run`으로 확인).
 - release-please `node-workspace` 플러그인이 `workspace:` 프로토콜을 지우던 버그는 고쳐졌다(release-please PR #2281).
