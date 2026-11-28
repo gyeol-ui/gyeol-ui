@@ -90,6 +90,34 @@ function formatColorMix({ variable, alpha }: { … }): string {}
 | 참거짓을 돌려준다 | `is`, `has` | `isReference` |
 | 함수를 돌려준다 | `create` | 아래 "함수를 만드는 함수" |
 
+## 파일 안의 배치
+
+### 같이 두고, 필요하면 나눈다
+
+hook, 함수, 상수는 처음에는 쓰는 파일 안에 두고 export하지 않는다. 나눌 이유가 생기면 그때 나눈다. 예: 다른 파일에서도 쓰게 됐다, 한 파일에 여러 관심사가 섞여 읽기 어려워졌다. 입력을 받아 값을 돌려주는 순수 변환 함수는 예외로, 아래 "helper와 입출력 문서"를 따라 `<모듈>.helper.ts`로 뺀다.
+
+### 핵심을 먼저, 세부를 아래에
+
+파일은 위에서 아래로 읽을 때 핵심부터 보이게 쓴다. import 다음에 그 파일의 핵심(export하는 컴포넌트나 함수)을 두고, 그 아래에 핵심이 쓰는 것을 쓰이는 순서대로 둔다. 상수도 쓰는 함수의 아래에 둔다.
+
+```tsx
+import …;
+
+export function TokenSection(…) {
+  const computedValues = useComputedValuesFollowingColorScheme(…);
+  return <table>…</table>; // PREVIEWS, CELL_STYLE을 쓴다
+}
+
+function useComputedValuesFollowingColorScheme(…) {} // readComputedValue를 쓴다
+
+function readComputedValue(…) {}
+
+const PREVIEWS = { … };
+const CELL_STYLE = { … };
+```
+
+`function` 선언은 호이스팅되므로 정의보다 위에서 불러도 된다. `const`는 호이스팅되지 않지만, 함수가 불릴 때(렌더할 때 등) 읽으면 그때는 모듈 평가가 끝나 이미 정의돼 있다. 모듈 최상단에서 곧바로 읽는 `const`(다른 상수의 초기값, 모듈 수준 호출의 인자 등)만 읽는 곳보다 위에 둔다.
+
 ## 테스트
 
 테스트는 Vitest로 쓰고, 소스 옆에 `*.test.ts`로 둔다.
