@@ -16,7 +16,7 @@ const THEME = `@import "@gyeol-ui/tokens/tokens.css";
 }
 `;
 
-describe("compileClasses", () => {
+describe(compileClasses.name, () => {
   it("넘긴 테마 텍스트를 @gyeol-ui/tailwind 자리에 넣어 컴파일한다", async () => {
     // given, when
     const css = await compileClasses({ theme: THEME, classes: ["bg-brand"] });

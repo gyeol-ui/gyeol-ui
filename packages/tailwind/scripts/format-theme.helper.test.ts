@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toThemeVariable } from "./format-theme.helper.ts";
 
-describe("toThemeVariable", () => {
+describe(toThemeVariable.name, () => {
   it.each([
     ["bg-surface", "--background-color-bg-surface"],
     ["fg-on-accent", "--text-color-fg-on-accent"],

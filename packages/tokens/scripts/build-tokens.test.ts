@@ -73,21 +73,7 @@ async function importTsModule(ts: string): Promise<TsModule> {
   return import(file);
 }
 
-/** 빌드가 TokenValidationError로 실패하면 위반의 파일, 경로, 규칙을 돌려준다 */
-async function collectViolations(
-  tokensDir: string,
-): Promise<{ file: string; path: string; rule: string }[]> {
-  const error = await buildTokens(tokensDir).then(
-    () => undefined,
-    (e: unknown) => e,
-  );
-  if (!(error instanceof TokenValidationError)) {
-    throw new Error(`TokenValidationError가 아니다: ${String(error)}`);
-  }
-  return error.violations.map(({ file, path, rule }) => ({ file, path, rule }));
-}
-
-describe("buildTokens", () => {
+describe(buildTokens.name, () => {
   describe("Primitive 블록", () => {
     it("Primitive를 :root에 --gyeol- 접두사 CSS 변수로 출력한다", async () => {
       // given, when
@@ -442,16 +428,19 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "primitive.json",
-          path: "color.ink",
-          rule: "primitive-real-value",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "primitive.json",
+            path: "color.ink",
+            rule: "primitive-real-value",
+          },
+        ],
+      });
     });
 
     it("Primitive에 alias + 투명도 확장이 있으면 실패한다", async () => {
@@ -472,16 +461,19 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "primitive.json",
-          path: "color.shade",
-          rule: "primitive-real-value",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "primitive.json",
+            path: "color.shade",
+            rule: "primitive-real-value",
+          },
+        ],
+      });
     });
 
     it("Primitive 색 값 자체의 alpha는 실제 값이므로 허용한다", async () => {
@@ -514,16 +506,19 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "fg-default",
-          rule: "semantic-alias",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "fg-default",
+            rule: "semantic-alias",
+          },
+        ],
+      });
     });
 
     it("Semantic의 alias + 투명도 확장에 참조가 없으면 실패한다", async () => {
@@ -544,16 +539,19 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "bg-scrim",
-          rule: "semantic-alias",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "bg-scrim",
+            rule: "semantic-alias",
+          },
+        ],
+      });
     });
 
     it("Semantic 타입이 색이 아니면 실패한다", async () => {
@@ -565,13 +563,24 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        { file: "semantic/light.json", path: "fg-gap", rule: "semantic-color" },
-        { file: "semantic/dark.json", path: "fg-gap", rule: "semantic-color" },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "fg-gap",
+            rule: "semantic-color",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "fg-gap",
+            rule: "semantic-color",
+          },
+        ],
+      });
     });
 
     it("light와 dark의 Semantic 이름이 다르면 빠진 쪽 파일로 실패한다", async () => {
@@ -582,21 +591,24 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "fg-muted",
-          rule: "semantic-names-match",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "fg-default",
-          rule: "semantic-names-match",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "fg-muted",
+            rule: "semantic-names-match",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "fg-default",
+            rule: "semantic-names-match",
+          },
+        ],
+      });
     });
 
     it("Primitive 경로가 3단계보다 깊으면 실패한다", async () => {
@@ -612,16 +624,19 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "primitive.json",
-          path: "color.gray.cool.900",
-          rule: "path-structure",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "primitive.json",
+            path: "color.gray.cool.900",
+            rule: "path-structure",
+          },
+        ],
+      });
     });
 
     it("Primitive 토큰이 범주 그룹 밖에 있으면 실패한다", async () => {
@@ -634,12 +649,15 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        { file: "primitive.json", path: "white", rule: "path-structure" },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          { file: "primitive.json", path: "white", rule: "path-structure" },
+        ],
+      });
     });
 
     it("Semantic 그룹이 두 단계면 실패한다", async () => {
@@ -653,21 +671,24 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "alpha.surface.90",
-          rule: "path-structure",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "alpha.surface.90",
-          rule: "path-structure",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "alpha.surface.90",
+            rule: "path-structure",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "alpha.surface.90",
+            rule: "path-structure",
+          },
+        ],
+      });
     });
 
     it("Semantic 이름의 첫 조각이 Role 표에 없으면 실패한다", async () => {
@@ -682,31 +703,34 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "brand-primary",
-          rule: "semantic-role",
-        },
-        {
-          file: "semantic/light.json",
-          path: "background-muted",
-          rule: "semantic-role",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "brand-primary",
-          rule: "semantic-role",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "background-muted",
-          rule: "semantic-role",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "brand-primary",
+            rule: "semantic-role",
+          },
+          {
+            file: "semantic/light.json",
+            path: "background-muted",
+            rule: "semantic-role",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "brand-primary",
+            rule: "semantic-role",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "background-muted",
+            rule: "semantic-role",
+          },
+        ],
+      });
     });
 
     it("Role 표의 모든 Role과 alpha 그룹은 통과한다", async () => {
@@ -751,14 +775,29 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        { file: "primitive.json", path: "color.dark_gray", rule: "kebab-case" },
-        { file: "semantic/light.json", path: "fg-Default", rule: "kebab-case" },
-        { file: "semantic/dark.json", path: "fg-Default", rule: "kebab-case" },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "primitive.json",
+            path: "color.dark_gray",
+            rule: "kebab-case",
+          },
+          {
+            file: "semantic/light.json",
+            path: "fg-Default",
+            rule: "kebab-case",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "fg-Default",
+            rule: "kebab-case",
+          },
+        ],
+      });
     });
 
     it("Semantic끼리 CSS 변수 이름이 겹치면 실패한다", async () => {
@@ -772,21 +811,24 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "bg.surface",
-          rule: "css-name-unique",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "bg.surface",
-          rule: "css-name-unique",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "bg.surface",
+            rule: "css-name-unique",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "bg.surface",
+            rule: "css-name-unique",
+          },
+        ],
+      });
     });
 
     it("Semantic과 Primitive의 CSS 변수 이름이 겹치면 실패한다", async () => {
@@ -801,31 +843,34 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "color-white",
-          rule: "semantic-role",
-        },
-        {
-          file: "semantic/light.json",
-          path: "color-white",
-          rule: "css-name-unique",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "color-white",
-          rule: "semantic-role",
-        },
-        {
-          file: "semantic/dark.json",
-          path: "color-white",
-          rule: "css-name-unique",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "color-white",
+            rule: "semantic-role",
+          },
+          {
+            file: "semantic/light.json",
+            path: "color-white",
+            rule: "css-name-unique",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "color-white",
+            rule: "semantic-role",
+          },
+          {
+            file: "semantic/dark.json",
+            path: "color-white",
+            rule: "css-name-unique",
+          },
+        ],
+      });
     });
 
     it("Primitive끼리 CSS 변수 이름이 겹치면 한 번만 알린다", async () => {
@@ -842,16 +887,19 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "primitive.json",
-          path: "color.gray-900",
-          rule: "css-name-unique",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "primitive.json",
+            path: "color.gray-900",
+            rule: "css-name-unique",
+          },
+        ],
+      });
     });
 
     it("색이 srgb 색 객체가 아니면 실패한다", async () => {
@@ -885,14 +933,17 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        { file: "primitive.json", path: "color.red", rule: "color-srgb" },
-        { file: "primitive.json", path: "color.green", rule: "color-srgb" },
-        { file: "semantic/light.json", path: "bg-scrim", rule: "color-srgb" },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          { file: "primitive.json", path: "color.red", rule: "color-srgb" },
+          { file: "primitive.json", path: "color.green", rule: "color-srgb" },
+          { file: "semantic/light.json", path: "bg-scrim", rule: "color-srgb" },
+        ],
+      });
     });
 
     it("dimension unit이 px가 아니면 실패한다", async () => {
@@ -909,13 +960,16 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        { file: "primitive.json", path: "radius.md", rule: "dimension-px" },
-        { file: "primitive.json", path: "radius.sm", rule: "dimension-px" },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          { file: "primitive.json", path: "radius.md", rule: "dimension-px" },
+          { file: "primitive.json", path: "radius.sm", rule: "dimension-px" },
+        ],
+      });
     });
 
     it("참조 대상이 없으면 실패한다", async () => {
@@ -942,26 +996,29 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "fg-default",
-          rule: "reference-exists",
-        },
-        {
-          file: "semantic/light.json",
-          path: "fg-muted",
-          rule: "reference-exists",
-        },
-        {
-          file: "semantic/light.json",
-          path: "bg-scrim",
-          rule: "reference-exists",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "fg-default",
+            rule: "reference-exists",
+          },
+          {
+            file: "semantic/light.json",
+            path: "fg-muted",
+            rule: "reference-exists",
+          },
+          {
+            file: "semantic/light.json",
+            path: "bg-scrim",
+            rule: "reference-exists",
+          },
+        ],
+      });
     });
 
     it("Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없다", async () => {
@@ -979,21 +1036,24 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "ring-offset",
-          rule: "reference-exists",
-        },
-        {
-          file: "semantic/light.json",
-          path: "bg-accent",
-          rule: "semantic-names-match",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "ring-offset",
+            rule: "reference-exists",
+          },
+          {
+            file: "semantic/light.json",
+            path: "bg-accent",
+            rule: "semantic-names-match",
+          },
+        ],
+      });
     });
 
     it("참조가 순환하면 실패한다", async () => {
@@ -1020,21 +1080,24 @@ describe("buildTokens", () => {
       });
 
       // when
-      const violations = await collectViolations(tokensDir);
+      const result = buildTokens(tokensDir);
 
       // then
-      expect(violations).toEqual([
-        {
-          file: "semantic/light.json",
-          path: "fg-default",
-          rule: "reference-no-cycle",
-        },
-        {
-          file: "semantic/light.json",
-          path: "bg-scrim",
-          rule: "reference-no-cycle",
-        },
-      ]);
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "semantic/light.json",
+            path: "fg-default",
+            rule: "reference-no-cycle",
+          },
+          {
+            file: "semantic/light.json",
+            path: "bg-scrim",
+            rule: "reference-no-cycle",
+          },
+        ],
+      });
     });
   });
 

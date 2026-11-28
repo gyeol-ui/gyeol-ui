@@ -13,7 +13,7 @@ import {
   checkSemanticNamesMatch,
   checkSemanticRole,
   checkValueFormat,
-  collectTokens,
+  flattenTokenGroup,
   indexCssNames,
   type Token,
 } from "./validate-tokens.helper.ts";
@@ -34,10 +34,10 @@ const toToken = ({
 }): Token => ({ path: path.split("."), type, value, extensions });
 
 // 토큰 JSON을 토큰 목록으로 펼친다
-describe("collectTokens", () => {
+describe(flattenTokenGroup.name, () => {
   it("$value가 있는 객체만 토큰으로 모으고, 그룹의 $type을 물려준다", () => {
     // given, when
-    const tokens = collectTokens({
+    const tokens = flattenTokenGroup({
       group: {
         color: {
           $type: "color",
@@ -77,7 +77,7 @@ describe("collectTokens", () => {
 });
 
 // primitive-real-value
-describe("checkPrimitiveRealValue", () => {
+describe(checkPrimitiveRealValue.name, () => {
   it("참조와 alias + 투명도 확장을 알리고, 색 값 자체의 alpha는 통과시킨다", () => {
     // given, when
     const violations = checkPrimitiveRealValue({
@@ -115,7 +115,7 @@ describe("checkPrimitiveRealValue", () => {
 });
 
 // semantic-alias
-describe("checkSemanticAlias", () => {
+describe(checkSemanticAlias.name, () => {
   it("참조도 alias + 투명도도 아닌 값과, ref가 참조가 아닌 확장을 알린다", () => {
     // given, when
     const violations = checkSemanticAlias({
@@ -157,7 +157,7 @@ describe("checkSemanticAlias", () => {
 });
 
 // semantic-color
-describe("checkSemanticColor", () => {
+describe(checkSemanticColor.name, () => {
   it("$type이 color가 아니거나 없는 토큰을 알린다", () => {
     // given, when
     const violations = checkSemanticColor({
@@ -194,7 +194,7 @@ describe("checkSemanticColor", () => {
 });
 
 // semantic-role
-describe("checkSemanticRole", () => {
+describe(checkSemanticRole.name, () => {
   it("이름이 Role이거나 Role-로 시작하지 않는 토큰을 알리고, alpha 그룹은 통과시킨다", () => {
     // given, when
     const violations = checkSemanticRole({
@@ -245,7 +245,7 @@ describe("checkSemanticRole", () => {
 });
 
 // semantic-names-match
-describe("checkSemanticNamesMatch", () => {
+describe(checkSemanticNamesMatch.name, () => {
   it("다른 Color Scheme 파일에만 있는 토큰을 빠진 쪽 파일의 위반으로 알린다", () => {
     // given, when
     const violations = checkSemanticNamesMatch({
@@ -275,7 +275,7 @@ describe("checkSemanticNamesMatch", () => {
 });
 
 // path-structure
-describe("checkPathStructure", () => {
+describe(checkPathStructure.name, () => {
   it("단계 수가 minDepth–maxDepth 밖인 경로를 알린다", () => {
     // given, when: Semantic은 (그룹)/이름, 1–2단계
     const violations = checkPathStructure({
@@ -305,7 +305,7 @@ describe("checkPathStructure", () => {
 });
 
 // kebab-case
-describe("checkKebabCase", () => {
+describe(checkKebabCase.name, () => {
   it("kebab-case가 아닌 이름 칸을 모두 적어 알린다", () => {
     // given, when
     const violations = checkKebabCase({
@@ -330,7 +330,7 @@ describe("checkKebabCase", () => {
 });
 
 // color-srgb, dimension-px
-describe("checkValueFormat", () => {
+describe(checkValueFormat.name, () => {
   it("srgb 색 객체가 아닌 색과 unit이 px가 아닌 dimension을 알리고, 참조는 건너뛴다", () => {
     // given, when
     const violations = checkValueFormat({
@@ -368,7 +368,7 @@ describe("checkValueFormat", () => {
 });
 
 // reference-exists
-describe("checkReferenceExists", () => {
+describe(checkReferenceExists.name, () => {
   it("$value와 alias + 투명도의 참조 중 targets에 없는 것을 알린다", () => {
     // given, when
     const violations = checkReferenceExists({
@@ -408,7 +408,7 @@ describe("checkReferenceExists", () => {
 });
 
 // reference-no-cycle
-describe("checkReferenceNoCycle", () => {
+describe(checkReferenceNoCycle.name, () => {
   it("순환을 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 알린다", () => {
     // given, when: c → b → a → b. 순환은 a → b → a이고 a가 b보다 앞에 있다
     const violations = checkReferenceNoCycle({
@@ -434,7 +434,7 @@ describe("checkReferenceNoCycle", () => {
 });
 
 // css-name-unique
-describe("indexCssNames", () => {
+describe(indexCssNames.name, () => {
   it("CSS 변수 이름(접두사 제외)을 그 토큰의 위치로 잇는다", () => {
     // given, when
     const names = indexCssNames({
@@ -455,7 +455,7 @@ describe("indexCssNames", () => {
   });
 });
 
-describe("checkCssNameUnique", () => {
+describe(checkCssNameUnique.name, () => {
   it("taken이나 같은 파일의 앞 토큰과 CSS 변수 이름이 겹치면 뒤의 토큰을 알린다", () => {
     // given, when
     const violations = checkCssNameUnique({

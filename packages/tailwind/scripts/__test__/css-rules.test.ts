@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { collectRules, findDeclarations } from "./css-rules.ts";
+import { findRules, findDeclarations } from "./css-rules.ts";
 
-describe("collectRules", () => {
+describe(findRules.name, () => {
   it("클래스를 고르는 규칙마다 선택자와 선언을 돌려준다", () => {
     // given, when
-    const rules = collectRules({
+    const rules = findRules({
       css: `
         .p-4 { padding: 16px; }
         .m-4 { margin: 16px; }
@@ -24,7 +24,7 @@ describe("collectRules", () => {
 
   it("@media 안의 규칙은 그 조건을 media에 담는다", () => {
     // given, when
-    const rules = collectRules({
+    const rules = findRules({
       css: `
         @media (prefers-color-scheme: dark) {
           .dark\\:opacity-80 { opacity: 80%; }
@@ -51,7 +51,7 @@ describe("collectRules", () => {
 
   it("이름이 그 클래스로 시작하는 다른 클래스는 고르지 않는다", () => {
     // given, when
-    const rules = collectRules({
+    const rules = findRules({
       css: `
         .p-40 { padding: 160px; }
         .p-4-x { padding: 1px; }
@@ -64,7 +64,7 @@ describe("collectRules", () => {
   });
 });
 
-describe("findDeclarations", () => {
+describe(findDeclarations.name, () => {
   it("클래스를 고르는 규칙이 여럿이면 선언을 하나로 합친다", () => {
     // given, when
     const declarations = findDeclarations({

@@ -52,10 +52,10 @@ const isReference = (value: unknown): value is string =>
   typeof value === "string" && /^\{[^{}]+\}$/.test(value);
 
 /**
- * DTCG 그룹을 따라 내려가며 토큰을 모은다. `$value`가 있는 객체가 토큰이고, 없는 객체는 그룹이다.
+ * DTCG 그룹을 따라 내려가며 토큰을 한 줄 목록으로 펼친다. `$value`가 있는 객체가 토큰이고, 없는 객체는 그룹이다.
  * `$`로 시작하는 키는 속성이라 건너뛴다. 그룹의 `$type`은 하위 토큰이 물려받는다.
  */
-export function collectTokens({
+export function flattenTokenGroup({
   group,
   path,
   inheritedType,
@@ -78,7 +78,7 @@ export function collectTokens({
         },
       ];
     }
-    return collectTokens({
+    return flattenTokenGroup({
       group: child,
       path: childPath,
       inheritedType: type,
@@ -271,11 +271,11 @@ export function checkKebabCase({ file, tokens }: TokenFile): Violation[] {
 export function checkSemanticNamesMatch(
   semantic: Record<ColorScheme, TokenFile>,
 ): Violation[] {
-  const collectPaths = ({ tokens }: TokenFile): Set<string> =>
+  const toPathSet = ({ tokens }: TokenFile): Set<string> =>
     new Set(tokens.map(joinTokenPath));
   return COLOR_SCHEMES.flatMap((colorScheme) => {
     const { file } = semantic[colorScheme];
-    const own = collectPaths(semantic[colorScheme]);
+    const own = toPathSet(semantic[colorScheme]);
     return COLOR_SCHEMES.filter((other) => other !== colorScheme).flatMap(
       (other) =>
         semantic[other].tokens
@@ -326,7 +326,7 @@ export function checkValueFormat({ file, tokens }: TokenFile): Violation[] {
 }
 
 /** 토큰이 가리키는 참조. `$value`의 참조 문자열과 "alias + 투명도"의 ref다. 예: `{bg-surface}` */
-const listReferences = (token: Token): string[] =>
+const findReferences = (token: Token): string[] =>
   [token.value, findAliasRef(token)].filter(isReference);
 
 /** 참조 문자열이 가리키는 토큰 경로. 예: `{color.gray.900}` → `color.gray.900` */
@@ -346,7 +346,7 @@ export function checkReferenceExists({
   targets: ReadonlySet<string>;
 }): Violation[] {
   return tokens.flatMap((token) => {
-    const missing = listReferences(token).filter(
+    const missing = findReferences(token).filter(
       (reference) => !targets.has(parseReferencePath(reference)),
     );
     return missing.length === 0
@@ -372,8 +372,8 @@ export function checkReferenceNoCycle({
 }: TokenFile): Violation[] {
   const byPath = new Map(tokens.map((token) => [joinTokenPath(token), token]));
   const order = [...byPath.keys()];
-  const listNextPaths = (path: string): string[] =>
-    listReferences(byPath.get(path)!)
+  const findNextPaths = (path: string): string[] =>
+    findReferences(byPath.get(path)!)
       .map(parseReferencePath)
       .filter((next) => byPath.has(next));
 
@@ -407,7 +407,7 @@ export function checkReferenceNoCycle({
       );
       return;
     }
-    for (const next of listNextPaths(path)) {
+    for (const next of findNextPaths(path)) {
       visit({ path: next, stack: [...stack, path] });
     }
     done.add(path);
