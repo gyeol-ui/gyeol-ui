@@ -38,6 +38,7 @@ lint 규칙은 루트의 `.oxlintrc.json`에 있습니다. `pnpm install`을 하
 
 ## 문서
 
+- [Storybook](https://gyeol-ui.github.io/gyeol-ui/): 현재 Design Token을 봅니다. `main`에 push될 때마다 다시 배포됩니다.
 - [로드맵](./docs/roadmap.md)
 - [아키텍처](./docs/architecture.md)
 - [용어집](./GLOSSARY.md)

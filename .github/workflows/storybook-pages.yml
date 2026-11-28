@@ -1,0 +1,58 @@
+name: Storybook Pages
+
+# main에 push될 때마다 Storybook을 빌드해 GitHub Pages(https://gyeol-ui.github.io/gyeol-ui/)로 배포한다.
+# 빌드가 깨졌는지는 PR에서 ci.yml의 pnpm check가 먼저 막는다
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # 배포는 하나씩만 돈다. 실행 중인 배포는 취소하지 않고 끝까지 둔다.
+  # 그 사이 여러 커밋이 merge되면 대기 중이던 실행은 새 실행에 밀려 취소되므로,
+  # 실행 중인 배포가 끝난 뒤에는 가장 최근 커밋만 배포된다
+  group: storybook-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 버전은 package.json의 packageManager에서 읽는다
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # 의존 패키지(@gyeol-ui/tokens)는 turbo.json의 `^build`가 먼저 빌드한다.
+      # 배포는 merge마다 한 번이라 ci.yml과 달리 turbo 캐시를 Actions 캐시에 보관하지 않는다.
+      # 빌드 결과의 에셋 경로는 상대 경로(./)라 저장소 이름 하위 경로(/gyeol-ui/)에서도 깨지지 않는다
+      - run: pnpm turbo run build --filter @gyeol-ui/storybook
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/storybook/storybook-static
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    # 배포 job에만 Pages 쓰기 권한과, deploy-pages가 배포 요청을 인증할 OIDC 토큰 권한을 준다
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

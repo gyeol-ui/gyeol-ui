@@ -1,6 +1,8 @@
 # @gyeol-ui/storybook
 
-gyeol-ui의 Design Token과 컴포넌트를 보여 주는 Storybook 앱입니다. 배포하지 않는 private 패키지입니다.
+gyeol-ui의 Design Token과 컴포넌트를 보여 주는 Storybook 앱입니다. npm에 배포하지 않는 private 패키지입니다.
+
+`main`에 push될 때마다 `.github/workflows/storybook-pages.yml`이 빌드해 [GitHub Pages](https://gyeol-ui.github.io/gyeol-ui/)에 배포합니다.
 
 ## 실행
 
