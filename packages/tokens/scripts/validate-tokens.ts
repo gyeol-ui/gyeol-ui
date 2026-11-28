@@ -18,7 +18,7 @@ import {
   checkSemanticNamesMatch,
   checkSemanticRole,
   checkValueFormat,
-  collectTokens,
+  flattenTokenGroup,
   indexCssNames,
   isObject,
   joinTokenPath,
@@ -68,7 +68,11 @@ async function readTokenFile({
   }
   return {
     file,
-    tokens: collectTokens({ group: json, path: [], inheritedType: undefined }),
+    tokens: flattenTokenGroup({
+      group: json,
+      path: [],
+      inheritedType: undefined,
+    }),
   };
 }
 

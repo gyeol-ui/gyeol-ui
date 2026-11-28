@@ -160,7 +160,7 @@ const createColorSchemeFormat =
  * Style Dictionary의 JS/TS 기본 format은 참조를 출력하지 못하므로 직접 만든다.
  * 문자열이 아니라 목록을 돌려주고, Primitive와 Semantic의 목록을 합쳐 TS로 쓰는 일은 formatTsModule이 한다.
  */
-const listTsReferences: FormatFn = ({ dictionary }): TsEntry[] =>
+const toTsReferences: FormatFn = ({ dictionary }): TsEntry[] =>
   dictionary.allTokens.map((token) => ({
     path: token.path,
     value: `var(--${token.name})`,
@@ -179,7 +179,7 @@ function getSemanticValue(token: TransformedToken): string {
 }
 
 /** TS `values`의 Color Scheme 하나에 넣을 토큰 목록을 만든다. 값은 실제 색이다 */
-const listTsValues: FormatFn = ({ dictionary }): TsEntry[] =>
+const toTsValues: FormatFn = ({ dictionary }): TsEntry[] =>
   dictionary.allTokens.map((token) => ({
     path: token.path,
     value: getSemanticValue(token),
@@ -190,7 +190,7 @@ const isPublicTokenType = (type: unknown): type is PublicToken["type"] =>
   type === "color" || type === "dimension";
 
 /** 토큰마다 공개 토큰 목록의 항목을 만든다 */
-const listPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
+const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
   dictionary.allTokens.map((token) => {
     const path = token.path.join(".");
     // 검증 규칙(semantic-color)과 범주 그룹의 $type으로 color나 dimension만 들어온다. 타입을 좁히는 가드다
@@ -213,9 +213,9 @@ const JSON_FORMAT = "gyeol/json/public-tokens";
 
 /** TS와 JSON의 목록을 만드는 format. 문자열이 아니라 목록을 돌려준다 */
 const LIST_FORMATS = {
-  [TS_FORMAT.references]: listTsReferences,
-  [TS_FORMAT.values]: listTsValues,
-  [JSON_FORMAT]: listPublicTokens,
+  [TS_FORMAT.references]: toTsReferences,
+  [TS_FORMAT.values]: toTsValues,
+  [JSON_FORMAT]: toPublicTokens,
 };
 
 /** Primitive와 Semantic 빌드가 함께 쓰는 플랫폼 설정. CSS와 TS 모두 이름과 값을 같은 transform으로 만든다. 만들 파일 목록만 다르다 */
@@ -239,8 +239,8 @@ const formatOutputs = async (sd: StyleDictionary): Promise<string[]> => {
   });
 };
 
-/** 목록을 만드는 format(`LIST_FORMATS`)만 쓰는 플랫폼에서, 파일마다 format이 돌려준 목록을 모은다 */
-async function collectLists<T>(
+/** 목록을 만드는 format(`LIST_FORMATS`)만 쓰는 플랫폼을 format하고, 파일마다 format이 돌려준 목록을 꺼낸다. formatOutputs와 같은 일을 목록에 한다 */
+async function formatListOutputs<T>(
   sd: StyleDictionary,
   platform: "ts" | "json",
 ): Promise<T[][]> {
@@ -281,8 +281,8 @@ async function buildPrimitive(primitivePath: string): Promise<{
     },
   });
   const [css] = await formatOutputs(sd);
-  const [tsReferences] = await collectLists<TsEntry>(sd, "ts");
-  const [publicTokens] = await collectLists<PublicToken>(sd, "json");
+  const [tsReferences] = await formatListOutputs<TsEntry>(sd, "ts");
+  const [publicTokens] = await formatListOutputs<PublicToken>(sd, "json");
   if (
     css === undefined ||
     tsReferences === undefined ||
@@ -349,8 +349,8 @@ async function buildSemantic({
       json: configurePlatform([{ format: JSON_FORMAT, filter: isSourceToken }]),
     },
   });
-  const [tsReferences, tsValues] = await collectLists<TsEntry>(sd, "ts");
-  const [publicTokens] = await collectLists<PublicToken>(sd, "json");
+  const [tsReferences, tsValues] = await formatListOutputs<TsEntry>(sd, "ts");
+  const [publicTokens] = await formatListOutputs<PublicToken>(sd, "json");
   if (
     tsReferences === undefined ||
     tsValues === undefined ||

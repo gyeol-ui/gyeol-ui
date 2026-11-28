@@ -8,7 +8,7 @@ import {
 } from "./build-tokens.helper.ts";
 
 // alias + 투명도를 CSS color-mix()로 쓴다
-describe("formatColorMix", () => {
+describe(formatColorMix.name, () => {
   it("참조 대상 변수를 불투명도 %만큼 transparent와 섞는다", () => {
     // given, when
     const value = formatColorMix({ variable: "gyeol-bg-surface", alpha: 0.9 });
@@ -47,7 +47,7 @@ describe("formatColorMix", () => {
 });
 
 // 변수 줄을 Color Scheme 블록으로 감싼다
-describe("wrapInColorSchemeBlock", () => {
+describe(wrapInColorSchemeBlock.name, () => {
   it("selector 하나: 블록 맨 앞에 color-scheme 줄을 넣고 들여 쓴다", () => {
     // given, when
     const block = wrapInColorSchemeBlock({
@@ -119,7 +119,7 @@ describe("wrapInColorSchemeBlock", () => {
 });
 
 // 토큰 폴더에서 토큰 파일 경로를 만든다
-describe("resolveTokenFilePaths", () => {
+describe(resolveTokenFilePaths.name, () => {
   it("Primitive 하나와 Color Scheme마다 Semantic 하나", () => {
     // given, when
     const paths = resolveTokenFilePaths("/repo/tokens");
@@ -136,7 +136,7 @@ describe("resolveTokenFilePaths", () => {
 });
 
 // 토큰 목록을 TS 소스로 쓴다
-describe("formatTsModule", () => {
+describe(formatTsModule.name, () => {
   it("경로를 camelCase 키의 중첩 객체로 쓰고 as const를 붙인다", () => {
     // given, when
     const ts = formatTsModule({

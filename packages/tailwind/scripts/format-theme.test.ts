@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compileClasses } from "./__test__/compile-classes.ts";
-import { collectRules, findDeclarations } from "./__test__/css-rules.ts";
+import { findRules, findDeclarations } from "./__test__/css-rules.ts";
 import { formatTheme, type PublicToken } from "./format-theme.ts";
 import { readPublicTokens } from "./read-public-tokens.ts";
 
@@ -61,7 +61,7 @@ const EXPECTED_UTILITIES: {
   },
 ];
 
-describe("formatTheme", () => {
+describe(formatTheme.name, () => {
   it("bg Role 토큰은 bg- 클래스의 배경색이 된다", async () => {
     // given, when
     const css = await compileClasses({
@@ -217,7 +217,7 @@ describe("formatTheme", () => {
     });
 
     // then
-    const mediaRules = collectRules({
+    const mediaRules = findRules({
       css,
       className: "dark:opacity-80",
     }).filter(({ media }) => media === "(prefers-color-scheme: dark)");
@@ -239,7 +239,7 @@ describe("formatTheme", () => {
     });
 
     // then
-    const attributeRules = collectRules({
+    const attributeRules = findRules({
       css,
       className: "dark:opacity-80",
     }).filter(({ media }) => media === undefined);

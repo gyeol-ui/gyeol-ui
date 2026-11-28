@@ -65,6 +65,8 @@ dictionary.allTokens.map((token) => applyColorMix({ token, dictionary }));
 
 함수 이름은 하는 일을 드러내는 동사로 시작한다. `colorMix`처럼 명사만 쓰거나 `aliasRefOf`처럼 `…Of`로 끝내지 않는다. 호출하는 코드에서 함수 이름과 값 이름이 헷갈리지 않고, 이름만 보고 함수가 무엇을 하는지 알게 하려는 것이다.
 
+단, 한 모양을 다른 모양으로 바꾸는 함수는 동사가 아니어도 JS 표준(`toString`, `toSorted`)처럼 `to`로 시작한다. 바꾼 결과가 무엇인지 이름 앞쪽에 바로 드러나기 때문이다(`toCssName`).
+
 ```ts
 // 하지 않는다
 const aliasRefOf = (token: Token): string | undefined => …;
@@ -77,10 +79,21 @@ function formatColorMix({ variable, alpha }: { … }): string {}
 
 모든 함수를 `get`으로 시작하지 않는다. `get`은 이미 있는 값을 그대로 꺼낼 때만 쓰고, 값을 만들거나 바꾸는 함수는 그 일을 드러내는 동사를 고른다.
 
+여러 개를 다루는 함수도 `collect`, `list`처럼 "여러 개를 모은다"는 동사를 쓰지 않는다. 범위가 넓어서 실제로 하는 일(나누기, 펼치기, 찾기)이 이름에 드러나지 않는다. 무엇을 기준으로 어떻게 하는지 드러나는 동사를 고른다.
+
+```ts
+// 하지 않는다: 무엇을 기준으로 모으는지 보이지 않는다
+function collectTokenSections(tokens: readonly PublicToken[]): TokensByCategory {}
+
+// 한다
+function groupTokensByCategory(tokens: readonly PublicToken[]): TokensByCategory {}
+```
+
 | 하는 일 | 동사 | 예 |
 |---|---|---|
-| 없을 수도 있는 것을 찾는다 | `find` | `findAliasRef` |
-| 여러 개를 모으거나 나열한다 | `collect`, `list` | `collectTokens`, `listReferences` |
+| 조건에 맞는 것을 찾는다. 없을 수도 있다(하나면 `undefined`, 여러 개면 빈 배열) | `find` | `findAliasRef`, `findRules` |
+| 기준에 따라 나눈다 | `group…By…` | `groupTokensByCategory` |
+| 중첩된 구조를 한 줄로 펼친다 | `flatten` | `flattenTokenGroup` |
 | 문자열을 읽어 값으로 푼다 | `parse` | `parseReferencePath` |
 | 값을 출력용 문자열로 쓴다 | `format` | `formatColorMix` |
 | 한 모양을 다른 모양으로 바꾼다 | `to` | `toCssName`, `toViolation` |
@@ -131,7 +144,7 @@ const CELL_STYLE = { … };
 - 준비할 것이 전혀 없으면 `// given`을 생략한다.
 
 ```ts
-describe("resolveTokenFilePaths", () => {
+describe(resolveTokenFilePaths.name, () => {
   it("Primitive 하나와 Color Scheme마다 Semantic 하나", () => {
     // given, when
     const paths = resolveTokenFilePaths("/repo/tokens");
@@ -140,6 +153,18 @@ describe("resolveTokenFilePaths", () => {
     expect(paths).toEqual({ … });
   });
 });
+```
+
+`describe`로 묶는 대상이 함수나 클래스면, 이름을 문자열로 쓰지 않고 import한 대상의 `.name`을 쓴다. 함수 이름을 바꾸면 테스트 이름이 따라오고, 바꾸다 빠뜨리면 import에서 타입 에러로 드러난다. 이름을 여러 개 바꿀 때 문자열이 옛 이름으로 남지 않는다. 대상이 함수가 아닌 묶음(예: `"Primitive 블록"`, `"@gyeol-ui/tokens의 공개 토큰 목록"`)이면 문자열을 그대로 쓴다.
+
+```ts
+// 하지 않는다
+describe("formatTheme", () => {});
+
+// 한다
+import { formatTheme } from "./format-theme.ts";
+
+describe(formatTheme.name, () => {});
 ```
 
 ### helper와 입출력 문서

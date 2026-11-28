@@ -8,17 +8,17 @@ export interface CssRule {
 }
 
 /**
- * CSS에서 클래스를 고르는 규칙을 모두 모은다.
+ * CSS에서 클래스를 고르는 규칙을 모두 찾는다. 없으면 빈 배열이다.
  * 클래스 이름은 HTML에 쓰는 그대로 받는다(`dark:opacity-80`). CSS의 이스케이프(`.dark\:opacity-80`)는 이 함수가 맞춘다.
  *
  * @example
- * collectRules({
+ * findRules({
  *   css: "@media (hover: hover) { .a:hover { color: red; } }",
  *   className: "a",
  * });
  * // [{ media: "(hover: hover)", selector: ".a:hover", declarations: { color: "red" } }]
  */
-export function collectRules({
+export function findRules({
   css,
   className,
 }: {
@@ -60,7 +60,7 @@ export function findDeclarations({
   css: string;
   className: string;
 }): Record<string, string> | undefined {
-  const rules = collectRules({ css, className });
+  const rules = findRules({ css, className });
   if (rules.length === 0) return undefined;
   return Object.assign({}, ...rules.map(({ declarations }) => declarations));
 }
