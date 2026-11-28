@@ -182,10 +182,23 @@ tools/
 ## 릴리스
 
 - 0.x로 시작하고, Phase 2를 마치면 1.0을 출시한다.
-- Conventional Commits를 쓰고, release-please manifest 모드로 패키지별 버전을 관리한다.
+- Conventional Commits를 쓰고, release-please manifest 모드로 패키지별 버전을 관리한다. 설정은 루트의 `release-please-config.json`과 `.release-please-manifest.json`이다.
+  - 배포 패키지(`tokens`, `tailwind`)를 릴리스 PR 하나로 묶는다. 커밋은 패키지 경로로 걸러져 그 패키지의 CHANGELOG에만 실린다.
+  - 0.x에서 breaking과 feat은 minor를, fix는 patch를 올린다(`bump-minor-pre-major`). 1.0은 `release-as`로 직접 정한다.
+  - `node-workspace` 플러그인을 쓴다. tokens가 릴리스되면 tailwind도 patch로 올라간다. tailwind는 tokens에 `workspace:*`로 의존하고, pnpm이 배포할 때 정확한 버전으로 바꾼다. tailwind 클래스가 토큰 이름을 그대로 쓰기 때문이다(ADR-0005).
+  - 태그는 npm 관례대로 `@gyeol-ui/<패키지>@<버전>`이다.
+- `.github/workflows/release.yml`이 `main` push마다 돈다.
+  - release job은 GitHub App(`gyeol-ui-release`) 토큰으로 release-please를 실행해 릴리스 PR을 열거나 고친다. 릴리스 PR에서도 필수 검사가 돌게 하려는 것이다.
+  - publish job은 릴리스가 만들어졌을 때만 environment `npm`(배포 브랜치 `main`)에서 돈다. 이 job에만 `id-token: write`를 주고, 릴리스된 패키지만 빌드해 `pnpm publish`로 배포한다. npm token은 쓰지 않고 trusted publishing(OIDC)으로 배포하며 provenance가 붙는다. 테스트는 릴리스 PR의 CI가 이미 돌렸으므로 다시 돌리지 않는다.
+  - 배포는 사람이 릴리스 PR을 merge하는 것으로 시작한다. 로컬에서 버전을 고치거나 publish하지 않는다.
 - deprecation은 minor에서 경고하고 major에서 제거한다. 제거할 때는 codemod를 제공한다.
 
 확인한 사실(2026-11):
 
 - npm trusted publishing(OIDC)은 정식 기능이다. 쓰기 가능한 granular token은 최대 90일이다.
-- `@gyeol-ui` 스코프에 배포된 패키지는 없다. org 이름의 등록 여부는 확인하지 못했다.
+- trusted publisher는 이미 npm에 있는 패키지에만 등록할 수 있다. 그래서 두 패키지의 placeholder `0.0.0`을 사람이 먼저 배포했다.
+- trusted publisher는 등록하고 2일 안에 첫 publish가 성공하지 않으면 만료된다.
+- pnpm 12(12.15.0부터)는 trusted publishing의 OIDC 토큰 교환과 provenance를 직접 처리한다. `npm publish`는 `workspace:*`를 바꾸지 않는다.
+- release-please-action은 v5(2026-04-22)다.
+- `GITHUB_TOKEN`으로 만든 PR은 다른 워크플로를 실행하지 않는다.
+- release-please `node-workspace` 플러그인이 `workspace:` 프로토콜을 지우던 버그는 고쳐졌다(release-please PR #2281).

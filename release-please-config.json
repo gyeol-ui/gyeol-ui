@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "separate-pull-requests": false,
+  "include-component-in-tag": true,
+  "tag-separator": "@",
+  "include-v-in-tag": false,
+  "plugins": ["node-workspace"],
+  "packages": {
+    "packages/tokens": {
+      "component": "@gyeol-ui/tokens"
+    },
+    "packages/tailwind": {
+      "component": "@gyeol-ui/tailwind"
+    }
+  }
+}
