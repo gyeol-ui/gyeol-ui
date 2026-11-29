@@ -67,6 +67,24 @@ describe(parseFigmaTokens.name, () => {
       ].join("\n"),
     );
   });
+  it("JSON이 아니거나 최상위가 객체가 아닌 파일을 모두 모아 다른 규칙을 보기 전에 TokenValidationError를 던진다", async () => {
+    // given
+    const files = await readFigmaExportFixture();
+    const input: FigmaTokenFiles = {
+      ...files,
+      [FIGMA_TOKEN_FILES.primitive]: "[]",
+      [FIGMA_TOKEN_FILES.semantic.dark]: "<<<<<<< HEAD",
+    };
+
+    // when
+    const parse = () => parseFigmaTokens(input);
+
+    // then
+    expect(parse).toThrow(TokenValidationError);
+    expect(parse).toThrow(
+      /^토큰 JSON이 규칙을 2곳에서 어겼다\.\n {2}Primitive\/default\.tokens\.json \[token-json\] 최상위가 객체가 아니다\n {2}Semantic\/dark\.tokens\.json \[token-json\] JSON을 읽지 못했다: /,
+    );
+  });
 });
 
 describe(toStyleDictionaryTokens.name, () => {

@@ -192,6 +192,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | 규칙 이름 | 규칙 |
 |---|---|
 | `token-files` | 토큰 폴더에는 정확히 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json` 세 파일만 둡니다. 다른 collection이나 mode의 파일이 있거나 하나라도 빠지면 다른 규칙을 보기 전에 실패합니다. 파일 자체의 위반이라 토큰 경로 없이 나옵니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 보지 않습니다. |
+| `token-json` | 세 파일은 모두 JSON이고 최상위가 객체입니다. 깨진 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 실패합니다. `token-files`처럼 토큰 경로 없이 나옵니다. |
 | `primitive-real-value` | Primitive는 실제 값만 둡니다. alias(`{…}`나 `com.figma.aliasData`)와 Composed Color를 쓰지 않습니다. 색 값 자체의 `alpha`는 실제 값이므로 됩니다. |
 | `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 alias이거나 Composed Color입니다. Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둡니다. |
 | `semantic-color` | Semantic의 `$type`은 `color`만 됩니다. |
@@ -205,7 +206,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `reference-exists` | alias와 Composed Color가 가리키는 토큰이 있어야 합니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |
 | `reference-no-cycle` | 참조가 순환하면 안 됩니다(`fg-default` → `fg-muted` → `fg-default`). 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 나옵니다. |
 
-토큰 폴더가 없거나 JSON 문법이 틀리면 규칙 검사 전에 일반 오류로 실패합니다.
+입력이 잘못된 경우는 모두 `TokenValidationError`로 실패합니다. 토큰 폴더가 없을 때처럼 입력 내용이 아니라 실행 환경이 문제일 때만 일반 오류로 실패합니다.
 
 ### `@gyeol-ui/tokens/figma`
 

@@ -428,18 +428,28 @@ describe(buildTokens.name, () => {
       await expect(result).resolves.toHaveProperty("css");
     });
 
-    it("JSON 문법이 틀리면 파일 이름을 담은 오류로 실패한다", async () => {
-      // given
-      const tokensDir = await createTokensDir({});
+    it("JSON 문법이 틀리면 다른 규칙을 보기 전에 token-json 위반으로 실패한다", async () => {
+      // given: dark는 JSON이 아니고, light는 Semantic인데 실제 값이다
+      const tokensDir = await createTokensDir({
+        light: { "bg-surface": toColorToken(1, 1, 1) },
+      });
       await writeFile(join(tokensDir, FIGMA_TOKEN_FILES.semantic.dark), "{");
 
       // when
       const result = buildTokens(tokensDir);
 
       // then
-      await expect(result).rejects.toThrow(
-        "Semantic/dark.tokens.json: JSON을 읽지 못했다",
-      );
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          {
+            file: "Semantic/dark.tokens.json",
+            path: "",
+            rule: "token-json",
+            detail: expect.stringMatching(/^JSON을 읽지 못했다/),
+          },
+        ],
+      });
     });
   });
 

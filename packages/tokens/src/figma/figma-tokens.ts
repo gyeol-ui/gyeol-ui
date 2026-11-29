@@ -69,7 +69,7 @@ export class TokenValidationError extends Error {
 /**
  * Figma 기본 export 파일 세 개를 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
  * - 파일이 정확히 {@link FIGMA_TOKEN_FILES}의 세 개가 아니면 다른 규칙을 보기 전에 `TokenValidationError`를 던진다
- * - JSON이 아니거나 최상위가 객체가 아니면 규칙 위반이 아니라 일반 오류로 실패한다
+ * - JSON이 아니거나 최상위가 객체가 아닌 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 `TokenValidationError`를 던진다
  * - 나머지 규칙은 첫 위반에서 멈추지 않고 모두 모아 `TokenValidationError`로 던진다
  */
 export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
@@ -84,12 +84,26 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
     throw new TokenValidationError(fileViolations);
   }
 
+  const primitive = parseTokenJson({
+    files,
+    file: FIGMA_TOKEN_FILES.primitive,
+  });
+  const light = parseTokenJson({
+    files,
+    file: FIGMA_TOKEN_FILES.semantic.light,
+  });
+  const dark = parseTokenJson({ files, file: FIGMA_TOKEN_FILES.semantic.dark });
+  if (!primitive.ok || !light.ok || !dark.ok) {
+    throw new TokenValidationError(
+      [primitive, light, dark].flatMap((parsed) =>
+        parsed.ok ? [] : [parsed.violation],
+      ),
+    );
+  }
+
   const collections: TokenCollections = {
-    primitive: parseTokenJson({ files, file: FIGMA_TOKEN_FILES.primitive }),
-    semantic: {
-      light: parseTokenJson({ files, file: FIGMA_TOKEN_FILES.semantic.light }),
-      dark: parseTokenJson({ files, file: FIGMA_TOKEN_FILES.semantic.dark }),
-    },
+    primitive: primitive.json,
+    semantic: { light: light.json, dark: dark.json },
   };
   const violations = checkCollections(collections);
   if (violations.length > 0) throw new TokenValidationError(violations);
@@ -113,24 +127,33 @@ export function toStyleDictionaryTokens(
   };
 }
 
-/** 파일 하나의 JSON을 읽는다. JSON이 아니거나 최상위가 객체가 아니면 파일 이름을 담은 오류로 실패한다 */
+/**
+ * 파일 하나의 JSON을 읽는다. JSON이 아니거나 최상위가 객체가 아니면 `token-json` 위반을 돌려준다.
+ * 손으로 merge conflict를 풀다 남긴 표시처럼, 입력이 깨진 것도 규칙 위반으로 알린다.
+ */
 function parseTokenJson({
   files,
   file,
 }: {
   files: FigmaTokenFiles;
   file: string;
-}): Record<string, unknown> {
+}):
+  | { ok: true; json: Record<string, unknown> }
+  | { ok: false; violation: Violation } {
+  const toFailure = (detail: string) =>
+    ({
+      ok: false,
+      violation: { file, path: "", rule: "token-json", detail },
+    }) as const;
   let json: unknown;
   try {
     json = JSON.parse(files[file] ?? "");
   } catch (error) {
-    throw new Error(`${file}: JSON을 읽지 못했다`, { cause: error });
+    const reason = error instanceof Error ? `: ${error.message}` : "";
+    return toFailure(`JSON을 읽지 못했다${reason}`);
   }
-  if (!isObject(json)) {
-    throw new Error(`${file}: 최상위가 객체가 아니다`);
-  }
-  return json;
+  if (!isObject(json)) return toFailure("최상위가 객체가 아니다");
+  return { ok: true, json };
 }
 
 /** 파일 세 개의 토큰에 검증 규칙을 모두 검사한다. 위반은 파일 순서(Primitive, light, dark)로 묶는다 */

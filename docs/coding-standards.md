@@ -91,14 +91,13 @@ function groupTokensByCategory(tokens: readonly PublicToken[]): TokensByCategory
 
 | 하는 일 | 동사 | 예 |
 |---|---|---|
-| 조건에 맞는 것을 찾는다. 없을 수도 있다(하나면 `undefined`, 여러 개면 빈 배열) | `find` | `findAliasRef`, `findRules` |
+| 조건에 맞는 것을 찾는다. 없을 수도 있다(하나면 `undefined`, 여러 개면 빈 배열) | `find` | `findAliasTarget`, `findRules` |
 | 기준에 따라 나눈다 | `group…By…` | `groupTokensByCategory` |
 | 중첩된 구조를 한 줄로 펼친다 | `flatten` | `flattenTokenGroup` |
-| 문자열을 읽어 값으로 푼다 | `parse` | `parseReferencePath` |
+| 문자열을 읽어 값으로 푼다 | `parse` | `parseFigmaTokens` |
 | 값을 출력용 문자열로 쓴다 | `format` | `formatColorMix` |
 | 한 모양을 다른 모양으로 바꾼다 | `to` | `toCssName`, `toViolation` |
-| 경로나 참조를 실제 위치로 푼다 | `resolve` | `resolveTokenFilePaths` |
-| 파일이나 원본에서 읽는다 | `read` | `readTokenFile` |
+| 파일이나 원본에서 읽는다 | `read` | `readTokenFiles` |
 | 규칙을 검사해 위반을 돌려준다 | `check` | `checkKebabCase` |
 | 참거짓을 돌려준다 | `is`, `has` | `isReference` |
 | 함수를 돌려준다 | `create` | 아래 "함수를 만드는 함수" |
@@ -144,13 +143,13 @@ const CELL_STYLE = { … };
 - 준비할 것이 전혀 없으면 `// given`을 생략한다.
 
 ```ts
-describe(resolveTokenFilePaths.name, () => {
-  it("Primitive 하나와 Color Scheme마다 Semantic 하나", () => {
+describe(toTokenPath.name, () => {
+  it("Figma 변수 이름의 /를 .로 바꾼다", () => {
     // given, when
-    const paths = resolveTokenFilePaths("/repo/tokens");
+    const path = toTokenPath("color/gray/950");
 
     // then
-    expect(paths).toEqual({ … });
+    expect(path).toBe("color.gray.950");
   });
 });
 ```
