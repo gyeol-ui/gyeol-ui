@@ -11,3 +11,4 @@
 
 - 역방향 Drift 검사(Figma와 코드가 어긋나면 CI에서 경고)를 따로 만든다.
 - `LIBRARY_PUBLISH` webhook은 데이터를 가져오는 수단이 아니라 "동기화가 필요하다"는 신호로만 쓴다.
+- 플러그인은 PR을 직접 만들지 않고, PR을 여는 workflow를 실행시킨다([ADR-0007](./0007-plugin-dispatches-sync-workflow.md)).

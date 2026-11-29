@@ -13,7 +13,7 @@ packages/
   tokens/          # DTCG JSON + Style Dictionary 빌드 → CSS 변수, TS 상수
   tailwind/        # Tailwind v4 @theme CSS
   react/           # 컴포넌트 + 빌드된 CSS (스토리, 테스트는 컴포넌트 옆에 둔다)
-  figma-plugin/    # Variables 내보내기와 동기화
+  figma-plugin/    # Variables 내보내기와 동기화 시작 (private)
   eslint-plugin/   # (나중에) 사용 규칙과 deprecation 경고
 apps/
   storybook/       # Storybook 설정과 앱. 모든 패키지의 *.stories.tsx를 모은다
@@ -25,7 +25,7 @@ tools/
 
 - 모노레포는 pnpm과 Turborepo로 구성한다.
 - `react` 빌드에서는 `*.stories.tsx`를 제외한다.
-- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
+- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. `figma-plugin`은 `tokens`에만 의존한다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
 - 공용 설정은 루트 파일(`tsconfig.base.json`, 루트 oxlint 설정)로 두고, 설정 전용 내부 패키지는 만들지 않는다.
 - `eslint-plugin`은 gyeol-ui 사용자를 위한 패키지다. 이 저장소는 oxlint를 쓰므로 규칙 단위 테스트와 `apps/example`에서 검증한다.
 
@@ -57,11 +57,15 @@ tools/
   - `Primitive`: mode 1개. 실제 값만 둔다 (색 이름, 간격, 모서리 등)
   - `Semantic`: mode = Color Scheme. 칸은 Primitive나 같은 collection의 다른 Semantic Token을 가리킨다. Color Scheme에 따라 바뀌는 것만 둔다
   - `Component`: 필요할 때만 만든다
-- 토큰 파일은 DTCG 2025.10 형식으로 쓰고 Style Dictionary로 빌드한다. collection의 mode 하나를 파일 하나로 두고(`packages/tokens/tokens/primitive.json`, `semantic/light.json`, `semantic/dark.json`), Color Scheme마다 따로 빌드한다.
+- 토큰 파일은 Figma 기본 DTCG export가 내는 형식 그대로 두고 Style Dictionary로 빌드한다 ([ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md)). collection의 mode 하나를 파일 하나로 두고(`packages/tokens/tokens/Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`), Color Scheme마다 따로 빌드한다.
+  - 토큰 JSON은 손으로 편집하지 않는다. 플러그인이 연 PR이나 Figma 기본 export로만 바꾼다.
+  - 빌드는 먼저 `com.figma.*` 확장을 읽어 원본을 Style Dictionary 입력으로 바꾼다. `com.figma.aliasData`는 참조로, `com.figma.composedColor`는 Composed Color로 바꾸고, `number`는 경로의 범주(`spacing`, `radius`)를 보고 px dimension으로 바꾼다.
+  - Figma 형식을 읽고 검사하는 함수는 Node API에 의존하지 않는 순수 함수로 두고 `@gyeol-ui/tokens/figma`로 공개한다. 빌드, 플러그인, 동기화 workflow가 이 함수를 함께 쓴다.
 - 토큰 빌드는 아래 규칙을 검사하고, 어기면 실패한다.
-  - Primitive는 실제 값만 둔다. alias와 투명도 확장("alias + 투명도")을 쓰지 않는다. 색 값 자체의 `alpha`는 실제 값이므로 허용한다.
-  - Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias다. 투명도는 허용하고, 타입은 색만 허용한다.
-  - 경로는 최대 3단계, 이름은 kebab-case다. 모든 토큰의 CSS 변수 이름이 서로 다르다. 색은 `srgb`, dimension은 `px`다. 참조 대상이 존재한다.
+  - 디렉터리와 파일은 정확히 `Primitive/default`, `Semantic/light`, `Semantic/dark` 세 개다. 다른 collection이나 mode가 있으면 실패한다.
+  - Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 `alpha`는 실제 값이므로 허용한다.
+  - Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color다. 타입은 색만 허용한다.
+  - 경로는 최대 3단계, 이름은 kebab-case다. 모든 토큰의 CSS 변수 이름이 서로 다르다. 색은 `srgb`다. `number`는 범주가 `spacing`이나 `radius`일 때만 허용한다. 참조 대상이 존재한다.
 - 토큰 원본은 플랫폼 중립으로 설계한다. 이름, 구조, 타입은 Figma와 DTCG 기준으로 정하고, 플랫폼 관례(CSS 변수 이름, Tailwind 네임스페이스 등)는 출력 변환에서만 다룬다.
   - 경로 규칙. Figma 변수 이름은 같은 경로를 `/`로 잇는다.
     - Primitive: 범주 / (그룹) / 이름 (예: `color.gray.900`, `spacing.4`, `radius.md`)
@@ -77,10 +81,10 @@ tools/
     | `border` | 테두리 | `--border-color-*` |
     | `ring-offset` | 포커스 링과 요소 사이 | `--ring-offset-color-*` |
     | `alpha` 그룹 | 배경(`bg-surface`의 투명도 단계) | `--background-color-*` |
-  - 색은 `srgb`로 쓰고 Figma 파일의 color profile도 sRGB로 둔다. dimension은 `px`로 쓴다.
+  - 색은 `srgb`로 쓰고 Figma 파일의 color profile도 sRGB로 둔다. 간격과 모서리는 원본에서 단위 없는 `number`이고, 출력에서 `px`가 된다.
   - 간격의 단계 이름은 4px의 배수로 한다 (예: `spacing.4` = 16px). 모서리는 크기 단계로 이름 짓는다 (예: `radius.sm`, `radius.md`, `radius.full`).
   - Semantic의 `alpha` 그룹은 `bg-surface`의 투명도 단계이고, 숫자는 불투명도다 (예: `alpha.90` = `bg-surface` 90%). 다른 색에 투명도를 건 토큰은 용도 이름을 붙인다.
-  - Figma의 "alias + 투명도"는 허용한다. `$value`에는 계산한 색을, `$extensions`에는 참조 대상과 투명도를 적고, CSS에는 `color-mix(in srgb, var(--…) N%, transparent)`로 출력한다.
+  - Composed Color는 허용한다. 원본은 Figma 기본 export대로 `$value`에 계산한 색을, `com.figma.composedColor`에 참조 대상과 투명도(0–100)를 적는다. CSS에는 `color-mix(in srgb, var(--…) N%, transparent)`로 출력한다. 투명도 자리에 변수를 건 Composed Color는 지원하지 않는다.
 - CSS 변수는 `--gyeol-` 접두사를 붙인다 (예: `--gyeol-bg-surface`). Primitive는 `:root`에, Semantic은 Primitive를 `var()`로 가리키는 Color Scheme 블록에 출력한다.
   - 공개 API는 Semantic 변수와, 색이 아닌 Primitive 변수(`--gyeol-spacing-*`, `--gyeol-radius-*`)다. Primitive 색 변수는 출력되지만 공개 API가 아니다. 컴포넌트는 색에 Semantic만 쓴다.
 - Color Scheme은 기본으로 `prefers-color-scheme`을 따르고, `<html>`에 `data-color-scheme` 속성이 있으면 그 값을 따른다. 속성은 `<html>`에서만 지원하고, 페이지 일부의 Color Scheme을 따로 바꾸는 것은 지원하지 않는다. 웹뷰에서는 네이티브 앱의 light/dark 설정이 `prefers-color-scheme`에 반영된다. Color Scheme 블록마다 CSS `color-scheme` 속성도 출력한다.
@@ -102,14 +106,18 @@ tools/
   - `$type`이 없는 alias는 참조 대상의 타입을 물려받지 못한다(이슈 #1811).
 - Figma는 DTCG import/export를 기본 기능으로 제공한다.
   - 단위는 collection의 mode 하나당 파일 하나다.
-  - 색은 `srgb`/`hsl`만, dimension은 `px`만 받는다.
-  - export 결과의 정확한 모양(파일 이름, 메타데이터)은 확인하지 못했다.
+  - import는 색은 `srgb`/`hsl`만, dimension은 `px`만 받는다.
+  - 2026-11에 export 결과를 직접 확인했다. collection마다 zip 하나(`<collection>.zip`), mode마다 `<mode>.tokens.json` 하나가 나온다. 파일 안에 collection 이름은 없고 루트 `$extensions.com.figma.modeName`에 mode 이름만 있다.
+  - `$type`은 토큰마다 붙는다. 색은 `{colorSpace, components, alpha, hex}`이고 components에 32비트 float 오차가 그대로 남는다(`0.980400025844574`). FLOAT는 단위 없는 `number`다.
+  - 같은 collection 안의 alias는 `"{bg-surface}"`로 나온다. collection을 넘는 alias는 `$value`에 계산한 색이 들어가고, 참조는 `com.figma.aliasData`(`targetVariableName`이 `/`로 이은 이름)에만 남는다.
+  - Composed Color는 `$value`에 계산한 색, `com.figma.composedColor`에 `colorArg`(alias)와 `opacityArg`(`{type: "number", value}`, 0–100)로 나온다.
+  - 토큰마다 `com.figma.variableId`가 붙고, scopes가 있으면 `com.figma.scopes`가 붙는다. Plugin API의 `STROKE_COLOR` scope는 export에서 `STROKE`로 나온다.
 - Figma Plugin API의 색 값은 색공간 표시가 없는 0–1 float이다. 문서의 color profile에 따라 해석된다. FLOAT는 단위가 없다.
 - 웹뷰의 `prefers-color-scheme`은 네이티브 앱의 테마를 따른다(공식 문서와 엔진 소스로 확인, 실기기 미확인).
   - iOS WKWebView는 웹뷰의 `traitCollection`(`overrideUserInterfaceStyle`)을 따르고, 바꾸면 리로드 없이 반영된다.
   - Android WebView는 targetSdk 33 이상에서 앱 테마의 `isLightTheme`를 따른다.
   - targetSdk 32 이하에서는 `<meta name="color-scheme" content="light dark">`가 없으면 dark media query가 무시될 수 있다.
-- shadcn/ui Figma kit(2026-10)은 collection 세 개로 나눈다. `Tailwind`(mode 1개, 팔레트), `Style`(mode = 스타일, `color/light/*`와 `color/dark/*`를 모두 가짐, radius·shadow·font 포함), `Mode`(Light/Dark, 같은 이름의 `color/light/*` 또는 `color/dark/*`를 가리킴)다. "alias + 투명도"를 여러 곳에 쓰고, `Style` 안의 토큰끼리도 가리킨다(예: `color/dark/alpha/5` → `color/dark/background` 95%).
+- shadcn/ui Figma kit(2026-10)은 collection 세 개로 나눈다. `Tailwind`(mode 1개, 팔레트), `Style`(mode = 스타일, `color/light/*`와 `color/dark/*`를 모두 가짐, radius·shadow·font 포함), `Mode`(Light/Dark, 같은 이름의 `color/light/*` 또는 `color/dark/*`를 가리킴)다. Composed Color를 여러 곳에 쓰고, `Style` 안의 토큰끼리도 가리킨다(예: `color/dark/alpha/5` → `color/dark/background` 95%).
 - DTCG 2025.10에는 "참조하면서 투명도만 바꾸기"를 적는 표준 방법이 없다. Style Dictionary(5.8)는 JSON Pointer `$ref`와 `color-mix()` 출력을 지원하지 않는다. `color-mix()`는 iOS Safari 16.2, Android WebView 111부터 쓸 수 있다.
 
 ## Tailwind 테마
@@ -148,12 +156,28 @@ tools/
 - Professional Full seat를 기준으로 한다. Variables REST API는 Enterprise 전용이므로 동기화는 플러그인으로 한다.
 - Figma가 원본(Source of Truth)이다. 플러그인이 내보낸 결과를 PR로 반영하고, 반대 방향의 어긋남은 Drift 검사로 잡는다 ([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
 - Figma 라이브러리(Variables, 컴포넌트, variant)는 직접 만든다. 디자인 품질보다 구조에 집중한다.
+- 에이전트가 Figma 파일(Variables, 컴포넌트)을 만들거나 고칠 때는 Figma MCP `use_figma`를 쓴다. 일회성 스크립트는 저장소에 남기지 않는다.
+- 토큰 내보내기 플러그인(`packages/figma-plugin`)은 Community에 배포하지 않고 Figma 데스크톱 앱의 개발 플러그인으로만 쓴다.
+  - Figma에서 GitHub 쪽으로 내보내기만 한다. Variables를 만들거나 고치는 기능은 두지 않는다.
+  - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
+  - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
+  - UI는 React로 만들고 Figma 테마 CSS 변수(`themeColors: true`)로 스타일링한다. 빌드는 Vite 하나에 설정 두 개를 둔다. UI는 `vite-plugin-singlefile`로 HTML 파일 하나에 묶고, main은 library 모드의 IIFE로 묶는다. 타입 검사는 `tsc --noEmit`, 테스트는 Vitest로 한다.
+  - 내보내기 전에 검증하고, 인증 없이 읽은 `main`의 파일과 토큰 단위로 비교해 미리보기를 보여 준다. 변경이 없으면 동기화를 막는다.
+  - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 `figma-sync` workflow를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). PAT는 `figma.clientStorage`에 저장하고, 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
+  - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
+- `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-release` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
 
 확인한 사실(2026-11):
 
 - Figma Variables REST API는 읽기와 쓰기 모두 Enterprise 전용이다. 플러그인 API로는 모든 요금제에서 Variables를 다룰 수 있고, Professional은 collection당 mode가 최대 10개다.
 - Figma PAT는 최대 90일 후 만료된다.
-- Figma 플러그인은 manifest의 `networkAccess.allowedDomains`에 적은 도메인으로만 `fetch`할 수 있다. `api.github.com`은 CORS를 허용하므로 사용자 토큰으로 PR을 열 수 있다.
+- Figma 플러그인은 manifest의 `networkAccess.allowedDomains`에 적은 도메인으로만 `fetch`할 수 있다. 플러그인 iframe의 origin은 `null`이다. `api.github.com`은 CORS를 허용하지만, GitHub OAuth device flow 엔드포인트(`github.com/login/device/code`, `/login/oauth/access_token`)는 CORS 헤더를 주지 않아 플러그인에서 쓸 수 없다.
+- `figma.clientStorage`는 플러그인 ID별로 나뉜 로컬 저장소(5MB)다. 암호화되지 않는다. 문서는 보안이 아니라 안정성을 위해 분리한 것이라고 적는다.
+- Plugin API Update 139(2026-09)부터 색 변수의 값으로 Composed Color(`{ color: RGB | VariableAlias, opacity: number | VariableAlias }`)를 읽고 쓸 수 있다. 투명도는 0–100이다. 2026-11에 직접 쓰고 다시 읽어 확인했다.
+- 플러그인 개발과 테스트는 Figma 데스크톱 앱에서만 할 수 있다.
+- `@create-figma-plugin/build`(4.0.3, 마지막 릴리스 2025-08)의 `--typecheck`는 `ts.createProgram`을 써서 TypeScript 7에서 깨진다.
+- `workflow_dispatch` input은 전체 크기에 제한이 있다(65,535자로 알려져 있으나 확인하지 못했다).
+- 저장소 ruleset은 `main`에 PR을 요구하지만 필요한 승인 수는 0개다. fine-grained PAT의 Contents 쓰기 권한으로는 API로 PR을 merge할 수 있다.
 
 ## Storybook
 
