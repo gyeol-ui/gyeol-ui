@@ -4,6 +4,14 @@ gyeol-ui의 Design Token 패키지입니다.
 
 > 🚧 지금 들어 있는 토큰은 Figma에서 내보낸 것이 아니라 **손으로 쓴 임시 씨앗 토큰**입니다. 값과 이름은 Figma 플러그인이 토큰을 내보내기 시작하면 바뀔 수 있습니다. 지금은 Primitive Token(색, 간격, 모서리)과 Semantic Token만 있습니다.
 
+## 설치
+
+```sh
+npm install @gyeol-ui/tokens
+```
+
+Tailwind CSS v4를 쓰면 이 패키지 대신 [`@gyeol-ui/tailwind`](https://www.npmjs.com/package/@gyeol-ui/tailwind)를 설치합니다. 이 패키지가 함께 설치됩니다.
+
 ## 사용법
 
 ### CSS 변수
