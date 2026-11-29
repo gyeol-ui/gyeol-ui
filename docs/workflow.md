@@ -84,6 +84,8 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
 ### 6. merge
 
 - PR은 squash merge만 한다. `main`은 CI 통과를 필수로 보호한다.
+- squash 커밋에는 PR 제목만 담고 본문은 비운다(저장소 설정: 제목 `PR_TITLE`, 메시지 `BLANK`). release-please가 커밋 본문까지 읽어 버전과 CHANGELOG를 잘못 만들지 않게 하려는 것이다. PR 본문은 GitHub PR에 남고, 커밋 제목의 `(#번호)`로 찾는다.
+- PR 본문에서 `BEGIN_COMMIT_OVERRIDE`라는 단어를 설명으로 쓸 때는 밑줄을 `\_`로 이스케이프한다(코드 span 밖에서 `BEGIN\_COMMIT\_OVERRIDE`). release-please는 이 단어가 본문 어디에 있든 그 뒤의 글을 커밋 메시지 대신 쓴다(`docs/architecture.md` "릴리스").
 - 저장소 관리자는 `main` ruleset을 우회할 수 있다. 실수로 남은 설정이 아니라 일부러 둔 예외이므로 지우지 않는다. 관리자도 평소에는 PR로 merge한다.
 - merge하면 PR 브랜치를 로컬과 원격 모두에서 지운다.
   - 원격: 저장소 설정 "Automatically delete head branches"가 켜져 있어 GitHub가 지운다.
