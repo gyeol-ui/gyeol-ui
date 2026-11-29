@@ -2,8 +2,6 @@
 
 gyeol-ui의 Design Token을 Tailwind CSS v4 클래스로 쓰게 하는 테마 패키지입니다.
 
-> 🚧 아직 npm에 배포하지 않았습니다.
-
 ## 사용법
 
 Tailwind CSS v4(`tailwindcss` `^4`)가 필요합니다. CSS 진입 파일에서 Tailwind 다음에 import합니다.
