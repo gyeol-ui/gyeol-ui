@@ -16,8 +16,8 @@ Figma의 디자인 언어와 코드의 **결**을 맞추는 오픈소스 React �
 
 | 패키지 | 하는 일 |
 |---|---|
-| [`@gyeol-ui/tailwind`](https://www.npmjs.com/package/@gyeol-ui/tailwind) | Design Token을 Tailwind CSS v4 클래스로 씁니다. `@gyeol-ui/tokens`를 함께 설치합니다. |
-| [`@gyeol-ui/tokens`](https://www.npmjs.com/package/@gyeol-ui/tokens) | Design Token을 CSS 변수와 TS 상수로 씁니다. |
+| [`@gyeol-ui/tailwind`](https://www.npmjs.com/package/@gyeol-ui/tailwind) | Design Token을 Tailwind CSS v4 클래스로 쓰게 합니다. `@gyeol-ui/tokens`를 함께 설치합니다. |
+| [`@gyeol-ui/tokens`](https://www.npmjs.com/package/@gyeol-ui/tokens) | Design Token을 CSS 변수와 TS 상수로 쓰게 합니다. |
 
 Tailwind CSS v4를 쓰면 `@gyeol-ui/tailwind`를 설치합니다.
 

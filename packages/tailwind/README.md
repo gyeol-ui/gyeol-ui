@@ -10,7 +10,7 @@ Tailwind CSS v4(`tailwindcss` `^4`)가 필요합니다.
 npm install @gyeol-ui/tailwind tailwindcss
 ```
 
-`@gyeol-ui/tokens`는 이 패키지와 맞는 버전으로 함께 설치되므로 따로 설치하지 않습니다.
+`@gyeol-ui/tokens`는 이 패키지와 맞는 버전으로 함께 설치되므로 따로 설치하지 않습니다. 토큰의 TS 상수를 직접 import할 때만 `@gyeol-ui/tokens`를 함께 설치합니다.
 
 ## 사용법
 

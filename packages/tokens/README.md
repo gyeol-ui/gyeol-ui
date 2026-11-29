@@ -10,7 +10,7 @@ gyeol-ui의 Design Token 패키지입니다.
 npm install @gyeol-ui/tokens
 ```
 
-Tailwind CSS v4를 쓰면 이 패키지 대신 [`@gyeol-ui/tailwind`](https://www.npmjs.com/package/@gyeol-ui/tailwind)를 설치합니다. 이 패키지가 함께 설치됩니다.
+Tailwind CSS v4를 쓰면 이 패키지 대신 [`@gyeol-ui/tailwind`](https://www.npmjs.com/package/@gyeol-ui/tailwind)를 설치합니다. 이 패키지가 함께 설치됩니다. TS 상수를 직접 import하면 이 패키지도 설치합니다.
 
 ## 사용법
 
