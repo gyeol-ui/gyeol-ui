@@ -1,43 +1,27 @@
 // build-tokens.ts가 쓰는 순수 변환 함수다. 입력과 출력은 build-tokens.helper.test.ts에서 볼 수 있다.
-import { join } from "node:path";
 import { camelCase } from "change-case";
-
-export const COLOR_SCHEMES = ["light", "dark"] as const;
-
-export type ColorScheme = (typeof COLOR_SCHEMES)[number];
+import {
+  COLOR_SCHEMES,
+  isObject,
+  type ColorScheme,
+} from "../src/figma/figma-format.helper.ts";
 
 /** 바깥에서 안쪽 순서로 중첩하는 selector 목록. 예: `["@media …", ":root"]` */
 export type SelectorChain = readonly string[];
 
-export interface TokenFilePaths {
-  primitive: string;
-  semantic: Record<ColorScheme, string>;
-}
-
-/** 토큰 폴더 안의 토큰 파일 경로. Figma collection의 mode 하나가 파일 하나다 */
-export function resolveTokenFilePaths(tokensDir: string): TokenFilePaths {
-  return {
-    primitive: join(tokensDir, "primitive.json"),
-    semantic: {
-      light: join(tokensDir, "semantic", "light.json"),
-      dark: join(tokensDir, "semantic", "dark.json"),
-    },
-  };
-}
-
 /**
- * "alias + 투명도"를 CSS 값으로 쓴다. 참조 대상 변수 `--{variable}`을 불투명도 `alpha`(0–1)만큼 남기고 투명하게 섞는다.
+ * Composed Color를 CSS 값으로 쓴다. 참조 대상 변수 `--{variable}`을 불투명도 `opacity`(0–100)만큼 남기고 투명하게 섞는다.
  * 참조 대상 변수를 가리키므로 Color Scheme이 바뀌어 대상의 색이 바뀌면 함께 바뀐다.
  */
 export function formatColorMix({
   variable,
-  alpha,
+  opacity,
 }: {
   variable: string;
-  alpha: number;
+  opacity: number;
 }): string {
-  // 0.07 * 100 = 7.000000000000001 같은 부동소수점 오차를 지운다
-  const percent = Number((alpha * 100).toFixed(4));
+  // Figma의 32비트 float 오차(12.500000476837158 같은)를 지운다
+  const percent = Number(opacity.toFixed(4));
   return `color-mix(in srgb, var(--${variable}) ${percent}%, transparent)`;
 }
 
@@ -155,4 +139,39 @@ export function wrapInColorSchemeBlock({
     body,
   );
   return `${block}\n`;
+}
+
+/** DTCG 그룹 `tokens`에서 경로 `path`에 토큰(`$value`가 있는 객체)이 있는지 */
+export function hasTokenAt({
+  tokens,
+  path,
+}: {
+  tokens: Record<string, unknown>;
+  path: readonly string[];
+}): boolean {
+  let node: unknown = tokens;
+  for (const key of path) {
+    if (!isObject(node)) return false;
+    node = node[key];
+  }
+  return isObject(node) && "$value" in node;
+}
+
+/** 두 DTCG 그룹을 깊게 합친다. 같은 키가 둘 다 그룹이면 안쪽을 합치고, 아니면 `override`의 것을 쓴다 */
+export function mergeTokenGroups({
+  base,
+  override,
+}: {
+  base: Record<string, unknown>;
+  override: Record<string, unknown>;
+}): Record<string, unknown> {
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(override)) {
+    const existing = merged[key];
+    merged[key] =
+      isObject(existing) && isObject(value) && !("$value" in value)
+        ? mergeTokenGroups({ base: existing, override: value })
+        : value;
+  }
+  return merged;
 }

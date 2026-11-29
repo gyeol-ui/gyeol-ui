@@ -3,15 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   formatColorMix,
   formatTsModule,
+  hasTokenAt,
+  mergeTokenGroups,
   wrapInColorSchemeBlock,
-  resolveTokenFilePaths,
 } from "./build-tokens.helper.ts";
 
-// alias + 투명도를 CSS color-mix()로 쓴다
+// Composed Color를 CSS color-mix()로 쓴다
 describe(formatColorMix.name, () => {
   it("참조 대상 변수를 불투명도 %만큼 transparent와 섞는다", () => {
     // given, when
-    const value = formatColorMix({ variable: "gyeol-bg-surface", alpha: 0.9 });
+    const value = formatColorMix({ variable: "gyeol-bg-surface", opacity: 90 });
 
     // then
     expect(value).toBe(
@@ -19,24 +20,11 @@ describe(formatColorMix.name, () => {
     );
   });
 
-  it("%는 부동소수점 오차 없이 쓴다", () => {
-    // given, when: 0.07 * 100은 7.000000000000001이다
+  it("%는 32비트 float 오차 없이 소수점 4자리까지 쓴다", () => {
+    // given, when: Figma는 12.5를 32비트 float로 저장한다
     const value = formatColorMix({
       variable: "gyeol-color-white",
-      alpha: 0.07,
-    });
-
-    // then
-    expect(value).toBe(
-      "color-mix(in srgb, var(--gyeol-color-white) 7%, transparent)",
-    );
-  });
-
-  it("소수점 아래 %도 쓴다", () => {
-    // given, when
-    const value = formatColorMix({
-      variable: "gyeol-color-white",
-      alpha: 0.125,
+      opacity: 12.500000476837158,
     });
 
     // then
@@ -118,23 +106,6 @@ describe(wrapInColorSchemeBlock.name, () => {
   });
 });
 
-// 토큰 폴더에서 토큰 파일 경로를 만든다
-describe(resolveTokenFilePaths.name, () => {
-  it("Primitive 하나와 Color Scheme마다 Semantic 하나", () => {
-    // given, when
-    const paths = resolveTokenFilePaths("/repo/tokens");
-
-    // then
-    expect(paths).toEqual({
-      primitive: "/repo/tokens/primitive.json",
-      semantic: {
-        light: "/repo/tokens/semantic/light.json",
-        dark: "/repo/tokens/semantic/dark.json",
-      },
-    });
-  });
-});
-
 // 토큰 목록을 TS 소스로 쓴다
 describe(formatTsModule.name, () => {
   it("경로를 camelCase 키의 중첩 객체로 쓰고 as const를 붙인다", () => {
@@ -181,5 +152,63 @@ describe(formatTsModule.name, () => {
         "",
       ].join("\n"),
     );
+  });
+});
+
+// DTCG 그룹에서 경로에 토큰이 있는지 본다
+describe(hasTokenAt.name, () => {
+  it("경로 끝이 $value가 있는 객체면 true다", () => {
+    // given, when
+    const found = hasTokenAt({
+      tokens: { alpha: { "90": { $value: "{bg-surface}" } } },
+      path: ["alpha", "90"],
+    });
+
+    // then
+    expect(found).toBe(true);
+  });
+
+  it("경로 끝이 그룹이거나 경로가 없으면 false다", () => {
+    // given
+    const tokens = { alpha: { "90": { $value: "{bg-surface}" } } };
+
+    // when
+    const group = hasTokenAt({ tokens, path: ["alpha"] });
+    const missing = hasTokenAt({ tokens, path: ["color", "white"] });
+
+    // then
+    expect(group).toBe(false);
+    expect(missing).toBe(false);
+  });
+});
+
+// 두 DTCG 그룹을 깊게 합친다
+describe(mergeTokenGroups.name, () => {
+  it("같은 이름의 그룹은 안쪽을 합친다", () => {
+    // given, when
+    const merged = mergeTokenGroups({
+      base: {
+        alpha: { white: { $value: "W" } },
+        spacing: { "4": { $value: 16 } },
+      },
+      override: { alpha: { "90": { $value: "{bg-surface}" } } },
+    });
+
+    // then
+    expect(merged).toEqual({
+      alpha: { white: { $value: "W" }, "90": { $value: "{bg-surface}" } },
+      spacing: { "4": { $value: 16 } },
+    });
+  });
+
+  it("같은 이름에 토큰이 오면 override의 토큰을 쓴다", () => {
+    // given, when
+    const merged = mergeTokenGroups({
+      base: { "bg-surface": { $value: "A" } },
+      override: { "bg-surface": { $value: "B" } },
+    });
+
+    // then
+    expect(merged).toEqual({ "bg-surface": { $value: "B" } });
   });
 });

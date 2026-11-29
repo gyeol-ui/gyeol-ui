@@ -12,65 +12,41 @@ import {
   checkSemanticColor,
   checkSemanticNamesMatch,
   checkSemanticRole,
+  checkTokenFiles,
   checkValueFormat,
-  flattenTokenGroup,
   indexCssNames,
-  type Token,
 } from "./validate-tokens.helper.ts";
+import {
+  toComposedColor,
+  toCrossAlias,
+  toToken,
+} from "./__test__/figma-token.ts";
 
 const WHITE = { colorSpace: "srgb", components: [1, 1, 1] };
 
-/** `"color.gray.900"` 같은 경로와 값으로 Token을 만든다. `type`을 생략하면 color다 */
-const toToken = ({
-  path,
-  value,
-  type = "color",
-  extensions,
-}: {
-  path: string;
-  value: unknown;
-  type?: unknown;
-  extensions?: unknown;
-}): Token => ({ path: path.split("."), type, value, extensions });
-
-// 토큰 JSON을 토큰 목록으로 펼친다
-describe(flattenTokenGroup.name, () => {
-  it("$value가 있는 객체만 토큰으로 펼치고, 그룹의 $type을 물려준다", () => {
+// token-files
+describe(checkTokenFiles.name, () => {
+  it("빠진 파일을 먼저, 더 있는 파일을 그 뒤에 알린다", () => {
     // given, when
-    const tokens = flattenTokenGroup({
-      group: {
-        color: {
-          $type: "color",
-          white: { $value: WHITE },
-          gray: { "900": { $value: "{color.black}" } },
-        },
-        radius: {
-          md: { $type: "dimension", $value: { value: 6, unit: "px" } },
-        },
-      },
-      path: [],
-      inheritedType: undefined,
+    const violations = checkTokenFiles({
+      files: ["Primitive/default.tokens.json", "Semantic/hc.tokens.json"],
+      expected: ["Primitive/default.tokens.json", "Semantic/light.tokens.json"],
     });
 
     // then
-    expect(tokens).toEqual([
+    expect(violations).toEqual([
       {
-        path: ["color", "white"],
-        type: "color",
-        value: WHITE,
-        extensions: undefined,
+        file: "Semantic/light.tokens.json",
+        path: "",
+        rule: "token-files",
+        detail: "파일이 없다",
       },
       {
-        path: ["color", "gray", "900"],
-        type: "color",
-        value: "{color.black}",
-        extensions: undefined,
-      },
-      {
-        path: ["radius", "md"],
-        type: "dimension",
-        value: { value: 6, unit: "px" },
-        extensions: undefined,
+        file: "Semantic/hc.tokens.json",
+        path: "",
+        rule: "token-files",
+        detail:
+          "토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json만 둔다",
       },
     ]);
   });
@@ -78,18 +54,24 @@ describe(flattenTokenGroup.name, () => {
 
 // primitive-real-value
 describe(checkPrimitiveRealValue.name, () => {
-  it("참조와 alias + 투명도 확장을 알리고, 색 값 자체의 alpha는 통과시킨다", () => {
+  it("같은 collection 안의 alias, collection을 넘는 alias, Composed Color를 알리고, 색 값 자체의 alpha는 통과시킨다", () => {
     // given, when
     const violations = checkPrimitiveRealValue({
-      file: "primitive.json",
+      file: "Primitive/default.tokens.json",
       tokens: [
         toToken({ path: "color.ink", value: "{color.black}" }),
         toToken({
+          path: "color.paper",
+          value: WHITE,
+          extensions: toCrossAlias("bg-surface").$extensions,
+        }),
+        toToken({
           path: "color.shade",
           value: { ...WHITE, alpha: 0.5 },
-          extensions: {
-            gyeol: { alias: { ref: "{color.white}", alpha: 0.5 } },
-          },
+          extensions: toComposedColor({
+            targetVariableName: "color/white",
+            opacity: 50,
+          }).$extensions,
         }),
         toToken({ path: "color.overlay", value: { ...WHITE, alpha: 0.5 } }),
       ],
@@ -98,17 +80,22 @@ describe(checkPrimitiveRealValue.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "primitive.json",
+        file: "Primitive/default.tokens.json",
         path: "color.ink",
         rule: "primitive-real-value",
-        detail: "Primitive는 실제 값만 둔다. alias {color.black}를 쓸 수 없다",
+        detail: "Primitive는 실제 값만 둔다. alias(color.black)를 쓸 수 없다",
       },
       {
-        file: "primitive.json",
+        file: "Primitive/default.tokens.json",
+        path: "color.paper",
+        rule: "primitive-real-value",
+        detail: "Primitive는 실제 값만 둔다. alias(bg-surface)를 쓸 수 없다",
+      },
+      {
+        file: "Primitive/default.tokens.json",
         path: "color.shade",
         rule: "primitive-real-value",
-        detail:
-          "Primitive는 실제 값만 둔다. alias + 투명도($extensions.gyeol.alias)를 쓸 수 없다",
+        detail: "Primitive는 실제 값만 둔다. Composed Color를 쓸 수 없다",
       },
     ]);
   });
@@ -116,22 +103,41 @@ describe(checkPrimitiveRealValue.name, () => {
 
 // semantic-alias
 describe(checkSemanticAlias.name, () => {
-  it("참조도 alias + 투명도도 아닌 값과, ref가 참조가 아닌 확장을 알린다", () => {
+  it("alias도 Composed Color도 아닌 값과, 투명도 자리에 변수를 건 Composed Color를 알린다", () => {
     // given, when
     const violations = checkSemanticAlias({
-      file: "semantic/light.json",
+      file: "Semantic/light.tokens.json",
       tokens: [
-        toToken({ path: "bg-surface", value: "{color.white}" }),
+        toToken({
+          path: "bg-surface",
+          value: WHITE,
+          extensions: toCrossAlias("color/white").$extensions,
+        }),
+        toToken({ path: "ring-offset", value: "{bg-surface}" }),
         toToken({
           path: "alpha.90",
           value: { ...WHITE, alpha: 0.9 },
-          extensions: { gyeol: { alias: { ref: "{bg-surface}", alpha: 0.9 } } },
+          extensions: toComposedColor({
+            targetVariableName: "bg-surface",
+            opacity: 90,
+          }).$extensions,
         }),
         toToken({ path: "fg-default", value: WHITE }),
         toToken({
-          path: "scrim",
+          path: "bg-scrim",
           value: { ...WHITE, alpha: 0.5 },
-          extensions: { gyeol: { alias: { ref: "bg-surface", alpha: 0.5 } } },
+          extensions: {
+            "com.figma.composedColor": {
+              colorArg: {
+                type: "alias",
+                alias: { targetVariableName: "color/white" },
+              },
+              opacityArg: {
+                type: "alias",
+                alias: { targetVariableName: "opacity/50" },
+              },
+            },
+          },
         }),
       ],
     });
@@ -139,18 +145,18 @@ describe(checkSemanticAlias.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "fg-default",
         rule: "semantic-alias",
         detail:
-          'Semantic은 Primitive나 다른 Semantic을 가리키는 alias(예: "{color.gray.900}")여야 한다',
+          "Semantic은 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color여야 한다",
       },
       {
-        file: "semantic/light.json",
-        path: "scrim",
+        file: "Semantic/light.tokens.json",
+        path: "bg-scrim",
         rule: "semantic-alias",
         detail:
-          '$extensions.gyeol.alias의 ref가 참조 문자열(예: "{bg-surface}")이 아니다',
+          "Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둔다. 투명도 자리의 변수는 지원하지 않는다",
       },
     ]);
   });
@@ -161,10 +167,10 @@ describe(checkSemanticColor.name, () => {
   it("$type이 color가 아니거나 없는 토큰을 알린다", () => {
     // given, when
     const violations = checkSemanticColor({
-      file: "semantic/light.json",
+      file: "Semantic/light.tokens.json",
       tokens: [
         toToken({ path: "bg-surface", value: "{color.white}" }),
-        toToken({ path: "gap", value: "{spacing.4}", type: "dimension" }),
+        toToken({ path: "gap", value: "{spacing.4}", type: "number" }),
         // toToken은 type을 생략하면 color로 채우므로 직접 쓴다
         {
           path: ["ring"],
@@ -178,13 +184,13 @@ describe(checkSemanticColor.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "gap",
         rule: "semantic-color",
-        detail: 'Semantic의 $type은 color여야 한다. 지금은 "dimension"이다',
+        detail: 'Semantic의 $type은 color여야 한다. 지금은 "number"이다',
       },
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "ring",
         rule: "semantic-color",
         detail: "Semantic의 $type은 color여야 한다. 지금은 없음이다",
@@ -198,7 +204,7 @@ describe(checkSemanticRole.name, () => {
   it("이름이 Role이거나 Role-로 시작하지 않는 토큰을 알리고, alpha 그룹은 통과시킨다", () => {
     // given, when
     const violations = checkSemanticRole({
-      file: "semantic/light.json",
+      file: "Semantic/light.tokens.json",
       tokens: [
         toToken({ path: "bg-surface", value: "{color.white}" }),
         toToken({ path: "fg-on-accent", value: "{color.white}" }),
@@ -217,25 +223,25 @@ describe(checkSemanticRole.name, () => {
       "Semantic 이름의 첫 조각은 Role(bg, fg, border, ring-offset)이어야 한다. alpha 그룹만 예외다";
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "brand-primary",
         rule: "semantic-role",
         detail,
       },
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "background",
         rule: "semantic-role",
         detail,
       },
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "ring",
         rule: "semantic-role",
         detail,
       },
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "alpha-90",
         rule: "semantic-role",
         detail,
@@ -250,14 +256,14 @@ describe(checkSemanticNamesMatch.name, () => {
     // given, when
     const violations = checkSemanticNamesMatch({
       light: {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         tokens: [
           toToken({ path: "bg-surface", value: "{color.white}" }),
           toToken({ path: "fg-default", value: "{color.black}" }),
         ],
       },
       dark: {
-        file: "semantic/dark.json",
+        file: "Semantic/dark.tokens.json",
         tokens: [toToken({ path: "bg-surface", value: "{color.black}" })],
       },
     });
@@ -265,10 +271,10 @@ describe(checkSemanticNamesMatch.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/dark.json",
+        file: "Semantic/dark.tokens.json",
         path: "fg-default",
         rule: "semantic-names-match",
-        detail: "semantic/light.json에 있는 Semantic이 이 파일에 없다",
+        detail: "Semantic/light.tokens.json에 있는 Semantic이 이 파일에 없다",
       },
     ]);
   });
@@ -280,7 +286,7 @@ describe(checkPathStructure.name, () => {
     // given, when: Semantic은 (그룹)/이름, 1–2단계
     const violations = checkPathStructure({
       tokenFile: {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         tokens: [
           toToken({ path: "bg-surface", value: "{color.white}" }),
           toToken({ path: "alpha.90", value: "{color.white}" }),
@@ -295,7 +301,7 @@ describe(checkPathStructure.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "alpha.surface.90",
         rule: "path-structure",
         detail: "경로는 (그룹)/이름(1–2단계)여야 한다. 지금은 3단계다",
@@ -309,7 +315,7 @@ describe(checkKebabCase.name, () => {
   it("kebab-case가 아닌 이름 칸을 모두 적어 알린다", () => {
     // given, when
     const violations = checkKebabCase({
-      file: "primitive.json",
+      file: "Primitive/default.tokens.json",
       tokens: [
         toToken({ path: "color.gray.900", value: WHITE }),
         toToken({ path: "Color.dark_gray", value: WHITE }),
@@ -319,7 +325,7 @@ describe(checkKebabCase.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "primitive.json",
+        file: "Primitive/default.tokens.json",
         path: "Color.dark_gray",
         rule: "kebab-case",
         detail:
@@ -329,39 +335,36 @@ describe(checkKebabCase.name, () => {
   });
 });
 
-// color-srgb, dimension-px
+// color-srgb, number-category
 describe(checkValueFormat.name, () => {
-  it("srgb 색 객체가 아닌 색과 unit이 px가 아닌 dimension을 알리고, 참조는 건너뛴다", () => {
+  it("srgb 색 객체가 아닌 색과 spacing, radius 밖의 number를 알리고, 참조는 건너뛴다", () => {
     // given, when
     const violations = checkValueFormat({
-      file: "primitive.json",
+      file: "Primitive/default.tokens.json",
       tokens: [
         toToken({ path: "color.white", value: WHITE }),
         toToken({ path: "color.green", value: "#00ff00" }),
         toToken({ path: "color.ink", value: "{color.black}" }),
-        toToken({
-          path: "radius.md",
-          value: { value: 0.375, unit: "rem" },
-          type: "dimension",
-        }),
+        toToken({ path: "spacing.4", value: 16, type: "number" }),
+        toToken({ path: "radius.md", value: 6, type: "number" }),
+        toToken({ path: "opacity.50", value: 50, type: "number" }),
       ],
     });
 
     // then
     expect(violations).toEqual([
       {
-        file: "primitive.json",
+        file: "Primitive/default.tokens.json",
         path: "color.green",
         rule: "color-srgb",
         detail:
           '색은 srgb 색 객체({ "colorSpace": "srgb", "components": [r, g, b] })여야 한다. 지금은 "#00ff00"이다',
       },
       {
-        file: "primitive.json",
-        path: "radius.md",
-        rule: "dimension-px",
-        detail:
-          'dimension은 { "value": 숫자, "unit": "px" }여야 한다. 지금은 {"value":0.375,"unit":"rem"}이다',
+        file: "Primitive/default.tokens.json",
+        path: "opacity.50",
+        rule: "number-category",
+        detail: "number는 범주가 spacing, radius일 때만 쓸 수 있다",
       },
     ]);
   });
@@ -369,39 +372,61 @@ describe(checkValueFormat.name, () => {
 
 // reference-exists
 describe(checkReferenceExists.name, () => {
-  it("$value와 alias + 투명도의 참조 중 targets에 없는 것을 알린다", () => {
+  it("alias와 Composed Color의 대상 중 targets에 없는 것을 알린다", () => {
     // given, when
     const violations = checkReferenceExists({
       tokenFile: {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         tokens: [
-          toToken({ path: "bg-surface", value: "{color.white}" }),
-          toToken({ path: "fg-default", value: "{color.gray.500}" }),
+          toToken({
+            path: "bg-surface",
+            value: WHITE,
+            extensions: toCrossAlias("color/white").$extensions,
+          }),
+          toToken({
+            path: "fg-default",
+            value: WHITE,
+            extensions: toCrossAlias("color/gray/500").$extensions,
+          }),
+          toToken({ path: "ring-offset", value: "{bg-missing}" }),
           toToken({
             path: "alpha.90",
             value: { ...WHITE, alpha: 0.9 },
-            extensions: {
-              gyeol: { alias: { ref: "{bg-missing}", alpha: 0.9 } },
-            },
+            extensions: toComposedColor({
+              targetVariableName: "bg-missing",
+              opacity: 90,
+            }).$extensions,
           }),
         ],
       },
-      targets: new Set(["color.white", "bg-surface", "fg-default", "alpha.90"]),
+      targets: new Set([
+        "color.white",
+        "bg-surface",
+        "fg-default",
+        "ring-offset",
+        "alpha.90",
+      ]),
     });
 
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "fg-default",
         rule: "reference-exists",
-        detail: "참조 대상 토큰이 없다: {color.gray.500}",
+        detail: "참조 대상 토큰이 없다: color.gray.500",
       },
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
+        path: "ring-offset",
+        rule: "reference-exists",
+        detail: "참조 대상 토큰이 없다: bg-missing",
+      },
+      {
+        file: "Semantic/light.tokens.json",
         path: "alpha.90",
         rule: "reference-exists",
-        detail: "참조 대상 토큰이 없다: {bg-missing}",
+        detail: "참조 대상 토큰이 없다: bg-missing",
       },
     ]);
   });
@@ -412,7 +437,7 @@ describe(checkReferenceNoCycle.name, () => {
   it("순환을 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 알린다", () => {
     // given, when: c → b → a → b. 순환은 a → b → a이고 a가 b보다 앞에 있다
     const violations = checkReferenceNoCycle({
-      file: "semantic/light.json",
+      file: "Semantic/light.tokens.json",
       tokens: [
         toToken({ path: "a", value: "{b}" }),
         toToken({ path: "b", value: "{a}" }),
@@ -424,7 +449,7 @@ describe(checkReferenceNoCycle.name, () => {
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "a",
         rule: "reference-no-cycle",
         detail: "참조가 순환한다: a → b → a",
@@ -438,7 +463,7 @@ describe(indexCssNames.name, () => {
   it("CSS 변수 이름(접두사 제외)을 그 토큰의 위치로 잇는다", () => {
     // given, when
     const names = indexCssNames({
-      file: "primitive.json",
+      file: "Primitive/default.tokens.json",
       tokens: [
         toToken({ path: "color.white", value: WHITE }),
         toToken({ path: "color.gray.900", value: WHITE }),
@@ -448,8 +473,8 @@ describe(indexCssNames.name, () => {
     // then
     expect(names).toEqual(
       new Map([
-        ["color-white", "primitive.json color.white"],
-        ["color-gray-900", "primitive.json color.gray.900"],
+        ["color-white", "Primitive/default.tokens.json color.white"],
+        ["color-gray-900", "Primitive/default.tokens.json color.gray.900"],
       ]),
     );
   });
@@ -460,31 +485,33 @@ describe(checkCssNameUnique.name, () => {
     // given, when
     const violations = checkCssNameUnique({
       tokenFile: {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         tokens: [
           toToken({ path: "alpha.90", value: "{color.white}" }),
           toToken({ path: "alpha-90", value: "{color.white}" }),
           toToken({ path: "color-white", value: "{color.white}" }),
         ],
       },
-      taken: new Map([["color-white", "primitive.json color.white"]]),
+      taken: new Map([
+        ["color-white", "Primitive/default.tokens.json color.white"],
+      ]),
     });
 
     // then
     expect(violations).toEqual([
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "alpha-90",
         rule: "css-name-unique",
         detail:
-          "CSS 변수 이름 --gyeol-alpha-90이 semantic/light.json alpha.90와 겹친다",
+          "CSS 변수 이름 --gyeol-alpha-90이 Semantic/light.tokens.json alpha.90와 겹친다",
       },
       {
-        file: "semantic/light.json",
+        file: "Semantic/light.tokens.json",
         path: "color-white",
         rule: "css-name-unique",
         detail:
-          "CSS 변수 이름 --gyeol-color-white이 primitive.json color.white와 겹친다",
+          "CSS 변수 이름 --gyeol-color-white이 Primitive/default.tokens.json color.white와 겹친다",
       },
     ]);
   });

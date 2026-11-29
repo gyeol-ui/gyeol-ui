@@ -2,7 +2,7 @@
 
 gyeol-ui의 Design Token 패키지입니다.
 
-> 🚧 지금 들어 있는 토큰은 Figma에서 내보낸 것이 아니라 **손으로 쓴 임시 씨앗 토큰**입니다. 값과 이름은 Figma 플러그인이 토큰을 내보내기 시작하면 바뀔 수 있습니다. 지금은 Primitive Token(색, 간격, 모서리)과 Semantic Token만 있습니다.
+> 🚧 토큰은 Figma 라이브러리에서 내보낸 것이고, 값과 이름은 Figma에서 바뀔 수 있습니다. 지금은 Primitive Token(색, 간격, 모서리)과 Semantic Token만 있습니다.
 
 ## 설치
 
@@ -42,7 +42,7 @@ import "@gyeol-ui/tokens/tokens.css";
 
 `--gyeol-color-*`는 Primitive 색이라 출력은 되지만 공개 API가 아닙니다. 색에는 Semantic 변수를 쓰세요. Semantic 변수의 값은 `var(--gyeol-color-gray-900)`처럼 Primitive나 다른 Semantic 변수를 가리킵니다.
 
-투명도가 있는 Semantic 변수는 가리키는 변수를 `color-mix()`로 투명하게 섞습니다. 가리키는 변수의 색이 Color Scheme에 따라 바뀌면 함께 바뀝니다.
+Composed Color(다른 색 토큰을 가리키면서 투명도를 따로 건 색)인 Semantic 변수는 가리키는 변수를 `color-mix()`로 투명하게 섞습니다. 가리키는 변수의 색이 Color Scheme에 따라 바뀌면 함께 바뀝니다.
 
 ```css
 --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
@@ -115,7 +115,7 @@ values[colorScheme].bgSurface; // light: "#ffffff", dark: "#09090b"
 values.dark.alpha[90]; // "rgba(9, 9, 11, 0.9)"
 ```
 
-투명도가 있는 값은 토큰 원본의 `$value`에 적힌 계산된 색("alias + 투명도", 아래 "토큰 원본" 참고)입니다. `values`는 빌드할 때 정해진 문자열이라 Color Scheme이 바뀌어도 스스로 바뀌지 않습니다. 지금 Color Scheme에 맞는 쪽을 직접 고르세요.
+Composed Color의 값은 토큰 원본의 `$value`에 Figma가 적은 계산된 색입니다(아래 "토큰 원본" 참고). `values`는 빌드할 때 정해진 문자열이라 Color Scheme이 바뀌어도 스스로 바뀌지 않습니다. 지금 Color Scheme에 맞는 쪽을 직접 고르세요.
 
 ### 공개 토큰 목록
 
@@ -143,49 +143,100 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 
 ## 토큰 원본
 
-토큰 원본은 [`tokens/`](./tokens/) 폴더의 DTCG 2025.10 JSON입니다. Figma Variables collection의 mode 하나가 파일 하나입니다.
+토큰 원본은 [`tokens/`](./tokens/) 폴더에 있는 Figma 기본 DTCG export 파일 세 개입니다. Figma Variables collection의 mode 하나가 파일 하나이고(`<collection>/<mode>.tokens.json`), Figma가 내보낸 내용을 한 글자도 바꾸지 않고 둡니다. 그래서 Prettier도 이 폴더를 건드리지 않습니다. 형식을 이렇게 정한 이유는 [ADR-0006](../../docs/adr/0006-figma-native-dtcg-as-token-source.md)에 있습니다.
 
-- `tokens/primitive.json`: Primitive collection. `color`, `spacing`, `radius` 범주 그룹에 `$type`을 선언합니다.
-- `tokens/semantic/light.json`, `tokens/semantic/dark.json`: Semantic collection의 light, dark mode. 두 파일에 같은 이름의 토큰이 있고, 값은 `{color.gray.900}`이나 `{bg-surface}` 같은 참조이거나, 아래의 "alias + 투명도"입니다. 범주 그룹이 없으므로 `$type`은 토큰마다 적습니다.
-- Figma의 "alias + 투명도"는 `$value`에 계산한 색(`alpha` 포함)을 적고, `$extensions`의 `gyeol.alias`에 참조 대상과 불투명도를 적습니다. CSS에는 `$value`가 아니라 `gyeol.alias`로 만든 `color-mix(in srgb, var(--gyeol-…) N%, transparent)`가 나옵니다. 참조 대상은 Primitive와 Semantic 모두 됩니다.
+- `tokens/Primitive/default.tokens.json`: Primitive collection(mode `default`). 색, 간격, 모서리의 실제 값입니다.
+- `tokens/Semantic/light.tokens.json`, `tokens/Semantic/dark.tokens.json`: Semantic collection의 light, dark mode. 두 파일에 같은 이름의 토큰이 있고, 모든 토큰이 alias이거나 Composed Color입니다.
 
-  ```json
-  "90": {
-    "$type": "color",
-    "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.9 },
-    "$extensions": { "gyeol": { "alias": { "ref": "{bg-surface}", "alpha": 0.9 } } }
+토큰 JSON은 손으로 고치지 않습니다. Figma에서 고친 뒤 토큰 내보내기 플러그인이 연 PR이나, Figma Variables 창에서 collection을 우클릭해 "Export modes"로 받은 파일로 바꿉니다.
+
+기본 export는 이 프로젝트의 출력과 표기가 다릅니다. 빌드는 Style Dictionary에 넘기기 전에 `com.figma.*` 확장을 읽어 아래처럼 바꿉니다.
+
+| 기본 export | 빌드가 읽는 법 |
+|---|---|
+| 같은 collection 안의 alias: `"$value": "{bg-surface}"` | 그대로 참조입니다. CSS에는 `var(--gyeol-bg-surface)`로 나옵니다. |
+| collection을 넘는 alias: `$value`에 계산한 색, `$extensions."com.figma.aliasData".targetVariableName`에 `color/gray/950` | `targetVariableName`의 `/`를 `.`으로 바꿔 참조(`{color.gray.950}`)를 복원합니다. |
+| Composed Color: `$value`에 계산한 색(alpha 포함), `$extensions."com.figma.composedColor"`에 `colorArg`(alias)와 `opacityArg`(0–100) | CSS에는 `color-mix(in srgb, var(--gyeol-…) N%, transparent)`로 나옵니다. TS `values`에는 계산한 색이 `rgba()`로 나옵니다. 참조 대상은 Primitive와 Semantic 모두 됩니다. |
+| 간격과 모서리: 단위 없는 `"$type": "number"` | 범주(경로의 첫 칸)가 `spacing`이나 `radius`이므로 px dimension으로 바꿉니다. CSS에는 `16px`처럼 나옵니다. |
+| 색: `{ "colorSpace": "srgb", "components": [0.980400025844574, …], "alpha": 1, "hex": "#FAFAFA" }` | Figma의 32비트 float 오차를 지우려고 components와 alpha를 소수점 4자리로 반올림합니다. CSS에는 hex로, alpha가 1보다 작으면 `rgba()`로 나옵니다. |
+
+Composed Color는 Figma에서 이렇게 나옵니다(`dark`의 `alpha.90`, 일부 속성 생략).
+
+```json
+"90": {
+  "$type": "color",
+  "$value": { "colorSpace": "srgb", "components": [0.0353, 0.0353, 0.0431], "alpha": 0.9 },
+  "$extensions": {
+    "com.figma.composedColor": {
+      "colorArg": { "type": "alias", "alias": { "targetVariableName": "bg-surface" } },
+      "opacityArg": { "type": "number", "value": 90 }
+    }
   }
-  ```
+}
+```
 
-- 색은 `srgb` 색 객체(`{ "colorSpace": "srgb", "components": [r, g, b] }`, 각 값은 0–1)로 쓰고, CSS에는 hex로 나옵니다. `alpha`가 있으면 `rgba()`로 나옵니다.
-- dimension은 `{ "value": 16, "unit": "px" }`로 쓰고, CSS에는 px로 나옵니다.
+투명도 자리에 변수를 건 Composed Color(`opacityArg.type`이 `alias`)는 지원하지 않습니다.
 
-### 토큰 JSON을 고칠 때 지킬 규칙
+`com.figma.variableId`와 `com.figma.scopes`는 빌드에 쓰지 않습니다. Figma에서 변수를 지우고 다시 만들면 값이 같아도 `variableId`가 바뀌어 JSON diff가 생깁니다.
 
-빌드는 CSS를 만들기 전에 토큰 JSON을 검사하고, 규칙을 하나라도 어기면 실패합니다. 첫 위반에서 멈추지 않고 모든 위반을 한 번에 알립니다. 줄마다 파일, 토큰 경로, 어긴 규칙의 이름, 설명이 나옵니다.
+### 토큰 JSON이 지켜야 할 규칙
+
+빌드는 CSS를 만들기 전에 토큰 JSON을 검사하고, 규칙을 하나라도 어기면 실패합니다. 첫 위반에서 멈추지 않고 모든 위반을 한 번에 알립니다. 줄마다 파일, 토큰 경로, 어긴 규칙의 이름, 설명이 나옵니다. 플러그인과 동기화 workflow도 같은 규칙으로 검사합니다.
 
 ```text
 TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
-  primitive.json color.ink [primitive-real-value] Primitive는 실제 값만 둔다. alias {color.black}를 쓸 수 없다
-  semantic/dark.json fg-muted [semantic-names-match] semantic/light.json에 있는 Semantic이 이 파일에 없다
+  Primitive/default.tokens.json color.ink [primitive-real-value] Primitive는 실제 값만 둔다. alias(color.black)를 쓸 수 없다
+  Semantic/dark.tokens.json fg-muted [semantic-names-match] Semantic/light.tokens.json에 있는 Semantic이 이 파일에 없다
 ```
 
 | 규칙 이름 | 규칙 |
 |---|---|
-| `primitive-real-value` | Primitive는 실제 값만 둡니다. 참조(`{…}`)와 "alias + 투명도"(`$extensions.gyeol.alias`)를 쓰지 않습니다. 색 값 자체의 `alpha`는 실제 값이므로 됩니다. |
-| `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 참조이거나, `ref`가 참조인 "alias + 투명도"입니다. |
+| `token-files` | 토큰 폴더에는 정확히 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json` 세 파일만 둡니다. 다른 collection이나 mode의 파일이 있거나 하나라도 빠지면 다른 규칙을 보기 전에 실패합니다. 파일 자체의 위반이라 토큰 경로 없이 나옵니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 보지 않습니다. |
+| `primitive-real-value` | Primitive는 실제 값만 둡니다. alias(`{…}`나 `com.figma.aliasData`)와 Composed Color를 쓰지 않습니다. 색 값 자체의 `alpha`는 실제 값이므로 됩니다. |
+| `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 alias이거나 Composed Color입니다. Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둡니다. |
 | `semantic-color` | Semantic의 `$type`은 `color`만 됩니다. |
-| `semantic-names-match` | `semantic/light.json`과 `semantic/dark.json`에 같은 이름의 토큰이 모두 있어야 합니다. 빠진 쪽 파일의 위반으로 나옵니다. |
+| `semantic-names-match` | `Semantic/light.tokens.json`과 `Semantic/dark.tokens.json`에 같은 이름의 토큰이 모두 있어야 합니다. 빠진 쪽 파일의 위반으로 나옵니다. |
 | `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `ring-offset`) 중 하나입니다. 이름이 Role과 같거나(`ring-offset`) `Role-`로 시작해야 합니다(`bg-surface`, `fg-on-accent`). `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
-| `path-structure` | 경로는 최대 3단계입니다. Primitive는 `범주/(그룹)/이름`(2–3단계, 예: `spacing.4`, `color.gray.900`), Semantic은 `(그룹)/이름`(1–2단계, 예: `bg-surface`, `alpha.90`)입니다. |
+| `path-structure` | 경로는 최대 3단계입니다. Primitive는 `범주/(그룹)/이름`(2–3단계, 예: `spacing.4`, `color.gray.900`), Semantic은 `(그룹)/이름`(1–2단계, 예: `bg-surface`, `alpha.90`)입니다. Figma 변수 이름으로는 `color/gray/900`입니다. |
 | `kebab-case` | 경로의 모든 이름 칸은 kebab-case(소문자, 숫자, `-`)입니다. |
-| `css-name-unique` | 모든 토큰의 CSS 변수 이름이 서로 달라야 합니다. `bg.surface`와 `bg-surface`는 모두 `--gyeol-bg-surface`가 되어 겹칩니다. Semantic은 Primitive와도 겹치면 안 됩니다. |
-| `color-srgb` | 색은 `srgb` 색 객체입니다. hex 문자열이나 다른 색 공간은 안 됩니다. "alias + 투명도"의 `$value`도 검사합니다. |
-| `dimension-px` | dimension은 `unit`이 `px`인 객체입니다. |
-| `reference-exists` | 참조 대상 토큰이 있어야 합니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |
+| `css-name-unique` | 모든 토큰의 CSS 변수 이름이 서로 달라야 합니다. `bg/surface`와 `bg-surface`는 모두 `--gyeol-bg-surface`가 되어 겹칩니다. Semantic은 Primitive와도 겹치면 안 됩니다. |
+| `color-srgb` | 색은 `srgb` 색 객체입니다. 다른 색 공간은 안 됩니다. alias와 Composed Color의 `$value`(계산한 색)도 검사합니다. Figma 파일의 color profile을 sRGB로 둡니다. |
+| `number-category` | `number`는 범주가 `spacing`이나 `radius`일 때만 됩니다. 빌드가 이 범주를 보고 px를 붙입니다. |
+| `reference-exists` | alias와 Composed Color가 가리키는 토큰이 있어야 합니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |
 | `reference-no-cycle` | 참조가 순환하면 안 됩니다(`fg-default` → `fg-muted` → `fg-default`). 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 나옵니다. |
 
-파일이 없거나 JSON 문법이 틀리면 규칙 검사 전에 일반 오류로 실패합니다.
+토큰 폴더가 없거나 JSON 문법이 틀리면 규칙 검사 전에 일반 오류로 실패합니다.
+
+### `@gyeol-ui/tokens/figma`
+
+Figma 기본 export를 읽고 검사하는 함수를 공개합니다. Style Dictionary 입력으로 바꾸는 함수는 tokens 빌드만 쓰므로 공개하지 않습니다. Node API에 의존하지 않아서 브라우저(Figma 플러그인)와 Node(동기화 workflow) 어디서나 씁니다. tokens 빌드도 같은 함수를 씁니다. gyeol-ui 저장소 안의 도구를 위한 것이라, 바깥에서 쓰는 것은 권하지 않습니다.
+
+```ts
+import {
+  FIGMA_TOKEN_FILES,
+  parseFigmaTokens,
+  TokenValidationError,
+} from "@gyeol-ui/tokens/figma";
+
+try {
+  // 키는 토큰 폴더 기준 경로, 값은 파일 내용(JSON 텍스트)이다
+  parseFigmaTokens({
+    [FIGMA_TOKEN_FILES.primitive]: primitiveText,
+    [FIGMA_TOKEN_FILES.semantic.light]: lightText,
+    [FIGMA_TOKEN_FILES.semantic.dark]: darkText,
+  });
+} catch (error) {
+  if (error instanceof TokenValidationError) {
+    error.violations; // [{ file, path, rule, detail }, …]
+  }
+}
+```
+
+| 이름 | 하는 일 |
+|---|---|
+| `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 위의 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다. 위반이 있으면 `TokenValidationError`를 던집니다. |
+| `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
+| `TokenValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
 
 ## 개발
 
@@ -193,9 +244,13 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 
 | 명령 | 하는 일 |
 |---|---|
-| `pnpm build` | Style Dictionary로 `generated/tokens.css`, `generated/index.ts`, `generated/tokens.json`을 만들고, tsdown으로 `generated/index.ts`에서 `dist/`에 ESM과 타입 선언을 만들며 `tokens.css`와 `tokens.json`을 복사한다 |
+| `pnpm build` | Style Dictionary로 `generated/tokens.css`, `generated/index.ts`, `generated/tokens.json`을 만들고, tsdown으로 `generated/index.ts`와 `src/figma/index.ts`에서 `dist/`에 ESM과 타입 선언을 만들며 `tokens.css`와 `tokens.json`을 복사한다 |
 | `pnpm lint` | oxlint로 코드를 검사한다 |
 | `pnpm test` | Vitest로 테스트를 실행한다 |
-| `pnpm typecheck` | `tsc`로 타입을 검사한다 |
+| `pnpm typecheck` | `tsc`로 타입을 검사한다. `src/figma/`는 Node 타입 없이 한 번 더 검사한다 |
 
-빌드 함수는 [`scripts/build-tokens.ts`](./scripts/build-tokens.ts)의 `buildTokens(토큰 폴더)`입니다. 먼저 [`scripts/validate-tokens.ts`](./scripts/validate-tokens.ts)로 위의 규칙을 검사하고, 위반이 있으면 모든 위반을 담은 `TokenValidationError`를 던집니다. 규칙 하나하나를 검사하는 순수 함수는 [`scripts/validate-tokens.helper.ts`](./scripts/validate-tokens.helper.ts)에 있고, 함수마다 무엇을 받아 어떤 위반을 돌려주는지는 [`scripts/validate-tokens.helper.test.ts`](./scripts/validate-tokens.helper.test.ts)에서 볼 수 있습니다. 파일을 쓰지 않고 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려주므로, 테스트는 [`scripts/fixtures/`](./scripts/fixtures/)의 fixture 토큰 폴더로 이 함수를 부릅니다. `pnpm build`는 [`scripts/build.ts`](./scripts/build.ts)에서 이 함수를 실제 `tokens/` 폴더로 실행해 결과를 git에 넣지 않는 `generated/`에 씁니다. 이어서 tsdown이 `dist/`를 비우고 `generated/index.ts`를 패키지 진입점으로 빌드한 뒤 `generated/tokens.css`와 `generated/tokens.json`을 `dist/`로 복사합니다. TS 소스를 쓰는 순수 함수 `formatTsModule`은 [`scripts/build-tokens.helper.ts`](./scripts/build-tokens.helper.ts)에 있습니다.
+빌드 함수는 [`scripts/build-tokens.ts`](./scripts/build-tokens.ts)의 `buildTokens(토큰 폴더)`입니다. 토큰 폴더의 파일을 모두 읽어 [`src/figma/`](./src/figma/)의 `parseFigmaTokens`로 위의 규칙을 검사하고, `toStyleDictionaryTokens`로 바꾼 토큰을 Style Dictionary에 넘깁니다. 위반이 있으면 모든 위반을 담은 `TokenValidationError`를 던집니다. `src/figma/`는 `@gyeol-ui/tokens/figma`로 배포하는 순수 함수이고, Node API를 쓰면 `pnpm typecheck`가 실패합니다(`src/figma/tsconfig.json`에 Node 타입이 없습니다). 규칙 하나하나를 검사하는 함수는 [`src/figma/validate-tokens.helper.ts`](./src/figma/validate-tokens.helper.ts)에, `com.figma.*`를 읽고 바꾸는 함수는 [`src/figma/figma-format.helper.ts`](./src/figma/figma-format.helper.ts)에 있고, 무엇을 받아 무엇을 돌려주는지는 옆의 `*.helper.test.ts`에서 볼 수 있습니다.
+
+`buildTokens`는 파일을 쓰지 않고 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려주므로, 테스트는 [`scripts/fixtures/`](./scripts/fixtures/)의 fixture 토큰 폴더로 이 함수를 부릅니다. `pnpm build`는 [`scripts/build.ts`](./scripts/build.ts)에서 이 함수를 실제 `tokens/` 폴더로 실행해 결과를 git에 넣지 않는 `generated/`에 씁니다. 이어서 tsdown이 `dist/`를 비우고 `generated/index.ts`와 `src/figma/index.ts`를 패키지 진입점으로 빌드한 뒤 `generated/tokens.css`와 `generated/tokens.json`을 `dist/`로 복사합니다. TS 소스를 쓰는 순수 함수 `formatTsModule`은 [`scripts/build-tokens.helper.ts`](./scripts/build-tokens.helper.ts)에 있습니다.
+
+[`fixtures/figma-export/`](./fixtures/figma-export/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트합니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 빌드와 변환기를 함께 고칩니다.

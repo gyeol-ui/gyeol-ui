@@ -31,6 +31,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./figma": {
+      "types": "./dist/figma.d.ts",
+      "default": "./dist/figma.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./tokens.json": "./dist/tokens.json",
     "./package.json": "./package.json"
@@ -42,7 +46,7 @@
     "build": "node scripts/build.ts && tsdown",
     "lint": "oxlint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/figma"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

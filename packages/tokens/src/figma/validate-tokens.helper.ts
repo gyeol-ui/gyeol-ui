@@ -1,9 +1,22 @@
-// validate-tokens.ts가 쓰는 순수 함수다. 토큰 JSON을 토큰 목록으로 펼치고, 규칙마다 토큰 목록을 검사해 위반을 돌려준다.
+// figma-tokens.ts가 쓰는 순수 함수다. 규칙마다 토큰 목록을 검사해 위반을 돌려준다. Node API를 쓰지 않는다.
 // 입력과 출력은 validate-tokens.helper.test.ts에서 볼 수 있다.
-import { COLOR_SCHEMES, type ColorScheme } from "./build-tokens.helper.ts";
+import {
+  COLOR_SCHEMES,
+  findAliasTarget,
+  findComposedColor,
+  findReferences,
+  hasAliasData,
+  hasComposedColor,
+  isObject,
+  isReference,
+  joinTokenPath,
+  type ColorScheme,
+  type Token,
+} from "./figma-format.helper.ts";
 
 /** 검증 규칙의 이름. 오류 메시지에 나오고, README의 규칙 표와 같다 */
 export type RuleName =
+  | "token-files"
   | "primitive-real-value"
   | "semantic-alias"
   | "semantic-color"
@@ -13,28 +26,19 @@ export type RuleName =
   | "kebab-case"
   | "css-name-unique"
   | "color-srgb"
-  | "dimension-px"
+  | "number-category"
   | "reference-exists"
   | "reference-no-cycle";
 
-/** 규칙 하나를 어긴 토큰 하나 */
+/** 규칙 하나를 어긴 토큰(또는 파일) 하나 */
 export interface Violation {
-  /** 토큰 폴더 기준 파일 경로. 예: `semantic/light.json` */
+  /** 토큰 폴더 기준 파일 경로. 예: `Semantic/light.tokens.json` */
   file: string;
-  /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900` */
+  /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900`. 파일 자체의 위반(`token-files`)이면 빈 문자열이다 */
   path: string;
   rule: RuleName;
   /** 무엇이 잘못됐는지 사람이 읽는 설명 */
   detail: string;
-}
-
-/** JSON에서 읽은 토큰 하나 */
-export interface Token {
-  path: readonly string[];
-  /** 자신이나 가장 가까운 조상 그룹에 선언된 `$type` */
-  type: unknown;
-  value: unknown;
-  extensions: unknown;
 }
 
 /** 토큰 파일 하나에서 읽은 토큰 */
@@ -44,52 +48,41 @@ export interface TokenFile {
   tokens: Token[];
 }
 
-export const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** DTCG 참조 문자열(`{color.gray.900}`)인지 */
-const isReference = (value: unknown): value is string =>
-  typeof value === "string" && /^\{[^{}]+\}$/.test(value);
-
 /**
- * DTCG 그룹을 따라 내려가며 토큰을 한 줄 목록으로 펼친다. `$value`가 있는 객체가 토큰이고, 없는 객체는 그룹이다.
- * `$`로 시작하는 키는 속성이라 건너뛴다. 그룹의 `$type`은 하위 토큰이 물려받는다.
+ * 토큰 파일이 정확히 `expected`의 파일들인지 검사한다. 빠진 파일과 더 있는 파일을 모두 알린다.
+ * 다른 collection이나 mode를 내보낸 파일이 섞이지 않게 하려는 것이다.
  */
-export function flattenTokenGroup({
-  group,
-  path,
-  inheritedType,
+export function checkTokenFiles({
+  files,
+  expected,
 }: {
-  group: Record<string, unknown>;
-  path: readonly string[];
-  inheritedType: unknown;
-}): Token[] {
-  const type = group.$type ?? inheritedType;
-  return Object.entries(group).flatMap(([key, child]) => {
-    if (key.startsWith("$") || !isObject(child)) return [];
-    const childPath = [...path, key];
-    if ("$value" in child) {
-      return [
-        {
-          path: childPath,
-          type: child.$type ?? type,
-          value: child.$value,
-          extensions: child.$extensions,
-        },
-      ];
-    }
-    return flattenTokenGroup({
-      group: child,
-      path: childPath,
-      inheritedType: type,
-    });
-  });
+  /** 있는 파일의 토큰 폴더 기준 경로 */
+  files: readonly string[];
+  expected: readonly string[];
+}): Violation[] {
+  const rule = "token-files";
+  const allowed = expected.join(", ");
+  return [
+    ...expected
+      .filter((file) => !files.includes(file))
+      .map(
+        (file) => ({ file, path: "", rule, detail: "파일이 없다" }) as const,
+      ),
+    ...files
+      .filter((file) => !expected.includes(file))
+      .map(
+        (file) =>
+          ({
+            file,
+            path: "",
+            rule,
+            detail: `토큰 폴더에는 ${allowed}만 둔다`,
+          }) as const,
+      ),
+  ];
 }
 
-/** 토큰 경로를 `.`로 잇는다. 참조 문자열의 중괄호 안과 같은 모양이다. 예: `color.gray.900` */
-export const joinTokenPath = (token: Token): string => token.path.join(".");
-
-/** 다른 위반의 설명에 쓰는 토큰의 위치. 예: `semantic/light.json alpha.90` */
+/** 다른 위반의 설명에 쓰는 토큰의 위치. 예: `Semantic/light.tokens.json alpha.90` */
 const formatTokenLocation = ({
   file,
   token,
@@ -111,70 +104,57 @@ const toViolation = ({
   detail: string;
 }): Violation => ({ file, path: joinTokenPath(token), rule, detail });
 
-/** `$extensions.gyeol.alias`("alias + 투명도")를 읽는다. 없으면 undefined다. 모양은 검사하지 않는다 */
-const findAliasExtension = (token: Token): unknown =>
-  isObject(token.extensions) && isObject(token.extensions.gyeol)
-    ? token.extensions.gyeol.alias
-    : undefined;
-
-/** Primitive는 실제 값만 둔다. alias와 "alias + 투명도"를 쓰지 않는다. 색 값 자체의 alpha는 실제 값이라 허용한다 */
+/** Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 alpha는 실제 값이라 허용한다 */
 export function checkPrimitiveRealValue({
   file,
   tokens,
 }: TokenFile): Violation[] {
   return tokens.flatMap((token) => {
     const rule = "primitive-real-value";
-    if (isReference(token.value)) {
+    if (isReference(token.value) || hasAliasData(token)) {
       return toViolation({
         file,
         token,
         rule,
-        detail: `Primitive는 실제 값만 둔다. alias ${token.value}를 쓸 수 없다`,
+        detail: `Primitive는 실제 값만 둔다. alias(${findAliasTarget(token) ?? "대상 없음"})를 쓸 수 없다`,
       });
     }
-    if (findAliasExtension(token) !== undefined) {
+    if (hasComposedColor(token)) {
       return toViolation({
         file,
         token,
         rule,
-        detail:
-          "Primitive는 실제 값만 둔다. alias + 투명도($extensions.gyeol.alias)를 쓸 수 없다",
+        detail: "Primitive는 실제 값만 둔다. Composed Color를 쓸 수 없다",
       });
     }
     return [];
   });
 }
 
-/** "alias + 투명도"의 참조 대상. 확장이 없거나 ref가 참조 문자열이 아니면 undefined다 */
-function findAliasRef(token: Token): string | undefined {
-  const alias = findAliasExtension(token);
-  return isObject(alias) && isReference(alias.ref) ? alias.ref : undefined;
-}
-
 /**
- * Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias다.
- * `$value`가 참조 문자열이거나, "alias + 투명도" 확장의 ref가 참조 문자열이어야 한다.
+ * Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color다.
+ * Composed Color는 `colorArg`가 alias이고 `opacityArg`가 숫자여야 한다. 투명도 자리에 변수를 건 것은 지원하지 않는다.
  */
 export function checkSemanticAlias({ file, tokens }: TokenFile): Violation[] {
   return tokens.flatMap((token) => {
     const rule = "semantic-alias";
-    if (findAliasExtension(token) !== undefined) {
-      if (findAliasRef(token) !== undefined) return [];
+    if (hasComposedColor(token)) {
+      if (findComposedColor(token) !== undefined) return [];
       return toViolation({
         file,
         token,
         rule,
         detail:
-          '$extensions.gyeol.alias의 ref가 참조 문자열(예: "{bg-surface}")이 아니다',
+          "Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둔다. 투명도 자리의 변수는 지원하지 않는다",
       });
     }
-    if (isReference(token.value)) return [];
+    if (findAliasTarget(token) !== undefined) return [];
     return toViolation({
       file,
       token,
       rule,
       detail:
-        'Semantic은 Primitive나 다른 Semantic을 가리키는 alias(예: "{color.gray.900}")여야 한다',
+        "Semantic은 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color여야 한다",
     });
   });
 }
@@ -292,9 +272,13 @@ export function checkSemanticNamesMatch(
   });
 }
 
+/** 단위 없는 `number`를 px dimension으로 바꿀 수 있는 범주 */
+const NUMBER_CATEGORIES = ["spacing", "radius"] as const;
+
 /**
- * 실제 값의 형식을 검사한다. 색은 `srgb` 색 객체, dimension은 unit이 `px`인 객체다.
- * 참조 문자열은 참조 대상에서 검사하므로 건너뛴다. "alias + 투명도"의 `$value`(계산한 색)도 검사한다.
+ * 값의 형식을 검사한다.
+ * - 색은 `srgb` 색 객체다. 참조 문자열은 참조 대상에서 검사하므로 건너뛰고, alias와 Composed Color의 `$value`(계산한 색)는 검사한다
+ * - `number`는 범주(경로의 첫 칸)가 `spacing`이나 `radius`일 때만 허용한다. 빌드가 이 범주를 보고 px를 붙인다
  */
 export function checkValueFormat({ file, tokens }: TokenFile): Violation[] {
   return tokens.flatMap((token) => {
@@ -311,31 +295,23 @@ export function checkValueFormat({ file, tokens }: TokenFile): Violation[] {
       });
     }
     if (
-      token.type === "dimension" &&
-      !(isObject(token.value) && token.value.unit === "px")
+      token.type === "number" &&
+      !NUMBER_CATEGORIES.some((category) => token.path[0] === category)
     ) {
       return toViolation({
         file,
         token,
-        rule: "dimension-px",
-        detail: `dimension은 { "value": 숫자, "unit": "px" }여야 한다. 지금은 ${JSON.stringify(token.value)}이다`,
+        rule: "number-category",
+        detail: `number는 범주가 ${NUMBER_CATEGORIES.join(", ")}일 때만 쓸 수 있다`,
       });
     }
     return [];
   });
 }
 
-/** 토큰이 가리키는 참조. `$value`의 참조 문자열과 "alias + 투명도"의 ref다. 예: `{bg-surface}` */
-const findReferences = (token: Token): string[] =>
-  [token.value, findAliasRef(token)].filter(isReference);
-
-/** 참조 문자열이 가리키는 토큰 경로. 예: `{color.gray.900}` → `color.gray.900` */
-const parseReferencePath = (reference: string): string =>
-  reference.slice(1, -1);
-
 /**
  * 참조 대상이 존재해야 한다. Semantic은 Primitive와 같은 Color Scheme 파일의 Semantic을 가리킬 수 있다.
- * 그룹을 가리키면 토큰이 아니므로 없는 것으로 본다.
+ * alias와 Composed Color의 대상을 모두 검사한다. 그룹을 가리키면 토큰이 아니므로 없는 것으로 본다.
  */
 export function checkReferenceExists({
   tokenFile: { file, tokens },
@@ -347,7 +323,7 @@ export function checkReferenceExists({
 }): Violation[] {
   return tokens.flatMap((token) => {
     const missing = findReferences(token).filter(
-      (reference) => !targets.has(parseReferencePath(reference)),
+      (reference) => !targets.has(reference),
     );
     return missing.length === 0
       ? []
@@ -373,9 +349,7 @@ export function checkReferenceNoCycle({
   const byPath = new Map(tokens.map((token) => [joinTokenPath(token), token]));
   const order = [...byPath.keys()];
   const findNextPaths = (path: string): string[] =>
-    findReferences(byPath.get(path)!)
-      .map(parseReferencePath)
-      .filter((next) => byPath.has(next));
+    findReferences(byPath.get(path)!).filter((next) => byPath.has(next));
 
   const violations: Violation[] = [];
   const done = new Set<string>();

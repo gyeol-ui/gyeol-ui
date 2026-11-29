@@ -1,39 +1,45 @@
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { buildTokens, type PublicToken } from "./build-tokens.ts";
-import { TokenValidationError } from "./validate-tokens.ts";
+import { FIGMA_TOKEN_FILES, TokenValidationError } from "../src/figma/index.ts";
+import {
+  toColorToken,
+  toComposedColor,
+  toCrossAlias,
+  toSameAlias,
+  toSrgbColor,
+} from "../src/figma/__test__/figma-token.ts";
 
 const resolveFixturePath = (name: string): string =>
   fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
-
-const toSrgbColor = (...components: number[]) => ({
-  colorSpace: "srgb",
-  components,
-});
 
 /** 규칙을 지키는 가장 작은 토큰. 잘못된 fixture는 이 중 한 파일만 바꿔서 만든다 */
 const MINIMAL = {
   primitive: {
     color: {
-      $type: "color",
-      white: { $value: toSrgbColor(1, 1, 1) },
-      black: { $value: toSrgbColor(0, 0, 0) },
+      white: toColorToken(1, 1, 1),
+      black: toColorToken(0, 0, 0),
     },
     spacing: {
-      $type: "dimension",
-      "4": { $value: { value: 16, unit: "px" } },
+      "4": { $type: "number", $value: 16 },
     },
   },
   light: {
-    "bg-surface": { $type: "color", $value: "{color.white}" },
+    "bg-surface": toCrossAlias("color/white"),
   },
   dark: {
-    "bg-surface": { $type: "color", $value: "{color.black}" },
+    "bg-surface": toCrossAlias("color/black"),
   },
 };
+
+/** MINIMAL의 키 → 토큰 폴더 기준 파일 경로 */
+const toTokenFilePath = (key: keyof typeof MINIMAL): string =>
+  key === "primitive"
+    ? FIGMA_TOKEN_FILES.primitive
+    : FIGMA_TOKEN_FILES.semantic[key];
 
 /**
  * 임시 토큰 폴더를 만든다. 넘기지 않은 파일은 MINIMAL의 것을 쓴다.
@@ -42,19 +48,14 @@ const MINIMAL = {
 async function createTokensDir(
   files: Partial<Record<keyof typeof MINIMAL, unknown>>,
 ): Promise<string> {
-  const { primitive, light, dark } = { ...MINIMAL, ...files };
+  const contents = { ...MINIMAL, ...files };
   const tokensDir = await mkdtemp(join(tmpdir(), "gyeol-tokens-"));
   onTestFinished(() => rm(tokensDir, { recursive: true, force: true }));
-  await mkdir(join(tokensDir, "semantic"));
-  await writeFile(join(tokensDir, "primitive.json"), JSON.stringify(primitive));
-  await writeFile(
-    join(tokensDir, "semantic", "light.json"),
-    JSON.stringify(light),
-  );
-  await writeFile(
-    join(tokensDir, "semantic", "dark.json"),
-    JSON.stringify(dark),
-  );
+  for (const key of ["primitive", "light", "dark"] as const) {
+    const path = join(tokensDir, toTokenFilePath(key));
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, JSON.stringify(contents[key]));
+  }
   return tokensDir;
 }
 
@@ -151,7 +152,7 @@ describe(buildTokens.name, () => {
       expect(css).toContain("--gyeol-ring-offset: var(--gyeol-bg-surface);");
     });
 
-    it("alias + 투명도가 Semantic을 가리키면 그 Semantic 변수를 color-mix()로 섞는다", async () => {
+    it("Composed Color가 Semantic을 가리키면 그 Semantic 변수를 color-mix()로 섞는다", async () => {
       // given, when
       const { css } = await buildTokens(resolveFixturePath("valid"));
 
@@ -163,7 +164,7 @@ describe(buildTokens.name, () => {
       ).toHaveLength(3);
     });
 
-    it("alias + 투명도가 Primitive를 가리키면 그 Primitive 변수를 color-mix()로 섞는다", async () => {
+    it("Composed Color가 Primitive를 가리키면 그 Primitive 변수를 color-mix()로 섞는다", async () => {
       // given, when
       const { css } = await buildTokens(resolveFixturePath("valid"));
 
@@ -238,7 +239,7 @@ describe(buildTokens.name, () => {
       expect(values.dark.ringOffset).toBe("#18181b");
     });
 
-    it("투명도가 있으면 원본에 적힌 계산된 색을 rgba()로 담는다", async () => {
+    it("Composed Color는 원본에 적힌 계산된 색을 rgba()로 담는다", async () => {
       // when
       const { ts } = await buildTokens(resolveFixturePath("valid"));
       const { values } = await importTsModule(ts);
@@ -307,7 +308,7 @@ describe(buildTokens.name, () => {
   });
 
   describe("토큰 폴더", () => {
-    it("실제 씨앗 토큰 폴더로 빌드가 성공한다", async () => {
+    it("실제 토큰 폴더로 빌드가 성공한다", async () => {
       // given
       const tokensDir = fileURLToPath(new URL("../tokens", import.meta.url));
 
@@ -318,8 +319,8 @@ describe(buildTokens.name, () => {
 
       // then: 값은 Figma에서 바뀔 수 있으므로 이름과 모양만 확인한다
       expect(css).toMatch(/--gyeol-color-gray-900: \S+;/);
-      expect(css).toMatch(/--gyeol-spacing-4: \S+;/);
-      expect(css).toMatch(/--gyeol-radius-md: \S+;/);
+      expect(css).toMatch(/--gyeol-spacing-4: \d+px;/);
+      expect(css).toMatch(/--gyeol-radius-md: \d+px;/);
       expect(css).toMatch(/--gyeol-bg-surface: var\(--gyeol-\S+\);/);
       expect(css).toContain("--gyeol-ring-offset: var(--gyeol-bg-surface);");
       expect(css).toContain(
@@ -348,28 +349,97 @@ describe(buildTokens.name, () => {
       );
     });
 
-    it("토큰 폴더에 primitive.json이 없으면 실패한다", async () => {
+    it("토큰 폴더가 없으면 실패한다", async () => {
       // given, when
       const result = buildTokens(resolveFixturePath("does-not-exist"));
 
       // then
-      await expect(result).rejects.toThrow("primitive.json");
+      await expect(result).rejects.toThrow("ENOENT");
     });
 
-    it("토큰 폴더에 Semantic 파일이 없으면 실패한다", async () => {
-      // given: primitive.json만 있는 토큰 폴더
+    it("Semantic 파일이 없으면 빠진 파일마다 알린다", async () => {
+      // given: Primitive 파일만 있는 토큰 폴더
       const tokensDir = await mkdtemp(join(tmpdir(), "gyeol-tokens-"));
       onTestFinished(() => rm(tokensDir, { recursive: true, force: true }));
+      await mkdir(join(tokensDir, "Primitive"));
       await cp(
-        resolveFixturePath("valid/primitive.json"),
-        join(tokensDir, "primitive.json"),
+        resolveFixturePath("valid/Primitive/default.tokens.json"),
+        join(tokensDir, "Primitive", "default.tokens.json"),
       );
 
       // when
       const result = buildTokens(tokensDir);
 
       // then
-      await expect(result).rejects.toThrow("light.json");
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: [
+          { file: "Semantic/light.tokens.json", path: "", rule: "token-files" },
+          { file: "Semantic/dark.tokens.json", path: "", rule: "token-files" },
+        ],
+      });
+    });
+
+    it("다른 collection이나 mode의 파일이 있으면 실패한다", async () => {
+      // given: Semantic의 다른 mode와 Component collection
+      const tokensDir = await createTokensDir({});
+      await writeFile(
+        join(tokensDir, "Semantic", "high-contrast.tokens.json"),
+        "{}",
+      );
+      await mkdir(join(tokensDir, "Component"));
+      await writeFile(
+        join(tokensDir, "Component", "default.tokens.json"),
+        "{}",
+      );
+
+      // when
+      const result = buildTokens(tokensDir);
+
+      // then
+      await expect(result).rejects.toThrow(TokenValidationError);
+      await expect(result).rejects.toMatchObject({
+        violations: expect.arrayContaining([
+          {
+            file: "Semantic/high-contrast.tokens.json",
+            path: "",
+            rule: "token-files",
+            detail: expect.any(String),
+          },
+          {
+            file: "Component/default.tokens.json",
+            path: "",
+            rule: "token-files",
+            detail: expect.any(String),
+          },
+        ]),
+      });
+    });
+
+    it(".으로 시작하는 파일(.DS_Store 등)은 토큰 파일로 보지 않는다", async () => {
+      // given
+      const tokensDir = await createTokensDir({});
+      await writeFile(join(tokensDir, "Semantic", ".DS_Store"), "");
+
+      // when
+      const result = buildTokens(tokensDir);
+
+      // then
+      await expect(result).resolves.toHaveProperty("css");
+    });
+
+    it("JSON 문법이 틀리면 파일 이름을 담은 오류로 실패한다", async () => {
+      // given
+      const tokensDir = await createTokensDir({});
+      await writeFile(join(tokensDir, FIGMA_TOKEN_FILES.semantic.dark), "{");
+
+      // when
+      const result = buildTokens(tokensDir);
+
+      // then
+      await expect(result).rejects.toThrow(
+        "Semantic/dark.tokens.json: JSON을 읽지 못했다",
+      );
     });
   });
 
@@ -381,12 +451,10 @@ describe(buildTokens.name, () => {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            ink: { $value: "{color.black}" },
+            ink: toSameAlias("{color.black}"),
           },
         },
-        light: {
-          "bg-surface": { $type: "color", $value: toSrgbColor(1, 1, 1) },
-        },
+        light: { "bg-surface": toColorToken(1, 1, 1) },
       });
 
       // when
@@ -396,8 +464,25 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toThrow(
         [
           "토큰 JSON이 규칙을 2곳에서 어겼다.",
-          "  primitive.json color.ink [primitive-real-value] Primitive는 실제 값만 둔다. alias {color.black}를 쓸 수 없다",
-          '  semantic/light.json bg-surface [semantic-alias] Semantic은 Primitive나 다른 Semantic을 가리키는 alias(예: "{color.gray.900}")여야 한다',
+          "  Primitive/default.tokens.json color.ink [primitive-real-value] Primitive는 실제 값만 둔다. alias(color.black)를 쓸 수 없다",
+          "  Semantic/light.tokens.json bg-surface [semantic-alias] Semantic은 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color여야 한다",
+        ].join("\n"),
+      );
+    });
+
+    it("파일 자체의 위반은 토큰 경로 없이 적는다", async () => {
+      // given
+      const tokensDir = await createTokensDir({});
+      await rm(join(tokensDir, FIGMA_TOKEN_FILES.semantic.dark));
+
+      // when
+      const result = buildTokens(tokensDir);
+
+      // then
+      await expect(result).rejects.toThrow(
+        [
+          "토큰 JSON이 규칙을 1곳에서 어겼다.",
+          "  Semantic/dark.tokens.json [token-files] 파일이 없다",
         ].join("\n"),
       );
     });
@@ -416,13 +501,14 @@ describe(buildTokens.name, () => {
     });
 
     it("Primitive에 alias가 있으면 실패한다", async () => {
-      // given
+      // given: 같은 collection 안의 alias와 collection을 넘는 alias(aliasData)
       const tokensDir = await createTokensDir({
         primitive: {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            ink: { $value: "{color.black}" },
+            ink: toSameAlias("{color.black}"),
+            paper: toCrossAlias("bg-surface"),
           },
         },
       });
@@ -435,27 +521,30 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "primitive.json",
+            file: "Primitive/default.tokens.json",
             path: "color.ink",
+            rule: "primitive-real-value",
+          },
+          {
+            file: "Primitive/default.tokens.json",
+            path: "color.paper",
             rule: "primitive-real-value",
           },
         ],
       });
     });
 
-    it("Primitive에 alias + 투명도 확장이 있으면 실패한다", async () => {
+    it("Primitive에 Composed Color가 있으면 실패한다", async () => {
       // given
       const tokensDir = await createTokensDir({
         primitive: {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            shade: {
-              $value: { ...toSrgbColor(0, 0, 0), alpha: 0.5 },
-              $extensions: {
-                gyeol: { alias: { ref: "{color.black}", alpha: 0.5 } },
-              },
-            },
+            shade: toComposedColor({
+              targetVariableName: "color/black",
+              opacity: 50,
+            }),
           },
         },
       });
@@ -468,7 +557,7 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "primitive.json",
+            file: "Primitive/default.tokens.json",
             path: "color.shade",
             rule: "primitive-real-value",
           },
@@ -483,7 +572,10 @@ describe(buildTokens.name, () => {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            overlay: { $value: { ...toSrgbColor(0, 0, 0), alpha: 0.5 } },
+            overlay: {
+              $type: "color",
+              $value: { ...toSrgbColor(0, 0, 0), alpha: 0.5 },
+            },
           },
         },
       });
@@ -498,11 +590,8 @@ describe(buildTokens.name, () => {
     it("Semantic 칸이 alias가 아니라 실제 값이면 실패한다", async () => {
       // given
       const tokensDir = await createTokensDir({
-        light: {
-          ...MINIMAL.light,
-          "fg-default": { $type: "color", $value: toSrgbColor(0, 0, 0) },
-        },
-        dark: { ...MINIMAL.dark, "fg-default": MINIMAL.light["bg-surface"] },
+        light: { ...MINIMAL.light, "fg-default": toColorToken(0, 0, 0) },
+        dark: { ...MINIMAL.dark, "fg-default": toCrossAlias("color/white") },
       });
 
       // when
@@ -513,7 +602,7 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-default",
             rule: "semantic-alias",
           },
@@ -521,21 +610,29 @@ describe(buildTokens.name, () => {
       });
     });
 
-    it("Semantic의 alias + 투명도 확장에 참조가 없으면 실패한다", async () => {
+    it("Semantic의 Composed Color가 투명도 자리에 변수를 걸면 실패한다", async () => {
       // given
+      const composed = toComposedColor({
+        targetVariableName: "color/black",
+        opacity: 50,
+      });
       const tokensDir = await createTokensDir({
         light: {
           ...MINIMAL.light,
           "bg-scrim": {
-            $type: "color",
-            $value: { ...toSrgbColor(0, 0, 0), alpha: 0.5 },
-            $extensions: { gyeol: { alias: { alpha: 0.5 } } },
+            ...composed,
+            $extensions: {
+              "com.figma.composedColor": {
+                ...composed.$extensions["com.figma.composedColor"],
+                opacityArg: {
+                  type: "alias",
+                  alias: { targetVariableName: "opacity/50" },
+                },
+              },
+            },
           },
         },
-        dark: {
-          ...MINIMAL.dark,
-          "bg-scrim": { $type: "color", $value: "{color.black}" },
-        },
+        dark: { ...MINIMAL.dark, "bg-scrim": composed },
       });
 
       // when
@@ -546,7 +643,7 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "bg-scrim",
             rule: "semantic-alias",
           },
@@ -556,7 +653,7 @@ describe(buildTokens.name, () => {
 
     it("Semantic 타입이 색이 아니면 실패한다", async () => {
       // given: 이름에 fg를 붙인 것은 semantic-role 위반이 섞이지 않게 하려는 것이다
-      const fgGap = { $type: "dimension", $value: "{spacing.4}" };
+      const fgGap = { $type: "number", $value: "{spacing.4}" };
       const tokensDir = await createTokensDir({
         light: { ...MINIMAL.light, "fg-gap": fgGap },
         dark: { ...MINIMAL.dark, "fg-gap": fgGap },
@@ -570,12 +667,12 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-gap",
             rule: "semantic-color",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "fg-gap",
             rule: "semantic-color",
           },
@@ -586,8 +683,8 @@ describe(buildTokens.name, () => {
     it("light와 dark의 Semantic 이름이 다르면 빠진 쪽 파일로 실패한다", async () => {
       // given: fg-default는 light에만, fg-muted는 dark에만 있다
       const tokensDir = await createTokensDir({
-        light: { ...MINIMAL.light, "fg-default": MINIMAL.dark["bg-surface"] },
-        dark: { ...MINIMAL.dark, "fg-muted": MINIMAL.light["bg-surface"] },
+        light: { ...MINIMAL.light, "fg-default": toCrossAlias("color/black") },
+        dark: { ...MINIMAL.dark, "fg-muted": toCrossAlias("color/white") },
       });
 
       // when
@@ -598,12 +695,12 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-muted",
             rule: "semantic-names-match",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "fg-default",
             rule: "semantic-names-match",
           },
@@ -618,7 +715,7 @@ describe(buildTokens.name, () => {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            gray: { cool: { "900": { $value: toSrgbColor(0.1, 0.1, 0.1) } } },
+            gray: { cool: { "900": toColorToken(0.1, 0.1, 0.1) } },
           },
         },
       });
@@ -631,7 +728,7 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "primitive.json",
+            file: "Primitive/default.tokens.json",
             path: "color.gray.cool.900",
             rule: "path-structure",
           },
@@ -642,10 +739,7 @@ describe(buildTokens.name, () => {
     it("Primitive 토큰이 범주 그룹 밖에 있으면 실패한다", async () => {
       // given
       const tokensDir = await createTokensDir({
-        primitive: {
-          ...MINIMAL.primitive,
-          white: { $type: "color", $value: toSrgbColor(1, 1, 1) },
-        },
+        primitive: { ...MINIMAL.primitive, white: toColorToken(1, 1, 1) },
       });
 
       // when
@@ -655,16 +749,18 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toThrow(TokenValidationError);
       await expect(result).rejects.toMatchObject({
         violations: [
-          { file: "primitive.json", path: "white", rule: "path-structure" },
+          {
+            file: "Primitive/default.tokens.json",
+            path: "white",
+            rule: "path-structure",
+          },
         ],
       });
     });
 
     it("Semantic 그룹이 두 단계면 실패한다", async () => {
       // given
-      const alpha = {
-        surface: { "90": { $type: "color", $value: "{color.white}" } },
-      };
+      const alpha = { surface: { "90": toCrossAlias("color/white") } };
       const tokensDir = await createTokensDir({
         light: { ...MINIMAL.light, alpha },
         dark: { ...MINIMAL.dark, alpha },
@@ -678,12 +774,12 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "alpha.surface.90",
             rule: "path-structure",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "alpha.surface.90",
             rule: "path-structure",
           },
@@ -694,8 +790,8 @@ describe(buildTokens.name, () => {
     it("Semantic 이름의 첫 조각이 Role 표에 없으면 실패한다", async () => {
       // given: brand-primary는 Role이 없고, background-muted는 bg로 시작하지만 Role이 아니다
       const extra = {
-        "brand-primary": { $type: "color", $value: "{color.black}" },
-        "background-muted": { $type: "color", $value: "{color.white}" },
+        "brand-primary": toCrossAlias("color/black"),
+        "background-muted": toCrossAlias("color/white"),
       };
       const tokensDir = await createTokensDir({
         light: { ...MINIMAL.light, ...extra },
@@ -710,22 +806,22 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "brand-primary",
             rule: "semantic-role",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "background-muted",
             rule: "semantic-role",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "brand-primary",
             rule: "semantic-role",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "background-muted",
             rule: "semantic-role",
           },
@@ -736,11 +832,16 @@ describe(buildTokens.name, () => {
     it("Role 표의 모든 Role과 alpha 그룹은 통과한다", async () => {
       // given
       const semantic = {
-        "bg-surface": { $type: "color", $value: "{color.white}" },
-        "fg-on-accent": { $type: "color", $value: "{color.black}" },
-        "border-default": { $type: "color", $value: "{color.black}" },
-        "ring-offset": { $type: "color", $value: "{bg-surface}" },
-        alpha: { "90": { $type: "color", $value: "{bg-surface}" } },
+        "bg-surface": toCrossAlias("color/white"),
+        "fg-on-accent": toCrossAlias("color/black"),
+        "border-default": toCrossAlias("color/black"),
+        "ring-offset": toSameAlias("{bg-surface}"),
+        alpha: {
+          "90": toComposedColor({
+            targetVariableName: "bg-surface",
+            opacity: 90,
+          }),
+        },
       };
       const tokensDir = await createTokensDir({
         light: semantic,
@@ -761,17 +862,11 @@ describe(buildTokens.name, () => {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            dark_gray: { $value: toSrgbColor(0.2, 0.2, 0.2) },
+            dark_gray: toColorToken(0.2, 0.2, 0.2),
           },
         },
-        light: {
-          ...MINIMAL.light,
-          "fg-Default": { $type: "color", $value: "{color.black}" },
-        },
-        dark: {
-          ...MINIMAL.dark,
-          "fg-Default": { $type: "color", $value: "{color.white}" },
-        },
+        light: { ...MINIMAL.light, "fg-Default": toCrossAlias("color/black") },
+        dark: { ...MINIMAL.dark, "fg-Default": toCrossAlias("color/white") },
       });
 
       // when
@@ -782,17 +877,17 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "primitive.json",
+            file: "Primitive/default.tokens.json",
             path: "color.dark_gray",
             rule: "kebab-case",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-Default",
             rule: "kebab-case",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "fg-Default",
             rule: "kebab-case",
           },
@@ -802,9 +897,7 @@ describe(buildTokens.name, () => {
 
     it("Semantic끼리 CSS 변수 이름이 겹치면 실패한다", async () => {
       // given: MINIMAL의 bg-surface와 bg.surface는 모두 --gyeol-bg-surface가 된다
-      const tokens = {
-        bg: { surface: { $type: "color", $value: "{color.black}" } },
-      };
+      const tokens = { bg: { surface: toCrossAlias("color/black") } };
       const tokensDir = await createTokensDir({
         light: { ...MINIMAL.light, ...tokens },
         dark: { ...MINIMAL.dark, ...tokens },
@@ -818,12 +911,12 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "bg.surface",
             rule: "css-name-unique",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "bg.surface",
             rule: "css-name-unique",
           },
@@ -834,9 +927,7 @@ describe(buildTokens.name, () => {
     it("Semantic과 Primitive의 CSS 변수 이름이 겹치면 실패한다", async () => {
       // given: color-white는 Primitive color.white와 같은 --gyeol-color-white가 된다.
       // Primitive 범주는 Role이 아니므로 Primitive와 겹치는 Semantic 이름은 semantic-role도 어긴다
-      const tokens = {
-        "color-white": { $type: "color", $value: "{color.white}" },
-      };
+      const tokens = { "color-white": toCrossAlias("color/white") };
       const tokensDir = await createTokensDir({
         light: { ...MINIMAL.light, ...tokens },
         dark: { ...MINIMAL.dark, ...tokens },
@@ -850,22 +941,22 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "color-white",
             rule: "semantic-role",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "color-white",
             rule: "css-name-unique",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "color-white",
             rule: "semantic-role",
           },
           {
-            file: "semantic/dark.json",
+            file: "Semantic/dark.tokens.json",
             path: "color-white",
             rule: "css-name-unique",
           },
@@ -880,8 +971,8 @@ describe(buildTokens.name, () => {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
-            gray: { "900": { $value: toSrgbColor(0.1, 0.1, 0.1) } },
-            "gray-900": { $value: toSrgbColor(0.1, 0.1, 0.1) },
+            gray: { "900": toColorToken(0.1, 0.1, 0.1) },
+            "gray-900": toColorToken(0.1, 0.1, 0.1),
           },
         },
       });
@@ -894,7 +985,7 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "primitive.json",
+            file: "Primitive/default.tokens.json",
             path: "color.gray-900",
             rule: "css-name-unique",
           },
@@ -903,23 +994,21 @@ describe(buildTokens.name, () => {
     });
 
     it("색이 srgb 색 객체가 아니면 실패한다", async () => {
-      // given: Primitive의 display-p3와 hex 문자열, Semantic의 alias + 투명도에 적은 계산된 색
-      const bgScrim = {
-        $type: "color",
-        $value: { ...toSrgbColor(0, 0, 0), alpha: 0.5 },
-        $extensions: {
-          gyeol: { alias: { ref: "{color.black}", alpha: 0.5 } },
-        },
-      };
+      // given: Primitive의 display-p3와 hex 문자열, Semantic의 Composed Color에 적은 계산된 색
+      const bgScrim = toComposedColor({
+        targetVariableName: "color/black",
+        opacity: 50,
+      });
       const tokensDir = await createTokensDir({
         primitive: {
           ...MINIMAL.primitive,
           color: {
             ...MINIMAL.primitive.color,
             red: {
+              $type: "color",
               $value: { colorSpace: "display-p3", components: [1, 0, 0] },
             },
-            green: { $value: "#00ff00" },
+            green: { $type: "color", $value: "#00ff00" },
           },
         },
         light: {
@@ -939,23 +1028,32 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toThrow(TokenValidationError);
       await expect(result).rejects.toMatchObject({
         violations: [
-          { file: "primitive.json", path: "color.red", rule: "color-srgb" },
-          { file: "primitive.json", path: "color.green", rule: "color-srgb" },
-          { file: "semantic/light.json", path: "bg-scrim", rule: "color-srgb" },
+          {
+            file: "Primitive/default.tokens.json",
+            path: "color.red",
+            rule: "color-srgb",
+          },
+          {
+            file: "Primitive/default.tokens.json",
+            path: "color.green",
+            rule: "color-srgb",
+          },
+          {
+            file: "Semantic/light.tokens.json",
+            path: "bg-scrim",
+            rule: "color-srgb",
+          },
         ],
       });
     });
 
-    it("dimension unit이 px가 아니면 실패한다", async () => {
+    it("number가 spacing, radius 밖에 있으면 실패한다", async () => {
       // given
       const tokensDir = await createTokensDir({
         primitive: {
           ...MINIMAL.primitive,
-          radius: {
-            $type: "dimension",
-            md: { $value: { value: 0.375, unit: "rem" } },
-            sm: { $value: "4px" },
-          },
+          radius: { md: { $type: "number", $value: 6 } },
+          opacity: { "50": { $type: "number", $value: 50 } },
         },
       });
 
@@ -966,32 +1064,32 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toThrow(TokenValidationError);
       await expect(result).rejects.toMatchObject({
         violations: [
-          { file: "primitive.json", path: "radius.md", rule: "dimension-px" },
-          { file: "primitive.json", path: "radius.sm", rule: "dimension-px" },
+          {
+            file: "Primitive/default.tokens.json",
+            path: "opacity.50",
+            rule: "number-category",
+          },
         ],
       });
     });
 
     it("참조 대상이 없으면 실패한다", async () => {
-      // given: 없는 토큰, 토큰이 아닌 그룹, alias + 투명도의 없는 참조 대상
+      // given: 없는 토큰, 토큰이 아닌 그룹, Composed Color의 없는 참조 대상
       const tokensDir = await createTokensDir({
         light: {
           ...MINIMAL.light,
-          "fg-default": { $type: "color", $value: "{color.gray.500}" },
-          "fg-muted": { $type: "color", $value: "{color}" },
-          "bg-scrim": {
-            $type: "color",
-            $value: { ...toSrgbColor(1, 1, 1), alpha: 0.5 },
-            $extensions: {
-              gyeol: { alias: { ref: "{bg-missing}", alpha: 0.5 } },
-            },
-          },
+          "fg-default": toCrossAlias("color/gray/500"),
+          "fg-muted": toCrossAlias("color"),
+          "bg-scrim": toComposedColor({
+            targetVariableName: "bg-missing",
+            opacity: 50,
+          }),
         },
         dark: {
           ...MINIMAL.dark,
-          "fg-default": { $type: "color", $value: "{color.white}" },
-          "fg-muted": { $type: "color", $value: "{color.white}" },
-          "bg-scrim": { $type: "color", $value: "{color.white}" },
+          "fg-default": toCrossAlias("color/white"),
+          "fg-muted": toCrossAlias("color/white"),
+          "bg-scrim": toCrossAlias("color/white"),
         },
       });
 
@@ -1003,17 +1101,17 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-default",
             rule: "reference-exists",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-muted",
             rule: "reference-exists",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "bg-scrim",
             rule: "reference-exists",
           },
@@ -1024,14 +1122,11 @@ describe(buildTokens.name, () => {
     it("Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없다", async () => {
       // given: bg-accent는 dark에만 있는 토큰이 아니라, light 파일 안에서 찾는다
       const tokensDir = await createTokensDir({
-        light: {
-          ...MINIMAL.light,
-          "ring-offset": { $type: "color", $value: "{bg-accent}" },
-        },
+        light: { ...MINIMAL.light, "ring-offset": toSameAlias("{bg-accent}") },
         dark: {
           ...MINIMAL.dark,
-          "bg-accent": { $type: "color", $value: "{color.white}" },
-          "ring-offset": { $type: "color", $value: "{bg-accent}" },
+          "bg-accent": toCrossAlias("color/white"),
+          "ring-offset": toSameAlias("{bg-accent}"),
         },
       });
 
@@ -1043,12 +1138,12 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "ring-offset",
             rule: "reference-exists",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "bg-accent",
             rule: "semantic-names-match",
           },
@@ -1057,25 +1152,22 @@ describe(buildTokens.name, () => {
     });
 
     it("참조가 순환하면 실패한다", async () => {
-      // given: light에서 fg-default → fg-muted → fg-default, 그리고 alias + 투명도의 자기 참조
+      // given: light에서 fg-default → fg-muted → fg-default, 그리고 Composed Color의 자기 참조
       const tokensDir = await createTokensDir({
         light: {
           ...MINIMAL.light,
-          "fg-default": { $type: "color", $value: "{fg-muted}" },
-          "fg-muted": { $type: "color", $value: "{fg-default}" },
-          "bg-scrim": {
-            $type: "color",
-            $value: { ...toSrgbColor(1, 1, 1), alpha: 0.5 },
-            $extensions: {
-              gyeol: { alias: { ref: "{bg-scrim}", alpha: 0.5 } },
-            },
-          },
+          "fg-default": toSameAlias("{fg-muted}"),
+          "fg-muted": toSameAlias("{fg-default}"),
+          "bg-scrim": toComposedColor({
+            targetVariableName: "bg-scrim",
+            opacity: 50,
+          }),
         },
         dark: {
           ...MINIMAL.dark,
-          "fg-default": { $type: "color", $value: "{color.white}" },
-          "fg-muted": { $type: "color", $value: "{fg-default}" },
-          "bg-scrim": { $type: "color", $value: "{bg-surface}" },
+          "fg-default": toCrossAlias("color/white"),
+          "fg-muted": toSameAlias("{fg-default}"),
+          "bg-scrim": toSameAlias("{bg-surface}"),
         },
       });
 
@@ -1087,12 +1179,12 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toMatchObject({
         violations: [
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "fg-default",
             rule: "reference-no-cycle",
           },
           {
-            file: "semantic/light.json",
+            file: "Semantic/light.tokens.json",
             path: "bg-scrim",
             rule: "reference-no-cycle",
           },
