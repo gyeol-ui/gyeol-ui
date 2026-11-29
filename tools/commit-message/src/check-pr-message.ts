@@ -23,7 +23,7 @@ function formatProblem(problem: PrMessageProblem): string {
     return `제목을 release-please가 파싱하지 못해 이 PR이 CHANGELOG에서 빠진다. 제목을 Conventional Commit 형식으로 고친다`;
   }
   if (problem.kind === "unparsable-override") {
-    return `BEGIN_COMMIT_OVERRIDE 안의 메시지를 release-please가 파싱하지 못해 이 PR이 CHANGELOG에서 빠진다. 문제 줄을 한 칸 들여쓰거나 앞에 "- "를 붙인다`;
+    return `본문에 BEGIN_COMMIT_OVERRIDE가 있어 release-please가 그 뒤의 글을 커밋 메시지로 쓰는데, 파싱하지 못해 이 PR이 CHANGELOG에서 빠진다. override를 쓰려던 것이면 그 안의 문제 줄을 고치고, 설명하려고 언급한 것이면 밑줄을 \\_로 이스케이프한다(BEGIN\\_COMMIT\\_OVERRIDE)`;
   }
   if (problem.kind === "unparsable") {
     return `본문 ${problem.bodyLine}번째 줄을 release-please가 파싱하지 못해 이 PR이 CHANGELOG에서 빠진다. 그 줄을 한 칸 들여쓰거나 앞에 "- "를 붙인다(코드 블록 안이라도 마찬가지다)`;
