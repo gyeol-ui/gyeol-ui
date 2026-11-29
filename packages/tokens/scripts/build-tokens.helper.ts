@@ -141,15 +141,15 @@ export function wrapInColorSchemeBlock({
   return `${block}\n`;
 }
 
-/** DTCG 그룹 `tokens`에서 경로 `path`에 토큰(`$value`가 있는 객체)이 있는지 */
-export function hasTokenAt({
-  tokens,
+/** DTCG 그룹 `group`의 경로 `path`에 토큰(`$value`가 있는 객체)이 있는지. 경로가 없거나 그 자리가 그룹이면 false다 */
+export function hasTokenAtPath({
+  group,
   path,
 }: {
-  tokens: Record<string, unknown>;
+  group: Record<string, unknown>;
   path: readonly string[];
 }): boolean {
-  let node: unknown = tokens;
+  let node: unknown = group;
   for (const key of path) {
     if (!isObject(node)) return false;
     node = node[key];

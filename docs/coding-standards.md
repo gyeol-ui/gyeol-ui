@@ -24,9 +24,9 @@ buildTokens("tokens/", { verbose: true });
 반드시 넘겨야 하는 값이 둘 이상이면 이름 붙은 객체 하나로 받는다.
 
 ```ts
-function hasTokenAt({ tokens, path }: { tokens: DesignTokens; path: readonly string[] }) {}
+function hasTokenAtPath({ group, path }: { group: DesignTokens; path: readonly string[] }) {}
 
-hasTokenAt({ tokens: semantic, path: token.path });
+hasTokenAtPath({ group: semantic, path: token.path });
 ```
 
 ### 정하는 방법

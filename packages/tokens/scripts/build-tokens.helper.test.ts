@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatColorMix,
   formatTsModule,
-  hasTokenAt,
+  hasTokenAtPath,
   mergeTokenGroups,
   wrapInColorSchemeBlock,
 } from "./build-tokens.helper.ts";
@@ -156,11 +156,11 @@ describe(formatTsModule.name, () => {
 });
 
 // DTCG 그룹에서 경로에 토큰이 있는지 본다
-describe(hasTokenAt.name, () => {
+describe(hasTokenAtPath.name, () => {
   it("경로 끝이 $value가 있는 객체면 true다", () => {
     // given, when
-    const found = hasTokenAt({
-      tokens: { alpha: { "90": { $value: "{bg-surface}" } } },
+    const found = hasTokenAtPath({
+      group: { alpha: { "90": { $value: "{bg-surface}" } } },
       path: ["alpha", "90"],
     });
 
@@ -170,11 +170,14 @@ describe(hasTokenAt.name, () => {
 
   it("경로 끝이 그룹이거나 경로가 없으면 false다", () => {
     // given
-    const tokens = { alpha: { "90": { $value: "{bg-surface}" } } };
+    const semantic = { alpha: { "90": { $value: "{bg-surface}" } } };
 
     // when
-    const group = hasTokenAt({ tokens, path: ["alpha"] });
-    const missing = hasTokenAt({ tokens, path: ["color", "white"] });
+    const group = hasTokenAtPath({ group: semantic, path: ["alpha"] });
+    const missing = hasTokenAtPath({
+      group: semantic,
+      path: ["color", "white"],
+    });
 
     // then
     expect(group).toBe(false);

@@ -13,7 +13,7 @@ import { formattedVariables } from "style-dictionary/utils";
 import {
   formatColorMix,
   formatTsModule,
-  hasTokenAt,
+  hasTokenAtPath,
   mergeTokenGroups,
   wrapInColorSchemeBlock,
   type SelectorChain,
@@ -337,7 +337,7 @@ async function buildSemantic({
 
   const semantic = tokens.semantic[colorScheme];
   const isSemanticToken = (token: TransformedToken): boolean =>
-    hasTokenAt({ tokens: semantic, path: token.path });
+    hasTokenAtPath({ group: semantic, path: token.path });
 
   const sd = new StyleDictionary({
     // 검증 규칙(css-name-unique)으로 Primitive와 Semantic의 토큰 경로는 겹치지 않는다. 그룹 이름만 겹칠 수 있어 깊게 합친다
