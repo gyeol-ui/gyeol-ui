@@ -2,7 +2,18 @@
   "name": "@gyeol-ui/tailwind",
   "version": "0.0.0",
   "description": "gyeol-ui Design Token을 Tailwind CSS v4 클래스로 쓰는 테마",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "tailwindcss",
+    "tailwind-theme",
+    "gyeol-ui"
+  ],
   "license": "MIT",
+  "homepage": "https://gyeol-ui.github.io/gyeol-ui/",
+  "bugs": {
+    "url": "https://github.com/gyeol-ui/gyeol-ui/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gyeol-ui/gyeol-ui.git",

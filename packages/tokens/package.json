@@ -2,7 +2,18 @@
   "name": "@gyeol-ui/tokens",
   "version": "0.0.0",
   "description": "gyeol-ui의 Design Token",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "css-variables",
+    "figma",
+    "gyeol-ui"
+  ],
   "license": "MIT",
+  "homepage": "https://gyeol-ui.github.io/gyeol-ui/",
+  "bugs": {
+    "url": "https://github.com/gyeol-ui/gyeol-ui/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gyeol-ui/gyeol-ui.git",
