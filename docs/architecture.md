@@ -40,10 +40,11 @@ tools/
 - TS 패키지 빌드는 tsdown으로 통일한다. `tokens`의 주 빌드는 Style Dictionary 스크립트다.
 - 배포 패키지는 ESM만 내보낸다.
 - pre-commit hook(husky, lint-staged)은 staged 파일에 Prettier와 oxlint만 돌린다. typecheck와 test는 CI에서만 돌린다.
-- CI는 GitHub Actions 워크플로 하나에서 lint, format 검사, typecheck, test, build를 turbo로 실행한다. turbo 원격 캐시는 쓰지 않는다. PR 제목 형식과 PR 본문은 별도 워크플로에서 검사해, 제목이나 본문만 고쳤을 때 전체 검사를 다시 돌리지 않는다. PR 본문은 squash 커밋 본문이 되므로 `tools/commit-message`가 release-please와 같은 파서로 읽어, 파싱에 실패하거나 제목에 `!` 없이 breaking footer가 있으면 실패시킨다. Storybook의 GitHub Pages 배포도 검사와 분리된 별도 워크플로에서 한다.
+- CI는 GitHub Actions 워크플로 하나에서 lint, format 검사, typecheck, test, build를 turbo로 실행한다. turbo 원격 캐시는 쓰지 않는다. PR 제목 형식과 PR 본문은 별도 워크플로에서 검사해, 제목이나 본문만 고쳤을 때 전체 검사를 다시 돌리지 않는다. PR 본문은 squash 커밋 본문이 되므로 `tools/commit-message`가 release-please와 같은 파서로 읽어 검사한다. 무엇을 막는지는 [workflow](./workflow.md) "6. merge"를 따른다. Storybook의 GitHub Pages 배포도 검사와 분리된 별도 워크플로에서 한다.
 
 확인한 사실(2026-11):
 
+- release-please(17.11)는 커밋 메시지를 `@conventional-commits/parser`(0.4.1)로 파싱하고, 실패한 커밋은 CHANGELOG에서 뺀다. 이 파서는 줄 맨 앞의 `단어(` 뒤에서 `)`보다 `(`나 줄 끝을 먼저 만나면 실패한다. Markdown을 모르므로 코드 블록 안도 같다(직접 실행해 확인). release-please #2936(2026-10-16 merge)이 이를 고쳤지만 아직 릴리스되지 않았다.
 - oxlint(1.94)의 타입 인식 lint는 TypeScript 7 이상이 필요하다. TypeScript 7(Go 네이티브 컴파일러)이 `latest`다.
 - oxlint(1.94.0)의 타입 인식 lint는 `oxlint-tsgolint`(7.0.2007)를 설치하고 설정의 `options.typeAware`를 켜면 TypeScript 7.0.2에서 동작한다. 처리하지 않은 Promise가 `typescript/no-floating-promises` error로 잡히는 것을 확인했다.
 - tsup은 유지보수가 중단되었고, tsup과 Vite 문서 모두 tsdown(0.23)을 권한다.

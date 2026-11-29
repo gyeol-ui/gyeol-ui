@@ -1,7 +1,7 @@
 name: CI
 
 on:
-  # PR 제목 검사는 pr-title.yml이 따로 돌린다. 제목만 고쳤을 때 이 검사를 다시 돌리지 않기 위해서다
+  # PR 제목과 본문 검사는 pr-title.yml이 따로 돌린다. 제목이나 본문만 고쳤을 때 이 검사를 다시 돌리지 않기 위해서다
   pull_request:
   push:
     branches: [main]

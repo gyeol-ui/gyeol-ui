@@ -2,7 +2,7 @@
 
 코드를 쓰고 리뷰할 때 따르는 규칙이다. 구조와 도구의 규칙은 [아키텍처](./architecture.md)를 따른다. lint, format, typecheck가 잡는 것은 여기에 적지 않는다.
 
-대상은 `packages/`, `apps/`와 저장소 루트 `scripts/`의 코드다. 학습 노트의 공통 스크립트(`docs/learning/`)는 대상이 아니다.
+대상은 `packages/`, `apps/`, `tools/`와 저장소 루트 `scripts/`의 코드다. 학습 노트의 공통 스크립트(`docs/learning/`)는 대상이 아니다.
 
 ## 함수 인자
 
