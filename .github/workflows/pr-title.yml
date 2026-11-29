@@ -2,7 +2,7 @@ name: PR title
 
 on:
   pull_request:
-    # edited: 제목을 고치면 이 검사만 다시 돈다.
+    # edited: 제목이나 본문을 고치면 이 검사만 다시 돈다.
     # synchronize: 필수 검사는 커밋마다 결과가 있어야 하므로 push할 때도 돈다
     types: [opened, edited, synchronize, reopened]
 
@@ -30,3 +30,30 @@ jobs:
             react
             figma-plugin
             storybook
+
+  # squash 커밋 본문은 PR 본문이다. release-please가 그 메시지를 파싱하지 못하면 CHANGELOG에서 빠지므로
+  # merge 전에 같은 파서로 검사한다(tools/commit-message). 본문만 고쳐도 edited로 다시 돈다
+  pr-body:
+    name: PR body
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 버전은 package.json의 packageManager에서 읽는다
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter @gyeol-ui/commit-message
+
+      # 제목과 본문은 PR 작성자가 쓴 값이라 run에 직접 넣지 않고 env로 넘긴다
+      - run: node tools/commit-message/src/check-pr-message.ts
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}

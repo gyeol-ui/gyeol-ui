@@ -91,6 +91,7 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
   - 웹에서 merge했으면 `git switch main && git pull`로 맞춘 뒤 `git branch -D <브랜치>`로 지운다. squash merge라 `main`의 이력에 브랜치 커밋이 없어서 `-d`는 거절된다.
   - 원격에서 지워진 브랜치의 추적 ref(`origin/<브랜치>`)는 `git fetch --prune`이 정리한다. `git config fetch.prune true`를 켜 두면 `git pull`할 때마다 정리된다.
 - PR 제목은 Conventional Commit 형식으로 쓴다. release-please가 이 제목을 읽는다.
+- PR 본문은 squash 커밋 본문이 되어 release-please가 함께 읽는다. 줄 맨 앞이 `compile(a(b))`처럼 `단어(`로 시작하고 괄호가 그 줄에서 단순히 닫히지 않으면 파싱에 실패해 PR이 CHANGELOG에서 빠진다. 코드 블록 안이라도 마찬가지다. 그 줄은 한 칸 들여쓰거나 앞에 `- `를 붙인다. breaking은 제목의 `!`로만 표시하고, 본문에 `BREAKING CHANGE:`로 시작하는 줄을 쓰지 않는다. PR body 검사가 둘 다 확인한다.
 - scope는 패키지나 앱 이름(`tokens`, `tailwind`, `react`, `figma-plugin`, `storybook`)이다. 저장소 전체 변경에는 scope를 쓰지 않는다.
 - PR 제목과 커밋 제목의 설명은 한국어로 쓰고, type과 scope는 영어 그대로 둔다(예: `ci: PR 제목 검사를 별도 워크플로로 분리`).
 

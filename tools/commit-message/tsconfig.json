@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // src/는 GitHub Actions의 Node에서 직접 실행한다
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

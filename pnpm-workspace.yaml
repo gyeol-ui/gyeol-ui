@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - tools/*
 
 minimumReleaseAgeExclude:
   - '@oxlint/binding-android-arm-eabi@1.94.0'

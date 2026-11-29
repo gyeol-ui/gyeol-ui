@@ -20,6 +20,7 @@ apps/
   docs/            # (나중에) 문서 사이트
   example/         # 가상 서비스 예제 앱 (웹뷰 안의 예약 플로우 등)
 tools/
+  commit-message/  # PR 제목과 본문을 release-please 파서로 검사 (private)
   adoption/        # (나중에) 도입률 측정 CLI
 ```
 
@@ -39,7 +40,7 @@ tools/
 - TS 패키지 빌드는 tsdown으로 통일한다. `tokens`의 주 빌드는 Style Dictionary 스크립트다.
 - 배포 패키지는 ESM만 내보낸다.
 - pre-commit hook(husky, lint-staged)은 staged 파일에 Prettier와 oxlint만 돌린다. typecheck와 test는 CI에서만 돌린다.
-- CI는 GitHub Actions 워크플로 하나에서 lint, format 검사, typecheck, test, build를 turbo로 실행한다. turbo 원격 캐시는 쓰지 않는다. PR 제목 형식은 별도 워크플로에서 검사해, 제목만 고쳤을 때 전체 검사를 다시 돌리지 않는다. Storybook의 GitHub Pages 배포도 검사와 분리된 별도 워크플로에서 한다.
+- CI는 GitHub Actions 워크플로 하나에서 lint, format 검사, typecheck, test, build를 turbo로 실행한다. turbo 원격 캐시는 쓰지 않는다. PR 제목 형식과 PR 본문은 별도 워크플로에서 검사해, 제목이나 본문만 고쳤을 때 전체 검사를 다시 돌리지 않는다. PR 본문은 squash 커밋 본문이 되므로 `tools/commit-message`가 release-please와 같은 파서로 읽어, 파싱에 실패하거나 제목에 `!` 없이 breaking footer가 있으면 실패시킨다. Storybook의 GitHub Pages 배포도 검사와 분리된 별도 워크플로에서 한다.
 
 확인한 사실(2026-11):
 
