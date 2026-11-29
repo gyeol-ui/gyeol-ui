@@ -188,7 +188,7 @@ tools/
   - 0.x에서 breaking과 feat은 minor를, fix는 patch를 올린다(`bump-minor-pre-major`). 1.0은 `release-as`로 직접 정한다.
   - `node-workspace` 플러그인을 쓴다. tokens가 릴리스되면 tailwind도 patch로 올라간다. tailwind는 tokens에 `workspace:*`로 의존하고, pnpm이 배포할 때 정확한 버전으로 바꾼다. tailwind 클래스가 토큰 이름을 그대로 쓰기 때문이다(ADR-0005).
   - 태그는 npm 관례대로 `@gyeol-ui/<패키지>@<버전>`이다.
-  - release-please는 `main`의 커밋 메시지만 읽으므로, squash 커밋에는 PR 제목만 담고 본문은 비운다([workflow](./workflow.md) "6. merge"). 이미 본문이 들어간 커밋을 고칠 때는 merge된 PR 본문에 `BEGIN_COMMIT_OVERRIDE`를 넣는다.
+  - squash 커밋의 본문은 PR 본문이다. release-please가 본문 파싱에 실패해 CHANGELOG에서 빠진 커밋은 merge된 PR 본문에 `BEGIN_COMMIT_OVERRIDE`를 넣어 고친다.
 - `.github/workflows/release.yml`이 `main` push마다 돈다.
   - release job은 GitHub App(`gyeol-ui-release`) 토큰으로 release-please를 실행해 릴리스 PR을 열거나 고친다. 릴리스 PR에서도 필수 검사가 돌게 하려는 것이다.
   - publish job은 릴리스가 만들어졌을 때만 environment `npm`(배포 브랜치 `main`)에서 돈다. 이 job에만 `id-token: write`를 주고, 릴리스된 패키지만 빌드해 `pnpm publish`로 배포한다. npm token은 쓰지 않고 trusted publishing(OIDC)으로 배포하며 provenance가 붙는다. 테스트는 릴리스 PR의 CI가 이미 돌렸으므로 다시 돌리지 않는다.
@@ -204,5 +204,5 @@ tools/
 - release-please-action은 v5(2026-04-22)다.
 - `GITHUB_TOKEN`으로 만든 PR은 다른 워크플로를 실행하지 않는다.
 - release-please(17.11)는 manifest의 버전에 해당하는 태그를 찾지 못하면 첫 릴리스로 보고 `initial-version`(기본 `1.0.0`)을 쓴다. 직접 `--dry-run`으로 확인했다.
-- release-please는 squash 커밋 본문 전체를 Conventional Commit으로 파싱한다. 본문 파싱이 실패하면 커밋 전체를 버려 CHANGELOG에서 빠진다. #41은 본문의 `compile(entry.css + formatTheme(FIXTURE), …)` 줄에서 `unexpected token '('`로 실패했다. PR #41 본문에 `BEGIN_COMMIT_OVERRIDE`로 제목만 넣자 CHANGELOG에 실렸다(둘 다 직접 `--dry-run`으로 확인).
+- release-please는 squash 커밋 본문 전체를 Conventional Commit으로 파싱한다. 본문 파싱이 실패하면 커밋 전체를 버려 CHANGELOG에서 빠진다. #41은 본문의 `compile(entry.css + formatTheme(FIXTURE), …)` 줄에서 `unexpected token '('`로 실패했다. PR #41 본문에 `BEGIN_COMMIT_OVERRIDE`로 제목만 넣자 CHANGELOG에 실렸다(둘 다 직접 `--dry-run`으로 확인). 이 실패는 release-please #2936(2026-10-16 merge)에서 고쳐졌지만 아직 릴리스되지 않았다.
 - release-please `node-workspace` 플러그인이 `workspace:` 프로토콜을 지우던 버그는 고쳐졌다(release-please PR #2281).
