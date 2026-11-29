@@ -12,6 +12,27 @@ Figma의 디자인 언어와 코드의 **결**을 맞추는 오픈소스 React �
 - **접근성 우선**: WAI-ARIA APG를 따르고, 복잡한 컴포넌트는 React Aria 위에 만듭니다.
 - **모바일 웹뷰 대응**: safe-area, 가상 키보드, 뒤로가기 연동을 지원합니다.
 
+## 설치
+
+| 패키지 | 하는 일 |
+|---|---|
+| [`@gyeol-ui/tailwind`](https://www.npmjs.com/package/@gyeol-ui/tailwind) | Design Token을 Tailwind CSS v4 클래스로 쓰게 합니다. `@gyeol-ui/tokens`를 함께 설치합니다. |
+| [`@gyeol-ui/tokens`](https://www.npmjs.com/package/@gyeol-ui/tokens) | Design Token을 CSS 변수와 TS 상수로 쓰게 합니다. |
+
+Tailwind CSS v4를 쓰면 `@gyeol-ui/tailwind`를 설치합니다.
+
+```sh
+npm install @gyeol-ui/tailwind tailwindcss
+```
+
+Tailwind 없이 CSS 변수나 TS 상수만 쓰면 `@gyeol-ui/tokens`를 설치합니다.
+
+```sh
+npm install @gyeol-ui/tokens
+```
+
+사용법은 각 패키지의 README([tailwind](./packages/tailwind/README.md), [tokens](./packages/tokens/README.md))에 있습니다.
+
 ## 개발
 
 Node 26과 pnpm 12가 필요합니다. Node 버전은 `.node-version`에, pnpm 버전은 `package.json`의 `packageManager`에 고정되어 있습니다.

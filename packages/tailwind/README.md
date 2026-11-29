@@ -2,9 +2,19 @@
 
 gyeol-ui의 Design Token을 Tailwind CSS v4 클래스로 쓰게 하는 테마 패키지입니다.
 
+## 설치
+
+Tailwind CSS v4(`tailwindcss` `^4`)가 필요합니다.
+
+```sh
+npm install @gyeol-ui/tailwind tailwindcss
+```
+
+`@gyeol-ui/tokens`는 이 패키지와 맞는 버전으로 함께 설치되므로 따로 설치하지 않습니다. 토큰의 TS 상수를 직접 import할 때만 `@gyeol-ui/tokens`를 함께 설치합니다.
+
 ## 사용법
 
-Tailwind CSS v4(`tailwindcss` `^4`)가 필요합니다. CSS 진입 파일에서 Tailwind 다음에 import합니다.
+CSS 진입 파일에서 Tailwind 다음에 import합니다.
 
 ```css
 @import "tailwindcss";
