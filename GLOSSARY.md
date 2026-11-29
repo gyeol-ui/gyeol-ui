@@ -24,6 +24,10 @@ _Avoid_: Alias token, Decision token
 Semantic Token 이름의 첫 조각으로, 색이 칠해지는 자리(배경, 글자, 테두리 등)를 나타낸다 (예: `bg-surface`의 `bg`).
 _Avoid_: 접두어, Prefix
 
+**Composed Color**:
+다른 색 Token을 가리키면서 투명도를 따로 건 색 Token (예: `bg-surface`를 90% 불투명도로 가리키는 `alpha.90`). 이름은 Figma의 composed color에서 왔다.
+_Avoid_: alias + 투명도
+
 **Component Token**:
 특정 컴포넌트의 특정 부위에 한정된 Token (예: 기본 버튼의 배경). Semantic Token을 가리킨다.
 

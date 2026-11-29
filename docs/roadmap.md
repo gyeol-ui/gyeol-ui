@@ -35,13 +35,13 @@
 3. **Tailwind 테마** (완료, spec: [#31](https://github.com/gyeol-ui/gyeol-ui/issues/31), 노트: [`@theme inline`](./learning/tailwind-theme-inline.html), [`@custom-variant`로 `dark:` 다시 정의하기](./learning/tailwind-custom-variant.html)): `packages/tailwind`, `@theme` CSS. `prettier-plugin-tailwindcss`는 Tailwind 클래스를 쓰는 패키지가 처음 생기는 Phase 1 첫 컴포넌트 스펙에서 추가한다([#36](https://github.com/gyeol-ui/gyeol-ui/issues/36)).
 4. **Storybook** (완료, spec: [#43](https://github.com/gyeol-ui/gyeol-ui/issues/43), 배포: [Storybook](https://gyeol-ui.github.io/gyeol-ui/)): `apps/storybook`, 토큰을 보여주는 스토리.
 5. **릴리스 기반** (완료, spec: [#55](https://github.com/gyeol-ui/gyeol-ui/issues/55)): release-please, `@gyeol-ui/tokens`와 `@gyeol-ui/tailwind`를 npm에 0.x로 실제 배포한다. `react`는 Phase 1에서 첫 컴포넌트와 함께 배포하고, `figma-plugin`은 private으로 둔다.
-6. **Figma ① 토큰 내보내기 플러그인**: 씨앗 토큰을 Figma에 한 번 옮겨 적고, 플러그인이 내보낸 결과로 교체한다. 그 뒤로 토큰 JSON을 손으로 편집하지 않는다([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
+6. **Figma ① 토큰 내보내기 플러그인**: 씨앗 토큰을 Figma에 한 번 옮겨 적고, Figma 기본 DTCG export 결과로 교체한다([ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md)). 그 뒤로 토큰 JSON을 손으로 편집하지 않는다([ADR-0001](./adr/0001-figma-as-source-of-truth.md)). 플러그인이 Figma에서 고친 토큰을 PR로 올려 merge되면 끝난다.
 7. **Figma ② Drift 검사**
 8. **아이콘 파이프라인**: Figma → SVG → React.
 
 ## Figma 연동 단계
 
-1. **토큰 내보내기 플러그인**: Variables를 DTCG JSON으로 바꾸고 GitHub에 PR을 올린다.
+1. **토큰 내보내기 플러그인**: Variables를 DTCG JSON으로 바꾸고, PR을 여는 workflow를 실행한다([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)).
 2. **Drift 검사**: CI에서 Figma와 코드를 비교한다(플러그인이 내보낸 스냅샷 기준).
 3. **컴포넌트 명세 일치 검사**: Figma 컴포넌트의 property/variant와 React props 타입을 비교한다.
 4. **Code Connect**: Dev Mode에서 gyeol-ui 컴포넌트 코드가 보이게 한다. Professional은 라이브러리 1개, 프레임워크 1개로 제한된다.

@@ -16,4 +16,4 @@
 - 사용자가 색을 바꾸는 방법(Semantic 변수 덮어쓰기 등)은 아직 정하지 않았다. 나중에 검토한다.
 - Primitive 색 변수도 CSS에 나온다. 공개 API는 아니며, 컴포넌트가 직접 쓰지 못하게 하는 것은 나중에 lint로 막는다.
 - Style Dictionary가 "filtered out token references" 경고를 출력한다. 의도한 동작이다.
-- Figma 플러그인(Figma ①)은 같은 레이아웃으로 내보내야 한다.
+- 파일 이름과 형식은 Figma 기본 DTCG export를 따른다([ADR-0006](./0006-figma-native-dtcg-as-token-source.md)). collection의 mode 하나가 파일 하나라는 배치는 같다.
