@@ -459,16 +459,6 @@
             </p>
           </div>
           <p>
-            main의 <code>target</code>은 <code>es2020</code>이다. Figma 문서는
-            샌드박스가 ES2020 이후 문법(<code>?.</code>, <code>??</code>, 클래스
-            private 필드 등)을 지원한다고 적는다. 전에는 <code>es2017</code>로
-            더 낮췄는데, 그때는 그런 문법을 옛 문법으로 바꾸느라
-            <code>dist/main.js</code>에 Babel helper(<code
-              >@babel/helpers - typeof</code
-            >)가 들어가 2,192 B였다. <code>es2020</code>으로 올리자 helper가
-            빠지고 908 B가 됐다.
-          </p>
-          <p>
             <code>__html__</code>은 빌드가 만드는 값이 아니다. Figma가 실행할 때
             manifest의 <code>ui</code> 파일 내용을 main의 전역 변수로 넣어 준다.
             그래서 <code>dist/main.js</code>에는 <code>__html__</code>이라는
@@ -562,9 +552,9 @@ export type MainMessage =
   | { type: "variables"; snapshot: VariablesSnapshot }
   | { type: "read-failed"; message: string };</code></pre>
           <p>
-            보내고 받는 문법은 쪽마다 조금 다르다. UI 쪽은 메시지를
+            보내고 받는 문법은 main과 UI가 서로 다르다. UI는 메시지를
             <code>pluginMessage</code>라는 상자에 넣어 보내고, 받을 때도 그
-            상자에서 꺼낸다. main 쪽은 값을 그대로 주고받는다.
+            상자에서 꺼낸다. main은 값을 그대로 주고받는다.
           </p>
           <div class="table-wrap">
             <table>
