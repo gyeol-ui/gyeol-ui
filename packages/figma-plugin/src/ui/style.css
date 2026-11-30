@@ -13,7 +13,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
@@ -63,16 +64,11 @@ button:disabled {
   gap: 8px;
 }
 
-.passed h2 {
-  color: var(--figma-color-text-success);
-}
-
 .invalid h2 {
   color: var(--figma-color-text-danger);
 }
 
-.files,
-.violations {
+.items {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -81,13 +77,154 @@ button:disabled {
   list-style: none;
 }
 
-.violations li {
+.items li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 8px;
   border: 1px solid var(--figma-color-border);
   border-radius: 5px;
 }
 
-.violation-path {
+.item-path {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+h3 {
+  font-size: 12px;
+}
+
+.diff-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 변경 종류마다 Figma 테마의 success/danger/warning 색을 쓴다. 라이트/다크 테마를 따른다 */
+.diff-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.diff-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.diff-section .items li {
+  border-left-width: 3px;
+}
+
+.diff-section.added h3 {
+  color: var(--figma-color-text-success);
+}
+
+.diff-section.added .diff-marker {
+  background: var(--figma-color-bg-success);
+  color: var(--figma-color-text-onsuccess);
+}
+
+.diff-section.added .items li {
+  border-color: var(--figma-color-border-success);
+  background: var(--figma-color-bg-success-tertiary);
+}
+
+.diff-section.removed h3 {
+  color: var(--figma-color-text-danger);
+}
+
+.diff-section.removed .diff-marker {
+  background: var(--figma-color-bg-danger);
+  color: var(--figma-color-text-ondanger);
+}
+
+.diff-section.removed .items li {
+  border-color: var(--figma-color-border-danger);
+  background: var(--figma-color-bg-danger-tertiary);
+}
+
+.diff-section.removed .item-path code:last-child {
+  text-decoration: line-through;
+}
+
+.diff-section.changed h3 {
+  color: var(--figma-color-text-warning);
+}
+
+.diff-section.changed .diff-marker {
+  background: var(--figma-color-bg-warning);
+  color: var(--figma-color-text-onwarning);
+}
+
+.diff-section.changed .items li {
+  border-color: var(--figma-color-border-warning);
+  background: var(--figma-color-bg-warning-tertiary);
+}
+
+.change .before code {
+  color: var(--figma-color-text-danger);
+  text-decoration: line-through;
+}
+
+.change .after code {
+  color: var(--figma-color-text-success);
+  font-weight: 600;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.value-kind {
+  padding: 0 4px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 3px;
+  color: var(--figma-color-text-secondary);
+  font-size: 10px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 3px;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--figma-color-border);
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--figma-color-bg-brand);
+  color: var(--figma-color-text-onbrand);
+}
+
+button.primary:disabled {
+  background: var(--figma-color-bg-disabled);
+  color: var(--figma-color-text-disabled);
 }
