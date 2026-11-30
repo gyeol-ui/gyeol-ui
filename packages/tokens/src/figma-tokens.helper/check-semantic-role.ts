@@ -1,4 +1,4 @@
-// 검사 규칙 `semantic-role`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 semantic-role.test.ts에서 볼 수 있다.
+// 검사 규칙 `semantic-role`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-semantic-role.test.ts에서 볼 수 있다.
 import { type TokenFile, toViolation, type Violation } from "./rule.ts";
 
 /** Semantic 이름의 첫 조각에 올 수 있는 Role. 색이 칠해지는 자리다. docs/architecture.md의 Role 표와 같다 */

@@ -7,23 +7,23 @@ import {
   joinTokenPath,
   type ColorScheme,
 } from "./figma-export.ts";
-import { checkColorSrgb } from "./figma-tokens.helper/color-srgb.ts";
+import { checkColorSrgb } from "./figma-tokens.helper/check-color-srgb.ts";
 import {
   checkCssNameUnique,
   indexCssNames,
-} from "./figma-tokens.helper/css-name-unique.ts";
-import { checkKebabCase } from "./figma-tokens.helper/kebab-case.ts";
-import { checkNumberCategory } from "./figma-tokens.helper/number-category.ts";
-import { checkPathStructure } from "./figma-tokens.helper/path-structure.ts";
-import { checkPrimitiveRealValue } from "./figma-tokens.helper/primitive-real-value.ts";
-import { checkReferenceExists } from "./figma-tokens.helper/reference-exists.ts";
-import { checkReferenceNoCycle } from "./figma-tokens.helper/reference-no-cycle.ts";
+} from "./figma-tokens.helper/check-css-name-unique.ts";
+import { checkKebabCase } from "./figma-tokens.helper/check-kebab-case.ts";
+import { checkNumberCategory } from "./figma-tokens.helper/check-number-category.ts";
+import { checkPathStructure } from "./figma-tokens.helper/check-path-structure.ts";
+import { checkPrimitiveRealValue } from "./figma-tokens.helper/check-primitive-real-value.ts";
+import { checkReferenceExists } from "./figma-tokens.helper/check-reference-exists.ts";
+import { checkReferenceNoCycle } from "./figma-tokens.helper/check-reference-no-cycle.ts";
 import type { TokenFile, Violation } from "./figma-tokens.helper/rule.ts";
-import { checkSemanticAlias } from "./figma-tokens.helper/semantic-alias.ts";
-import { checkSemanticColor } from "./figma-tokens.helper/semantic-color.ts";
-import { checkSemanticNamesMatch } from "./figma-tokens.helper/semantic-names-match.ts";
-import { checkSemanticRole } from "./figma-tokens.helper/semantic-role.ts";
-import { checkTokenFiles } from "./figma-tokens.helper/token-files.ts";
+import { checkSemanticAlias } from "./figma-tokens.helper/check-semantic-alias.ts";
+import { checkSemanticColor } from "./figma-tokens.helper/check-semantic-color.ts";
+import { checkSemanticNamesMatch } from "./figma-tokens.helper/check-semantic-names-match.ts";
+import { checkSemanticRole } from "./figma-tokens.helper/check-semantic-role.ts";
+import { checkTokenFiles } from "./figma-tokens.helper/check-token-files.ts";
 
 /** 토큰 폴더 기준 토큰 파일 경로. Figma collection의 mode 하나가 파일 하나다(`<collection>/<mode>.tokens.json`) */
 export const FIGMA_TOKEN_FILES: {

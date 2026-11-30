@@ -1,4 +1,4 @@
-// 검사 규칙 `kebab-case`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 kebab-case.test.ts에서 볼 수 있다.
+// 검사 규칙 `kebab-case`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-kebab-case.test.ts에서 볼 수 있다.
 import { type TokenFile, toViolation, type Violation } from "./rule.ts";
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
