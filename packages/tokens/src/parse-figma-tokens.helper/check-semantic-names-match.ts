@@ -1,4 +1,3 @@
-// 검사 규칙 `semantic-names-match`. parse-figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-semantic-names-match.test.ts에서 볼 수 있다.
 import { COLOR_SCHEMES, type ColorScheme } from "../figma-token-files.ts";
 import { joinTokenPath } from "../read-figma-export.ts";
 import { type TokenFile, toViolation, type Violation } from "./rule.ts";

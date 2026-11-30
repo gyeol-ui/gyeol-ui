@@ -1,4 +1,3 @@
-// 검사 규칙 파일들이 함께 쓰는 타입과 위반을 만드는 함수다.
 import { joinTokenPath, type Token } from "../read-figma-export.ts";
 
 /** 검증 규칙의 이름. 오류 메시지에 나오고, README의 규칙 표와 같다 */
