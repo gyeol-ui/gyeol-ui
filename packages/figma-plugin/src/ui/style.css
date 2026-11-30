@@ -170,12 +170,12 @@ h3 {
   background: var(--figma-color-bg-warning-tertiary);
 }
 
-.change .before {
+.change .before code {
   color: var(--figma-color-text-danger);
   text-decoration: line-through;
 }
 
-.change .after {
+.change .after code {
   color: var(--figma-color-text-success);
   font-weight: 600;
 }
@@ -187,10 +187,20 @@ h3 {
   gap: 6px;
 }
 
-.color-value {
+.value {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.value-kind {
+  padding: 0 4px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 3px;
+  color: var(--figma-color-text-secondary);
+  font-size: 10px;
+  font-weight: 400;
+  text-decoration: none;
 }
 
 .swatch {

@@ -239,25 +239,39 @@ function TokenLocationView({ location }: { location: TokenLocation }) {
       <code>
         {location.collection}/{location.mode}
       </code>
-      <code>{location.path}</code>
+      <code>{toFigmaName(location.path)}</code>
     </div>
   );
 }
 
-/** 비교에 쓴 토큰의 의미를 보여 준다. 실제 색이면 색 견본을 함께 그린다 */
+/**
+ * 비교에 쓴 토큰의 의미를 종류 라벨과 함께 보여 준다. 실제 색이면 색 견본을 함께 그린다.
+ * 숫자는 px로 쓴다. 검증 규칙상 number는 spacing과 radius에만 있고 tokens 빌드가 px dimension으로 바꾼다
+ */
 function TokenValueView({ value }: { value: TokenValue }) {
-  if (value.kind === "alias") return <code>{`{${value.target}}`}</code>;
+  if (value.kind === "alias") {
+    return (
+      <span className="value">
+        <span className="value-kind">참조</span>
+        <code>{toFigmaName(value.target)}</code>
+      </span>
+    );
+  }
   if (value.kind === "composed-color") {
     return (
-      <code>
-        {`{${value.target}}`} 불투명도 {value.opacity}%
-      </code>
+      <span className="value">
+        <span className="value-kind">참조 + 불투명도</span>
+        <code>
+          {toFigmaName(value.target)} {value.opacity}%
+        </code>
+      </span>
     );
   }
   if (value.kind === "color") {
     const hex = toHex(value.components);
     return (
-      <span className="color-value">
+      <span className="value">
+        <span className="value-kind">색</span>
         <span
           className="swatch"
           style={{ background: hex, opacity: value.alpha }}
@@ -269,9 +283,24 @@ function TokenValueView({ value }: { value: TokenValue }) {
       </span>
     );
   }
-  if (value.kind === "number") return <code>{value.value}</code>;
-  return <code>{JSON.stringify(value.value)}</code>;
+  if (value.kind === "number") {
+    return (
+      <span className="value">
+        <span className="value-kind">숫자</span>
+        <code>{value.value}px</code>
+      </span>
+    );
+  }
+  return (
+    <span className="value">
+      <span className="value-kind">기타</span>
+      <code>{JSON.stringify(value.value)}</code>
+    </span>
+  );
 }
+
+/** 토큰 경로(`color.blue.600`)를 Figma Variables 창에서 보는 이름(`color/blue/600`)으로 바꾼다 */
+const toFigmaName = (path: string): string => path.replaceAll(".", "/");
 
 const toLocationKey = ({ collection, mode, path }: TokenLocation): string =>
   `${collection}/${mode}/${path}`;
