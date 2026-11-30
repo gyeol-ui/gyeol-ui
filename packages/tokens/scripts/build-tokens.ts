@@ -26,7 +26,7 @@ import {
   isObject,
   type ColorScheme,
   type ComposedColor,
-} from "../src/figma-export.ts";
+} from "../src/read-figma-export.ts";
 import {
   parseFigmaTokens,
   type FigmaTokenFiles,

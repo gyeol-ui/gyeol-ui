@@ -257,7 +257,7 @@ tokens/                    # 토큰 원본. Figma 기본 export를 받은 그대
 src/                       # @gyeol-ui/tokens/figma로 배포하는 코드. 순수 함수이고 Node API를 쓰지 않는다
 ├── figma-tokens.ts        # parseFigmaTokens: 파일 구성 → JSON → 토큰 규칙 순서로 검사한다
 ├── figma-tokens.helper/   # 토큰 규칙. 규칙 하나가 파일 하나이고, 파일 이름은 검사 함수 이름이다
-├── figma-export.ts        # com.figma.* 확장, alias, Composed Color를 읽는 공용 함수
+├── read-figma-export.ts   # Figma export를 읽는 공용 함수: 토큰 목록으로 펼치기, alias와 Composed Color 대상 찾기(com.figma.*)
 └── __test__/              # 테스트 전용 함수 (배포하지 않는다)
 scripts/                   # pnpm build 때만 도는 코드. Node와 Style Dictionary를 쓴다
 ├── build.ts               # buildTokens를 실제 tokens/로 실행해 generated/에 쓴다

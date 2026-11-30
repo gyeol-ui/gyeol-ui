@@ -1,6 +1,6 @@
 // 테스트에서 Figma 기본 export 모양의 토큰을 만드는 함수다. 배포하지 않는다.
 // 모양은 fixtures/figma-export/의 기본 export에서 검사에 필요한 속성만 남긴 것이다.
-import type { Token } from "../figma-export.ts";
+import type { Token } from "../read-figma-export.ts";
 
 /**
  * srgb 색 객체를 만든다.

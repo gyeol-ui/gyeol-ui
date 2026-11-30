@@ -6,7 +6,7 @@ import {
   isObject,
   joinTokenPath,
   type ColorScheme,
-} from "./figma-export.ts";
+} from "./read-figma-export.ts";
 import { checkColorSrgb } from "./figma-tokens.helper/check-color-srgb.ts";
 import {
   checkCssNameUnique,

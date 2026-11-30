@@ -7,5 +7,5 @@ export {
   type FigmaTokenFiles,
   type TokenCollections,
 } from "./figma-tokens.ts";
-export { COLOR_SCHEMES, type ColorScheme } from "./figma-export.ts";
+export { COLOR_SCHEMES, type ColorScheme } from "./read-figma-export.ts";
 export type { RuleName, Violation } from "./figma-tokens.helper/rule.ts";

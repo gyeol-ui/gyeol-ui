@@ -1,5 +1,5 @@
 // 검사 규칙 `color-srgb`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-color-srgb.test.ts에서 볼 수 있다.
-import { isObject, isReference } from "../figma-export.ts";
+import { isObject, isReference } from "../read-figma-export.ts";
 import { type TokenFile, toViolation, type Violation } from "./rule.ts";
 
 /** 색은 `srgb` 색 객체다. 참조 문자열은 참조 대상에서 검사하므로 건너뛰고, alias와 Composed Color의 `$value`(계산한 색)는 검사한다 */

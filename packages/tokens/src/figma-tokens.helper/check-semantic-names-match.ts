@@ -3,7 +3,7 @@ import {
   COLOR_SCHEMES,
   type ColorScheme,
   joinTokenPath,
-} from "../figma-export.ts";
+} from "../read-figma-export.ts";
 import { type TokenFile, toViolation, type Violation } from "./rule.ts";
 
 /**

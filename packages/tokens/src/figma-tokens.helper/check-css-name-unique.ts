@@ -1,5 +1,5 @@
 // 검사 규칙 `css-name-unique`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-css-name-unique.test.ts에서 볼 수 있다.
-import { type Token } from "../figma-export.ts";
+import { type Token } from "../read-figma-export.ts";
 import {
   formatTokenLocation,
   type TokenFile,

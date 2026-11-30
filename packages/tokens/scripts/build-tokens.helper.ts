@@ -7,7 +7,7 @@ import {
   isReference,
   type ColorScheme,
   type Token,
-} from "../src/figma-export.ts";
+} from "../src/read-figma-export.ts";
 import type { TokenCollections } from "../src/figma-tokens.ts";
 
 /** 바깥에서 안쪽 순서로 중첩하는 selector 목록. 예: `["@media …", ":root"]` */
