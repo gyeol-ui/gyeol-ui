@@ -1,6 +1,6 @@
 import type {
   FigmaTokenDiff,
-  TokenCollectionMode,
+  TokenLocation,
   TokenValue,
 } from "../src/index.ts";
 
@@ -10,38 +10,60 @@ import type {
  */
 export function formatSyncPrBody(diff: FigmaTokenDiff): string {
   const sections = [
-    diff.added.length > 0 &&
-      formatTable({
-        heading: `추가 (${diff.added.length})`,
-        columns: ["값"],
-        rows: diff.added.map(({ value, ...location }) => ({
-          location,
-          path: location.path,
-          values: [value],
-        })),
-      }),
-    diff.removed.length > 0 &&
-      formatTable({
-        heading: `삭제 (${diff.removed.length})`,
-        columns: ["지우기 전 값"],
-        rows: diff.removed.map(({ value, ...location }) => ({
-          location,
-          path: location.path,
-          values: [value],
-        })),
-      }),
-    diff.changed.length > 0 &&
-      formatTable({
-        heading: `값 변경 (${diff.changed.length})`,
-        columns: ["전", "후"],
-        rows: diff.changed.map(({ before, after, ...location }) => ({
-          location,
-          path: location.path,
-          values: [before, after],
-        })),
-      }),
-  ].filter((section) => section !== false);
+    formatTable({
+      heading: "추가",
+      columns: ["값"],
+      rows: diff.added.map(({ value, ...location }) => ({
+        ...location,
+        values: [value],
+      })),
+    }),
+    formatTable({
+      heading: "삭제",
+      columns: ["지우기 전 값"],
+      rows: diff.removed.map(({ value, ...location }) => ({
+        ...location,
+        values: [value],
+      })),
+    }),
+    formatTable({
+      heading: "값 변경",
+      columns: ["전", "후"],
+      rows: diff.changed.map(({ before, after, ...location }) => ({
+        ...location,
+        values: [before, after],
+      })),
+    }),
+  ].filter((section) => section !== undefined);
   return [INTRO, ...sections].join("\n\n") + "\n";
+}
+
+/** 토큰 하나가 한 줄인 표를 쓴다. 줄이 없으면 undefined다 */
+function formatTable({
+  heading,
+  columns,
+  rows,
+}: {
+  heading: string;
+  columns: readonly string[];
+  rows: readonly (TokenLocation & { values: readonly TokenValue[] })[];
+}): string | undefined {
+  if (rows.length === 0) return undefined;
+  const header = ["collection", "mode", "토큰", ...columns];
+  return [
+    `## ${heading} (${rows.length})`,
+    "",
+    formatRow(header),
+    formatRow(header.map(() => "---")),
+    ...rows.map(({ collection, mode, path, values }) =>
+      formatRow([
+        collection,
+        mode,
+        formatCode(path),
+        ...values.map((value) => formatCode(formatTokenValue(value))),
+      ]),
+    ),
+  ].join("\n");
 }
 
 /**
@@ -67,39 +89,6 @@ export function formatTokenValue(value: TokenValue): string {
   }
 }
 
-const INTRO =
-  "Figma Variables를 `figma-sync` workflow로 동기화한다. 아래는 `main`의 토큰 파일과 토큰 단위로 비교한 변경 목록이다.";
-
-function formatTable({
-  heading,
-  columns,
-  rows,
-}: {
-  heading: string;
-  columns: readonly string[];
-  rows: readonly {
-    location: TokenCollectionMode;
-    path: string;
-    values: readonly TokenValue[];
-  }[];
-}): string {
-  const header = ["collection", "mode", "토큰", ...columns];
-  return [
-    `## ${heading}`,
-    "",
-    formatRow(header),
-    formatRow(header.map(() => "---")),
-    ...rows.map(({ location, path, values }) =>
-      formatRow([
-        location.collection,
-        location.mode,
-        formatCode(path),
-        ...values.map((value) => formatCode(formatTokenValue(value))),
-      ]),
-    ),
-  ].join("\n");
-}
-
 const formatRow = (cells: readonly string[]): string =>
   `| ${cells.join(" | ")} |`;
 
@@ -113,3 +102,6 @@ const toHexByte = (channel: number): string =>
     .toString(16)
     .padStart(2, "0")
     .toUpperCase();
+
+const INTRO =
+  "Figma Variables를 `figma-sync` workflow로 동기화한다. 아래는 `main`의 토큰 파일과 토큰 단위로 비교한 변경 목록이다.";

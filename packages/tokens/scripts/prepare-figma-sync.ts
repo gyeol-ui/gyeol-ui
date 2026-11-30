@@ -35,7 +35,7 @@ export function prepareFigmaSync({
   const decoded = decodeInput(input);
   if (!decoded.ok) return { ok: false, errors: [...errors, decoded.error] };
   const files = decoded.files;
-  const violations = findViolations(files);
+  const violations = checkFigmaFormat(files);
   if (violations.length > 0) {
     return { ok: false, errors: [...errors, ...violations] };
   }
@@ -95,7 +95,7 @@ const isFileRecord = (value: unknown): value is FigmaTokenFiles =>
   Object.values(value).every((content) => typeof content === "string");
 
 /** Figma 형식 검증의 위반을 한 줄 설명으로 돌려준다. 파일이 세 개가 아닌 것도 여기서 잡힌다 */
-function findViolations(files: FigmaTokenFiles): string[] {
+function checkFigmaFormat(files: FigmaTokenFiles): string[] {
   try {
     parseFigmaTokens(files);
     return [];

@@ -1,7 +1,7 @@
 name: Figma sync
 
 # Figma 플러그인(packages/figma-plugin)이 dispatch하면 토큰 파일 PR을 열거나 갱신한다(ADR-0007).
-# 검증과 PR 본문 계산은 packages/tokens/scripts/figma-sync.ts가 하고, 여기에는 git과 GitHub 호출만 둔다.
+# 검증과 PR 본문 계산은 packages/tokens/scripts/prepare-figma-sync.ts가 하고(figma-sync.ts가 부른다), 여기에는 git과 GitHub 호출만 둔다.
 # 실패하면 PR을 만들지 않고 이유를 job 로그의 오류 annotation과 job summary에 남긴다.
 on:
   workflow_dispatch:
@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BRANCH: figma/sync-tokens
+      # input은 env로만 넘긴다. run에 ${{ }}로 직접 넣으면 input이 셸 코드로 해석될 수 있다
+      PR_TITLE: ${{ inputs.title }}
     steps:
       # workflow_dispatch는 어느 브랜치의 workflow로도 실행할 수 있다. main의 검증 코드로만 돈다
       - name: Require main
@@ -48,12 +50,11 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # input은 env로만 넘긴다. run에 ${{ }}로 직접 넣으면 input이 셸 코드로 해석될 수 있다.
       # 통과하면 packages/tokens/tokens/의 세 파일만 덮어쓰고 PR 본문을 쓴다
       - name: Validate tokens
         env:
           FIGMA_SYNC_TOKENS: ${{ inputs.tokens }}
-          FIGMA_SYNC_TITLE: ${{ inputs.title }}
+          FIGMA_SYNC_TITLE: ${{ env.PR_TITLE }}
           FIGMA_SYNC_BODY_FILE: ${{ runner.temp }}/pr-body.md
         run: node packages/tokens/scripts/figma-sync.ts
 
@@ -73,7 +74,6 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
-          PR_TITLE: ${{ inputs.title }}
         run: |
           user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
           git config user.name "${APP_SLUG}[bot]"
@@ -88,7 +88,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          PR_TITLE: ${{ inputs.title }}
+          # job env에서는 runner context를 쓸 수 없어 step마다 적는다
           BODY_FILE: ${{ runner.temp }}/pr-body.md
         run: |
           number="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
