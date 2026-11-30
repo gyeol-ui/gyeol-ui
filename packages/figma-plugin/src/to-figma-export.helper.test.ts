@@ -1,11 +1,37 @@
 import { describe, expect, it } from "vitest";
 import {
   applyComposedOpacity,
+  checkCollections,
   toExportAliasData,
   toExportColor,
   toExportScope,
   toTokenReference,
 } from "./to-figma-export.helper.ts";
+
+describe(checkCollections.name, () => {
+  it("Primitive(default)와 Semantic(light, dark)만 있으면 문제가 없다", () => {
+    // given, when
+    const problems = checkCollections([
+      { name: "Primitive", modes: [{ name: "default" }] },
+      { name: "Semantic", modes: [{ name: "dark" }, { name: "light" }] },
+    ]);
+
+    // then
+    expect(problems).toEqual([]);
+  });
+
+  it("같은 이름의 collection이 두 개 이상이면 문제로 돌려준다", () => {
+    // given, when
+    const problems = checkCollections([
+      { name: "Primitive", modes: [{ name: "default" }] },
+      { name: "Semantic", modes: [{ name: "light" }, { name: "dark" }] },
+      { name: "Semantic", modes: [{ name: "light" }, { name: "dark" }] },
+    ]);
+
+    // then
+    expect(problems).toEqual(["Semantic collection이 2개 있다. 하나만 둔다"]);
+  });
+});
 
 describe(toExportScope.name, () => {
   it("STROKE_COLOR를 STROKE로 바꾼다", () => {

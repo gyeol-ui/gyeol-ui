@@ -107,6 +107,10 @@ function CheckResultView({ result }: { result: CheckResult }) {
   );
 }
 
+/** 토큰 파일 경로(`Semantic/dark.tokens.json`)를 Figma에서 보는 collection/mode(`Semantic/dark`)로 바꾼다 */
+const toCollectionMode = (file: string): string =>
+  file.replace(/\.tokens\.json$/, "");
+
 type CheckResult =
   | { status: "reading" }
   | { status: "passed"; files: FigmaTokenFiles }
@@ -135,7 +139,3 @@ function checkSnapshot(snapshot: VariablesSnapshot): CheckResult {
 
 const postToMain = (message: UiMessage) =>
   parent.postMessage({ pluginMessage: message }, "*");
-
-/** 토큰 파일 경로(`Semantic/dark.tokens.json`)를 Figma에서 보는 collection/mode(`Semantic/dark`)로 바꾼다 */
-const toCollectionMode = (file: string): string =>
-  file.replace(/\.tokens\.json$/, "");

@@ -4,6 +4,7 @@ import {
 } from "@gyeol-ui/tokens/figma";
 import {
   applyComposedOpacity,
+  checkCollections,
   toExportAliasData,
   toExportColor,
   toExportScope,
@@ -59,41 +60,6 @@ export class UnsupportedVariablesError extends Error {
     this.name = "UnsupportedVariablesError";
     this.problems = problems;
   }
-}
-
-/** collection 이름마다 정확히 이 mode들만 둔다. 파일 세 개(`<collection>/<mode>.tokens.json`)가 여기서 나온다 */
-const EXPECTED_MODES: Readonly<Record<string, readonly string[]>> = {
-  Primitive: ["default"],
-  Semantic: ["light", "dark"],
-};
-
-function checkCollections(
-  collections: readonly SnapshotCollection[],
-): string[] {
-  const expectedNames = Object.keys(EXPECTED_MODES);
-  const unexpected = collections
-    .filter(({ name }) => !expectedNames.includes(name))
-    .map(
-      ({ name }) =>
-        `${name} collection은 내보내지 않는다. ${expectedNames.join("와 ")}만 둔다`,
-    );
-  const expected = Object.entries(EXPECTED_MODES).flatMap(([name, modes]) => {
-    const found = collections.filter((c) => c.name === name);
-    const [collection] = found;
-    if (collection === undefined) return [`${name} collection이 없다`];
-    if (found.length > 1) {
-      return [`${name} collection이 ${found.length}개 있다. 하나만 둔다`];
-    }
-    const actual = collection.modes.map((m) => m.name);
-    const matches =
-      actual.length === modes.length && modes.every((m) => actual.includes(m));
-    return matches
-      ? []
-      : [
-          `${name} collection의 mode는 ${modes.join(", ")}여야 한다. 지금은 ${actual.join(", ")}다`,
-        ];
-  });
-  return [...unexpected, ...expected];
 }
 
 interface SnapshotIndex {
@@ -200,14 +166,14 @@ function toExportToken({
   variable: SnapshotVariable;
   modeId: string;
 }): Record<string, unknown> {
-  const value = readModeValue({ variable, modeId });
+  const value = getModeValue({ variable, modeId });
   const extensions: Record<string, unknown> = {
     "com.figma.variableId": variable.id,
   };
   if (variable.scopes.length > 0) {
     extensions["com.figma.scopes"] = variable.scopes.map(toExportScope);
   }
-  const token = (exportValue: unknown) => ({
+  const toToken = (exportValue: unknown) => ({
     $type: toExportType(variable),
     $value: exportValue,
     $extensions: extensions,
@@ -216,17 +182,19 @@ function toExportToken({
   if (isAlias(value)) {
     const target = findVariable({ index, id: value.id });
     // 같은 collection 안의 alias는 참조 문자열만 쓴다
-    if (target.variableCollectionId === variable.variableCollectionId) {
-      return token(toTokenReference(target.name));
+    if (isSameCollection({ variable, target })) {
+      return toToken(toTokenReference(target.name));
     }
     extensions["com.figma.aliasData"] = toAliasData({ index, target });
-    return token(toExportValue(resolveValue({ index, variable, modeId })));
-  }
-
-  if (isComposedColor(value)) {
-    if (!isAlias(value.color) || isAlias(value.opacity)) {
+  } else if (isComposedColor(value)) {
+    if (isAlias(value.opacity)) {
       throw new Error(
         `${variable.name}: 투명도에 변수를 건 Composed Color는 내보내지 않는다`,
+      );
+    }
+    if (!isAlias(value.color)) {
+      throw new Error(
+        `${variable.name}: Composed Color의 색은 다른 색 변수를 가리켜야 한다`,
       );
     }
     const target = findVariable({ index, id: value.color.id });
@@ -234,18 +202,23 @@ function toExportToken({
       colorArg: {
         type: "alias",
         // 같은 collection 안의 대상은 이름만 쓴다
-        alias:
-          target.variableCollectionId === variable.variableCollectionId
-            ? { targetVariableName: target.name }
-            : toAliasData({ index, target }),
+        alias: isSameCollection({ variable, target })
+          ? { targetVariableName: target.name }
+          : toAliasData({ index, target }),
       },
       opacityArg: { type: "number", value: value.opacity },
     };
-    return token(toExportValue(resolveValue({ index, variable, modeId })));
   }
-
-  return token(toExportValue(resolveValue({ index, variable, modeId })));
+  return toToken(toExportValue(resolveValue({ index, variable, modeId })));
 }
+
+const isSameCollection = ({
+  variable,
+  target,
+}: {
+  variable: SnapshotVariable;
+  target: SnapshotVariable;
+}): boolean => variable.variableCollectionId === target.variableCollectionId;
 
 const toAliasData = ({
   index,
@@ -296,14 +269,13 @@ function resolveValue({
     throw new Error(`${variable.name}: alias가 순환한다`);
   }
   visited.add(variable.id);
-  const value = readModeValue({ variable, modeId });
+  const value = getModeValue({ variable, modeId });
   const follow = (alias: VariableAlias) => {
     const target = findVariable({ index, id: alias.id });
-    const targetModeId =
-      target.variableCollectionId === variable.variableCollectionId
-        ? modeId
-        : (index.collections.get(target.variableCollectionId)?.defaultModeId ??
-          "");
+    const targetModeId = isSameCollection({ variable, target })
+      ? modeId
+      : (index.collections.get(target.variableCollectionId)?.defaultModeId ??
+        "");
     return resolveValue({
       index,
       variable: target,
@@ -328,7 +300,7 @@ function resolveValue({
   throw new Error(`${variable.name}: 색이나 숫자가 아닌 값은 내보내지 않는다`);
 }
 
-function readModeValue({
+function getModeValue({
   variable,
   modeId,
 }: {
