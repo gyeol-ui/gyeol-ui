@@ -11,8 +11,8 @@ const config: UserConfig = defineConfig({
     },
     outDir: "dist",
     emptyOutDir: true,
-    // Figma 샌드박스가 지원하는 문법으로 낮춘다
-    target: "es2017",
+    // Figma 샌드박스는 ES2020 이후 문법을 지원한다(https://developers.figma.com/docs/plugins/how-plugins-run/)
+    target: "es2020",
   },
 });
 

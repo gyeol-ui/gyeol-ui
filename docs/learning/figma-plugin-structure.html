@@ -69,7 +69,7 @@
                 <li><code>src/variables-snapshot.ts</code> (타입)</li>
                 <li><code>src/messages.ts</code> (타입)</li>
               </ul>
-              <p class="realm-out">dist/main.js · 2,192 B</p>
+              <p class="realm-out">dist/main.js · 908 B</p>
             </div>
             <ul class="realm-channel" data-label="메시지 (messages.ts)">
               <li class="to-left">
@@ -416,7 +416,9 @@
                   문법(<code>import</code>/<code>export</code>)이 남지 않는다
                 </dd>
                 <dt>문법 수준 <code>target</code></dt>
-                <dd><code>es2017</code>로 낮춘다</dd>
+                <dd>
+                  <code>es2020</code> Figma 문서가 적은 샌드박스 지원 수준
+                </dd>
                 <dt><code>emptyOutDir</code></dt>
                 <dd>
                   <strong>true</strong> 먼저 돌므로 <code>dist/</code>를 비운다
@@ -457,11 +459,14 @@
             </p>
           </div>
           <p>
-            <code>target: "es2017"</code>은 보수적인 값이다. 지금 Figma 문서는
+            main의 <code>target</code>은 <code>es2020</code>이다. Figma 문서는
             샌드박스가 ES2020 이후 문법(<code>?.</code>, <code>??</code>, 클래스
-            private 필드 등)을 지원한다고 적는다. es2017로 낮추면 그런 문법이 옛
-            문법으로 바뀌어, 빌드한 <code>dist/main.js</code> 앞부분에 Babel
-            helper(<code>@babel/helpers - typeof</code>)가 들어 있다.
+            private 필드 등)을 지원한다고 적는다. 전에는 <code>es2017</code>로
+            더 낮췄는데, 그때는 그런 문법을 옛 문법으로 바꾸느라
+            <code>dist/main.js</code>에 Babel helper(<code
+              >@babel/helpers - typeof</code
+            >)가 들어가 2,192 B였다. <code>es2020</code>으로 올리자 helper가
+            빠지고 908 B가 됐다.
           </p>
           <p>
             <code>__html__</code>은 빌드가 만드는 값이 아니다. Figma가 실행할 때
