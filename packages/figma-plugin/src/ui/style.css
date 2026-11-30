@@ -1,0 +1,93 @@
+/* Figma 테마 CSS 변수(themeColors: true)만 쓴다. Figma의 라이트/다크 테마를 따른다 */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--figma-color-bg);
+  color: var(--figma-color-text);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+button {
+  padding: 4px 10px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 5px;
+  background: var(--figma-color-bg);
+  color: var(--figma-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  color: var(--figma-color-text-disabled);
+  cursor: default;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.muted {
+  margin: 0;
+  color: var(--figma-color-text-secondary);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.passed h2 {
+  color: var(--figma-color-text-success);
+}
+
+.invalid h2 {
+  color: var(--figma-color-text-danger);
+}
+
+.files,
+.violations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.violations li {
+  padding: 8px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 5px;
+}
+
+.violation-path {
+  display: flex;
+  gap: 8px;
+}

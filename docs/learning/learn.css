@@ -2351,6 +2351,175 @@ table.vartable {
   }
 }
 
+/* 실행 환경: 서로 다른 곳에서 도는 코드 두 벌을 나란히 두고, 각자 닿는 것과 가운데 통로로 오가는 메시지를 보인다. */
+.realms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9.5rem, 0.8fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 1.25rem 0;
+}
+.realms-host {
+  grid-column: 1 / -1;
+  padding: 0.35rem 0.7rem;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}
+.realm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.realm.blue {
+  border-top-color: var(--blue);
+}
+.realm.green {
+  border-top-color: var(--green);
+}
+.realm-title {
+  font-weight: 700;
+}
+.realm.blue .realm-title {
+  color: var(--blue);
+}
+.realm.green .realm-title {
+  color: var(--green);
+}
+.realm-title small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.realm-reach,
+.realm-files {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.realm-reach::before,
+.realm-files::before {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.realm-reach::before {
+  content: "닿는 것";
+}
+.realm-files::before {
+  content: "도는 코드";
+}
+.realm-reach li {
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+.realm-reach li.yes {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.realm-reach li.yes::before {
+  content: "✓ ";
+}
+.realm-reach li.no {
+  background: var(--diff-del-bg);
+  color: var(--accent);
+}
+.realm-reach li.no::before {
+  content: "✕ ";
+}
+.realm-files li {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.realm-out {
+  margin: auto 0 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: var(--code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+.realm-out::before {
+  content: "빌드 결과 ";
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  color: var(--muted);
+}
+.realm-channel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.realm-channel::before {
+  content: attr(data-label);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+}
+.realm-channel li {
+  display: grid;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  background: var(--blue-bg);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.realm-channel li small {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+/* 방향: to-right는 왼쪽 환경에서 오른쪽으로, to-left는 그 반대 */
+.realm-channel li.to-right::before {
+  content: "→";
+  color: var(--blue);
+  font-weight: 700;
+}
+.realm-channel li.to-left {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+.realm-channel li.to-left::before {
+  content: "←";
+  color: var(--green);
+  font-weight: 700;
+}
+.realms-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .realms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .realm-channel li.to-right::before {
+    content: "↓";
+  }
+  .realm-channel li.to-left::before {
+    content: "↑";
+  }
+}
+
 @media (max-width: 900px) {
   .layout {
     display: block;

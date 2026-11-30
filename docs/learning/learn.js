@@ -53,6 +53,11 @@ const learnFolders = [
         title: "Figma export가 토큰 출력이 되기까지",
         tags: ["figma", "design-token"],
       },
+      {
+        file: "figma-plugin-structure.html",
+        title: "Figma 플러그인의 구조와 역할",
+        tags: ["figma"],
+      },
     ],
   },
 ];
