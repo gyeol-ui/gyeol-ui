@@ -191,6 +191,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 
 | 규칙 이름 | 규칙 |
 |---|---|
+| `token-input` | 동기화 workflow가 받은 dispatch input은 base64로 바꾼 gzip이고, 압축을 풀면 파일 경로 → 파일 내용(문자열) JSON 객체입니다. `decodeFigmaTokenFiles`가 검사하고, 다른 규칙을 보기 전에 실패합니다. input 전체의 위반이라 파일과 토큰 경로 없이 나옵니다. |
 | `token-files` | 토큰 폴더에는 정확히 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json` 세 파일만 둡니다. 다른 collection이나 mode의 파일이 있거나 하나라도 빠지면 다른 규칙을 보기 전에 실패합니다. 파일 자체의 위반이라 토큰 경로 없이 나옵니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 보지 않습니다. |
 | `token-json` | 세 파일은 모두 JSON이고 최상위가 객체입니다. 깨진 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 실패합니다. `token-files`처럼 토큰 경로 없이 나옵니다. |
 | `primitive-real-value` | Primitive는 실제 값만 둡니다. alias(`{…}`나 `com.figma.aliasData`)와 Composed Color를 쓰지 않습니다. 색 값 자체의 `alpha`는 실제 값이므로 됩니다. |
@@ -237,6 +238,8 @@ try {
 |---|---|
 | `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 위의 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다. 위반이 있으면 `TokenValidationError`를 던집니다. |
 | `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
+| `encodeFigmaTokenFiles(files)` | 파일 묶음을 JSON 객체 하나로 쓰고 gzip으로 압축해 base64 문자열로 바꿉니다(`Promise<string>`). 토큰 내보내기 플러그인이 `figma-sync` workflow의 dispatch input으로 보냅니다. |
+| `decodeFigmaTokenFiles(input)` | `encodeFigmaTokenFiles`가 만든 문자열을 파일 묶음으로 되돌립니다(`Promise<FigmaTokenFiles>`). 파일 구성과 내용은 검사하지 않으므로 돌려받은 묶음을 `parseFigmaTokens`로 검사합니다. input이 깨졌으면 `token-input` 위반으로 `TokenValidationError`를 던집니다. 두 함수가 한 곳에 있어서 플러그인과 workflow가 같은 형식을 씁니다. |
 | `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
 | `TokenValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
 
