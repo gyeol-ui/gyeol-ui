@@ -3,6 +3,7 @@ import {
   findAliasTarget,
   findComposedColor,
   flattenTokenGroup,
+  roundToFourDigits,
 } from "./read-figma-export.ts";
 import {
   ALIAS_DATA,
@@ -145,5 +146,17 @@ describe(findComposedColor.name, () => {
 
     // then
     expect(composed).toBeUndefined();
+  });
+});
+
+describe(roundToFourDigits.name, () => {
+  it("32비트 float 오차를 소수점 4자리에서 반올림해 지운다", () => {
+    // given, when
+    const rounded = [
+      0.980400025844574, 0.8999999761581421, 12.500000476837158, 1,
+    ].map(roundToFourDigits);
+
+    // then
+    expect(rounded).toEqual([0.9804, 0.9, 12.5, 1]);
   });
 });

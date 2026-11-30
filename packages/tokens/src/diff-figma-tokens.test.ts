@@ -106,8 +106,8 @@ describe(diffFigmaTokens.name, () => {
     ]);
   });
 
-  it("alias에서 Composed Color로 바뀌거나 Composed Color의 투명도가 바뀌면 값 변경으로 돌려준다", async () => {
-    // given: dark의 fg-muted를 color/white 60%로, border-default의 투명도를 10에서 20으로 바꾼다
+  it("alias에서 Composed Color로 바뀌면 값 변경으로 돌려준다", async () => {
+    // given: dark의 fg-muted를 color/gray/400 alias에서 color/white 60%로 바꾼다
     const before = await readFigmaExportFixture();
     const after = editTokenFile({
       files: before,
@@ -122,9 +122,6 @@ describe(diffFigmaTokens.name, () => {
           },
           opacityArg: { type: "number", value: 60 },
         };
-        json["border-default"].$extensions[
-          "com.figma.composedColor"
-        ].opacityArg.value = 20;
       },
     });
 
@@ -143,23 +140,36 @@ describe(diffFigmaTokens.name, () => {
           before: { kind: "alias", target: "color.gray.400" },
           after: { kind: "composed-color", target: "color.white", opacity: 60 },
         },
-        {
-          collection: "Semantic",
-          mode: "dark",
-          path: "border-default",
-          before: {
-            kind: "composed-color",
-            target: "color.white",
-            opacity: 10,
-          },
-          after: {
-            kind: "composed-color",
-            target: "color.white",
-            opacity: 20,
-          },
-        },
       ],
     });
+  });
+
+  it("Composed Color의 투명도가 바뀌면 값 변경으로 돌려준다", async () => {
+    // given: dark의 border-default의 투명도를 10에서 20으로 바꾼다
+    const before = await readFigmaExportFixture();
+    const after = editTokenFile({
+      files: before,
+      file: FIGMA_TOKEN_FILES.semantic.dark,
+      edit: (json) => {
+        json["border-default"].$extensions[
+          "com.figma.composedColor"
+        ].opacityArg.value = 20;
+      },
+    });
+
+    // when
+    const diff = diffFigmaTokens({ before, after });
+
+    // then
+    expect(diff.changed).toEqual([
+      {
+        collection: "Semantic",
+        mode: "dark",
+        path: "border-default",
+        before: { kind: "composed-color", target: "color.white", opacity: 10 },
+        after: { kind: "composed-color", target: "color.white", opacity: 20 },
+      },
+    ]);
   });
 
   it("이름 변경은 삭제 하나와 추가 하나로 돌려준다", async () => {

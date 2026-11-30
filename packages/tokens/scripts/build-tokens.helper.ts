@@ -4,6 +4,7 @@ import {
   findAliasTarget,
   isObject,
   isReference,
+  roundToFourDigits,
   type Token,
 } from "../src/read-figma-export.ts";
 import type { TokenCollections } from "../src/parse-figma-tokens.ts";
@@ -23,7 +24,7 @@ export function formatColorMix({
   opacity: number;
 }): string {
   // Figma의 32비트 float 오차(12.500000476837158 같은)를 지운다
-  const percent = Number(opacity.toFixed(4));
+  const percent = roundToFourDigits(opacity);
   return `color-mix(in srgb, var(--${variable}) ${percent}%, transparent)`;
 }
 
@@ -263,11 +264,11 @@ function roundColor(color: Record<string, unknown>): Record<string, unknown> {
   return {
     ...rest,
     components: Array.isArray(components)
-      ? components.map(roundToFourDigits)
+      ? components.map(roundIfNumber)
       : components,
-    ...(alpha === undefined ? {} : { alpha: roundToFourDigits(alpha) }),
+    ...(alpha === undefined ? {} : { alpha: roundIfNumber(alpha) }),
   };
 }
 
-const roundToFourDigits = (value: unknown): unknown =>
-  typeof value === "number" ? Number(value.toFixed(4)) : value;
+const roundIfNumber = (value: unknown): unknown =>
+  typeof value === "number" ? roundToFourDigits(value) : value;

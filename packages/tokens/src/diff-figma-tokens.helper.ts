@@ -2,6 +2,7 @@ import {
   findAliasTarget,
   findComposedColor,
   isObject,
+  roundToFourDigits,
   type Token,
 } from "./read-figma-export.ts";
 
@@ -52,6 +53,3 @@ export function toTokenValue(token: Token): TokenValue {
   }
   return { kind: "other", value };
 }
-
-/** Figma가 32비트 float로 저장한 오차를 지운다. 4자리면 색을 0–255 정수로 바꿀 때 값이 바뀌지 않는다 */
-const roundToFourDigits = (value: number): number => Number(value.toFixed(4));

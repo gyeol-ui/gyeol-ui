@@ -14,6 +14,7 @@ export {
   diffFigmaTokens,
   type FigmaTokenDiff,
   type TokenChange,
+  type TokenCollectionMode,
   type TokenEntry,
   type TokenLocation,
   type TokenValue,

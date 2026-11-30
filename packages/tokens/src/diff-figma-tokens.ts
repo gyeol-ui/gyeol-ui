@@ -1,3 +1,4 @@
+import { COLOR_SCHEMES, type ColorScheme } from "./figma-token-files.ts";
 import {
   parseFigmaTokens,
   type FigmaTokenFiles,
@@ -7,24 +8,25 @@ import { toTokenValue, type TokenValue } from "./diff-figma-tokens.helper.ts";
 
 export type { TokenValue } from "./diff-figma-tokens.helper.ts";
 
+/** 토큰 파일 하나에 해당하는 Figma collection과 mode. Primitive의 mode는 `default`, Semantic의 mode는 Color Scheme이다 */
+export type TokenCollectionMode =
+  | { collection: "Primitive"; mode: "default" }
+  | { collection: "Semantic"; mode: ColorScheme };
+
 /** 토큰 하나의 위치. collection, mode, 토큰 경로로 토큰을 구분한다 */
-export interface TokenLocation {
-  collection: "Primitive" | "Semantic";
-  mode: "default" | "light" | "dark";
+export type TokenLocation = TokenCollectionMode & {
   /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900` */
   path: string;
-}
+};
 
 /** 추가되거나 삭제된 토큰. `value`는 추가된 토큰이면 새 값, 삭제된 토큰이면 지우기 전 값이다 */
-export interface TokenEntry extends TokenLocation {
-  value: TokenValue;
-}
+export type TokenEntry = TokenLocation & { value: TokenValue };
 
 /** 값이 바뀐 토큰 */
-export interface TokenChange extends TokenLocation {
+export type TokenChange = TokenLocation & {
   before: TokenValue;
   after: TokenValue;
-}
+};
 
 /** 두 파일 묶음의 토큰 단위 차이 */
 export interface FigmaTokenDiff {
@@ -54,7 +56,7 @@ export function diffFigmaTokens({
     const next = afterTokens.get(key);
     if (next === undefined) {
       diff.removed.push(entry);
-    } else if (!isSameTokenValue({ a: entry.value, b: next.value })) {
+    } else if (!isSameTokenValue({ before: entry.value, after: next.value })) {
       const { value, ...location } = entry;
       diff.changed.push({ ...location, before: value, after: next.value });
     }
@@ -68,31 +70,29 @@ export function diffFigmaTokens({
 /** 파일 묶음을 검사하고 토큰을 위치 키(`collection/mode/path`) → 토큰으로 펼친다. Map은 넣은 순서를 지킨다 */
 function indexTokens(files: FigmaTokenFiles): Map<string, TokenEntry> {
   const collections = parseFigmaTokens(files);
-  const groups = [
+  const groups: (TokenCollectionMode & { group: Record<string, unknown> })[] = [
     {
       collection: "Primitive",
       mode: "default",
       group: collections.primitive,
     },
-    {
-      collection: "Semantic",
-      mode: "light",
-      group: collections.semantic.light,
-    },
-    { collection: "Semantic", mode: "dark", group: collections.semantic.dark },
-  ] as const;
+    ...COLOR_SCHEMES.map((colorScheme) => ({
+      collection: "Semantic" as const,
+      mode: colorScheme,
+      group: collections.semantic[colorScheme],
+    })),
+  ];
   return new Map(
-    groups.flatMap(({ collection, mode, group }) =>
+    groups.flatMap(({ group, ...collectionMode }) =>
       flattenTokenGroup({ group, path: [], inheritedType: undefined }).map(
         (token) => {
-          const path = joinTokenPath(token);
           const entry: TokenEntry = {
-            collection,
-            mode,
-            path,
+            ...collectionMode,
+            path: joinTokenPath(token),
             value: toTokenValue(token),
           };
-          return [`${collection}/${mode}/${path}`, entry] as const;
+          const key = `${entry.collection}/${entry.mode}/${entry.path}`;
+          return [key, entry] as const;
         },
       ),
     ),
@@ -100,5 +100,10 @@ function indexTokens(files: FigmaTokenFiles): Map<string, TokenEntry> {
 }
 
 /** 의미로 바꾼 두 값이 같은지. {@link toTokenValue}가 키 순서를 정해 만들므로 JSON 문자열로 비교한다 */
-const isSameTokenValue = ({ a, b }: { a: TokenValue; b: TokenValue }) =>
-  JSON.stringify(a) === JSON.stringify(b);
+const isSameTokenValue = ({
+  before,
+  after,
+}: {
+  before: TokenValue;
+  after: TokenValue;
+}): boolean => JSON.stringify(before) === JSON.stringify(after);
