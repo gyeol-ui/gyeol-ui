@@ -1,6 +1,6 @@
 // 테스트에서 Figma 기본 export 모양의 토큰을 만드는 함수다. 배포하지 않는다.
 // 모양은 fixtures/figma-export/의 기본 export에서 검사에 필요한 속성만 남긴 것이다.
-import type { Token } from "../figma-format.helper.ts";
+import type { Token } from "../figma-export.ts";
 
 /**
  * srgb 색 객체를 만든다.
@@ -102,3 +102,18 @@ export const toToken = ({
   type?: unknown;
   extensions?: unknown;
 }): Token => ({ path: path.split("."), type, value, extensions });
+
+/** collection을 넘는 alias의 `com.figma.aliasData` */
+export const ALIAS_DATA: Record<string, string> = {
+  targetVariableId: "VariableID:e39067015e99d7dd82a1a7da3cd1f4554cfcc145/-1:-1",
+  targetVariableName: "color/gray/950",
+  targetVariableSetId:
+    "VariableCollectionId:7cd9f79924365cb6214a0f31ef01d890f7e9c461/-1:-1",
+  targetVariableSetName: "Primitive",
+};
+
+/** 같은 collection 안의 Semantic을 가리키는 Composed Color의 `com.figma.composedColor` */
+export const COMPOSED_COLOR: Record<string, unknown> = {
+  colorArg: { type: "alias", alias: { targetVariableName: "bg-surface" } },
+  opacityArg: { type: "number", value: 90 },
+};

@@ -5,25 +5,8 @@ import {
   findAliasTarget,
   findComposedColor,
   flattenTokenGroup,
-  toStyleDictionaryGroup,
-  toStyleDictionaryToken,
-} from "./figma-format.helper.ts";
-import { toToken } from "./__test__/figma-token.ts";
-
-/** collection을 넘는 alias의 `com.figma.aliasData` */
-const ALIAS_DATA = {
-  targetVariableId: "VariableID:e39067015e99d7dd82a1a7da3cd1f4554cfcc145/-1:-1",
-  targetVariableName: "color/gray/950",
-  targetVariableSetId:
-    "VariableCollectionId:7cd9f79924365cb6214a0f31ef01d890f7e9c461/-1:-1",
-  targetVariableSetName: "Primitive",
-};
-
-/** 같은 collection 안의 Semantic을 가리키는 Composed Color의 `com.figma.composedColor` */
-const COMPOSED_COLOR = {
-  colorArg: { type: "alias", alias: { targetVariableName: "bg-surface" } },
-  opacityArg: { type: "number", value: 90 },
-};
+} from "./figma-export.ts";
+import { ALIAS_DATA, COMPOSED_COLOR, toToken } from "./__test__/figma-token.ts";
 
 // 토큰 JSON을 토큰 목록으로 펼친다
 describe(flattenTokenGroup.name, () => {
@@ -160,117 +143,5 @@ describe(findComposedColor.name, () => {
 
     // then
     expect(composed).toBeUndefined();
-  });
-});
-
-// 토큰 하나를 Style Dictionary 입력으로 바꾼다
-describe(toStyleDictionaryToken.name, () => {
-  it("collection을 넘는 alias는 $value를 참조 문자열로 바꾼다", () => {
-    // given, when
-    const token = toStyleDictionaryToken({
-      $type: "color",
-      $value: {
-        colorSpace: "srgb",
-        components: [0.03530000150203705, 0.03530000150203705, 0.0430999994],
-        alpha: 1,
-        hex: "#09090B",
-      },
-      $extensions: { "com.figma.aliasData": ALIAS_DATA },
-    });
-
-    // then
-    expect(token).toEqual({
-      $type: "color",
-      $value: "{color.gray.950}",
-      $extensions: { "com.figma.aliasData": ALIAS_DATA },
-    });
-  });
-
-  it("number는 px dimension으로 바꾼다", () => {
-    // given, when
-    const token = toStyleDictionaryToken({ $type: "number", $value: 16 });
-
-    // then
-    expect(token).toEqual({
-      $type: "dimension",
-      $value: { value: 16, unit: "px" },
-    });
-  });
-
-  it("실제 색은 components와 alpha를 소수점 4자리로 반올림하고 hex를 뺀다", () => {
-    // given, when
-    const token = toStyleDictionaryToken({
-      $type: "color",
-      $value: {
-        colorSpace: "srgb",
-        components: [0.980400025844574, 0.980400025844574, 0.9607999920845032],
-        alpha: 1,
-        hex: "#FAFAFA",
-      },
-    });
-
-    // then
-    expect(token).toEqual({
-      $type: "color",
-      $value: {
-        colorSpace: "srgb",
-        components: [0.9804, 0.9804, 0.9608],
-        alpha: 1,
-      },
-    });
-  });
-
-  it("Composed Color는 계산한 색을 반올림하고 com.figma.composedColor를 그대로 둔다", () => {
-    // given, when
-    const token = toStyleDictionaryToken({
-      $type: "color",
-      $value: {
-        colorSpace: "srgb",
-        components: [1, 1, 1],
-        alpha: 0.8999999761581421,
-        hex: "#FFFFFF",
-      },
-      $extensions: { "com.figma.composedColor": COMPOSED_COLOR },
-    });
-
-    // then
-    expect(token).toEqual({
-      $type: "color",
-      $value: { colorSpace: "srgb", components: [1, 1, 1], alpha: 0.9 },
-      $extensions: { "com.figma.composedColor": COMPOSED_COLOR },
-    });
-  });
-
-  it("같은 collection 안의 alias는 그대로 둔다", () => {
-    // given, when
-    const token = toStyleDictionaryToken({
-      $type: "color",
-      $value: "{bg-surface}",
-    });
-
-    // then
-    expect(token).toEqual({ $type: "color", $value: "{bg-surface}" });
-  });
-});
-
-// collection 하나를 Style Dictionary 입력으로 바꾼다
-describe(toStyleDictionaryGroup.name, () => {
-  it("그룹 구조를 지키며 토큰마다 바꾸고, 루트의 $extensions는 뺀다", () => {
-    // given, when
-    const group = toStyleDictionaryGroup({
-      spacing: { "4": { $type: "number", $value: 16 } },
-      radius: { md: { $type: "number", $value: 6 } },
-      $extensions: { "com.figma.modeName": "default" },
-    });
-
-    // then
-    expect(group).toEqual({
-      spacing: {
-        "4": { $type: "dimension", $value: { value: 16, unit: "px" } },
-      },
-      radius: {
-        md: { $type: "dimension", $value: { value: 6, unit: "px" } },
-      },
-    });
   });
 });

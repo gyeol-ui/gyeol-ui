@@ -4,17 +4,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { buildTokens, type PublicToken } from "./build-tokens.ts";
-import { FIGMA_TOKEN_FILES, TokenValidationError } from "../src/figma/index.ts";
+import { FIGMA_TOKEN_FILES, TokenValidationError } from "../src/index.ts";
 import {
   toColorToken,
   toComposedColor,
   toCrossAlias,
   toSameAlias,
   toSrgbColor,
-} from "../src/figma/__test__/figma-token.ts";
+} from "../src/__test__/figma-token.ts";
 
 const resolveFixturePath = (name: string): string =>
-  fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
 
 /** 규칙을 지키는 가장 작은 토큰. 잘못된 fixture는 이 중 한 파일만 바꿔서 만든다 */
 const MINIMAL = {

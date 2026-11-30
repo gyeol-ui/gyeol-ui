@@ -2,9 +2,13 @@
 import { camelCase } from "change-case";
 import {
   COLOR_SCHEMES,
+  findAliasTarget,
   isObject,
+  isReference,
   type ColorScheme,
-} from "../src/figma/figma-format.helper.ts";
+  type Token,
+} from "../src/figma-export.ts";
+import type { TokenCollections } from "../src/figma-tokens.ts";
 
 /** 바깥에서 안쪽 순서로 중첩하는 selector 목록. 예: `["@media …", ":root"]` */
 export type SelectorChain = readonly string[];
@@ -175,3 +179,97 @@ export function mergeTokenGroups({
   }
   return merged;
 }
+
+/**
+ * 검증한 collection을 Style Dictionary가 읽는 DTCG로 바꾼다.
+ * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension으로 바꾸고, 색은 소수점 4자리로 반올림한다.
+ * Composed Color는 `$value`(계산한 색)와 `com.figma.composedColor`를 그대로 두므로, 출력할 때 `findComposedColor`로 읽는다.
+ */
+export function toStyleDictionaryTokens(
+  collections: TokenCollections,
+): TokenCollections {
+  return {
+    primitive: toStyleDictionaryGroup(collections.primitive),
+    semantic: {
+      light: toStyleDictionaryGroup(collections.semantic.light),
+      dark: toStyleDictionaryGroup(collections.semantic.dark),
+    },
+  };
+}
+
+/**
+ * Figma 기본 export의 collection 하나(mode 하나)를 Style Dictionary가 읽는 DTCG 그룹으로 바꾼다.
+ * 그룹 구조와 토큰 경로는 그대로이고, 토큰마다 {@link toStyleDictionaryToken}으로 바꾼다.
+ * 그룹의 `$`로 시작하는 키(루트의 `$extensions.com.figma.modeName`)는 뺀다.
+ */
+export function toStyleDictionaryGroup(
+  group: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(group).flatMap(([key, child]) => {
+      if (key.startsWith("$") || !isObject(child)) return [];
+      return [
+        [
+          key,
+          "$value" in child
+            ? toStyleDictionaryToken(child)
+            : toStyleDictionaryGroup(child),
+        ],
+      ];
+    }),
+  );
+}
+
+/**
+ * 기본 export의 토큰 하나를 Style Dictionary가 읽는 DTCG 토큰으로 바꾼다. 다른 속성(`$extensions` 등)은 그대로 둔다.
+ * - collection을 넘는 alias(`com.figma.aliasData`): `$value`를 참조 문자열(`{color.gray.950}`)로 바꾼다
+ * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 검증 규칙으로 범주가 `spacing`이나 `radius`인 것만 들어온다
+ * - 색 객체(Composed Color의 계산한 색 포함): components와 alpha를 소수점 4자리로 반올림하고 `hex`를 뺀다
+ * - 같은 collection 안의 alias(`{bg-surface}`): 그대로 둔다
+ */
+export function toStyleDictionaryToken(
+  token: Record<string, unknown>,
+): Record<string, unknown> {
+  // 경로는 alias와 Composed Color를 찾는 데 쓰지 않으므로 비워 둔다
+  const figmaToken: Token = {
+    path: [],
+    type: token.$type,
+    value: token.$value,
+    extensions: token.$extensions,
+  };
+  if (isReference(figmaToken.value)) return token;
+  const aliasTarget = findAliasTarget(figmaToken);
+  if (aliasTarget !== undefined) {
+    return { ...token, $value: `{${aliasTarget}}` };
+  }
+  if (figmaToken.type === "number") {
+    return {
+      ...token,
+      $type: "dimension",
+      $value: { value: figmaToken.value, unit: "px" },
+    };
+  }
+  if (figmaToken.type === "color" && isObject(figmaToken.value)) {
+    return { ...token, $value: roundColor(figmaToken.value) };
+  }
+  return token;
+}
+
+/**
+ * 색 객체의 components와 alpha를 소수점 4자리로 반올림하고 `hex`를 뺀다.
+ * Figma는 색을 32비트 float로 저장해 `0.980400025844574`처럼 오차가 남는다. 4자리면 0–255 정수로 바꿀 때 값이 바뀌지 않는다.
+ * `hex`는 Style Dictionary가 색 공간 밖의 색에만 쓰는 fallback이고, alpha를 담지 않으므로 뺀다.
+ */
+function roundColor(color: Record<string, unknown>): Record<string, unknown> {
+  const { hex: _hex, components, alpha, ...rest } = color;
+  return {
+    ...rest,
+    components: Array.isArray(components)
+      ? components.map(roundToFourDigits)
+      : components,
+    ...(alpha === undefined ? {} : { alpha: roundToFourDigits(alpha) }),
+  };
+}
+
+const roundToFourDigits = (value: unknown): unknown =>
+  typeof value === "number" ? Number(value.toFixed(4)) : value;

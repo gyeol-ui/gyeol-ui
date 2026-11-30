@@ -46,7 +46,7 @@
     "build": "node scripts/build.ts && tsdown",
     "lint": "oxlint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/figma"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

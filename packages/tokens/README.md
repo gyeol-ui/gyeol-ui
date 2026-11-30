@@ -245,13 +245,32 @@ try {
 
 | 명령 | 하는 일 |
 |---|---|
-| `pnpm build` | Style Dictionary로 `generated/tokens.css`, `generated/index.ts`, `generated/tokens.json`을 만들고, tsdown으로 `generated/index.ts`와 `src/figma/index.ts`에서 `dist/`에 ESM과 타입 선언을 만들며 `tokens.css`와 `tokens.json`을 복사한다 |
+| `pnpm build` | Style Dictionary로 `generated/tokens.css`, `generated/index.ts`, `generated/tokens.json`을 만들고, tsdown으로 `generated/index.ts`와 `src/index.ts`에서 `dist/`에 ESM과 타입 선언을 만들며 `tokens.css`와 `tokens.json`을 복사한다 |
 | `pnpm lint` | oxlint로 코드를 검사한다 |
 | `pnpm test` | Vitest로 테스트를 실행한다 |
-| `pnpm typecheck` | `tsc`로 타입을 검사한다. `src/figma/`는 Node 타입 없이 한 번 더 검사한다 |
+| `pnpm typecheck` | `tsc`로 타입을 검사한다. `src/`는 Node 타입 없이 한 번 더 검사한다 |
 
-빌드 함수는 [`scripts/build-tokens.ts`](./scripts/build-tokens.ts)의 `buildTokens(토큰 폴더)`입니다. 토큰 폴더의 파일을 모두 읽어 [`src/figma/`](./src/figma/)의 `parseFigmaTokens`로 위의 규칙을 검사하고, `toStyleDictionaryTokens`로 바꾼 토큰을 Style Dictionary에 넘깁니다. 위반이 있으면 모든 위반을 담은 `TokenValidationError`를 던집니다. `src/figma/`는 `@gyeol-ui/tokens/figma`로 배포하는 순수 함수이고, Node API를 쓰면 `pnpm typecheck`가 실패합니다(`src/figma/tsconfig.json`에 Node 타입이 없습니다). 규칙 하나하나를 검사하는 함수는 [`src/figma/validate-tokens.helper.ts`](./src/figma/validate-tokens.helper.ts)에, `com.figma.*`를 읽고 바꾸는 함수는 [`src/figma/figma-format.helper.ts`](./src/figma/figma-format.helper.ts)에 있고, 무엇을 받아 무엇을 돌려주는지는 옆의 `*.helper.test.ts`에서 볼 수 있습니다.
+폴더마다 규칙이 하나씩 있습니다.
 
-`buildTokens`는 파일을 쓰지 않고 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려주므로, 테스트는 [`scripts/fixtures/`](./scripts/fixtures/)의 fixture 토큰 폴더로 이 함수를 부릅니다. `pnpm build`는 [`scripts/build.ts`](./scripts/build.ts)에서 이 함수를 실제 `tokens/` 폴더로 실행해 결과를 git에 넣지 않는 `generated/`에 씁니다. 이어서 tsdown이 `dist/`를 비우고 `generated/index.ts`와 `src/figma/index.ts`를 패키지 진입점으로 빌드한 뒤 `generated/tokens.css`와 `generated/tokens.json`을 `dist/`로 복사합니다. TS 소스를 쓰는 순수 함수 `formatTsModule`은 [`scripts/build-tokens.helper.ts`](./scripts/build-tokens.helper.ts)에 있습니다.
+```text
+tokens/                    # 토큰 원본. Figma 기본 export를 받은 그대로 둔다
+src/                       # @gyeol-ui/tokens/figma로 배포하는 코드. 순수 함수이고 Node API를 쓰지 않는다
+├── figma-tokens.ts        # parseFigmaTokens: 파일 구성 → JSON → 토큰 규칙 순서로 검사한다
+├── figma-tokens.helper/   # 토큰 규칙. 규칙 하나가 파일 하나이고, 파일 이름이 규칙 이름이다
+├── figma-export.ts        # com.figma.* 확장, alias, Composed Color를 읽는 공용 함수
+└── __test__/              # 테스트 전용 함수 (배포하지 않는다)
+scripts/                   # pnpm build 때만 도는 코드. Node와 Style Dictionary를 쓴다
+├── build.ts               # buildTokens를 실제 tokens/로 실행해 generated/에 쓴다
+├── build-tokens.ts        # buildTokens
+└── build-tokens.helper.ts # Style Dictionary 입력으로 바꾸기, TS 소스 쓰기 같은 순수 변환
+fixtures/                  # 테스트 입력
+├── valid/                 # 규칙을 지킨 작은 토큰 폴더
+└── figma-export/          # Figma에서 뜬 스냅샷과 기본 export
+generated/                 # pnpm build 결과. git에 넣지 않는다
+```
+
+빌드 함수는 [`scripts/build-tokens.ts`](./scripts/build-tokens.ts)의 `buildTokens(토큰 폴더)`입니다. 토큰 폴더의 파일을 모두 읽어 [`src/`](./src/)의 `parseFigmaTokens`로 위의 규칙을 검사하고, [`scripts/build-tokens.helper.ts`](./scripts/build-tokens.helper.ts)의 `toStyleDictionaryTokens`로 바꾼 토큰을 Style Dictionary에 넘깁니다. 위반이 있으면 모든 위반을 담은 `TokenValidationError`를 던집니다. `src/`에서 Node API를 쓰면 `pnpm typecheck`가 실패합니다(`src/tsconfig.json`에 Node 타입이 없습니다). 규칙 하나하나는 [`src/figma-tokens.helper/`](./src/figma-tokens.helper/)에 규칙 이름과 같은 파일로 있고(예: `semantic-alias.ts`), 무엇을 받아 무엇을 돌려주는지는 옆의 `*.test.ts`에서 볼 수 있습니다.
+
+`buildTokens`는 파일을 쓰지 않고 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려주므로, 테스트는 [`fixtures/valid/`](./fixtures/valid/) 토큰 폴더로 이 함수를 부릅니다. `pnpm build`는 [`scripts/build.ts`](./scripts/build.ts)에서 이 함수를 실제 `tokens/` 폴더로 실행해 결과를 git에 넣지 않는 `generated/`에 씁니다. 이어서 tsdown이 `dist/`를 비우고 `generated/index.ts`와 `src/index.ts`를 패키지 진입점으로 빌드한 뒤 `generated/tokens.css`와 `generated/tokens.json`을 `dist/`로 복사합니다.
 
 [`fixtures/figma-export/`](./fixtures/figma-export/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트합니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 빌드와 변환기를 함께 고칩니다.

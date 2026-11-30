@@ -1,30 +1,29 @@
-// Figma 기본 DTCG export 파일 세 개를 읽어 검증하고, Style Dictionary 입력으로 바꾼다. Node API를 쓰지 않는다.
+// Figma 기본 DTCG export 파일 세 개를 읽어 검증한다. Node API를 쓰지 않는다.
 // tokens 빌드, 토큰 내보내기 플러그인, figma-sync workflow가 함께 쓴다. 검증 규칙은 docs/architecture.md "스타일과 토큰"을 따른다.
 import {
   COLOR_SCHEMES,
   flattenTokenGroup,
   isObject,
   joinTokenPath,
-  toStyleDictionaryGroup,
   type ColorScheme,
-} from "./figma-format.helper.ts";
+} from "./figma-export.ts";
+import { checkColorSrgb } from "./figma-tokens.helper/color-srgb.ts";
 import {
   checkCssNameUnique,
-  checkKebabCase,
-  checkPathStructure,
-  checkPrimitiveRealValue,
-  checkReferenceExists,
-  checkReferenceNoCycle,
-  checkSemanticAlias,
-  checkSemanticColor,
-  checkSemanticNamesMatch,
-  checkSemanticRole,
-  checkTokenFiles,
-  checkValueFormat,
   indexCssNames,
-  type TokenFile,
-  type Violation,
-} from "./validate-tokens.helper.ts";
+} from "./figma-tokens.helper/css-name-unique.ts";
+import { checkKebabCase } from "./figma-tokens.helper/kebab-case.ts";
+import { checkNumberCategory } from "./figma-tokens.helper/number-category.ts";
+import { checkPathStructure } from "./figma-tokens.helper/path-structure.ts";
+import { checkPrimitiveRealValue } from "./figma-tokens.helper/primitive-real-value.ts";
+import { checkReferenceExists } from "./figma-tokens.helper/reference-exists.ts";
+import { checkReferenceNoCycle } from "./figma-tokens.helper/reference-no-cycle.ts";
+import type { TokenFile, Violation } from "./figma-tokens.helper/rule.ts";
+import { checkSemanticAlias } from "./figma-tokens.helper/semantic-alias.ts";
+import { checkSemanticColor } from "./figma-tokens.helper/semantic-color.ts";
+import { checkSemanticNamesMatch } from "./figma-tokens.helper/semantic-names-match.ts";
+import { checkSemanticRole } from "./figma-tokens.helper/semantic-role.ts";
+import { checkTokenFiles } from "./figma-tokens.helper/token-files.ts";
 
 /** 토큰 폴더 기준 토큰 파일 경로. Figma collection의 mode 하나가 파일 하나다(`<collection>/<mode>.tokens.json`) */
 export const FIGMA_TOKEN_FILES: {
@@ -111,23 +110,6 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
 }
 
 /**
- * 검증한 collection을 Style Dictionary가 읽는 DTCG로 바꾼다.
- * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension으로 바꾸고, 색은 소수점 4자리로 반올림한다.
- * Composed Color는 `$value`(계산한 색)와 `com.figma.composedColor`를 그대로 두므로, 출력할 때 `findComposedColor`로 읽는다.
- */
-export function toStyleDictionaryTokens(
-  collections: TokenCollections,
-): TokenCollections {
-  return {
-    primitive: toStyleDictionaryGroup(collections.primitive),
-    semantic: {
-      light: toStyleDictionaryGroup(collections.semantic.light),
-      dark: toStyleDictionaryGroup(collections.semantic.dark),
-    },
-  };
-}
-
-/**
  * 파일 하나의 JSON을 읽는다. JSON이 아니거나 최상위가 객체가 아니면 `token-json` 위반을 돌려준다.
  * 손으로 merge conflict를 풀다 남긴 표시처럼, 입력이 깨진 것도 규칙 위반으로 알린다.
  */
@@ -182,7 +164,8 @@ function checkCollections(collections: TokenCollections): Violation[] {
       shape: "범주/(그룹)/이름",
     }),
     ...checkKebabCase(primitive),
-    ...checkValueFormat(primitive),
+    ...checkColorSrgb(primitive),
+    ...checkNumberCategory(primitive),
     ...checkCssNameUnique({ tokenFile: primitive, taken: new Map() }),
     ...COLOR_SCHEMES.flatMap((colorScheme) => [
       ...checkSemanticAlias(semantic[colorScheme]),
@@ -195,7 +178,8 @@ function checkCollections(collections: TokenCollections): Violation[] {
         shape: "(그룹)/이름",
       }),
       ...checkKebabCase(semantic[colorScheme]),
-      ...checkValueFormat(semantic[colorScheme]),
+      ...checkColorSrgb(semantic[colorScheme]),
+      ...checkNumberCategory(semantic[colorScheme]),
       ...checkReferenceExists({
         tokenFile: semantic[colorScheme],
         targets: new Set(

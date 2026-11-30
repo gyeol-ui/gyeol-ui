@@ -15,6 +15,7 @@ import {
   formatTsModule,
   hasTokenAtPath,
   mergeTokenGroups,
+  toStyleDictionaryTokens,
   wrapInColorSchemeBlock,
   type SelectorChain,
   type TsEntry,
@@ -25,13 +26,12 @@ import {
   isObject,
   type ColorScheme,
   type ComposedColor,
-} from "../src/figma/figma-format.helper.ts";
+} from "../src/figma-export.ts";
 import {
   parseFigmaTokens,
-  toStyleDictionaryTokens,
   type FigmaTokenFiles,
   type TokenCollections,
-} from "../src/figma/figma-tokens.ts";
+} from "../src/figma-tokens.ts";
 
 export interface BuildResult {
   /** `tokens.css`의 내용 */

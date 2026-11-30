@@ -5,8 +5,14 @@ import {
   formatTsModule,
   hasTokenAtPath,
   mergeTokenGroups,
+  toStyleDictionaryGroup,
+  toStyleDictionaryToken,
+  toStyleDictionaryTokens,
   wrapInColorSchemeBlock,
 } from "./build-tokens.helper.ts";
+import { parseFigmaTokens } from "../src/figma-tokens.ts";
+import { readFigmaExportFixture } from "../src/__test__/figma-export-fixture.ts";
+import { ALIAS_DATA, COMPOSED_COLOR } from "../src/__test__/figma-token.ts";
 
 // Composed Color를 CSS color-mix()로 쓴다
 describe(formatColorMix.name, () => {
@@ -213,5 +219,172 @@ describe(mergeTokenGroups.name, () => {
 
     // then
     expect(merged).toEqual({ "bg-surface": { $value: "B" } });
+  });
+});
+
+describe(toStyleDictionaryTokens.name, () => {
+  it("collection을 넘는 alias를 참조로, number를 px로 바꾸고, 색을 4자리로 반올림한다", async () => {
+    // given
+    const collections = parseFigmaTokens(await readFigmaExportFixture());
+
+    // when
+    const tokens = toStyleDictionaryTokens(collections);
+
+    // then
+    expect(tokens.primitive).toMatchObject({
+      color: {
+        gray: {
+          "50": {
+            $type: "color",
+            $value: {
+              colorSpace: "srgb",
+              components: [0.9804, 0.9804, 0.9804],
+              alpha: 1,
+            },
+          },
+        },
+      },
+      spacing: {
+        "4": { $type: "dimension", $value: { value: 16, unit: "px" } },
+      },
+      radius: {
+        full: { $type: "dimension", $value: { value: 9999, unit: "px" } },
+      },
+    });
+    expect(tokens.semantic.dark).toMatchObject({
+      "bg-surface": { $type: "color", $value: "{color.gray.950}" },
+      "ring-offset": { $type: "color", $value: "{bg-surface}" },
+    });
+  });
+
+  it("Composed Color는 계산한 색을 반올림하고 참조 대상과 투명도를 그대로 둔다", async () => {
+    // given
+    const collections = parseFigmaTokens(await readFigmaExportFixture());
+
+    // when
+    const { semantic } = toStyleDictionaryTokens(collections);
+
+    // then
+    expect(semantic.dark["border-default"]).toMatchObject({
+      $value: { colorSpace: "srgb", components: [1, 1, 1], alpha: 0.1 },
+      $extensions: {
+        "com.figma.composedColor": {
+          colorArg: { alias: { targetVariableName: "color/white" } },
+          opacityArg: { type: "number", value: 10 },
+        },
+      },
+    });
+  });
+});
+
+// 토큰 하나를 Style Dictionary 입력으로 바꾼다
+describe(toStyleDictionaryToken.name, () => {
+  it("collection을 넘는 alias는 $value를 참조 문자열로 바꾼다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "color",
+      $value: {
+        colorSpace: "srgb",
+        components: [0.03530000150203705, 0.03530000150203705, 0.0430999994],
+        alpha: 1,
+        hex: "#09090B",
+      },
+      $extensions: { "com.figma.aliasData": ALIAS_DATA },
+    });
+
+    // then
+    expect(token).toEqual({
+      $type: "color",
+      $value: "{color.gray.950}",
+      $extensions: { "com.figma.aliasData": ALIAS_DATA },
+    });
+  });
+
+  it("number는 px dimension으로 바꾼다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({ $type: "number", $value: 16 });
+
+    // then
+    expect(token).toEqual({
+      $type: "dimension",
+      $value: { value: 16, unit: "px" },
+    });
+  });
+
+  it("실제 색은 components와 alpha를 소수점 4자리로 반올림하고 hex를 뺀다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "color",
+      $value: {
+        colorSpace: "srgb",
+        components: [0.980400025844574, 0.980400025844574, 0.9607999920845032],
+        alpha: 1,
+        hex: "#FAFAFA",
+      },
+    });
+
+    // then
+    expect(token).toEqual({
+      $type: "color",
+      $value: {
+        colorSpace: "srgb",
+        components: [0.9804, 0.9804, 0.9608],
+        alpha: 1,
+      },
+    });
+  });
+
+  it("Composed Color는 계산한 색을 반올림하고 com.figma.composedColor를 그대로 둔다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "color",
+      $value: {
+        colorSpace: "srgb",
+        components: [1, 1, 1],
+        alpha: 0.8999999761581421,
+        hex: "#FFFFFF",
+      },
+      $extensions: { "com.figma.composedColor": COMPOSED_COLOR },
+    });
+
+    // then
+    expect(token).toEqual({
+      $type: "color",
+      $value: { colorSpace: "srgb", components: [1, 1, 1], alpha: 0.9 },
+      $extensions: { "com.figma.composedColor": COMPOSED_COLOR },
+    });
+  });
+
+  it("같은 collection 안의 alias는 그대로 둔다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "color",
+      $value: "{bg-surface}",
+    });
+
+    // then
+    expect(token).toEqual({ $type: "color", $value: "{bg-surface}" });
+  });
+});
+
+// collection 하나를 Style Dictionary 입력으로 바꾼다
+describe(toStyleDictionaryGroup.name, () => {
+  it("그룹 구조를 지키며 토큰마다 바꾸고, 루트의 $extensions는 뺀다", () => {
+    // given, when
+    const group = toStyleDictionaryGroup({
+      spacing: { "4": { $type: "number", $value: 16 } },
+      radius: { md: { $type: "number", $value: 6 } },
+      $extensions: { "com.figma.modeName": "default" },
+    });
+
+    // then
+    expect(group).toEqual({
+      spacing: {
+        "4": { $type: "dimension", $value: { value: 16, unit: "px" } },
+      },
+      radius: {
+        md: { $type: "dimension", $value: { value: 6, unit: "px" } },
+      },
+    });
   });
 });
