@@ -1,0 +1,101 @@
+name: Figma sync
+
+# Figma 플러그인(packages/figma-plugin)이 dispatch하면 토큰 파일 PR을 열거나 갱신한다(ADR-0007).
+# 검증과 PR 본문 계산은 packages/tokens/scripts/figma-sync.ts가 하고, 여기에는 git과 GitHub 호출만 둔다.
+# 실패하면 PR을 만들지 않고 이유를 job 로그의 오류 annotation과 job summary에 남긴다.
+on:
+  workflow_dispatch:
+    inputs:
+      tokens:
+        description: '토큰 파일 세 개. 파일 경로(예: "Primitive/default.tokens.json") → 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것'
+        required: true
+        type: string
+      title:
+        description: 'PR 제목. (tokens) scope의 feat/fix Conventional Commit(예: "feat(tokens): Figma 토큰을 동기화한다")'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # 동기화 PR은 고정 브랜치 하나라 하나씩만 돈다. 대기 중인 실행은 새 실행으로 바뀐다
+  group: figma-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: figma/sync-tokens
+    steps:
+      # workflow_dispatch는 어느 브랜치의 workflow로도 실행할 수 있다. main의 검증 코드로만 돈다
+      - name: Require main
+        if: ${{ github.ref != 'refs/heads/main' }}
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::figma-sync는 main에서만 돈다(지금 ref: $REF)"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 검증 스크립트는 Node 내장 모듈과 tokens 패키지의 src만 쓰므로 의존성을 설치하지 않는다
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # input은 env로만 넘긴다. run에 ${{ }}로 직접 넣으면 input이 셸 코드로 해석될 수 있다.
+      # 통과하면 packages/tokens/tokens/의 세 파일만 덮어쓰고 PR 본문을 쓴다
+      - name: Validate tokens
+        env:
+          FIGMA_SYNC_TOKENS: ${{ inputs.tokens }}
+          FIGMA_SYNC_TITLE: ${{ inputs.title }}
+          FIGMA_SYNC_BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: node packages/tokens/scripts/figma-sync.ts
+
+      # GITHUB_TOKEN으로 만든 PR에서는 다른 워크플로가 돌지 않아 필수 검사(CI, PR title)를 통과할 수 없다.
+      # 그래서 release.yml처럼 GitHub App(gyeol-ui-release)의 토큰을 쓴다. 검증을 통과한 뒤에만 만든다
+      - id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: Iv23lipkikb5VqfzXL8j
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # main 위에 커밋 하나를 만들어 고정 브랜치에 강제로 올린다. 토큰 폴더 밖은 add하지 않는다.
+      # 커밋 작성자는 App의 bot 계정이다
+      - name: Push branch
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          PR_TITLE: ${{ inputs.title }}
+        run: |
+          user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -- packages/tokens/tokens
+          git commit -m "$PR_TITLE"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+
+      # 열린 동기화 PR이 있으면 제목과 본문을 갱신하고, 없으면 새로 연다
+      - name: Open or update PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_TITLE: ${{ inputs.title }}
+          BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: |
+          number="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$PR_TITLE" --body-file "$BODY_FILE"
+            url="$(gh pr view "$number" --json url --jq .url)"
+          else
+            url="$(gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$BODY_FILE")"
+          fi
+          echo "동기화 PR: $url" | tee -a "$GITHUB_STEP_SUMMARY"

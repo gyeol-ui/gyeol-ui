@@ -166,6 +166,7 @@ tools/
   - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 `figma-sync` workflow를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). PAT는 `figma.clientStorage`에 저장하고, 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
   - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
 - `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-release` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
+  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 검증과 PR 본문 계산은 `packages/tokens/scripts/prepare-figma-sync.ts`가 한다.
 
 확인한 사실(2026-11):
 
@@ -176,7 +177,7 @@ tools/
 - Plugin API Update 139(2026-09)부터 색 변수의 값으로 Composed Color(`{ color: RGB | VariableAlias, opacity: number | VariableAlias }`)를 읽고 쓸 수 있다. 투명도는 0–100이다. 2026-11에 직접 쓰고 다시 읽어 확인했다.
 - 플러그인 개발과 테스트는 Figma 데스크톱 앱에서만 할 수 있다.
 - `@create-figma-plugin/build`(4.0.3, 마지막 릴리스 2025-08)의 `--typecheck`는 `ts.createProgram`을 써서 TypeScript 7에서 깨진다.
-- `workflow_dispatch` input은 전체 크기에 제한이 있다(65,535자로 알려져 있으나 확인하지 못했다).
+- `workflow_dispatch` input은 모두 합쳐 65,535자까지이고, top-level input은 25개까지다. input 하나의 길이 제한은 문서에 없다([workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#onworkflow_dispatchinputs), [REST API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)). 2026-11의 토큰 파일 세 개를 gzip과 base64로 보내면 약 2,600자다.
 - 저장소 ruleset은 `main`에 PR을 요구하지만 필요한 승인 수는 0개다. fine-grained PAT의 Contents 쓰기 권한으로는 API로 PR을 merge할 수 있다.
 
 ## Storybook
