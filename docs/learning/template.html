@@ -34,6 +34,7 @@
           <li><a href="#vartable">변수 표</a></li>
           <li><a href="#frames">화면 미리보기</a></li>
           <li><a href="#realms">실행 환경</a></li>
+          <li><a href="#gitgraph">브랜치 그래프</a></li>
           <li><a href="#table">표와 배지</a></li>
           <li><a href="#callout">강조 상자</a></li>
           <li><a href="#check">접는 질문</a></li>
@@ -706,6 +707,40 @@
               </ul>
             </div>
             <p class="realms-note">읽는 법을 적는다.</p>
+          </div>
+        </section>
+
+        <section id="gitgraph">
+          <h2>브랜치 그래프</h2>
+          <div class="gitgraphs">
+            <figure class="gitgraph" style="--gg-max: 4">
+              <figcaption>경우 이름<small>그 경우의 상황</small></figcaption>
+              <div class="gg-lane">
+                <span class="gg-name">main</span>
+                <div class="gg-track">
+                  <span class="gg-line" style="--from: 0; --to: 4"></span>
+                  <span class="gg-commit" style="--at: 0.6"><b>m1</b></span>
+                  <span class="gg-commit" style="--at: 2.2"><b>m2</b></span>
+                </div>
+              </div>
+              <div class="gg-lane">
+                <span class="gg-name">feature<small>보충 설명</small></span>
+                <div class="gg-track">
+                  <span
+                    class="gg-fork faded"
+                    style="--from: 0.6; --to: 1.4"
+                  ></span>
+                  <span class="gg-commit faded" style="--at: 1.4"
+                    ><b>a1</b><small>떨어져 나간 커밋</small></span
+                  >
+                  <span class="gg-fork" style="--from: 2.2; --to: 3"></span>
+                  <span class="gg-commit green" style="--at: 3"
+                    ><b>a2</b><small>새 커밋</small></span
+                  >
+                </div>
+              </div>
+              <p class="gg-result">이 경우의 결과</p>
+            </figure>
           </div>
         </section>
 

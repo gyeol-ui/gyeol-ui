@@ -58,6 +58,11 @@ const learnFolders = [
         title: "Figma 플러그인의 구조와 역할",
         tags: ["figma"],
       },
+      {
+        file: "figma-sync-workflow.html",
+        title: "figma-sync workflow가 PR을 만들기까지",
+        tags: ["github-actions", "figma", "git"],
+      },
     ],
   },
 ];
