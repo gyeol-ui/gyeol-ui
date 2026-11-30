@@ -1,5 +1,3 @@
-// 헬퍼의 입력과 출력을 보여 주는 문서용 테스트다. 기대값은 손으로 쓴 결과 그대로다.
-// 토큰 모양은 Figma 기본 export(fixtures/figma-export/)에서 필요한 속성만 남겨 옮겼다.
 import { describe, expect, it } from "vitest";
 import {
   findAliasTarget,

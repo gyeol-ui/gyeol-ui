@@ -1,5 +1,3 @@
-// Figma 기본 DTCG export 파일 세 개를 읽어 검증한다. Node API를 쓰지 않는다.
-// tokens 빌드, 토큰 내보내기 플러그인, figma-sync workflow가 함께 쓴다. 검증 규칙은 docs/architecture.md "스타일과 토큰"을 따른다.
 import {
   COLOR_SCHEMES,
   FIGMA_TOKEN_FILES,

@@ -1,4 +1,3 @@
-// build-tokens.ts가 쓰는 순수 변환 함수다. 입력과 출력은 build-tokens.helper.test.ts에서 볼 수 있다.
 import { camelCase } from "change-case";
 import { COLOR_SCHEMES, type ColorScheme } from "../src/figma-token-files.ts";
 import {

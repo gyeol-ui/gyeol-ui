@@ -1,4 +1,3 @@
-// 테스트에서 Figma 기본 export fixture를 읽는 함수다. Node API를 쓰므로 src/tsconfig.json의 검사에서 뺀다. 배포하지 않는다.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { FIGMA_TOKEN_FILES } from "../figma-token-files.ts";

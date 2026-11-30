@@ -1,4 +1,3 @@
-// 헬퍼의 입력과 출력을 보여 주는 문서용 테스트다. 기대값은 손으로 쓴 결과 그대로다.
 import { describe, expect, it } from "vitest";
 import {
   formatColorMix,

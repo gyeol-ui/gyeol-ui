@@ -1,4 +1,3 @@
-// 테스트 전용 함수의 입력과 출력이다. 기대값은 손으로 쓴 결과 그대로다.
 import { describe, expect, it } from "vitest";
 import {
   toColorToken,
