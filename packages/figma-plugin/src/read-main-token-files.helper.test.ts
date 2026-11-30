@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { toMainReadFailure } from "./read-main-token-files.helper.ts";
+import { toMainReadFailureReason } from "./read-main-token-files.helper.ts";
 
-describe(toMainReadFailure.name, () => {
+describe(toMainReadFailureReason.name, () => {
   it("요청 한도를 다 썼으면 한도가 풀릴 때까지 남은 시간을 분 단위로 올려 알려 준다", () => {
     // given, when
-    const reason = toMainReadFailure({
+    const reason = toMainReadFailureReason({
       path: "Primitive/default.tokens.json",
       status: 403,
       headers: new Headers({
@@ -22,7 +22,7 @@ describe(toMainReadFailure.name, () => {
 
   it("2차 요청 한도에 걸리면 retry-after의 초를 분 단위로 올려 알려 준다", () => {
     // given, when
-    const reason = toMainReadFailure({
+    const reason = toMainReadFailureReason({
       path: "Primitive/default.tokens.json",
       status: 429,
       headers: new Headers({ "retry-after": "90" }),
@@ -37,7 +37,7 @@ describe(toMainReadFailure.name, () => {
 
   it("404면 main에 그 토큰 파일이 없다고 알려 준다", () => {
     // given, when
-    const reason = toMainReadFailure({
+    const reason = toMainReadFailureReason({
       path: "Semantic/dark.tokens.json",
       status: 404,
       headers: new Headers(),
@@ -52,7 +52,7 @@ describe(toMainReadFailure.name, () => {
 
   it("남은 한도가 있는 403이나 그 밖의 상태면 상태 코드를 알려 준다", () => {
     // given, when
-    const reason = toMainReadFailure({
+    const reason = toMainReadFailureReason({
       path: "Semantic/light.tokens.json",
       status: 403,
       headers: new Headers({ "x-ratelimit-remaining": "42" }),
@@ -62,6 +62,21 @@ describe(toMainReadFailure.name, () => {
     // then
     expect(reason).toBe(
       "GitHub에 packages/tokens/tokens/Semantic/light.tokens.json을 요청해 HTTP 403 응답을 받았다.",
+    );
+  });
+
+  it("요청 한도에 걸렸는데 남은 시간을 알 수 없으면 시간 없이 알려 준다", () => {
+    // given, when
+    const reason = toMainReadFailureReason({
+      path: "Primitive/default.tokens.json",
+      status: 429,
+      headers: new Headers({ "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT" }),
+      now: new Date(1800000000_000),
+    });
+
+    // then
+    expect(reason).toBe(
+      "GitHub API 요청 한도(인증 없이 시간당 60번)를 다 썼다. 잠시 뒤에 다시 읽는다.",
     );
   });
 });

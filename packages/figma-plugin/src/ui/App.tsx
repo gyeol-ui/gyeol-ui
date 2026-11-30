@@ -3,7 +3,8 @@ import {
   TokenValidationError,
   type FigmaTokenDiff,
   type FigmaTokenFiles,
-  type TokenCollectionMode,
+  type TokenEntry,
+  type TokenLocation,
   type TokenValue,
 } from "@gyeol-ui/tokens/figma";
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +18,7 @@ import type { VariablesSnapshot } from "../variables-snapshot.ts";
 import {
   findSyncBlockReason,
   toExportPreview,
+  toHex,
   type ExportState,
 } from "./App.helper.ts";
 
@@ -42,10 +44,15 @@ export function App() {
       }
       setState({ status: "comparing" });
       const current = readCount.current;
-      void readMainTokenFiles().then((main) => {
-        if (current !== readCount.current) return;
-        setState(toExportPreview({ files: checked.files, main }));
-      });
+      void readMainTokenFiles()
+        .then((main) => toExportPreview({ files: checked.files, main }))
+        .catch((error: unknown): ExportState => ({
+          status: "failed",
+          problems: [error instanceof Error ? error.message : String(error)],
+        }))
+        .then((next) => {
+          if (current === readCount.current) setState(next);
+        });
     };
     window.addEventListener("message", onMessage);
     postToMain({ type: "read-variables" });
@@ -108,11 +115,9 @@ function ExportStateView({ state }: { state: ExportState }) {
   if (state.status === "main-unavailable") {
     return (
       <section className="result invalid">
-        <h2>main을 읽지 못했다</h2>
+        <h2>main과 비교하지 못했다</h2>
         <p>{state.reason}</p>
-        <p className="muted">
-          검증은 통과했다. 비교하려면 잠시 뒤 다시 읽는다.
-        </p>
+        <p className="muted">내보낸 파일은 검증을 통과했다.</p>
       </section>
     );
   }
@@ -151,26 +156,8 @@ function DiffView({ diff }: { diff: FigmaTokenDiff }) {
   return (
     <section className="result">
       <h2>main과 비교</h2>
-      {diff.added.length > 0 && (
-        <DiffSection title={`추가 ${diff.added.length}개`}>
-          {diff.added.map((entry) => (
-            <li key={toLocationKey(entry)}>
-              <TokenLocationView location={entry} />
-              <TokenValueView value={entry.value} />
-            </li>
-          ))}
-        </DiffSection>
-      )}
-      {diff.removed.length > 0 && (
-        <DiffSection title={`삭제 ${diff.removed.length}개`}>
-          {diff.removed.map((entry) => (
-            <li key={toLocationKey(entry)}>
-              <TokenLocationView location={entry} />
-              <TokenValueView value={entry.value} />
-            </li>
-          ))}
-        </DiffSection>
-      )}
+      <TokenEntrySection title="추가" entries={diff.added} />
+      <TokenEntrySection title="삭제" entries={diff.removed} />
       {diff.changed.length > 0 && (
         <DiffSection title={`값 변경 ${diff.changed.length}개`}>
           {diff.changed.map((change) => (
@@ -189,6 +176,27 @@ function DiffView({ diff }: { diff: FigmaTokenDiff }) {
   );
 }
 
+/** 추가되거나 삭제된 토큰 목록. 토큰이 없으면 그리지 않는다 */
+function TokenEntrySection({
+  title,
+  entries,
+}: {
+  title: string;
+  entries: readonly TokenEntry[];
+}) {
+  if (entries.length === 0) return null;
+  return (
+    <DiffSection title={`${title} ${entries.length}개`}>
+      {entries.map((entry) => (
+        <li key={toLocationKey(entry)}>
+          <TokenLocationView location={entry} />
+          <TokenValueView value={entry.value} />
+        </li>
+      ))}
+    </DiffSection>
+  );
+}
+
 function DiffSection({
   title,
   children,
@@ -204,11 +212,7 @@ function DiffSection({
   );
 }
 
-function TokenLocationView({
-  location,
-}: {
-  location: TokenCollectionMode & { path: string };
-}) {
+function TokenLocationView({ location }: { location: TokenLocation }) {
   return (
     <div className="item-path">
       <code>
@@ -248,22 +252,7 @@ function TokenValueView({ value }: { value: TokenValue }) {
   return <code>{JSON.stringify(value.value)}</code>;
 }
 
-/** sRGB components(0–1)를 `#RRGGBB`로 쓴다 */
-const toHex = (components: readonly number[]): string =>
-  `#${components
-    .map((c) =>
-      Math.round(c * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")
-    .toUpperCase()}`;
-
-const toLocationKey = ({
-  collection,
-  mode,
-  path,
-}: TokenCollectionMode & { path: string }): string =>
+const toLocationKey = ({ collection, mode, path }: TokenLocation): string =>
   `${collection}/${mode}/${path}`;
 
 /** 토큰 파일 경로(`Semantic/dark.tokens.json`)를 Figma에서 보는 collection/mode(`Semantic/dark`)로 바꾼다 */

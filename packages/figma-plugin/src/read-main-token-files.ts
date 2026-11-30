@@ -4,7 +4,7 @@ import {
 } from "@gyeol-ui/tokens/figma";
 import {
   MAIN_TOKENS_DIR,
-  toMainReadFailure,
+  toMainReadFailureReason,
 } from "./read-main-token-files.helper.ts";
 
 /** `main`의 토큰 파일을 읽은 결과. 읽지 못했으면 사용자에게 보여 줄 이유를 담는다 */
@@ -22,42 +22,41 @@ export async function readMainTokenFiles(): Promise<MainTokenFiles> {
     FIGMA_TOKEN_FILES.semantic.dark,
   ];
   try {
-    const results = await Promise.all(paths.map(readMainTokenFile));
-    const failure = results.find((result) => !result.ok);
-    if (failure !== undefined) return { ok: false, reason: failure.reason };
-    return {
-      ok: true,
-      files: Object.fromEntries(
-        results.map((result, i) => [paths[i], result.ok ? result.text : ""]),
-      ),
-    };
+    const entries = await Promise.all(
+      paths.map(async (path) => [path, await readMainTokenFile(path)] as const),
+    );
+    return { ok: true, files: Object.fromEntries(entries) };
   } catch (error) {
+    if (error instanceof MainReadError) {
+      return { ok: false, reason: error.message };
+    }
     // fetch는 네트워크 오류(연결 실패, CORS 거부)일 때만 던진다
     const message = error instanceof Error ? error.message : String(error);
     return { ok: false, reason: `GitHub에 연결하지 못했다(${message}).` };
   }
 }
 
-async function readMainTokenFile(
-  path: string,
-): Promise<{ ok: true; text: string } | { ok: false; reason: string }> {
+/** 토큰 파일 하나를 읽는다. GitHub가 실패로 답하면 사용자에게 보여 줄 이유를 담은 {@link MainReadError}를 던진다 */
+async function readMainTokenFile(path: string): Promise<string> {
   const response = await fetch(
     `https://api.github.com/repos/${REPOSITORY}/contents/${MAIN_TOKENS_DIR}/${path}?ref=main`,
     // raw 미디어 타입이면 base64로 감싼 JSON 대신 파일 내용을 그대로 받는다
     { headers: { Accept: "application/vnd.github.raw+json" } },
   );
   if (!response.ok) {
-    return {
-      ok: false,
-      reason: toMainReadFailure({
+    throw new MainReadError(
+      toMainReadFailureReason({
         path,
         status: response.status,
         headers: response.headers,
         now: new Date(),
       }),
-    };
+    );
   }
-  return { ok: true, text: await response.text() };
+  return response.text();
 }
+
+/** GitHub가 실패로 답했을 때 던진다. 메시지가 사용자에게 보여 줄 이유다 */
+class MainReadError extends Error {}
 
 const REPOSITORY = "gyeol-ui/gyeol-ui";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFigmaExportFixture } from "../__test__/figma-fixture.ts";
-import { findSyncBlockReason, toExportPreview } from "./App.helper.ts";
+import { findSyncBlockReason, toExportPreview, toHex } from "./App.helper.ts";
 
 describe(toExportPreview.name, () => {
   it("내보낸 파일이 main과 토큰 단위로 같으면 변경 없음이다", async () => {
@@ -168,6 +168,16 @@ describe(findSyncBlockReason.name, () => {
 
     // then
     expect(reason).toBe(expected);
+  });
+});
+
+describe(toHex.name, () => {
+  it("sRGB components(0–1)를 반올림해 대문자 #RRGGBB로 쓴다", () => {
+    // given, when
+    const hex = toHex([1, 0.5, 0.0627]);
+
+    // then
+    expect(hex).toBe("#FF8010");
   });
 });
 
