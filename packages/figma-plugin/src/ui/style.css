@@ -13,7 +13,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
@@ -63,16 +64,11 @@ button:disabled {
   gap: 8px;
 }
 
-.passed h2 {
-  color: var(--figma-color-text-success);
-}
-
 .invalid h2 {
   color: var(--figma-color-text-danger);
 }
 
-.files,
-.violations {
+.items {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -81,13 +77,66 @@ button:disabled {
   list-style: none;
 }
 
-.violations li {
+.items li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 8px;
   border: 1px solid var(--figma-color-border);
   border-radius: 5px;
 }
 
-.violation-path {
+.item-path {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+h3 {
+  font-size: 12px;
+}
+
+.diff-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 3px;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--figma-color-border);
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--figma-color-bg-brand);
+  color: var(--figma-color-text-onbrand);
+}
+
+button.primary:disabled {
+  background: var(--figma-color-bg-disabled);
+  color: var(--figma-color-text-disabled);
 }
