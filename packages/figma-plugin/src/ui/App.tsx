@@ -156,17 +156,21 @@ function DiffView({ diff }: { diff: FigmaTokenDiff }) {
   return (
     <section className="result">
       <h2>main과 비교</h2>
-      <TokenEntrySection title="추가" entries={diff.added} />
-      <TokenEntrySection title="삭제" entries={diff.removed} />
+      <TokenEntrySection kind="added" entries={diff.added} />
+      <TokenEntrySection kind="removed" entries={diff.removed} />
       {diff.changed.length > 0 && (
-        <DiffSection title={`값 변경 ${diff.changed.length}개`}>
+        <DiffSection kind="changed" count={diff.changed.length}>
           {diff.changed.map((change) => (
             <li key={toLocationKey(change)}>
               <TokenLocationView location={change} />
               <div className="change">
-                <TokenValueView value={change.before} />
+                <span className="before">
+                  <TokenValueView value={change.before} />
+                </span>
                 <span className="muted">→</span>
-                <TokenValueView value={change.after} />
+                <span className="after">
+                  <TokenValueView value={change.after} />
+                </span>
               </div>
             </li>
           ))}
@@ -178,15 +182,15 @@ function DiffView({ diff }: { diff: FigmaTokenDiff }) {
 
 /** 추가되거나 삭제된 토큰 목록. 토큰이 없으면 그리지 않는다 */
 function TokenEntrySection({
-  title,
+  kind,
   entries,
 }: {
-  title: string;
+  kind: Exclude<DiffKind, "changed">;
   entries: readonly TokenEntry[];
 }) {
   if (entries.length === 0) return null;
   return (
-    <DiffSection title={`${title} ${entries.length}개`}>
+    <DiffSection kind={kind} count={entries.length}>
       {entries.map((entry) => (
         <li key={toLocationKey(entry)}>
           <TokenLocationView location={entry} />
@@ -197,20 +201,37 @@ function TokenEntrySection({
   );
 }
 
+/** 변경 종류 하나의 목록. 종류마다 표시와 색(추가 초록, 삭제 빨강, 값 변경 노랑)을 달리해 한눈에 구분되게 한다 */
 function DiffSection({
-  title,
+  kind,
+  count,
   children,
 }: {
-  title: string;
+  kind: DiffKind;
+  count: number;
   children: React.ReactNode;
 }) {
+  const { marker, label } = DIFF_KINDS[kind];
   return (
-    <div className="diff-section">
-      <h3>{title}</h3>
+    <div className={`diff-section ${kind}`}>
+      <h3>
+        <span className="diff-marker" aria-hidden="true">
+          {marker}
+        </span>
+        {label} {count}개
+      </h3>
       <ul className="items">{children}</ul>
     </div>
   );
 }
+
+type DiffKind = "added" | "removed" | "changed";
+
+const DIFF_KINDS: Record<DiffKind, { marker: string; label: string }> = {
+  added: { marker: "+", label: "추가" },
+  removed: { marker: "−", label: "삭제" },
+  changed: { marker: "~", label: "값 변경" },
+};
 
 function TokenLocationView({ location }: { location: TokenLocation }) {
   return (
