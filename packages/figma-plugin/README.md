@@ -2,14 +2,28 @@
 
 gyeol-ui Figma 라이브러리의 Variables를 토큰 원본(`packages/tokens/tokens/`)과 같은 형식으로 내보내는 Figma 개발 플러그인입니다. Community에 배포하지 않고 Figma 데스크톱 앱에서 개발 플러그인으로만 씁니다.
 
-지금은 다음을 합니다. 동기화 버튼의 동작(PAT, workflow 실행)은 아직 없습니다.
+플러그인은 다음을 합니다.
 
 1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾼다.
 2. `@gyeol-ui/tokens/figma`의 규칙으로 검증한다. 위반이 있으면 collection/mode, 토큰 경로, 이유를 보여 준다.
 3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 인증 없이 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다.
 4. 변경이 없거나, 검증에 실패했거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
+5. PR 제목을 확인하고 동기화하면, 저장한 PAT로 `figma-sync` workflow를 실행시키고 실행 링크를 보여 준다. workflow가 다시 검증하고 토큰 파일 PR을 열거나 갱신한다([ADR-0007](../../docs/adr/0007-plugin-dispatches-sync-workflow.md)).
 
 인증 없는 GitHub API 요청은 IP마다 시간당 60번까지입니다. 한 번 읽을 때 세 번을 쓰므로 "다시 읽기"는 한 시간에 20번까지 됩니다. 한도를 넘으면 풀릴 때까지 남은 시간을 보여 줍니다.
+
+## PAT 만들고 넣기
+
+동기화에는 `gyeol-ui/gyeol-ui`의 Actions 쓰기 권한만 가진 fine-grained PAT가 필요합니다. 이 PAT로는 workflow를 실행시키는 것만 할 수 있고, 코드를 쓰거나 PR을 merge할 수 없습니다(ADR-0007).
+
+1. GitHub의 Settings → Developer settings → Personal access tokens → Fine-grained tokens에서 "Generate new token"을 누릅니다.
+2. Resource owner는 `gyeol-ui`, Expiration은 30일, Repository access는 "Only select repositories"로 `gyeol-ui/gyeol-ui` 하나를 고릅니다.
+3. Repository permissions에서 Actions만 "Read and write"로 바꿉니다(Metadata 읽기는 자동으로 붙습니다). 다른 권한은 주지 않습니다.
+4. 만든 PAT(`github_pat_…`)를 복사해 플러그인 아래쪽 "GitHub PAT" 칸에 붙여 넣고 "확인하고 저장"을 누릅니다.
+
+플러그인은 PAT로 `figma-sync` workflow를 읽어 확인한 뒤에만 저장합니다. 틀렸거나 만료된 PAT(401)는 저장하지 않고 다시 입력하라고 안내합니다. 저장소 접근이 빠진 PAT는 GitHub가 404로 답하므로, 그때는 2번의 저장소 선택과 3번의 권한을 확인합니다. 확인은 workflow를 읽기만 하므로 Actions 권한을 "Read-only"로 준 PAT도 저장됩니다. 그런 PAT로 동기화하면 GitHub가 거절하고 플러그인이 그 이유를 보여 줍니다.
+
+PAT는 Figma의 `figma.clientStorage`에 저장되어 이 기기의 이 플러그인에서만 읽힙니다. 기기를 다른 사람과 같이 쓰거나 PAT를 바꿀 때는 "PAT 지우기"를 누릅니다. PAT가 만료되면 동기화할 때 401 안내가 나오므로, 지우고 새로 만든 PAT를 넣습니다.
 
 ## 빌드
 
@@ -37,7 +51,7 @@ pnpm turbo run build --filter @gyeol-ui/figma-plugin
 | 명령 | 하는 일 |
 |---|---|
 | `pnpm build` | main과 UI를 Vite 설정 두 개(`vite.main.config.ts`, `vite.ui.config.ts`)로 빌드한다 |
-| `pnpm test` | 변환기 테스트(Plugin API 스냅샷 → 기본 export)와 미리보기 helper 테스트를 돌린다 |
+| `pnpm test` | 변환기 테스트(Plugin API 스냅샷 → 기본 export)와 미리보기, PR 제목, GitHub 응답 helper 테스트를 돌린다 |
 | `pnpm typecheck` | `tsc --noEmit` |
 
 변환기 테스트의 입력과 기대값은 `packages/tokens/fixtures/figma-export/`의 스냅샷과 기본 export입니다. Figma가 export 형식을 바꾸면 fixture를 다시 떠서 변환기와 tokens 빌드를 함께 고칩니다([ADR-0006](../../docs/adr/0006-figma-native-dtcg-as-token-source.md)).

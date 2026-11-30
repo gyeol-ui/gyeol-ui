@@ -8,19 +8,16 @@ import {
   type TokenValue,
 } from "@gyeol-ui/tokens/figma";
 import { useEffect, useRef, useState } from "react";
-import type { MainMessage, UiMessage } from "../messages.ts";
+import type { MainMessage } from "../messages.ts";
 import { readMainTokenFiles } from "../read-main-token-files.ts";
 import {
   toFigmaExport,
   UnsupportedVariablesError,
 } from "../to-figma-export.ts";
 import type { VariablesSnapshot } from "../variables-snapshot.ts";
-import {
-  findSyncBlockReason,
-  toExportPreview,
-  toHex,
-  type ExportState,
-} from "./App.helper.ts";
+import { toExportPreview, toHex, type ExportState } from "./App.helper.ts";
+import { postToMain } from "./post-to-main.ts";
+import { SyncPanel } from "./SyncPanel.tsx";
 
 export function App() {
   const [state, setState] = useState<ExportState>({ status: "reading" });
@@ -32,7 +29,8 @@ export function App() {
       event: MessageEvent<{ pluginMessage?: MainMessage }>,
     ) => {
       const message = event.data.pluginMessage;
-      if (message === undefined) return;
+      // PAT 메시지는 SyncPanel이 받는다
+      if (message === undefined || message.type === "pat") return;
       if (message.type === "read-failed") {
         setState({ status: "failed", problems: [message.message] });
         return;
@@ -65,7 +63,6 @@ export function App() {
     postToMain({ type: "read-variables" });
   };
 
-  const syncBlockReason = findSyncBlockReason(state);
   const busy = state.status === "reading" || state.status === "comparing";
 
   return (
@@ -77,19 +74,7 @@ export function App() {
         </button>
       </header>
       <ExportStateView state={state} />
-      {/* 동기화 동작(PAT, dispatch)은 #77에서 붙인다 */}
-      <footer className="app-footer">
-        <button
-          type="button"
-          className="primary"
-          disabled={syncBlockReason !== undefined}
-        >
-          동기화
-        </button>
-        {syncBlockReason !== undefined && (
-          <p className="muted">{syncBlockReason}</p>
-        )}
-      </footer>
+      <SyncPanel state={state} />
     </main>
   );
 }
@@ -332,6 +317,3 @@ function checkSnapshot(
     };
   }
 }
-
-const postToMain = (message: UiMessage) =>
-  parent.postMessage({ pluginMessage: message }, "*");

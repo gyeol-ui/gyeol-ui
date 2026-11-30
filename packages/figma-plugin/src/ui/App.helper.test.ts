@@ -42,6 +42,7 @@ describe(toExportPreview.name, () => {
     // then
     expect(preview).toEqual({
       status: "changed",
+      files: exported,
       diff: {
         added: [
           {
@@ -111,6 +112,7 @@ describe(findSyncBlockReason.name, () => {
     // given, when
     const reason = findSyncBlockReason({
       status: "changed",
+      files: {},
       diff: {
         added: [],
         removed: [],

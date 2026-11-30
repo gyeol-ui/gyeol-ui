@@ -8,10 +8,10 @@ import {
 } from "@gyeol-ui/tokens/figma";
 import type { MainTokenFiles } from "../read-main-token-files.ts";
 
-/** 내보낸 파일을 `main`과 비교한 미리보기 */
+/** 내보낸 파일을 `main`과 비교한 미리보기. 바뀐 토큰이 있으면 동기화할 파일(`files`)을 함께 담는다 */
 export type ExportPreview =
   | { status: "unchanged" }
-  | { status: "changed"; diff: FigmaTokenDiff }
+  | { status: "changed"; files: FigmaTokenFiles; diff: FigmaTokenDiff }
   | { status: "main-unavailable"; reason: string };
 
 /** 플러그인 화면의 상태. Variables를 읽고, 바꾸고, 검증하고, `main`과 비교하는 순서로 나아간다 */
@@ -52,7 +52,9 @@ export function toExportPreview({
   const diff = diffFigmaTokens({ before: main.files, after: files });
   const hasChange =
     diff.added.length + diff.removed.length + diff.changed.length > 0;
-  return hasChange ? { status: "changed", diff } : { status: "unchanged" };
+  return hasChange
+    ? { status: "changed", files, diff }
+    : { status: "unchanged" };
 }
 
 /** sRGB components(0–1)를 반올림해 대문자 `#RRGGBB`로 쓴다. 미리보기의 색 견본과 값 표시에 쓴다 */
