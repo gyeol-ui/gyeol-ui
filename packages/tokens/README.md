@@ -250,27 +250,7 @@ try {
 | `pnpm test` | Vitest로 테스트를 실행한다 |
 | `pnpm typecheck` | `tsc`로 타입을 검사한다. `src/`는 Node 타입 없이 한 번 더 검사한다 |
 
-폴더마다 규칙이 하나씩 있습니다.
-
-```text
-tokens/                          # 토큰 원본. Figma 기본 export를 받은 그대로 둔다
-src/                             # @gyeol-ui/tokens/figma로 배포하는 코드. 순수 함수이고 Node API를 쓰지 않는다
-├── parse-figma-tokens.ts        # parseFigmaTokens: 파일 구성 → JSON → 토큰 규칙 순서로 검사한다
-├── parse-figma-tokens.helper/   # 토큰 규칙. 규칙 하나가 파일 하나이고, 파일 이름은 검사 함수 이름이다
-├── figma-token-files.ts         # FIGMA_TOKEN_FILES, COLOR_SCHEMES: 토큰 폴더에 있어야 할 파일
-├── read-figma-export.ts         # Figma export를 읽는 공용 함수: 토큰 목록으로 펼치기, alias와 Composed Color 대상 찾기(com.figma.*)
-└── __test__/                    # 테스트 전용 함수 (배포하지 않는다)
-scripts/                         # pnpm build 때만 도는 코드. Node와 Style Dictionary를 쓴다
-├── build.ts                     # buildTokens를 실제 tokens/로 실행해 generated/에 쓴다
-├── build-tokens.ts              # buildTokens
-└── build-tokens.helper.ts       # Style Dictionary 입력으로 바꾸기, TS 소스 쓰기 같은 순수 변환
-fixtures/                        # 테스트 입력
-├── valid/                       # 규칙을 지킨 작은 토큰 폴더
-└── figma-export/                # Figma에서 뜬 스냅샷과 기본 export
-generated/                       # pnpm build 결과. git에 넣지 않는다
-```
-
-빌드 함수는 [`scripts/build-tokens.ts`](./scripts/build-tokens.ts)의 `buildTokens(토큰 폴더)`입니다. 토큰 폴더의 파일을 모두 읽어 [`src/`](./src/)의 `parseFigmaTokens`로 위의 규칙을 검사하고, [`scripts/build-tokens.helper.ts`](./scripts/build-tokens.helper.ts)의 `toStyleDictionaryTokens`로 바꾼 토큰을 Style Dictionary에 넘깁니다. 위반이 있으면 모든 위반을 담은 `TokenValidationError`를 던집니다. `src/`에서 Node API를 쓰면 `pnpm typecheck`가 실패합니다(`src/tsconfig.json`에 Node 타입이 없습니다). 규칙 하나하나는 [`src/parse-figma-tokens.helper/`](./src/parse-figma-tokens.helper/)에 검사 함수 이름과 같은 파일로 있고(예: `semantic-alias` 규칙은 `checkSemanticAlias`, `check-semantic-alias.ts`), 무엇을 받아 무엇을 돌려주는지는 옆의 `*.test.ts`에서 볼 수 있습니다.
+빌드 함수는 [`scripts/build-tokens.ts`](./scripts/build-tokens.ts)의 `buildTokens(토큰 폴더)`입니다. 토큰 폴더의 파일을 모두 읽어 [`src/`](./src/)의 `parseFigmaTokens`로 위의 규칙을 검사하고, [`scripts/build-tokens.helper.ts`](./scripts/build-tokens.helper.ts)의 `toStyleDictionaryTokens`로 바꾼 토큰을 Style Dictionary에 넘깁니다. 위반이 있으면 모든 위반을 담은 `TokenValidationError`를 던집니다. `src/`에서 Node API를 쓰면 `pnpm typecheck`가 실패합니다(`src/tsconfig.json`에 Node 타입이 없습니다). 검사 함수가 무엇을 받아 무엇을 돌려주는지는 각 파일 옆의 `*.test.ts`에서 볼 수 있습니다.
 
 `buildTokens`는 파일을 쓰지 않고 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려주므로, 테스트는 [`fixtures/valid/`](./fixtures/valid/) 토큰 폴더로 이 함수를 부릅니다. `pnpm build`는 [`scripts/build.ts`](./scripts/build.ts)에서 이 함수를 실제 `tokens/` 폴더로 실행해 결과를 git에 넣지 않는 `generated/`에 씁니다. 이어서 tsdown이 `dist/`를 비우고 `generated/index.ts`와 `src/index.ts`를 패키지 진입점으로 빌드한 뒤 `generated/tokens.css`와 `generated/tokens.json`을 `dist/`로 복사합니다.
 
