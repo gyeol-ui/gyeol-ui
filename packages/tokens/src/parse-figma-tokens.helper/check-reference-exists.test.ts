@@ -6,7 +6,7 @@ import {
   toComposedColor,
   toCrossAlias,
   toToken,
-} from "../__test__/figma-token.ts";
+} from "../__test__/token-fixture.ts";
 
 const WHITE = { colorSpace: "srgb", components: [1, 1, 1] };
 

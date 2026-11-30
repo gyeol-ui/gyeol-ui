@@ -1,4 +1,4 @@
-// 검사 규칙 `semantic-color`. figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-semantic-color.test.ts에서 볼 수 있다.
+// 검사 규칙 `semantic-color`. parse-figma-tokens.ts가 쓰는 순수 함수이고, 입력과 출력은 check-semantic-color.test.ts에서 볼 수 있다.
 import { type TokenFile, toViolation, type Violation } from "./rule.ts";
 
 /** Semantic의 타입은 색만 허용한다 */

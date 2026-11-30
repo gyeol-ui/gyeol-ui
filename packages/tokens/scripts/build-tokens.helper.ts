@@ -1,14 +1,13 @@
 // build-tokens.ts가 쓰는 순수 변환 함수다. 입력과 출력은 build-tokens.helper.test.ts에서 볼 수 있다.
 import { camelCase } from "change-case";
+import { COLOR_SCHEMES, type ColorScheme } from "../src/figma-token-files.ts";
 import {
-  COLOR_SCHEMES,
   findAliasTarget,
   isObject,
   isReference,
-  type ColorScheme,
   type Token,
 } from "../src/read-figma-export.ts";
-import type { TokenCollections } from "../src/figma-tokens.ts";
+import type { TokenCollections } from "../src/parse-figma-tokens.ts";
 
 /** 바깥에서 안쪽 순서로 중첩하는 selector 목록. 예: `["@media …", ":root"]` */
 export type SelectorChain = readonly string[];

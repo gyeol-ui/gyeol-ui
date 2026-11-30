@@ -11,7 +11,7 @@ import {
   toCrossAlias,
   toSameAlias,
   toSrgbColor,
-} from "../src/__test__/figma-token.ts";
+} from "../src/__test__/token-fixture.ts";
 
 const resolveFixturePath = (name: string): string =>
   fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));

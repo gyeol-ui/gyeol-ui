@@ -2,7 +2,7 @@
 // 빌드가 실제로 규칙을 어긴 토큰 폴더에서 실패하는지는 scripts/build-tokens.test.ts가 확인한다.
 import { describe, expect, it } from "vitest";
 import { checkSemanticRole } from "./check-semantic-role.ts";
-import { toToken } from "../__test__/figma-token.ts";
+import { toToken } from "../__test__/token-fixture.ts";
 
 describe(checkSemanticRole.name, () => {
   it("이름이 Role이거나 Role-로 시작하지 않는 토큰을 알리고, alpha 그룹은 통과시킨다", () => {

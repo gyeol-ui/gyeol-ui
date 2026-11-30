@@ -1,6 +1,6 @@
 // 테스트 전용 함수 readFigmaExportFixture가 맡은 일(fixture 세 파일을 경로로 묶어 읽는다)만 확인한다.
 import { describe, expect, it } from "vitest";
-import { FIGMA_TOKEN_FILES } from "../figma-tokens.ts";
+import { FIGMA_TOKEN_FILES } from "../figma-token-files.ts";
 import { readFigmaExportFixture } from "./figma-export-fixture.ts";
 
 describe(readFigmaExportFixture.name, () => {

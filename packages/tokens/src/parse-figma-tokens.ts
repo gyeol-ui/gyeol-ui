@@ -2,40 +2,31 @@
 // tokens 빌드, 토큰 내보내기 플러그인, figma-sync workflow가 함께 쓴다. 검증 규칙은 docs/architecture.md "스타일과 토큰"을 따른다.
 import {
   COLOR_SCHEMES,
+  FIGMA_TOKEN_FILES,
+  type ColorScheme,
+} from "./figma-token-files.ts";
+import {
   flattenTokenGroup,
   isObject,
   joinTokenPath,
-  type ColorScheme,
 } from "./read-figma-export.ts";
-import { checkColorSrgb } from "./figma-tokens.helper/check-color-srgb.ts";
+import { checkColorSrgb } from "./parse-figma-tokens.helper/check-color-srgb.ts";
 import {
   checkCssNameUnique,
   indexCssNames,
-} from "./figma-tokens.helper/check-css-name-unique.ts";
-import { checkKebabCase } from "./figma-tokens.helper/check-kebab-case.ts";
-import { checkNumberCategory } from "./figma-tokens.helper/check-number-category.ts";
-import { checkPathStructure } from "./figma-tokens.helper/check-path-structure.ts";
-import { checkPrimitiveRealValue } from "./figma-tokens.helper/check-primitive-real-value.ts";
-import { checkReferenceExists } from "./figma-tokens.helper/check-reference-exists.ts";
-import { checkReferenceNoCycle } from "./figma-tokens.helper/check-reference-no-cycle.ts";
-import type { TokenFile, Violation } from "./figma-tokens.helper/rule.ts";
-import { checkSemanticAlias } from "./figma-tokens.helper/check-semantic-alias.ts";
-import { checkSemanticColor } from "./figma-tokens.helper/check-semantic-color.ts";
-import { checkSemanticNamesMatch } from "./figma-tokens.helper/check-semantic-names-match.ts";
-import { checkSemanticRole } from "./figma-tokens.helper/check-semantic-role.ts";
-import { checkTokenFiles } from "./figma-tokens.helper/check-token-files.ts";
-
-/** 토큰 폴더 기준 토큰 파일 경로. Figma collection의 mode 하나가 파일 하나다(`<collection>/<mode>.tokens.json`) */
-export const FIGMA_TOKEN_FILES: {
-  readonly primitive: string;
-  readonly semantic: Readonly<Record<ColorScheme, string>>;
-} = {
-  primitive: "Primitive/default.tokens.json",
-  semantic: {
-    light: "Semantic/light.tokens.json",
-    dark: "Semantic/dark.tokens.json",
-  },
-};
+} from "./parse-figma-tokens.helper/check-css-name-unique.ts";
+import { checkKebabCase } from "./parse-figma-tokens.helper/check-kebab-case.ts";
+import { checkNumberCategory } from "./parse-figma-tokens.helper/check-number-category.ts";
+import { checkPathStructure } from "./parse-figma-tokens.helper/check-path-structure.ts";
+import { checkPrimitiveRealValue } from "./parse-figma-tokens.helper/check-primitive-real-value.ts";
+import { checkReferenceExists } from "./parse-figma-tokens.helper/check-reference-exists.ts";
+import { checkReferenceNoCycle } from "./parse-figma-tokens.helper/check-reference-no-cycle.ts";
+import type { TokenFile, Violation } from "./parse-figma-tokens.helper/rule.ts";
+import { checkSemanticAlias } from "./parse-figma-tokens.helper/check-semantic-alias.ts";
+import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-color.ts";
+import { checkSemanticNamesMatch } from "./parse-figma-tokens.helper/check-semantic-names-match.ts";
+import { checkSemanticRole } from "./parse-figma-tokens.helper/check-semantic-role.ts";
+import { checkTokenFiles } from "./parse-figma-tokens.helper/check-token-files.ts";
 
 /** 토큰 폴더 기준 파일 경로(`/`로 잇는다) → 파일 내용(JSON 텍스트) */
 export type FigmaTokenFiles = Readonly<Record<string, string>>;

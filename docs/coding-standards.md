@@ -170,7 +170,7 @@ describe(formatTheme.name, () => {});
 
 입력을 받아 값을 돌려주는 순수 변환 함수는 `<모듈>.helper.ts`로 빼고, `<모듈>.helper.test.ts`에서 입력과 출력을 그대로 보여 준다. 이 테스트는 함수가 무엇을 무엇으로 바꾸는지 보여 주는 문서다. 기대값은 코드로 계산하지 않고 손으로 쓴 결과를 적는다.
 
-helper 함수가 검사 규칙처럼 서로 독립된 같은 종류이고 많아지면 `<모듈>.helper/` 폴더로 나눈다. 파일 하나에 함수 하나를 두고, 파일 이름은 그 함수 이름을 kebab-case로 쓴 것으로 짓는다. 그 함수만 쓰는 작은 함수는 같은 파일에 둬도 된다. 입출력 테스트는 각 파일 옆에 `<이름>.test.ts`로 둔다. 파일들이 함께 쓰는 타입과 함수는 폴더 안의 파일 하나(예: `rule.ts`)에 둔다. 예: `checkSemanticAlias` → `packages/tokens/src/figma-tokens.helper/check-semantic-alias.ts`.
+helper 함수가 검사 규칙처럼 서로 독립된 같은 종류이고 많아지면 `<모듈>.helper/` 폴더로 나눈다. 파일 하나에 함수 하나를 두고, 파일 이름은 그 함수 이름을 kebab-case로 쓴 것으로 짓는다. 그 함수만 쓰는 작은 함수는 같은 파일에 둬도 된다. 입출력 테스트는 각 파일 옆에 `<이름>.test.ts`로 둔다. 파일들이 함께 쓰는 타입과 함수는 폴더 안의 파일 하나(예: `rule.ts`)에 둔다. 예: `checkSemanticAlias` → `packages/tokens/src/parse-figma-tokens.helper/check-semantic-alias.ts`.
 
 모듈 자체의 테스트(`<모듈>.test.ts`)는 공개 함수의 바깥 동작만 본다.
 

@@ -1,9 +1,5 @@
-// Figma 기본 DTCG export의 토큰을 읽는 순수 함수다(`com.figma.*` 확장, alias, Composed Color). Node API를 쓰지 않는다.
-// figma-tokens.ts와 검사 규칙(figma-tokens.helper/), 빌드 스크립트가 함께 쓴다. 입력과 출력은 read-figma-export.test.ts에서 볼 수 있다.
-
-export const COLOR_SCHEMES = ["light", "dark"] as const;
-
-export type ColorScheme = (typeof COLOR_SCHEMES)[number];
+// Figma 기본 DTCG export의 토큰을 읽는 순수 함수다. 토큰 목록으로 펼치고, alias와 Composed Color의 대상을 `com.figma.*` 확장에서 찾는다. Node API를 쓰지 않는다.
+// parse-figma-tokens.ts와 검사 규칙(parse-figma-tokens.helper/), 빌드 스크립트가 함께 쓴다. 입력과 출력은 read-figma-export.test.ts에서 볼 수 있다.
 
 /** JSON에서 읽은 토큰 하나 */
 export interface Token {

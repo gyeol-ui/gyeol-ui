@@ -2,7 +2,7 @@
 // 빌드가 실제로 규칙을 어긴 토큰 폴더에서 실패하는지는 scripts/build-tokens.test.ts가 확인한다.
 import { describe, expect, it } from "vitest";
 import { checkSemanticColor } from "./check-semantic-color.ts";
-import { toToken } from "../__test__/figma-token.ts";
+import { toToken } from "../__test__/token-fixture.ts";
 
 describe(checkSemanticColor.name, () => {
   it("$type이 color가 아니거나 없는 토큰을 알린다", () => {

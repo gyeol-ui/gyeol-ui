@@ -6,7 +6,11 @@ import {
   findComposedColor,
   flattenTokenGroup,
 } from "./read-figma-export.ts";
-import { ALIAS_DATA, COMPOSED_COLOR, toToken } from "./__test__/figma-token.ts";
+import {
+  ALIAS_DATA,
+  COMPOSED_COLOR,
+  toToken,
+} from "./__test__/token-fixture.ts";
 
 // 토큰 JSON을 토큰 목록으로 펼친다
 describe(flattenTokenGroup.name, () => {

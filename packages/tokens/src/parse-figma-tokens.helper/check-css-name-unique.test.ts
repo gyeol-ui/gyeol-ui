@@ -2,7 +2,7 @@
 // 빌드가 실제로 규칙을 어긴 토큰 폴더에서 실패하는지는 scripts/build-tokens.test.ts가 확인한다.
 import { describe, expect, it } from "vitest";
 import { checkCssNameUnique, indexCssNames } from "./check-css-name-unique.ts";
-import { toToken } from "../__test__/figma-token.ts";
+import { toToken } from "../__test__/token-fixture.ts";
 
 const WHITE = { colorSpace: "srgb", components: [1, 1, 1] };
 

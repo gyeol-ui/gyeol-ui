@@ -7,7 +7,7 @@ import {
   toSameAlias,
   toSrgbColor,
   toToken,
-} from "./figma-token.ts";
+} from "./token-fixture.ts";
 
 describe(toSrgbColor.name, () => {
   it("components로 srgb 색 객체를 만든다", () => {
