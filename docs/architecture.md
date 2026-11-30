@@ -166,7 +166,7 @@ tools/
   - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 `figma-sync` workflow를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). PAT는 `figma.clientStorage`에 저장하고, 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
   - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
 - 플러그인 미리보기, workflow의 "변경 없음" 판단과 PR 본문은 `@gyeol-ui/tokens/figma`의 비교 함수 하나를 쓴다. 토큰은 collection, mode, 경로로 구분하고, 값은 표현이 아니라 의미(참조 대상, Composed Color의 대상과 투명도, 4자리로 반올림한 값)로 비교한다. scope(`com.figma.scopes`)도 순서 없이 비교해 값 변경과 따로 보여 준다. variable id나 float 오차만 바뀐 것은 변경이 아니므로 그런 export는 저장소에 올리지 않는다. Drift 검사도 같은 기준으로 비교한다.
-- `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-release` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
+- `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-bot` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
   - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/tokens/figma`의 `encodeFigmaTokenFiles`와 `decodeFigmaTokenFiles`를 쓴다. 검증과 PR 본문 계산은 `packages/tokens/scripts/prepare-figma-sync.ts`가 한다.
 
 확인한 사실(2026-11):
@@ -217,7 +217,7 @@ tools/
   - squash 커밋에는 PR 제목만 담는다([workflow](./workflow.md) "6. merge"). release-please가 커밋 본문을 읽지 않게 해서, 본문 때문에 커밋이 CHANGELOG에서 빠지거나 버전이 잘못 오르지 않게 하려는 것이다. PR 본문은 커밋 제목의 `(#번호)`로 찾는다.
   - 이미 `main`에 들어간 커밋의 CHANGELOG 항목은 merge된 PR 본문에 `BEGIN_COMMIT_OVERRIDE` 블록을 넣어 고친다.
 - `.github/workflows/release.yml`이 `main` push마다 돈다.
-  - release job은 GitHub App(`gyeol-ui-release`) 토큰으로 release-please를 실행해 릴리스 PR을 열거나 고친다. 릴리스 PR에서도 필수 검사가 돌게 하려는 것이다.
+  - release job은 GitHub App(`gyeol-ui-bot`) 토큰으로 release-please를 실행해 릴리스 PR을 열거나 고친다. 릴리스 PR에서도 필수 검사가 돌게 하려는 것이다.
   - publish job은 릴리스가 만들어졌을 때만 environment `npm`(배포 브랜치 `main`)에서 돈다. 이 job에만 `id-token: write`를 주고, 릴리스된 패키지만 빌드해 `pnpm publish`로 배포한다. npm token은 쓰지 않고 trusted publishing(OIDC)으로 배포하며 provenance가 붙는다. 테스트는 릴리스 PR의 CI가 이미 돌렸으므로 다시 돌리지 않는다.
   - 배포는 사람이 릴리스 PR을 merge하는 것으로 시작한다. 로컬에서 버전을 고치거나 publish하지 않는다.
 - deprecation은 minor에서 경고하고 major에서 제거한다. 제거할 때는 codemod를 제공한다.
