@@ -48,6 +48,11 @@ const learnFolders = [
         title: "Tailwind @custom-variant로 dark: 다시 정의하기",
         tags: ["tailwind"],
       },
+      {
+        file: "figma-export-to-tokens.html",
+        title: "Figma export가 토큰 출력이 되기까지",
+        tags: ["figma", "design-token"],
+      },
     ],
   },
 ];
