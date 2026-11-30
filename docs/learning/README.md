@@ -73,6 +73,7 @@ pnpm learning
 | 테이블 관계도 | `erd`, `erd-table`, `erd-title`, `erd-constraints`, `erd-mark`, `erd-note` | 테이블을 칸 목록 상자로 그리고 외래 키를 선으로 잇는 ERD. 아래 "테이블 관계도" 참고 |
 | 변수 표 | `vartable`, `vt-active`, `vt-warn`, `vt-new`, `vt-swatch`, `vt-alias`, `vartable-note` | Figma Variables 창처럼 collection 하나를 행(Variable)과 열(Mode)로 그리기. 아래 "변수 표" 참고 |
 | 실행 환경 | `realms`, `realms-host`, `realm`, `realm-title`, `realm-reach`, `realm-files`, `realm-out`, `realm-channel`, `to-right`, `to-left`, `realms-note` | 서로 다른 곳에서 도는 코드 두 벌(Figma 플러그인의 main과 UI, 서비스 워커와 페이지)이 각자 닿는 것과, 그 사이를 오가는 메시지. 아래 "실행 환경" 참고 |
+| 브랜치 그래프 | `gitgraphs`, `gitgraph`, `gg-lane`, `gg-name`, `gg-track`, `gg-line`, `gg-fork`, `gg-commit`, `gg-result`, `green`, `faded`, `gone` | 경우마다 브랜치 위의 커밋과 갈라진 자리를 그려, 실행이나 merge 뒤에 브랜치와 PR이 어떻게 바뀌는지 견주기(force push, 고정 브랜치). 아래 "브랜치 그래프" 참고 |
 | 화면 미리보기 | `frames`, `frame`, `frame-mode`, `frame-screen`, `frame-card`, `frame-btn` | 같은 화면을 Mode나 값 조합마다 나란히 그려, 무엇이 바뀌는지 보이기. 아래 "화면 미리보기" 참고 |
 | 표 | `table-wrap` | 좁은 화면에서 가로로 스크롤되는 표. 칸 안의 `small`은 다음 줄에 흐리게 보이는 보충 설명이다 |
 | 배지 | `badge`, `blue`, `green`, `warn`, `muted` | 표나 문장 안의 짧은 분류. `muted`는 해당 없음, 결과 없음 |
@@ -203,6 +204,18 @@ pnpm learning
 - 맨 아래 `p.realm-out`에 빌드 결과 파일을 적는다. 앞에 "빌드 결과"가 붙는다. 없으면 생략한다.
 - 가운데 `ul.realm-channel`의 `data-label`에 통로 이름을 적고, 메시지마다 `li`를 둔다. 왼쪽에서 오른쪽은 `to-right`(→ 파랑), 반대는 `to-left`(← 초록)이고, 실어 보내는 값은 `small`에 적는다.
 - 640px보다 좁으면 세로로 쌓이고 화살표가 ↓, ↑로 바뀐다.
+
+브랜치 그래프(`gitgraph`)는 경우마다 `figure.gitgraph`를 하나씩 두고, 여러 경우를 `div.gitgraphs`로 감싸 위아래로 쌓는다. 그리는 일은 CSS만 한다.
+
+- `figcaption`에 경우 이름을, 그 안 `small`에 그 경우의 상황을 적는다.
+- `.gitgraph`에 `style="--gg-max: 4"`로 가로축의 끝을 정한다. 커밋과 선의 자리는 0부터 이 값까지의 수로 적는다.
+- 브랜치마다 `div.gg-lane`을 두고, 안에 `span.gg-name`(브랜치 이름, 보충 설명은 `small`)과 `div.gg-track`을 둔다. 지워진 브랜치는 `gg-lane`에 `gone`을 붙여 이름에 취소선을 긋는다. 이름이 길면 `.gitgraph`에 `style="--gg-label: 12rem"`을 준다.
+- 처음부터 있는 브랜치(main)의 줄은 `span.gg-line`에 `style="--from: 0; --to: 4"`를 준다.
+- 갈라진 커밋은 바로 아래 줄에 둔다. `span.gg-fork`에 `style="--from: 부모 자리; --to: 커밋 자리"`를 주면 위 줄의 부모에서 내려와 커밋으로 꺾이는 선이 그려진다. 두 줄 이상 떨어진 갈래는 그리지 않는다.
+- 커밋은 `span.gg-commit`에 `style="--at: 2"`를 주고, 안에 `b`(커밋 이름)와 `small`(보충 설명)을 둔다. 이름은 점 위에, 설명은 점 아래에 붙는다. 점과 선의 색은 기본 파랑, `green`이 있다.
+- force push로 브랜치에서 떨어져 나간 커밋과 그 선은 `faded`(회색 점선, 이름에 취소선)를 붙인다.
+- 경우 맨 아래 `p.gg-result`에 그 경우의 결과(PR이 열리는지, 갱신되는지)를 적는다.
+- 좁은 화면에서는 가로로 스크롤된다.
 
 자가 점검 문제는 `quiz`로 쓴다. `quiz-q`에 질문을, `quiz-context`에 어느 절의 무엇을 묻는지를 적고, 바꾸는 코드는 `language-diff` 코드 블록으로, 필요한 데이터는 표로 질문 아래에 둔다. 답만 `<details class="quiz-answer">` 안의 `fold-body`에 접는다. 질문 한 줄만으로 무엇을 묻는지 분명할 때만 클래스 없는 `<details>`를 쓴다. 그 밖에 문단만 접어 둘 때도 클래스 없이 `<details>`를 쓴다. 코드나 표가 든 선택 읽기 내용을 접을 때는 `<details class="fold">` 안에 `<div class="fold-body">`를 두고, 접어도 흐름이 이어지도록 결론은 접기 밖에 적는다.
 

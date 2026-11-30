@@ -2,6 +2,7 @@ import { joinTokenPath, type Token } from "../read-figma-export.ts";
 
 /** 검증 규칙의 이름. 오류 메시지에 나오고, README의 규칙 표와 같다 */
 export type RuleName =
+  | "token-input"
   | "token-files"
   | "token-json"
   | "primitive-real-value"
@@ -19,9 +20,9 @@ export type RuleName =
 
 /** 규칙 하나를 어긴 토큰(또는 파일) 하나 */
 export interface Violation {
-  /** 토큰 폴더 기준 파일 경로. 예: `Semantic/light.tokens.json` */
+  /** 토큰 폴더 기준 파일 경로. 예: `Semantic/light.tokens.json`. dispatch input 전체의 위반(`token-input`)이면 빈 문자열이다 */
   file: string;
-  /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900`. 파일 자체의 위반(`token-files`, `token-json`)이면 빈 문자열이다 */
+  /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900`. 토큰이 아니라 파일이나 input의 위반(`token-input`, `token-files`, `token-json`)이면 빈 문자열이다 */
   path: string;
   rule: RuleName;
   /** 무엇이 잘못됐는지 사람이 읽는 설명 */

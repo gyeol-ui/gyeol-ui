@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>figma-sync workflow가 PR을 만들기까지</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#overview">한눈에 보기: 여덟 단계</a></li>
+          <li><a href="#tokens">토큰 세 개: 누가 무엇을 할 수 있나</a></li>
+          <li><a href="#input">input 포장: 파일 세 개가 문자열 하나로</a></li>
+          <li><a href="#ref">main에서만 돈다</a></li>
+          <li><a href="#env">input을 셸에 넘기는 두 방법</a></li>
+          <li><a href="#checks">검사: 하나라도 걸리면 PR이 없다</a></li>
+          <li><a href="#write">통과하면 쓰는 것</a></li>
+          <li><a href="#branch">고정 브랜치와 force push</a></li>
+          <li><a href="#pr">PR 열기와 갱신</a></li>
+          <li><a href="#after">그 뒤: CI가 도는 이유</a></li>
+          <li><a href="#check">점검 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>figma-sync workflow가 PR을 만들기까지</h1>
+        <p class="lead">
+          <code>figma-sync</code>는 Figma 플러그인이 보낸 토큰 파일을 다시
+          검사하고, 맞으면 코드 저장소에 PR로 올리는 GitHub Actions workflow다.
+          이 노트는 디자이너가 동기화 버튼을 누른 순간부터 PR이 열리거나 갱신될
+          때까지를 순서대로 따라간다. 단계마다 무엇을 왜 하는지, 실패하면 무엇이
+          남는지를 보인다. 노트의 크기와 메시지는 저장소의 토큰 파일로
+          <code>packages/tokens/scripts/figma-sync.ts</code>를 직접 실행해
+          얻었다.
+        </p>
+
+        <section id="overview">
+          <h2>한눈에 보기: 여덟 단계</h2>
+          <p>
+            플러그인이 할 수 있는 일은 workflow를
+            <strong>실행시키는 것</strong> 하나뿐이다. 검사, 커밋, PR은 모두
+            workflow가 한다. 1단계는 플러그인(#77)에서, 2~8단계는
+            <code>.github/workflows/figma-sync.yml</code>에서 일어난다.
+          </p>
+          <ol class="steps blue">
+            <li>
+              <strong>플러그인이 dispatch한다.</strong> 토큰 파일 세 개를 문자열
+              하나로 포장한 <code>tokens</code>와 PR 제목 <code>title</code>을
+              들고 "<code>main</code>에서 <code>figma-sync</code>를 실행해
+              달라"고 GitHub에 요청한다(<a href="#input">input 포장</a>).
+            </li>
+            <li>
+              <strong><code>main</code>인지 확인한다.</strong> 다른 브랜치의
+              workflow로 실행됐으면 바로 실패한다(<a href="#ref">main에서만</a
+              >).
+            </li>
+            <li>
+              <strong>저장소를 받는다.</strong> checkout한
+              <code>packages/tokens/tokens/</code>의 세 파일이 "지금 코드에 있는
+              토큰"이고, 비교 기준이 된다.
+            </li>
+            <li>
+              <strong>검사한다.</strong> input을 풀고, 파일 구성, Figma 형식,
+              제목, 바뀐 토큰이 있는지를 확인한다. input은 환경 변수로만
+              넘긴다(<a href="#env">두 방법</a>, <a href="#checks">검사</a>).
+            </li>
+            <li>
+              <strong>실패하면 이유만 남기고 끝난다.</strong> PR을 만들 수 있는
+              토큰을 아예 만들지 않는다.
+            </li>
+            <li>
+              <strong>통과하면 파일과 PR 본문을 쓴다.</strong> 토큰 폴더의 세
+              파일을 덮어쓰고, 토큰 단위 변경 목록을 PR 본문으로 쓴다(<a
+                href="#write"
+                >쓰는 것</a
+              >).
+            </li>
+            <li>
+              <strong>고정 브랜치에 커밋 하나를 강제로 올린다.</strong> 최신
+              <code>main</code> 위에 커밋 하나를 만들어
+              <code>figma/sync-tokens</code>를 덮어쓴다(<a href="#branch"
+                >force push</a
+              >).
+            </li>
+            <li>
+              <strong>PR을 열거나 갱신한다.</strong> 열린 PR이 있으면 제목과
+              본문을 고치고, 없으면 새로 연다. 동기화 PR은 늘 하나다(<a
+                href="#pr"
+                >PR</a
+              >).
+            </li>
+          </ol>
+          <p>
+            PR이 열리면 CI가 돌고, 사람이 리뷰해서 merge한다. merge된 토큰은
+            다음 릴리스로 배포된다(<a href="#after">그 뒤</a>).
+          </p>
+        </section>
+
+        <section id="tokens">
+          <h2>토큰 세 개: 누가 무엇을 할 수 있나</h2>
+          <p>
+            이 흐름에는 GitHub 인증 토큰이 세 개 나온다. 단계가 왜 이렇게
+            나뉘었는지는 "누가 어떤 토큰을 쥐고 있나"를 보면 풀린다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>토큰</th>
+                  <th>쥔 곳</th>
+                  <th>권한</th>
+                  <th>여기서 하는 일</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    fine-grained PAT
+                    <small>사람이 만든 개인 토큰</small>
+                  </td>
+                  <td>
+                    플러그인
+                    <small
+                      ><code>figma.clientStorage</code>, 암호화 안 됨</small
+                    >
+                  </td>
+                  <td>Actions 쓰기 하나</td>
+                  <td>workflow를 실행시킨다(1단계)</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>GITHUB_TOKEN</code>
+                    <small>실행마다 GitHub가 자동으로 준다</small>
+                  </td>
+                  <td>workflow</td>
+                  <td>
+                    Contents 읽기
+                    <small>workflow의 <code>permissions</code>로 줄였다</small>
+                  </td>
+                  <td>저장소를 받는다(3단계)</td>
+                </tr>
+                <tr>
+                  <td>
+                    App 토큰
+                    <small><code>gyeol-ui-release</code> App</small>
+                  </td>
+                  <td>workflow <small>검사를 통과한 뒤에만 만든다</small></td>
+                  <td>Contents 쓰기, Pull requests 쓰기</td>
+                  <td>브랜치를 push하고 PR을 연다(7~8단계)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="compare">
+            <div class="compare-card">
+              <div class="compare-title">
+                플러그인이 PR을 직접 만든다면<small>기각한 방법</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>PAT에 필요한 권한</dt>
+                <dd><strong>Contents 쓰기</strong>, Pull requests 쓰기</dd>
+                <dt>PAT가 새면</dt>
+                <dd>
+                  저장소에 아무 커밋이나 올리고, API로 PR을 merge할 수 있다.
+                  필요한 승인이 0개라 그대로 배포까지 간다
+                </dd>
+              </dl>
+              <p class="compare-result">
+                Figma에 저장된 토큰 하나가 npm 배포 권한과 같아진다.
+              </p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                workflow를 실행시킨다<small>고른 방법 · ADR-0007</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>PAT에 필요한 권한</dt>
+                <dd><strong>Actions 쓰기</strong> 하나</dd>
+                <dt>PAT가 새면</dt>
+                <dd>
+                  이 workflow를 돌려 토큰 파일 PR을 여는 것뿐이다. 검사는
+                  workflow가 하므로 건너뛸 수 없다
+                </dd>
+              </dl>
+              <p class="compare-result">
+                그 PR도 사람이 리뷰해야 merge되므로 배포까지 이어지지 않는다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="input">
+          <h2>input 포장: 파일 세 개가 문자열 하나로</h2>
+          <p>
+            <code>workflow_dispatch</code>의 input은 문자열만 받고, 모두 합쳐
+            65,535자까지다. 그래서 플러그인은 파일 세 개를 객체 하나로 묶고,
+            압축하고, 글자로 바꿔 보낸다. 아래 크기는 지금 <code>main</code>의
+            토큰 파일 세 개를 실제로 포장해 얻었다.
+          </p>
+          <div class="pipe">
+            <div class="pipe-row">
+              <span class="pipe-label">플러그인</span>
+              <span class="pipe-val"
+                >파일 세 개<small>6,963 + 5,908 + 6,237자</small></span
+              >
+              <span class="pipe-fn">JSON.stringify</span>
+              <span class="pipe-val"
+                >경로 → 내용 객체<small>21,384자</small></span
+              >
+              <span class="pipe-fn">gzip</span>
+              <span class="pipe-val">바이트<small>1,962바이트</small></span>
+              <span class="pipe-fn">base64</span>
+              <span class="pipe-val ok"
+                ><code>tokens</code><small>2,616자</small></span
+              >
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label">workflow</span>
+              <span class="pipe-val"><code>tokens</code></span>
+              <span class="pipe-fn green">base64 풀기</span>
+              <span class="pipe-val">바이트</span>
+              <span class="pipe-fn green">gunzip</span>
+              <span class="pipe-val">JSON</span>
+              <span class="pipe-fn green">JSON.parse</span>
+              <span class="pipe-val ok">파일 세 개</span>
+            </div>
+          </div>
+          <p>
+            윗줄은 <code>encodeFigmaTokenFiles</code>, 아랫줄은
+            <code>decodeFigmaTokenFiles</code>다. 둘 다
+            <code>@gyeol-ui/tokens/figma</code>에 있고, 브라우저와 Node에 모두
+            있는 <code>CompressionStream</code>을 쓴다. 한 쌍을 같은 곳에 두어서
+            플러그인과 workflow가 포장 형식을 따로 정할 일이 없다.
+          </p>
+          <div class="anatomy">
+            <span class="part blue" data-label="gzip 머리 1f 8b 08">H4sI</span
+            ><span class="part dim" data-label="압축한 JSON (2,612자 더)"
+              >AAAAAAAAE+1cW3PaOBT+Kwy7j7no6K680QTa…</span
+            >
+            <span class="anatomy-caption"
+              >실제 <code>tokens</code> 값의 앞부분. gzip 파일은 언제나 바이트
+              <code>1f 8b 08</code>로 시작하고, 이 세 바이트를 base64로 쓰면
+              <code>H4sI</code>다. 그래서 gzip을 base64로 바꾼 값은 늘
+              <code>H4sI</code>로 시작한다.</span
+            >
+          </div>
+          <p>
+            gzip이 21,384자를 1,962바이트로, 약 11분의 1로 줄인다. base64는
+            3바이트를 4글자로 쓰므로 다시 3분의 4만큼 늘어 2,616자가 된다. 한도
+            65,535자의 4%다.
+          </p>
+        </section>
+
+        <section id="ref">
+          <h2>main에서만 돈다</h2>
+          <p>
+            dispatch 요청에는 <code>ref</code>(브랜치나 태그)가 들어간다.
+            GitHub는 그 ref에 있는 workflow 파일과 코드로 실행한다. 그래서
+            검사를 지운 브랜치를 만들고 그 브랜치를 ref로 주면, 검사 없이 App
+            토큰을 쓰는 workflow가 돌 수 있다. 첫 step이 이것을 막는다.
+          </p>
+          <pre><code class="language-yaml">- name: Require main
+  if: ${{ github.ref != 'refs/heads/main' }}
+  env:
+    REF: ${{ github.ref }}
+  run: |
+    echo "::error::figma-sync는 main에서만 돈다(지금 ref: $REF)"
+    exit 1</code></pre>
+          <div class="callout">
+            이 step도 workflow 파일 안에 있다. 그래서 ref로 고른 브랜치의
+            workflow에서 이 step을 지웠다면 막지 못한다. 그래도 유출된 PAT로는
+            그런 브랜치를 만들 수 없다. PAT는 Actions 쓰기 권한뿐이라 브랜치를
+            만들거나 push할 수 없고, 이미 저장소에 있는 ref만 고를 수 있다. 이
+            workflow가 들어간 브랜치라면 이 step도 함께 들어 있다. 이 step은
+            그런 브랜치나 태그를 골라 오래된 검사 코드로 돌리는 것을 막는다.
+          </div>
+          <p>
+            플러그인은 언제나 <code>ref: "main"</code>으로 보낸다. 실패 메시지는
+            job 로그의 빨간 오류 표시로 남는다.
+          </p>
+        </section>
+
+        <section id="env">
+          <h2>input을 셸에 넘기는 두 방법</h2>
+          <p>
+            <code>run:</code> 안에 <code>${{ inputs.title }}</code>를 쓰면,
+            GitHub는 셸을 실행하기 <strong>전에</strong> 그 자리를 input 글자로
+            바꿔 끼운다. 셸은 끼워진 결과를 코드로 읽는다. 환경 변수로 넘기면
+            셸은 값을 변수 하나로만 다룬다. 아래 제목으로 두 방법을 직접 실행해
+            견줬다.
+          </p>
+          <pre><code>fix(tokens): x"; echo 주입된 명령이 실행됐다; echo "</code></pre>
+          <div class="compare">
+            <div class="compare-card">
+              <div class="compare-title">
+                <code>${{ }}</code>로 직접 넣기<small
+                  >이 workflow는 쓰지 않는다</small
+                >
+              </div>
+              <dl class="compare-facts">
+                <dt>workflow에 쓴 것</dt>
+                <dd><code>printf '%s\n' "${{ inputs.title }}"</code></dd>
+                <dt>셸이 받는 스크립트</dt>
+                <dd>
+                  <code
+                    >printf '%s\n' "fix(tokens): x"; echo 주입된 명령이
+                    실행됐다; echo ""</code
+                  >
+                </dd>
+                <dt>출력</dt>
+                <dd>
+                  <code>fix(tokens): x</code>, 그다음 줄에
+                  <strong>주입된 명령이 실행됐다</strong>
+                </dd>
+              </dl>
+              <p class="compare-result">
+                제목에 넣은 명령이 App 토큰이 있는 job에서 실행된다.
+              </p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                환경 변수로 넘기기<small>이 workflow의 방법</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>workflow에 쓴 것</dt>
+                <dd>
+                  <code>env: PR_TITLE: ${{ inputs.title }}</code><br /><code
+                    >printf '%s\n' "$PR_TITLE"</code
+                  >
+                </dd>
+                <dt>셸이 받는 스크립트</dt>
+                <dd><code>printf '%s\n' "$PR_TITLE"</code> 그대로</dd>
+                <dt>출력</dt>
+                <dd>제목 글자 전체가 한 줄로 그대로 나온다</dd>
+              </dl>
+              <p class="compare-result">값은 끝까지 글자일 뿐이다.</p>
+            </div>
+          </div>
+          <div class="callout warn">
+            이 제목은 <a href="#checks">제목 검사</a>를
+            <strong>통과한다</strong>. <code>feat|fix(tokens): </code> 뒤로는
+            줄바꿈만 아니면 어떤 글자든 받기 때문이다. 검사를 통과한 값도 커밋
+            메시지(<code>git commit -m "$PR_TITLE"</code>)와 PR 제목에 쓰인다.
+            그래서 검사와 상관없이 모든 step에서 환경 변수로 넘긴다.
+          </div>
+        </section>
+
+        <section id="checks">
+          <h2>검사: 하나라도 걸리면 PR이 없다</h2>
+          <p>
+            1번은 YAML의 step이 하고, 2~6번은
+            <code>prepareFigmaSync</code
+            >(<code>packages/tokens/scripts/prepare-figma-sync.ts</code>)가
+            한다. 오른쪽의 1번 메시지는 YAML에 적힌 그대로이고, 2~6번은 일부러
+            잘못된 input을 넣고 직접 실행해 얻었다.
+          </p>
+          <ol class="gates">
+            <li>
+              <div class="gate-check">
+                <code>main</code>에서 실행됐다<small
+                  >github.ref == refs/heads/main</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>job 실패</strong>figma-sync는 main에서만 돈다(지금 ref:
+                …)
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                input을 풀 수 있다<small
+                  >decodeFigmaTokenFiles: base64 → gzip → JSON</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>[token-input]</strong>base64가 아니다
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                정확히 세 파일이다<small
+                  >Primitive/default, Semantic/light, Semantic/dark</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>../../package.json [token-files]</strong>토큰 폴더에는 …
+                세 파일만 둔다
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                Figma 형식 검증을 통과한다<small
+                  >parseFigmaTokens. 빌드와 같은 규칙</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>ring-offset [reference-exists]</strong>참조 대상 토큰이
+                없다: bg-missing
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                제목이 규칙에 맞다<small
+                  >feat(tokens): … · fix(tokens): … · feat(tokens)!: …</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>제목</strong>PR 제목은 "feat(tokens): 설명"이나
+                "fix(tokens)!: 설명" 모양의 한 줄이어야 한다: "feat: 토큰"
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                <code>main</code>과 비교해 바뀐 토큰이 있다<small
+                  >diffFigmaTokens(main, input)</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>변경 없음</strong>main과 비교해 바뀐 토큰이 없다
+              </div>
+            </li>
+            <li class="pass">
+              <div class="gate-check">
+                모두 통과<small>{ ok: true, files, body }</small>
+              </div>
+            </li>
+          </ol>
+          <p>
+            6번은 빈 PR을 막는다. 비교는 토큰의 <strong>의미</strong>로 한다.
+            그래서 Figma에서 변수를 지웠다 다시 만들어 variable id만 바뀐
+            export는 JSON이 달라도 "변경 없음"으로 실패한다.
+          </p>
+          <h3>실패 이유는 모아서 보여 준다</h3>
+          <p>
+            관문처럼 그렸지만, 제목(5번)은 파일 검사(2~4번)와 따로 본다. 둘 다
+            틀리면 둘 다 나온다. 디자이너가 한 번 고치고 다시 실패하는 일을
+            줄이려는 것이다. 제목이 틀리고 파일이 하나뿐인 input을 넣으면, job
+            summary에 이렇게 남는다.
+          </p>
+          <pre><code>## figma-sync 검증 실패
+
+PR을 만들지 않았다.
+
+- PR 제목은 "feat(tokens): 설명"이나 "fix(tokens)!: 설명" 모양의 한 줄이어야 한다: "토큰 동기화"
+- Semantic/light.tokens.json [token-files] 파일이 없다
+- Semantic/dark.tokens.json [token-files] 파일이 없다</code></pre>
+          <p>
+            실패하면 스크립트가 exit 1로 끝나고, job은 거기서 멈춘다. 그 뒤
+            step인 App 토큰 만들기, push, PR은 실행되지 않는다. PR을 만들 수
+            있는 토큰이 아예 존재하지 않으므로, 실패한 input으로는 PR이 생길
+            길이 없다.
+          </p>
+        </section>
+
+        <section id="write">
+          <h2>통과하면 쓰는 것</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>무엇</th>
+                  <th>어디에</th>
+                  <th>내용</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>토큰 파일 세 개</td>
+                  <td>
+                    <code>packages/tokens/tokens/</code>
+                    <small
+                      >경로는 <code>FIGMA_TOKEN_FILES</code>로 정한다</small
+                    >
+                  </td>
+                  <td>input의 내용을 바이트 그대로</td>
+                </tr>
+                <tr>
+                  <td>PR 본문</td>
+                  <td>
+                    <code>$RUNNER_TEMP/pr-body.md</code>
+                    <small>저장소 밖 임시 폴더</small>
+                  </td>
+                  <td><code>main</code>과 비교한 토큰 단위 변경 목록</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            쓸 경로를 input에 적힌 경로로 정하지 않는다는 점이 중요하다. 3번
+            검사가 이미 세 경로만 받지만, 쓰는 쪽도 코드에 정해진 세 경로만
+            쓴다. 검사에 구멍이 생겨도 토큰 폴더 밖의 파일은 바뀌지 않는다.
+          </p>
+          <p>
+            Light의 <code>ring-offset</code>을 <code>{bg-surface}</code>에서
+            <code>{bg-subtle}</code>로 바꾼 input을 넣었을 때 나온 PR 본문이다.
+            리뷰어는 JSON diff(float 오차, variable id) 대신 이 표를 읽는다.
+          </p>
+          <pre><code>Figma Variables를 `figma-sync` workflow로 동기화한다. 아래는 `main`의 토큰 파일과 토큰 단위로 비교한 변경 목록이다.
+
+## 값 변경 (1)
+
+| collection | mode | 토큰 | 전 | 후 |
+| --- | --- | --- | --- | --- |
+| Semantic | light | `ring-offset` | `{bg-surface}` | `{bg-subtle}` |</code></pre>
+        </section>
+
+        <section id="branch">
+          <h2>고정 브랜치와 force push</h2>
+          <p>
+            검사를 통과하면 App 토큰을 만들고 아래 명령을 실행한다. 코드의 ①~④
+            주석이 아래 단계 번호와 같다.
+          </p>
+          <pre><code class="language-sh" data-lines="1 5 7 10"># ① 작성자: 커밋 작성자를 App의 bot 계정으로 정한다
+user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+git config user.name "${APP_SLUG}[bot]"
+git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+# ② 브랜치: 지금 checkout한 main에서 새 브랜치를 만든다
+git switch -c "$BRANCH"
+# ③ 커밋: 토큰 폴더만 add하고 PR 제목으로 커밋한다
+git add -- packages/tokens/tokens
+git commit -m "$PR_TITLE"
+# ④ 강제 push: 원격의 figma/sync-tokens를 이 커밋으로 덮어쓴다
+git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"</code></pre>
+          <ol class="steps green">
+            <li>
+              <strong>작성자</strong> 커밋 작성자가 사람이 아니라
+              <code>gyeol-ui-release[bot]</code>으로 남는다. 누가 실행했는지는
+              workflow 실행 기록에 남는다.
+            </li>
+            <li>
+              <strong>브랜치</strong> checkout한 것은 지금의
+              <code>main</code>이다. 그래서 새 커밋의 부모는
+              <strong>언제나 실행하는 순간의 최신 <code>main</code></strong
+              >이다.
+            </li>
+            <li>
+              <strong>커밋</strong> 토큰 폴더 밖은 add하지 않는다. 커밋은 늘
+              하나다.
+            </li>
+            <li>
+              <strong>강제 push</strong> 두 번째 실행부터는 원격 브랜치에 지난
+              커밋이 있다. 새 커밋은 그 커밋 위가 아니라 <code>main</code> 위에
+              있으므로, 그냥 push하면 git이 <code>non-fast-forward</code>로
+              거절한다. <code>--force</code>는 원격 브랜치를 새 커밋으로
+              덮어쓴다(빈 저장소로 직접 실행해 확인했다).
+            </li>
+          </ol>
+          <p>
+            실행할 때마다 브랜치와 PR이 어떻게 바뀌는지 경우마다 그렸다.
+            <code>m</code>은 <code>main</code>의 커밋, <code>s</code>는 동기화
+            커밋이다. 점선은 force push로 브랜치에서 떨어져 나간 커밋이다.
+          </p>
+          <div class="gitgraphs">
+            <figure class="gitgraph" style="--gg-max: 4">
+              <figcaption>
+                첫 실행<small>동기화 브랜치도 PR도 아직 없다</small>
+              </figcaption>
+              <div class="gg-lane">
+                <span class="gg-name">main</span>
+                <div class="gg-track">
+                  <span class="gg-line" style="--from: 0; --to: 4"></span>
+                  <span class="gg-commit" style="--at: 1"><b>m1</b></span>
+                </div>
+              </div>
+              <div class="gg-lane">
+                <span class="gg-name">figma/sync-tokens</span>
+                <div class="gg-track">
+                  <span class="gg-fork" style="--from: 1; --to: 2"></span>
+                  <span class="gg-commit green" style="--at: 2"
+                    ><b>s1</b><small>토큰 파일 3개</small></span
+                  >
+                </div>
+              </div>
+              <p class="gg-result">
+                열린 PR이 없다 → <code>gh pr create</code>로
+                <strong>새 PR</strong>을 연다. diff는
+                <code>m1</code>…<code>s1</code>이다.
+              </p>
+            </figure>
+
+            <figure class="gitgraph" style="--gg-max: 4">
+              <figcaption>
+                <code>main</code>이 앞서간 뒤 다시 실행<small
+                  >그사이 다른 PR이 merge되어 <code>main</code>에 m2가
+                  생겼다</small
+                >
+              </figcaption>
+              <div class="gg-lane">
+                <span class="gg-name">main</span>
+                <div class="gg-track">
+                  <span class="gg-line" style="--from: 0; --to: 4"></span>
+                  <span class="gg-commit" style="--at: 0.6"><b>m1</b></span>
+                  <span class="gg-commit" style="--at: 2.2"><b>m2</b></span>
+                </div>
+              </div>
+              <div class="gg-lane">
+                <span class="gg-name">figma/sync-tokens</span>
+                <div class="gg-track">
+                  <span
+                    class="gg-fork faded"
+                    style="--from: 0.6; --to: 1.4"
+                  ></span>
+                  <span class="gg-commit faded" style="--at: 1.4"
+                    ><b>s1</b><small>떨어져 나감</small></span
+                  >
+                  <span class="gg-fork" style="--from: 2.2; --to: 3"></span>
+                  <span class="gg-commit green" style="--at: 3"
+                    ><b>s2</b><small>새 토큰 파일 3개</small></span
+                  >
+                </div>
+              </div>
+              <p class="gg-result">
+                열린 PR이 있다 → <code>gh pr edit</code>로
+                <strong>같은 PR</strong>의 제목과 본문을 고친다. 브랜치가
+                바뀌었으므로 PR의 diff도 <code>m2</code>…<code>s2</code>가 된다.
+                커밋이 쌓이지 않고, 늘 최신 <code>main</code>과의 차이만 보인다.
+              </p>
+            </figure>
+
+            <figure class="gitgraph" style="--gg-max: 4">
+              <figcaption>
+                PR이 merge된 뒤 다시 실행<small
+                  >squash merge로 m3가 생겼고, GitHub가 동기화 브랜치를
+                  지웠다</small
+                >
+              </figcaption>
+              <div class="gg-lane">
+                <span class="gg-name">main</span>
+                <div class="gg-track">
+                  <span class="gg-line" style="--from: 0; --to: 4"></span>
+                  <span class="gg-commit" style="--at: 0.6"><b>m2</b></span>
+                  <span class="gg-commit" style="--at: 1.6"><b>m3</b></span>
+                </div>
+              </div>
+              <div class="gg-lane">
+                <span class="gg-name"
+                  >figma/sync-tokens<small>다시 생김</small></span
+                >
+                <div class="gg-track">
+                  <span class="gg-fork" style="--from: 1.6; --to: 2.8"></span>
+                  <span class="gg-commit green" style="--at: 2.8"
+                    ><b>s3</b></span
+                  >
+                </div>
+              </div>
+              <p class="gg-result">
+                열린 PR이 없다 → <strong>새 PR</strong>을 연다. 지난 PR은
+                merge된 채로 남는다.
+              </p>
+            </figure>
+
+            <figure class="gitgraph" style="--gg-max: 4">
+              <figcaption>
+                PR을 merge하지 않고 닫은 뒤 다시 실행<small
+                  >닫기만 하면 브랜치는 지워지지 않는다</small
+                >
+              </figcaption>
+              <div class="gg-lane">
+                <span class="gg-name">main</span>
+                <div class="gg-track">
+                  <span class="gg-line" style="--from: 0; --to: 4"></span>
+                  <span class="gg-commit" style="--at: 0.6"><b>m2</b></span>
+                  <span class="gg-commit" style="--at: 2.2"><b>m4</b></span>
+                </div>
+              </div>
+              <div class="gg-lane">
+                <span class="gg-name">figma/sync-tokens</span>
+                <div class="gg-track">
+                  <span
+                    class="gg-fork faded"
+                    style="--from: 0.6; --to: 1.4"
+                  ></span>
+                  <span class="gg-commit faded" style="--at: 1.4"
+                    ><b>s2</b><small>닫힌 PR의 커밋</small></span
+                  >
+                  <span class="gg-fork" style="--from: 2.2; --to: 3"></span>
+                  <span class="gg-commit green" style="--at: 3"><b>s4</b></span>
+                </div>
+              </div>
+              <p class="gg-result">
+                force push가 남아 있던 브랜치를 덮어쓴다.
+                <strong>열린</strong> PR만 찾으므로 닫힌 PR은 다시 열지 않고
+                <strong>새 PR</strong>을 연다.
+              </p>
+            </figure>
+          </div>
+          <p>
+            고정 브랜치 하나를 덮어쓰는 방식이라 동기화 PR이 여러 개 쌓이지
+            않는다. 리뷰어는 언제나 "지금 Figma"와 "지금 <code>main</code>"의
+            차이 하나만 본다.
+          </p>
+        </section>
+
+        <section id="pr">
+          <h2>PR 열기와 갱신</h2>
+          <pre><code class="language-sh">number="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+if [ -n "$number" ]; then
+  gh pr edit "$number" --title "$PR_TITLE" --body-file "$BODY_FILE"
+  url="$(gh pr view "$number" --json url --jq .url)"
+else
+  url="$(gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$BODY_FILE")"
+fi
+echo "동기화 PR: $url" | tee -a "$GITHUB_STEP_SUMMARY"</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>실행할 때의 상태</th>
+                  <th>명령</th>
+                  <th>결과</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>동기화 PR이 처음</td>
+                  <td><code>gh pr create</code></td>
+                  <td>새 PR</td>
+                </tr>
+                <tr>
+                  <td>열린 동기화 PR이 있음</td>
+                  <td><code>gh pr edit</code></td>
+                  <td>
+                    같은 PR의 제목과 본문을 고친다
+                    <small>커밋은 force push로 이미 바뀌었다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>지난 PR이 merge됨</td>
+                  <td><code>gh pr create</code></td>
+                  <td>새 PR</td>
+                </tr>
+                <tr>
+                  <td>지난 PR을 merge 없이 닫음</td>
+                  <td><code>gh pr create</code></td>
+                  <td>새 PR <small>닫힌 PR은 그대로 둔다</small></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            PR 링크는 실행 요약(job summary)에 남는다. 디자이너는 플러그인이
+            보여 주는 실행 링크로 들어가 이 링크를 따라간다.
+          </p>
+        </section>
+
+        <section id="after">
+          <h2>그 뒤: CI가 도는 이유</h2>
+          <p>
+            <code>main</code>은 CI와 PR 제목 검사를 통과해야 merge된다. 그런데
+            GitHub 문서는 <code>GITHUB_TOKEN</code>으로 일으킨 이벤트가 새
+            workflow 실행을 만들지 않는다고 적는다(예외는 dispatch 이벤트,
+            그리고 승인을 받아야 도는 PR 실행이다).
+            <code>GITHUB_TOKEN</code>으로 push하고 PR을 열면, 필수 검사가 저절로
+            돌지 않아 merge할 수 없다.
+          </p>
+          <p>
+            그래서 push와 PR은 App 토큰으로 한다. App 토큰으로 일으킨 push와 PR
+            이벤트는 보통 사람이 한 것처럼 CI(<code>ci.yml</code>)와 PR 제목
+            검사(<code>pr-title.yml</code>)를 돌린다. 릴리스 PR을 여는
+            <code>release.yml</code>도 같은 App을 같은 이유로 쓴다.
+          </p>
+          <ol class="steps green">
+            <li>
+              <strong>CI가 돈다.</strong> 토큰 빌드가 새 파일로 CSS와 TS 상수를
+              만들고 테스트한다.
+            </li>
+            <li>
+              <strong>사람이 리뷰한다.</strong> PR 본문의 변경 목록을 보고
+              의도한 변경인지 확인한다.
+            </li>
+            <li>
+              <strong>squash merge한다.</strong> PR 제목이 커밋 제목이 되고,
+              release-please가 <code>feat</code>/<code>fix</code>를 읽어 다음
+              버전과 CHANGELOG를 만든다.
+            </li>
+          </ol>
+        </section>
+
+        <section id="check">
+          <h2>점검 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. 아래처럼 바꾸면 무엇이 위험해지나? 제목 검사가 있는데도 위험한
+              이유는?
+            </p>
+            <p class="quiz-context">
+              <a href="#env">input을 셸에 넘기는 두 방법</a>. Push branch step의
+              커밋 줄
+            </p>
+            <pre><code class="language-diff">-          git commit -m "$PR_TITLE"
++          git commit -m "${{ inputs.title }}"</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  GitHub가 셸을 실행하기 전에 제목 글자를 스크립트에 끼워
+                  넣는다. 그래서 제목에 들어 있는 <code>"; 명령; "</code>이 App
+                  토큰이 있는 step에서 실행된다. 제목 검사는
+                  <code>feat(tokens): </code> 뒤의 글자를 줄바꿈 말고는 막지
+                  않는다. 그래서
+                  <code
+                    >fix(tokens): x"; echo 주입된 명령이 실행됐다; echo "</code
+                  >는 검사를 통과한다. 검사가 아니라 환경 변수로 넘기는 것이
+                  막는다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. 동기화 PR이 열려 있는 동안 <code>main</code>에 다른 PR이 두 개
+              merge됐다. 디자이너가 다시 동기화하면 PR의 커밋은 몇 개가 되고,
+              diff는 무엇과 무엇의 차이인가?
+            </p>
+            <p class="quiz-context">
+              <a href="#branch">고정 브랜치와 force push</a>
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  커밋은 여전히 하나다. 새 커밋은 실행하는 순간의 최신
+                  <code>main</code> 위에 만들어지고, force push가 지난 커밋을
+                  브랜치에서 떼어 낸다. 그래서 diff는 최신 <code>main</code>과
+                  새 커밋의 차이, 곧 토큰 파일 세 개의 변경뿐이다. PR은 같은
+                  번호로 남고 제목과 본문만 갱신된다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. 플러그인에 저장된 PAT가 유출됐다. 공격자가 할 수 있는 가장 나쁜
+              일은 무엇이고, 무엇이 그것을 막나?
+            </p>
+            <p class="quiz-context">
+              <a href="#tokens">토큰 세 개</a>, <a href="#checks">검사</a>
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  PAT는 Actions 쓰기 권한뿐이라, 이 workflow를 원하는 input으로
+                  돌릴 수 있을 뿐이다. 그러면 검사를 통과한 토큰 파일 세 개만
+                  바꾸는 PR이 <code>figma/sync-tokens</code>에 열린다. 검사는
+                  <code>main</code>의 코드로 돌고(1번 관문), 쓰는 경로는 코드에
+                  정해져 있다. 그리고 PR은 사람이 리뷰해야 merge된다. 저장소의
+                  다른 파일을 바꾸거나 직접 merge하는 길은 없다.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <ul>
+            <li>
+              <code>.github/workflows/figma-sync.yml</code>: dispatch input,
+              <code>main</code> 확인, App 토큰, force push, PR 열기와 갱신
+            </li>
+            <li>
+              <code>packages/tokens/scripts/figma-sync.ts</code>: 환경 변수를
+              읽어 진입 함수를 부르고, 파일과 PR 본문을 쓰거나 오류를 job 출력에
+              남긴다
+            </li>
+            <li>
+              <code>packages/tokens/scripts/prepare-figma-sync.ts</code>: 진입
+              함수 <code>prepareFigmaSync</code>. 검사 2~6번
+            </li>
+            <li>
+              <code>packages/tokens/scripts/prepare-figma-sync.helper.ts</code>:
+              토큰 변경 목록 → PR 본문 표(<code>formatSyncPrBody</code>)
+            </li>
+            <li>
+              <code>packages/tokens/src/encode-figma-token-files.ts</code>:
+              input 포장과 풀기(<code>encodeFigmaTokenFiles</code>,
+              <code>decodeFigmaTokenFiles</code>)
+            </li>
+            <li>
+              <code>packages/tokens/src/diff-figma-tokens.ts</code>: 토큰 단위
+              비교(<code>diffFigmaTokens</code>)
+            </li>
+            <li>
+              <code>docs/adr/0007-plugin-dispatches-sync-workflow.md</code>:
+              플러그인이 PR을 직접 만들지 않는 이유
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            크기와 메시지는 2026-11-30에 저장소의 토큰 파일로
+            <code>encodeFigmaTokenFiles</code>와
+            <code>packages/tokens/scripts/figma-sync.ts</code>를 Node 26으로
+            직접 실행해 얻었다. 두 주입 방식의 결과는 같은 날 bash로 직접 실행해
+            얻었다. force push의 거절과 덮어쓰기는 빈 저장소를 만들어 확인했다.
+          </p>
+          <ul>
+            <li>
+              GitHub Docs,
+              <a
+                href="https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#onworkflow_dispatchinputs"
+                >Workflow syntax: on.workflow_dispatch.inputs</a
+              >: input은 모두 합쳐 65,535자까지, top-level input은 25개까지다
+            </li>
+            <li>
+              GitHub Docs,
+              <a
+                href="https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event"
+                >Create a workflow dispatch event</a
+              >: <code>ref</code>는 "The git reference for the workflow"이고,
+              브랜치나 태그 이름이다
+            </li>
+            <li>
+              GitHub Docs,
+              <a
+                href="https://docs.github.com/en/actions/concepts/security/script-injections"
+                >Script injections</a
+              >: <code>${{ }}</code> 안의 식은 평가된 뒤 결과 값으로 바뀌어
+              끼워진다
+            </li>
+            <li>
+              GitHub Docs,
+              <a
+                href="https://docs.github.com/en/actions/reference/security/secure-use"
+                >Secure use reference</a
+              >: 신뢰할 수 없는 input은 중간 환경 변수에 담아 쓰는 것이 권하는
+              방법이다
+            </li>
+            <li>
+              GitHub Docs,
+              <a
+                href="https://docs.github.com/en/actions/concepts/security/github_token"
+                >GITHUB_TOKEN</a
+              >: <code>GITHUB_TOKEN</code>으로 일으킨 이벤트는 새 workflow
+              실행을 만들지 않는다. 예외는 <code>workflow_dispatch</code>,
+              <code>repository_dispatch</code>와, 승인이 필요한 PR 실행이다
+            </li>
+            <li>
+              <a href="https://github.com/actions/create-github-app-token"
+                >actions/create-github-app-token</a
+              >: 토큰은 기본으로 설치의 권한을 모두 물려받으므로
+              <code>permission-&lt;이름&gt;</code>으로 필요한 권한만 적기를
+              권한다. <code>app-slug</code> 출력
+            </li>
+            <li>
+              RFC 1952,
+              <a href="https://www.rfc-editor.org/rfc/rfc1952"
+                >GZIP file format specification</a
+              >: gzip 머리의 ID1, ID2(<code>1f 8b</code>)와 압축 방식
+              CM(<code>08</code>, deflate)
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -2520,6 +2520,137 @@ table.vartable {
   }
 }
 
+/* 브랜치 그래프: 경우마다 브랜치 줄 위에 커밋을 점으로 찍고, 갈라진 커밋은 부모 커밋에서 꺾인 선으로 잇는다. 그리는 일은 CSS만 한다. */
+.gitgraphs {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+}
+.gitgraph {
+  --gg-lane: 3.8rem;
+  margin: 0;
+  padding: 0.85rem 1rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  overflow-x: auto;
+}
+.gitgraph figcaption {
+  margin-bottom: 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.gitgraph figcaption small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.gg-lane {
+  display: grid;
+  grid-template-columns: var(--gg-label, 9.5rem) minmax(26rem, 1fr);
+  align-items: center;
+  height: var(--gg-lane);
+}
+.gg-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.gg-lane.gone .gg-name {
+  text-decoration: line-through;
+}
+.gg-name small {
+  display: block;
+  font-family: inherit;
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+/* 마지막 커밋의 설명이 들어갈 자리를 오른쪽에 남긴다. */
+.gg-track {
+  position: relative;
+  height: 100%;
+  margin-right: 3rem;
+}
+/* 브랜치의 줄. --from에서 --to까지 긋는다. main처럼 처음부터 있는 줄은 --from: 0이다 */
+.gg-line {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(var(--from) / var(--gg-max) * 100%);
+  width: calc((var(--to) - var(--from)) / var(--gg-max) * 100%);
+  border-top: 2px solid var(--blue);
+}
+/* 갈라진 커밋으로 가는 선. 바로 위 줄의 --from 지점에서 내려와 --to 지점의 커밋으로 꺾인다 */
+.gg-fork {
+  position: absolute;
+  bottom: calc(50% - 1px);
+  left: calc(var(--from) / var(--gg-max) * 100%);
+  width: calc((var(--to) - var(--from)) / var(--gg-max) * 100%);
+  height: var(--gg-lane);
+  border-left: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
+  border-bottom-left-radius: 0.9rem;
+}
+.gg-commit {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) / var(--gg-max) * 100%);
+  z-index: 1;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 3px solid var(--blue);
+  border-radius: 50%;
+  background: var(--surface);
+  transform: translate(-50%, -50%);
+}
+/* 커밋 이름(b)은 점 위에, 보충 설명(small)은 점 아래에 둔다. 선과 겹치지 않는다. */
+.gg-commit > b,
+.gg-commit > small {
+  position: absolute;
+  left: 50%;
+  white-space: nowrap;
+  line-height: 1.2;
+  transform: translateX(-50%);
+}
+.gg-commit > b {
+  bottom: calc(100% + 0.15rem);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+.gg-commit > small {
+  top: calc(100% + 0.15rem);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.gg-commit.green,
+.gg-line.green {
+  border-color: var(--green);
+}
+/* force push로 브랜치에서 떨어져 나간 커밋과 그 선 */
+.gg-commit.faded {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.gg-line.faded {
+  border-top-style: dashed;
+  border-top-color: var(--muted);
+}
+.gg-fork.faded {
+  border-left-style: dashed;
+  border-bottom-style: dashed;
+  border-color: var(--muted);
+}
+.gg-commit.faded > b {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.gg-result {
+  margin: 0.35rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
 @media (max-width: 900px) {
   .layout {
     display: block;

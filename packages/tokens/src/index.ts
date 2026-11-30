@@ -19,3 +19,7 @@ export {
   type TokenLocation,
   type TokenValue,
 } from "./diff-figma-tokens.ts";
+export {
+  decodeFigmaTokenFiles,
+  encodeFigmaTokenFiles,
+} from "./encode-figma-token-files.ts";
