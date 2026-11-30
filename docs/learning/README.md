@@ -63,6 +63,7 @@ pnpm learning
 | 요청 장면 | `scenes`, `scene`, `scene-url`, `scene-req`, `scene-server`, `scene-chips` | 사용자가 보고 있는 페이지에서 어떤 요청이 어디로 가고, 브라우저가 어떻게 판정하는지. SameSite, CORS처럼 "어디서 보낸 요청인가"가 갈림길인 규칙. 아래 "요청 장면" 참고 |
 | 변환 줄 | `pipe`, `pipe-row`, `pipe-val`, `pipe-fn`, `pipe-label`, `pipe-note` | 값이 함수(해시, 암호화, 서명)를 지나 어떻게 바뀌는지. 아래 "변환 줄" 참고 |
 | 추적 | `trace`, `trace-phase`, `trace-stop`, `trace-at`, `trace-where`, `trace-val`, `trace-step`, `ok`, `bad`, `dim` | 값 하나가 여러 파일과 빌드 단계를 지나며 모양이 바뀌는 것을 세로로 따라가기. 여러 줄인 값, 갈라지는 길을 나란히 견줄 때 쓴다. 아래 "추적" 참고 |
+| 단계 입출력 | `stages`, `stage`, `stage-head`, `stage-name`, `stage-where`, `stage-io`, `stage-in`, `stage-out`, `stage-fail`, `stage-label`, `stage-val`, `stage-dim`, `stage-note`, `ok`, `green` | 함수(단계) 하나마다 무엇을 받아 무엇을 돌려주는지 나란히 놓고, 앞 단계의 출력이 다음 단계의 입력으로 이어지는 흐름. 값 하나의 모양을 따라가는 추적과 달리 단계의 입력과 출력 전체를 보인다. 아래 "단계 입출력" 참고 |
 | 상속 상자 | `inherit-pair`, `inherit`, `inh-el`, `inh-tag`, `inh-vars`, `set`, `inh-name`, `inh-val`, `inh-paint`, `inherit-note` | DOM 요소를 겹친 상자로 그리고, 요소마다 CSS 변수가 선언됐는지 물려받았는지와 계산된 값을 적기. 아래 "상속 상자" 참고 |
 | 해부도 | `anatomy`, `part`, `anatomy-caption` | URL, 쿠키 값, 토큰처럼 한 값을 부분으로 나눠 이름 달기. 아래 "해부도" 참고 |
 | 비교 카드 | `compare`, `compare-card`, `compare-title`, `compare-facts`, `compare-result` | 같은 항목을 가진 선택지 두세 개(정책, 설정값)를 나란히 놓고 견주기. 아래 "비교 카드" 참고 |
@@ -137,6 +138,15 @@ pnpm learning
 - 값이 놓인 자리는 `li.trace-stop`이다. 안에 자리마다 `div.trace-at`을 두고, `span.trace-where`(파일이나 장소, 역할은 `small`)와 `pre.trace-val`(그 자리의 실제 내용)을 넣는다. 앞 단계에서 바뀐 부분은 `b`로 칠한다. 여러 줄이면 줄바꿈과 들여쓰기를 그대로 적는다. `code`로 쓰면 Prettier가 줄을 합치므로 `pre`를 쓴다.
 - 길이 갈라지거나 두 경우를 견주면 한 `trace-stop`에 `trace-at`을 여러 개 둔다. 나란히 놓이고 좁으면 아래로 쌓인다. 최종 결과는 `ok`(초록), 의도와 다른 결과는 `bad`(빨강), 따라가지 않는 갈래는 `dim`(흐리게)을 붙인다.
 - 자리 사이의 `li.trace-step`에 무엇이 바꾸는지(`strong`)와 어떻게 바뀌는지를 적는다. 색은 그 단계의 `trace-phase`와 맞춘다.
+
+단계 입출력(`stages`)은 `ol.stages` 안에 단계마다 `li.stage`를 위에서 아래로 둔다. 번호, 단계 사이 화살표, 입력과 출력 사이 화살표는 CSS가 그린다.
+
+- 단계 맨 위 `div.stage-head`에 `span.stage-name`(단계 이름), `code`(함수 호출 모양), `span.stage-where`(함수가 있는 파일)를 둔다. 색은 기본 파랑, `green`이 있다.
+- 두 번째 단계부터 `li`에 `data-handoff="FigmaTokenFiles"`처럼 앞 단계에서 넘겨받는 값의 이름(타입)을 적는다. 단계 사이 화살표 옆에 보인다.
+- `div.stage-io` 안에 `div.stage-in`(입력)과 `div.stage-out`(출력)을 둔다. 둘 다 `span.stage-label`(이름, 타입은 `small`)과 `pre.stage-val`(실제 값)을 넣는다. 값이 여러 개면 `stage-label`과 `stage-val`을 이어서 더 둔다. 앞 단계에서 바뀐 부분은 `b`, 줄인 부분이나 주석은 `span.stage-dim`(흐리게)으로 쓴다. 마지막 결과인 출력에는 `ok`(초록)를 붙인다.
+- 실패할 수 있는 단계는 `stage-io` 안 끝에 `div.stage-fail`(빨강, 전체 폭)을 두고 실패했을 때 나오는 것을 적는다.
+- 단계 아래 `p.stage-note`에 이 단계에서 무엇이 바뀌었는지 한두 문장으로 적는다.
+- 값은 직접 실행해 얻은 것만 적는다. 640px보다 좁으면 입력과 출력이 세로로 쌓인다.
 
 상속 상자(`inherit`)는 `figure.inherit` 하나가 DOM 한 벌이다. 견줄 경우가 둘 이상이면 `div.inherit-pair`로 감싸 나란히 둔다. 그리는 일은 CSS만 한다.
 

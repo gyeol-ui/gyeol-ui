@@ -24,9 +24,9 @@ buildTokens("tokens/", { verbose: true });
 반드시 넘겨야 하는 값이 둘 이상이면 이름 붙은 객체 하나로 받는다.
 
 ```ts
-function hasTokenAt({ tokens, path }: { tokens: DesignTokens; path: readonly string[] }) {}
+function hasTokenAtPath({ group, path }: { group: DesignTokens; path: readonly string[] }) {}
 
-hasTokenAt({ tokens: semantic, path: token.path });
+hasTokenAtPath({ group: semantic, path: token.path });
 ```
 
 ### 정하는 방법
@@ -91,14 +91,13 @@ function groupTokensByCategory(tokens: readonly PublicToken[]): TokensByCategory
 
 | 하는 일 | 동사 | 예 |
 |---|---|---|
-| 조건에 맞는 것을 찾는다. 없을 수도 있다(하나면 `undefined`, 여러 개면 빈 배열) | `find` | `findAliasRef`, `findRules` |
+| 조건에 맞는 것을 찾는다. 없을 수도 있다(하나면 `undefined`, 여러 개면 빈 배열) | `find` | `findAliasTarget`, `findRules` |
 | 기준에 따라 나눈다 | `group…By…` | `groupTokensByCategory` |
 | 중첩된 구조를 한 줄로 펼친다 | `flatten` | `flattenTokenGroup` |
-| 문자열을 읽어 값으로 푼다 | `parse` | `parseReferencePath` |
+| 문자열을 읽어 값으로 푼다 | `parse` | `parseFigmaTokens` |
 | 값을 출력용 문자열로 쓴다 | `format` | `formatColorMix` |
 | 한 모양을 다른 모양으로 바꾼다 | `to` | `toCssName`, `toViolation` |
-| 경로나 참조를 실제 위치로 푼다 | `resolve` | `resolveTokenFilePaths` |
-| 파일이나 원본에서 읽는다 | `read` | `readTokenFile` |
+| 파일이나 원본에서 읽는다 | `read` | `readTokenFiles` |
 | 규칙을 검사해 위반을 돌려준다 | `check` | `checkKebabCase` |
 | 참거짓을 돌려준다 | `is`, `has` | `isReference` |
 | 함수를 돌려준다 | `create` | 아래 "함수를 만드는 함수" |
@@ -144,13 +143,13 @@ const CELL_STYLE = { … };
 - 준비할 것이 전혀 없으면 `// given`을 생략한다.
 
 ```ts
-describe(resolveTokenFilePaths.name, () => {
-  it("Primitive 하나와 Color Scheme마다 Semantic 하나", () => {
+describe(toTokenPath.name, () => {
+  it("Figma 변수 이름의 /를 .로 바꾼다", () => {
     // given, when
-    const paths = resolveTokenFilePaths("/repo/tokens");
+    const path = toTokenPath("color/gray/950");
 
     // then
-    expect(paths).toEqual({ … });
+    expect(path).toBe("color.gray.950");
   });
 });
 ```
@@ -170,6 +169,8 @@ describe(formatTheme.name, () => {});
 ### helper와 입출력 문서
 
 입력을 받아 값을 돌려주는 순수 변환 함수는 `<모듈>.helper.ts`로 빼고, `<모듈>.helper.test.ts`에서 입력과 출력을 그대로 보여 준다. 이 테스트는 함수가 무엇을 무엇으로 바꾸는지 보여 주는 문서다. 기대값은 코드로 계산하지 않고 손으로 쓴 결과를 적는다.
+
+helper 함수가 검사 규칙처럼 서로 독립된 같은 종류이고 많아지면 `<모듈>.helper/` 폴더로 나눈다. 파일 하나에 함수 하나를 두고, 파일 이름은 그 함수 이름을 kebab-case로 쓴 것으로 짓는다. 그 함수만 쓰는 작은 함수는 같은 파일에 둬도 된다. 입출력 테스트는 각 파일 옆에 `<이름>.test.ts`로 둔다. 파일들이 함께 쓰는 타입과 함수는 폴더 안의 파일 하나(예: `rule.ts`)에 둔다. 예: `checkSemanticAlias` → `packages/tokens/src/parse-figma-tokens.helper/check-semantic-alias.ts`.
 
 모듈 자체의 테스트(`<모듈>.test.ts`)는 공개 함수의 바깥 동작만 본다.
 

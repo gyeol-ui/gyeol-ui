@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // @gyeol-ui/tokens/figma는 Figma 플러그인(브라우저)에서도 쓰므로 Node API를 쓰지 않는다.
+    // Node 타입을 넣지 않아 node: 모듈을 import하면 타입 검사가 실패하게 한다
+    "types": []
+  },
+  "include": ["."],
+  // 테스트와 fixture를 읽는 테스트 전용 함수는 Node API를 쓴다. 배포하지 않으므로 뺀다
+  "exclude": ["**/*.test.ts", "__test__/figma-export-fixture.ts"]
+}

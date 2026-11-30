@@ -1,5 +1,8 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join, relative, sep } from "node:path";
 import StyleDictionary from "style-dictionary";
 import type {
+  DesignTokens,
   Dictionary,
   File,
   FormatFn,
@@ -8,17 +11,26 @@ import type {
 } from "style-dictionary/types";
 import { formattedVariables } from "style-dictionary/utils";
 import {
-  COLOR_SCHEMES,
   formatColorMix,
   formatTsModule,
+  hasTokenAtPath,
+  mergeTokenGroups,
+  toStyleDictionaryTokens,
   wrapInColorSchemeBlock,
-  resolveTokenFilePaths,
-  type ColorScheme,
   type SelectorChain,
-  type TokenFilePaths,
   type TsEntry,
 } from "./build-tokens.helper.ts";
-import { validateTokens } from "./validate-tokens.ts";
+import { COLOR_SCHEMES, type ColorScheme } from "../src/figma-token-files.ts";
+import {
+  findComposedColor,
+  isObject,
+  type ComposedColor,
+} from "../src/read-figma-export.ts";
+import {
+  parseFigmaTokens,
+  type FigmaTokenFiles,
+  type TokenCollections,
+} from "../src/parse-figma-tokens.ts";
 
 export interface BuildResult {
   /** `tokens.css`의 내용 */
@@ -62,28 +74,26 @@ const SCHEME_SELECTORS: Record<ColorScheme, readonly SelectorChain[]> = {
   ],
 };
 
-/** Figma의 "alias + 투명도". `$extensions.gyeol.alias`에 적는다 */
-interface AliasWithAlpha {
-  /** 참조 대상. 예: `{bg-surface}` */
-  ref: string;
-  /** 불투명도(0–1) */
-  alpha: number;
-}
-
 /**
- * 토큰 원본의 `gyeol.alias`를 읽는다. 변환 전 원본(`original`)에서 읽는 이유:
- * Style Dictionary는 `$value`뿐 아니라 토큰 전체의 참조를 풀기 때문에, 변환 후에는 `ref`가 참조 대상의 색 객체로 바뀌어 있다.
+ * 토큰 원본(`original`)의 `com.figma.composedColor`에서 Composed Color를 찾는다. Composed Color가 아니면 undefined다.
+ * 원본에서 읽는 이유: applyColorMix가 바꾼 토큰은 `original.$value`가 참조 문자열이 되지만 `$extensions`는 그대로다.
  */
-const readAliasWithAlpha = (
+const findTokenComposedColor = (
   token: TransformedToken,
-): AliasWithAlpha | undefined => token.original.$extensions?.gyeol?.alias;
+): ComposedColor | undefined =>
+  findComposedColor({
+    path: token.path,
+    type: token.$type,
+    value: token.original.$value,
+    extensions: token.original.$extensions,
+  });
 
-/** "alias + 투명도" 토큰인지 판단한다. 토큰 원본에 `gyeol.alias`가 있으면 그렇다 */
-const isAliasWithAlpha = (token: TransformedToken): boolean =>
-  readAliasWithAlpha(token) !== undefined;
+/** Composed Color 토큰인지 판단한다 */
+const isComposedColor = (token: TransformedToken): boolean =>
+  findTokenComposedColor(token) !== undefined;
 
 /**
- * "alias + 투명도" 토큰을 `color-mix()`로 출력하도록 바꾼다. 다른 토큰은 그대로 돌려준다.
+ * Composed Color 토큰을 `color-mix()`로 출력하도록 바꾼다. 다른 토큰은 그대로 돌려준다.
  */
 function applyColorMix({
   token,
@@ -92,34 +102,38 @@ function applyColorMix({
   token: TransformedToken;
   dictionary: Dictionary;
 }): TransformedToken {
-  const alias = readAliasWithAlpha(token);
-  if (!alias) return token;
-  // include로 넘긴 Primitive는 filter로 빠지므로 filter 전 토큰에서 찾는다
-  const target = dictionary.unfilteredTokenMap?.get(alias.ref);
-  // 참조 대상이 없으면 Style Dictionary가 ref를 풀다가 먼저 실패하므로 여기에는 오지 않는다. 타입을 좁히는 가드다
+  const composed = findTokenComposedColor(token);
+  if (!composed) return token;
+  const ref = `{${composed.target}}`;
+  // 함께 넘긴 Primitive는 filter로 빠지므로 filter 전 토큰에서 찾는다
+  const target = dictionary.unfilteredTokenMap?.get(ref);
+  // 참조 대상이 없으면 검증 규칙(reference-exists)으로 먼저 실패하므로 여기에는 오지 않는다. 타입을 좁히는 가드다
   if (!target) {
     throw new Error(
-      `${token.path.join(".")}: gyeol.alias의 참조 대상 ${alias.ref}가 없다`,
+      `${token.path.join(".")}: Composed Color의 참조 대상 ${composed.target}가 없다`,
     );
   }
   return {
     ...token,
     // 출력할 값. 원본 $value에 적힌 계산된 색(rgba) 대신 참조 대상 변수를 섞는다
-    $value: formatColorMix({ variable: target.name, alpha: alias.alpha }),
+    $value: formatColorMix({
+      variable: target.name,
+      opacity: composed.opacity,
+    }),
     // 블록 안에서 변수 줄의 순서를 다른 참조 토큰과 같은 규칙으로 정하려고 원본 값을 ref로 바꾼다.
     //
     // formattedVariables는 outputReferences를 켜면, 참조되는 토큰을 참조하는 토큰보다 앞에 두도록 정렬한다(sortByReference).
     //   예: --gyeol-ring-offset: var(--gyeol-bg-surface)는 --gyeol-bg-surface 뒤에 나온다.
     // 이때 토큰이 참조하는지는 original.$value가 "{bg-surface}" 같은 참조 문자열인지로만 판단한다.
     //
-    // "alias + 투명도"의 original.$value는 계산된 색 객체다. 그대로 두면 참조가 없는 토큰으로 여겨,
+    // Composed Color의 original.$value는 계산된 색 객체다. 그대로 두면 참조가 없는 토큰으로 여겨,
     // 참조하는 토큰 모두보다 앞, 즉 블록 맨 앞으로 옮겨진다.
     //   예: light 블록에서 --gyeol-alpha-90이 자기가 가리키는 --gyeol-bg-surface보다 먼저 나온다.
     // ref를 넣으면 bg-surface를 참조하는 토큰으로 여겨 다른 참조 토큰처럼 원본 순서를 지키고, bg-surface 뒤에 나온다.
     //
     // 출력 값은 바뀌지 않는다. outputReferences 함수가 이 토큰을 빼므로 ref가 var()로 바뀌지 않고 위의 $value가 나온다.
     // CSS 변수는 선언 순서와 관계없이 풀리므로 순서는 읽기 위한 것이다.
-    original: { ...token.original, $value: alias.ref },
+    original: { ...token.original, $value: ref },
   };
 }
 
@@ -148,8 +162,8 @@ const createColorSchemeFormat =
             applyColorMix({ token, dictionary }),
           ),
         },
-        // "alias + 투명도"는 원본 값을 var()로 바꾸지 않고 applyColorMix가 만든 color-mix()를 그대로 출력한다
-        outputReferences: (token) => !isAliasWithAlpha(token),
+        // Composed Color는 원본 값을 var()로 바꾸지 않고 applyColorMix가 만든 color-mix()를 그대로 출력한다
+        outputReferences: (token) => !isComposedColor(token),
         usesDtcg: true,
         formatting: { indentation: "" },
       }),
@@ -168,7 +182,7 @@ const toTsReferences: FormatFn = ({ dictionary }): TsEntry[] =>
 
 /**
  * Semantic 토큰의 실제 색을 꺼낸다. Style Dictionary가 참조를 끝까지 풀어 `color/css`로 바꾼 `$value`(hex나 rgba())다.
- * "alias + 투명도"는 원본 `$value`에 Figma가 계산한 색(alpha 포함)이 적혀 있으므로 그 색이 rgba()로 나온다.
+ * Composed Color는 원본 `$value`에 Figma가 계산한 색(alpha 포함)이 적혀 있으므로 그 색이 rgba()로 나온다.
  */
 function getSemanticValue(token: TransformedToken): string {
   const value: unknown = token.$value;
@@ -193,7 +207,7 @@ const isPublicTokenType = (type: unknown): type is PublicToken["type"] =>
 const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
   dictionary.allTokens.map((token) => {
     const path = token.path.join(".");
-    // 검증 규칙(semantic-color)과 범주 그룹의 $type으로 color나 dimension만 들어온다. 타입을 좁히는 가드다
+    // 검증 규칙(semantic-color, number-category)으로 color나 dimension(number에서 바꾼 것)만 들어온다. 타입을 좁히는 가드다
     if (!isPublicTokenType(token.$type)) {
       throw new Error(
         `${path}: 공개 토큰 목록에 넣을 수 없는 $type ${String(token.$type)}`,
@@ -261,13 +275,13 @@ const isPublicPrimitive = (token: TransformedToken): boolean =>
  * Primitive를 `:root`에 실제 값으로 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
  * TS `tokens`와 공개 토큰 목록에는 공개 API인 Primitive만 넣는다.
  */
-async function buildPrimitive(primitivePath: string): Promise<{
+async function buildPrimitive(primitive: Record<string, unknown>): Promise<{
   css: string;
   tsReferences: TsEntry[];
   publicTokens: PublicToken[];
 }> {
   const sd = new StyleDictionary({
-    source: [primitivePath],
+    tokens: toDesignTokens(primitive),
     log: { verbosity: "silent" },
     hooks: { formats: LIST_FORMATS },
     platforms: {
@@ -293,22 +307,19 @@ async function buildPrimitive(primitivePath: string): Promise<{
   return { css, tsReferences, publicTokens };
 }
 
-/** source(Semantic)에서 읽은 토큰만 고른다. include로 넘긴 Primitive는 빠진다 */
-const isSourceToken = (token: TransformedToken): boolean => token.isSource;
-
 /**
  * Color Scheme 하나의 Semantic을 CSS에는 `var()` 참조로, TS에는 참조와 실제 색으로 쓰고, 공개 토큰 목록의 항목을 만든다.
  *
- * Primitive는 include로 참조를 풀 대상으로만 넘긴다. include로 읽은 토큰도 기본으로는 출력되므로,
- * filter로 source(Semantic)에서 읽은 토큰(isSource)만 출력한다.
+ * Primitive는 참조를 풀 대상으로 Semantic과 합쳐 넘긴다. 합친 토큰은 모두 출력되므로,
+ * filter로 Semantic에 있는 토큰만 출력한다.
  * 출력에서 빠진 Primitive를 가리킨다는 "filtered out token references" 경고가 나지만 의도한 동작이고,
  * 로그를 silent로 꺼서 보이지 않는다.
  */
 async function buildSemantic({
-  paths,
+  tokens,
   colorScheme,
 }: {
-  paths: TokenFilePaths;
+  tokens: TokenCollections;
   colorScheme: ColorScheme;
 }): Promise<{
   cssBlocks: string[];
@@ -323,9 +334,15 @@ async function buildSemantic({
     format: createColorSchemeFormat({ colorScheme, selectors }),
   }));
 
+  const semantic = tokens.semantic[colorScheme];
+  const isSemanticToken = (token: TransformedToken): boolean =>
+    hasTokenAtPath({ group: semantic, path: token.path });
+
   const sd = new StyleDictionary({
-    include: [paths.primitive],
-    source: [paths.semantic[colorScheme]],
+    // 검증 규칙(css-name-unique)으로 Primitive와 Semantic의 토큰 경로는 겹치지 않는다. 그룹 이름만 겹칠 수 있어 깊게 합친다
+    tokens: toDesignTokens(
+      mergeTokenGroups({ base: tokens.primitive, override: semantic }),
+    ),
     log: { verbosity: "silent" },
     hooks: {
       formats: {
@@ -337,16 +354,18 @@ async function buildSemantic({
       css: configurePlatform(
         formats.map(({ name }) => ({
           format: name,
-          filter: isSourceToken,
+          filter: isSemanticToken,
         })),
       ),
       ts: configurePlatform(
         [TS_FORMAT.references, TS_FORMAT.values].map((format) => ({
           format,
-          filter: isSourceToken,
+          filter: isSemanticToken,
         })),
       ),
-      json: configurePlatform([{ format: JSON_FORMAT, filter: isSourceToken }]),
+      json: configurePlatform([
+        { format: JSON_FORMAT, filter: isSemanticToken },
+      ]),
     },
   });
   const [tsReferences, tsValues] = await formatListOutputs<TsEntry>(sd, "ts");
@@ -367,21 +386,20 @@ async function buildSemantic({
 }
 
 /**
- * 토큰 폴더(`primitive.json`, `semantic/light.json`, `semantic/dark.json`이 들어 있는 폴더)를 읽어
- * CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려준다. 파일을 쓰지 않는다. 쓰는 일은 `build.ts`가 한다.
+ * 토큰 폴더(Figma 기본 export 파일 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`이
+ * 들어 있는 폴더)를 읽어 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려준다. 파일을 쓰지 않는다. 쓰는 일은 `build.ts`가 한다.
  */
 export async function buildTokens(tokensDir: string): Promise<BuildResult> {
-  // Style Dictionary에 넘기기 전에 토큰 파일을 직접 읽어 검증 규칙을 검사한다. 위반이 있으면 모두 모아 던진다.
-  // 파일이 없을 때도 여기서 ENOENT로 실패한다. Style Dictionary의 source와 include는 경로 하나라도 glob 패턴으로 풀고,
-  // 맞는 파일이 0개여도 오류가 아니라서, 그대로 넘기면 토큰 없이 빌드가 끝나 빈 블록이 나온다.
-  await validateTokens(tokensDir);
+  // Style Dictionary에 넘기기 전에 검증 규칙을 검사한다. 위반이 있으면 모두 모아 TokenValidationError를 던진다.
+  // 통과하면 com.figma.* 확장을 읽어 Style Dictionary가 읽는 DTCG로 바꾼다.
+  const tokens = toStyleDictionaryTokens(
+    parseFigmaTokens(await readTokenFiles(tokensDir)),
+  );
 
-  const paths = resolveTokenFilePaths(tokensDir);
-
-  const primitive = await buildPrimitive(paths.primitive);
+  const primitive = await buildPrimitive(tokens.primitive);
   const semantic = {
-    light: await buildSemantic({ paths, colorScheme: "light" }),
-    dark: await buildSemantic({ paths, colorScheme: "dark" }),
+    light: await buildSemantic({ tokens, colorScheme: "light" }),
+    dark: await buildSemantic({ tokens, colorScheme: "dark" }),
   };
 
   const css = [
@@ -407,3 +425,44 @@ export async function buildTokens(tokensDir: string): Promise<BuildResult> {
       ) + "\n",
   };
 }
+
+/**
+ * 토큰 폴더 아래의 파일을 모두 읽는다. 키는 폴더 기준 경로를 `/`로 이은 것이다.
+ * 어떤 파일이 있어야 하는지는 parseFigmaTokens가 검사한다. 폴더가 없으면 ENOENT로 실패한다.
+ * `.`으로 시작하는 파일(macOS Finder가 만드는 `.DS_Store` 등)은 토큰이 아니므로 읽지 않는다.
+ */
+async function readTokenFiles(tokensDir: string): Promise<FigmaTokenFiles> {
+  const entries = await readdir(tokensDir, {
+    recursive: true,
+    withFileTypes: true,
+  });
+  const paths = entries
+    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+    .map((entry) => join(entry.parentPath, entry.name));
+  return Object.fromEntries(
+    await Promise.all(
+      paths.map(async (path) => [
+        relative(tokensDir, path).split(sep).join("/"),
+        await readFile(path, "utf8"),
+      ]),
+    ),
+  );
+}
+
+/**
+ * DTCG 그룹을 Style Dictionary의 입력 타입으로 좁힌다. 그룹의 값은 토큰이나 하위 그룹(객체), 또는 문자열 속성이다.
+ * toStyleDictionaryTokens가 만든 그룹은 늘 이 모양이므로 실패하지 않는다. 타입을 좁히는 가드다
+ */
+function toDesignTokens(group: Record<string, unknown>): DesignTokens {
+  if (!isDesignTokens(group)) {
+    throw new Error("Style Dictionary에 넘길 토큰이 DTCG 그룹 모양이 아니다");
+  }
+  return group;
+}
+
+const isDesignTokens = (
+  group: Record<string, unknown>,
+): group is DesignTokens =>
+  Object.values(group).every(
+    (value) => typeof value === "string" || isObject(value),
+  );

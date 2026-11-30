@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Figma export가 토큰 출력이 되기까지</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#overview">한눈에 보기</a></li>
+          <li><a href="#stages">단계마다 받는 것과 돌려주는 것</a></li>
+          <li><a href="#validate">② 검사 · parseFigmaTokens</a></li>
+          <li><a href="#kinds">③ 정리 · toStyleDictionaryTokens</a></li>
+          <li><a href="#sd">④ 출력 · buildPrimitive, buildSemantic</a></li>
+          <li><a href="#check">점검 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>Figma export가 토큰 출력이 되기까지</h1>
+        <p class="lead">
+          디자이너가 Figma에서 내보낸 Variables 파일 세 개는
+          <code>buildTokens</code>를 지나 <code>tokens.css</code>, TS 상수, 공개
+          토큰 목록이 된다. 그 사이의 네 단계가 각각 무엇을 받아 무엇을
+          돌려주는지, 토큰 하나하나가 어떤 모양으로 바뀌는지 실제 토큰 파일로
+          따라간다. 이 노트의 값은 모두 저장소의
+          <code>packages/tokens/tokens/</code>로 함수를 직접 실행해 얻었다.
+        </p>
+
+        <section id="overview">
+          <h2>한눈에 보기</h2>
+          <p>
+            초록 줄은 사람이 Figma에서 하는 일, 파란 줄은
+            <code>pnpm build</code>가 부르는
+            <code>buildTokens(토큰 폴더)</code> 안에서 일어나는 일이다. 파란
+            줄의 네 단계가 이 노트의 뼈대다.
+          </p>
+          <div class="flow">
+            <div class="lane green">
+              <div class="lane-title">Figma</div>
+              <ol class="chain">
+                <li>
+                  <span
+                    >Variables 창에서 collection을 우클릭 → Export modes</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >mode 하나가 파일 하나: Primitive 1개, Semantic 2개</span
+                  >
+                </li>
+                <li><span>받은 그대로 packages/tokens/tokens/에 둔다</span></li>
+              </ol>
+            </div>
+            <div class="lane blue">
+              <div class="lane-title">buildTokens(토큰 폴더)</div>
+              <ol class="chain">
+                <li>
+                  <span
+                    >① 파일 읽기 <code>readTokenFiles</code>: 폴더 → 파일 이름과
+                    텍스트</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >② 검사 <code>parseFigmaTokens</code>: 텍스트 → 규칙을 지킨
+                    JSON 객체 (파일 구성, JSON 문법, 토큰 규칙)</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >③ 정리 <code>toStyleDictionaryTokens</code>: Figma 모양 →
+                    표준 DTCG 모양</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >④ 출력 <code>buildPrimitive</code> ·
+                    <code>buildSemantic</code>: DTCG → CSS, TS, JSON
+                    텍스트</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="callout">
+            <p>
+              ②는 Node API를 쓰지 않는 순수 함수라 <code>src/</code>에 두고
+              <code>@gyeol-ui/tokens/figma</code>로 공개한다. 앞으로 만들 Figma
+              플러그인과 <code>figma-sync</code> workflow가 같은 검사를 쓴다.
+              나머지는 빌드만 쓰므로 빌드 스크립트(<code>scripts/</code>)에
+              있다. ①은 파일을 읽어야 하고, ③은 Style Dictionary 입력을 만드는
+              일이며, ④는 Style Dictionary가 Node에서 돈다.
+            </p>
+          </div>
+        </section>
+
+        <section id="stages">
+          <h2>단계마다 받는 것과 돌려주는 것</h2>
+          <p>
+            단계 하나가 함수 하나다. 왼쪽이 그 함수가 받는 값, 오른쪽이 돌려주는
+            값이고, 오른쪽 값이 그대로 다음 단계의 왼쪽이 된다. 단계 사이 화살표
+            옆의 이름이 넘겨주는 값의 타입이다. 같은 토큰 dark
+            <code>bg-surface</code>가 단계마다 어떻게 보이는지 칠해 두었다.
+          </p>
+          <ol class="stages">
+            <li class="stage">
+              <div class="stage-head">
+                <span class="stage-name">파일 읽기</span>
+                <code>readTokenFiles(tokensDir)</code>
+                <span class="stage-where">scripts/build-tokens.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label">입력<small>string</small></span>
+                  <pre class="stage-val">"packages/tokens/tokens"
+
+tokens/
+├── Primitive/
+│   └── default.tokens.json
+└── Semantic/
+    ├── light.tokens.json
+    ├── dark.tokens.json
+    └── .DS_Store   <span class="stage-dim">← 있어도 건너뛴다</span></pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label"
+                    >출력<small>FigmaTokenFiles</small></span
+                  >
+                  <pre class="stage-val">
+{
+  "Primitive/default.tokens.json":
+    "{\n  \"color\": …",
+  "Semantic/dark.tokens.json":
+    "{\n  \"<b>bg-surface</b>\": …",
+  "Semantic/light.tokens.json":
+    "{\n  \"bg-surface\": …"
+}</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                폴더 아래의 파일을 모두 읽어 토큰 폴더 기준
+                경로(<code>/</code>로 잇는다)를 키로, 파일 내용 텍스트를 값으로
+                담는다. 아직 JSON으로 풀지 않는다. 파일이 몇 개인지, 이름이
+                맞는지도 보지 않는다. 그건 ②의 일이다. 텍스트 길이는 Primitive
+                6963자, dark 6237자, light 5908자다.
+              </p>
+            </li>
+
+            <li class="stage" data-handoff="FigmaTokenFiles">
+              <div class="stage-head">
+                <span class="stage-name">검사</span>
+                <code>parseFigmaTokens(files)</code>
+                <span class="stage-where">src/parse-figma-tokens.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label"
+                    >입력<small>FigmaTokenFiles</small></span
+                  >
+                  <pre class="stage-val">
+{
+  "Primitive/default.tokens.json": "…",
+  "Semantic/dark.tokens.json": "…",
+  "Semantic/light.tokens.json": "…"
+}</pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label"
+                    >출력<small>TokenCollections</small></span
+                  >
+                  <pre class="stage-val">
+{
+  primitive: {
+    <span class="stage-dim">// 토큰 22개: 색 13, 간격 6, 모서리 3</span>
+    color: {
+      white: { … }, black: { … },
+      gray: {
+        "50": { … }, …, "900": { … },
+        "<b>950</b>": {
+          $type: "color",
+          $value: {
+            colorSpace: "srgb",
+            components: [
+              0.03530000150203705,
+              0.03530000150203705,
+              0.04309999942779541
+            ],
+            alpha: 1,
+            hex: "#09090B"
+          },
+          $extensions: {
+            "com.figma.variableId":
+              "VariableID:5:12"
+          }
+        }
+      },
+      blue: { "300", "500", "600" }
+    },
+    spacing: {
+      "1": { … }, "2": { … }, "3": { … },
+      "4": {
+        $type: "number",
+        $value: 16,
+        $extensions: {
+          "com.figma.variableId": …,
+          "com.figma.scopes":
+            ["WIDTH_HEIGHT", "GAP"]
+        }
+      },
+      "6": { … }, "8": { … }
+    },
+    radius: {
+      sm: { … }, md: { … },
+      full: {
+        $type: "number",
+        $value: 9999,
+        $extensions: { … }
+      }
+    },
+    $extensions: {
+      "com.figma.modeName": "default"
+    }
+  },
+  semantic: {
+    light: { "bg-surface", … },
+    dark: {
+      "<b>bg-surface</b>": {
+        $type: "color",
+        $value: {
+          components: [0.0353000015…, …],
+          alpha: 1, hex: "#09090B"
+        },
+        $extensions: {
+          "com.figma.aliasData": {
+            targetVariableName:
+              "color/gray/950"
+          }
+        }
+      },
+      …
+    }
+  }
+}</pre>
+                </div>
+                <div class="stage-fail">
+                  <span class="stage-label">규칙을 어기면</span>
+                  <pre class="stage-val">
+TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
+  Semantic/light.tokens.json bg-surface [semantic-alias] Semantic은 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color여야 한다
+  Semantic/light.tokens.json fg-default [reference-exists] 참조 대상 토큰이 없다: color.gray.999</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                텍스트를 객체로 푸는 <code>JSON.parse</code>는 규칙을 보려면
+                거쳐야 하는 입구일 뿐이고, 이 단계에서 하는 일은 대부분 토큰
+                규칙 검사다. 통과하면 객체가 규칙을 지킨다는 것이 보장된다. 값은
+                아직 Figma가 쓴 모양 그대로다. float 오차, <code>hex</code>,
+                <code>com.figma.*</code>가 모두 남아 있다. 어떤 규칙을 어떤
+                순서로 보는지는 <a href="#validate">② 검사</a>에서 다룬다.
+              </p>
+            </li>
+
+            <li class="stage" data-handoff="TokenCollections (Figma 모양)">
+              <div class="stage-head">
+                <span class="stage-name">정리</span>
+                <code>toStyleDictionaryTokens(collections)</code>
+                <span class="stage-where">scripts/build-tokens.helper.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label"
+                    >입력<small>TokenCollections</small></span
+                  >
+                  <pre class="stage-val">
+primitive: {
+  color: { gray: { "950": {
+    $type: "color",
+    $value: {
+      colorSpace: "srgb",
+      components: [
+        <b>0.03530000150203705,</b>
+        <b>0.03530000150203705,</b>
+        <b>0.04309999942779541</b>
+      ],
+      alpha: 1,
+      <b>hex: "#09090B"</b>
+    },
+    $extensions: { variableId }
+  }, … }, … },
+  spacing: { "4": {
+    <b>$type: "number",</b>
+    <b>$value: 16,</b>
+    $extensions: { variableId, scopes }
+  }, … },
+  radius: { … },
+  <b>$extensions: {</b>
+    <b>"com.figma.modeName": "default"</b>
+  <b>}</b>
+},
+dark: {
+  "bg-surface": {
+    $type: "color",
+    $value: {
+      components: [0.0353000015…, …],
+      alpha: 1, hex: "#09090B"
+    },
+    $extensions: {
+      "com.figma.aliasData": {
+        targetVariableName:
+          "color/gray/950"
+      }
+    }
+  },
+  …,
+  $extensions: {
+    "com.figma.modeName": "dark"
+  }
+}</pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label"
+                    >출력<small>TokenCollections</small></span
+                  >
+                  <pre class="stage-val">primitive: {
+  color: { gray: { "950": {
+    $type: "color",
+    $value: {
+      colorSpace: "srgb",
+      components:
+        <b>[0.0353, 0.0353, 0.0431]</b>,
+      alpha: 1
+      <span class="stage-dim">// hex는 빠진다</span>
+    },
+    $extensions: { variableId }
+  }, … }, … },
+  spacing: { "4": {
+    <b>$type: "dimension",</b>
+    <b>$value: { value: 16, unit: "px" },</b>
+    $extensions: { variableId, scopes }
+  }, … },
+  radius: { … }
+  <span class="stage-dim">// 최상위 $extensions는 빠진다</span>
+},
+dark: {
+  "bg-surface": {
+    $type: "color",
+    $value: <b>"{color.gray.950}"</b>,
+    $extensions: {
+      "com.figma.aliasData": { … }
+    }
+  },
+  …
+  <span class="stage-dim">// 최상위 $extensions는 빠진다</span>
+}</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                돌려주는 타입도 그룹 구조도 같고, 토큰 안만 바뀐다. Primitive
+                색은 반올림하고 <code>hex</code>를 뺀다. 간격과 모서리는
+                <code>number</code>를 px <code>dimension</code>으로 바꾼다.
+                Semantic은 Figma가 계산해 넣은 색을 버리고, 무엇을 가리키는지를
+                참조 문자열로 되살린다. 최상위 <code>$extensions</code>는 세
+                collection 모두에서 빠진다. 토큰 종류마다 바뀌는 방식이 달라서
+                <a href="#kinds">③ 정리</a>에서 종류별로 따라간다.
+              </p>
+            </li>
+
+            <li class="stage green" data-handoff="TokenCollections (표준 DTCG)">
+              <div class="stage-head">
+                <span class="stage-name">출력</span>
+                <code
+                  >buildPrimitive · buildSemantic(light) ·
+                  buildSemantic(dark)</code
+                >
+                <span class="stage-where">scripts/build-tokens.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label"
+                    >입력<small>TokenCollections</small></span
+                  >
+                  <pre class="stage-val">
+primitive: {
+  color: { gray: { "950": {
+    $type: "color",
+    $value: {
+      components:
+        [0.0353, 0.0353, 0.0431],
+      alpha: 1
+    }
+  } } }
+},
+semantic: { dark: {
+  "bg-surface": {
+    $type: "color",
+    $value: "{color.gray.950}"
+  }
+} }</pre>
+                </div>
+                <div class="stage-out ok">
+                  <span class="stage-label">css<small>string</small></span>
+                  <pre class="stage-val">
+:root {
+  --gyeol-color-gray-950: #09090b;
+}
+:root[data-color-scheme="dark"] {
+  <b>--gyeol-bg-surface:</b>
+    <b>var(--gyeol-color-gray-950);</b>
+}</pre>
+                  <span class="stage-label">ts<small>string</small></span>
+                  <pre class="stage-val">tokens = {
+  <b>bgSurface: "var(--gyeol-bg-surface)"</b>, …
+}
+values = {
+  dark: { <b>bgSurface: "#09090b"</b>, … }, …
+}</pre>
+                  <span class="stage-label">json<small>string</small></span>
+                  <pre class="stage-val">
+[
+  { "path": "bg-surface", "type": "color",
+    "cssVariable": "<b>--gyeol-bg-surface</b>" },
+  …
+]</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                Style Dictionary를 세 번 돌려 나온 텍스트를 이어 붙여
+                <code>{ css, ts, json }</code>으로 돌려준다.
+                <code>buildTokens</code>는 파일을 쓰지 않는다.
+                <code>scripts/build.ts</code>가 이 텍스트를
+                <code>generated/tokens.css</code>, <code>index.ts</code>,
+                <code>tokens.json</code>에 쓴다.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="validate">
+          <h2>② 검사 <code>parseFigmaTokens</code>: 세 관문</h2>
+          <p>
+            <code>parseFigmaTokens</code>는 세 관문을 차례로 지난다. 앞의 두
+            관문은 파일 단위라 걸리면 바로 실패하고, 마지막 관문은 토큰 단위라
+            위반을 끝까지 모아 한 번에 알린다. 어느 관문에서 걸리든 던지는 것은
+            <code>TokenValidationError</code> 하나다. 아래 메시지는 실제로
+            파일을 망가뜨려 실행한 결과다.
+          </p>
+          <p>
+            Figma가 내보낸 파일은 언제나 올바른 JSON인데 두 번째 관문이 왜
+            있을까. Figma가 보장하는 것은 내보낸 순간까지다. 파일은 저장소에
+            들어온 뒤 사람 손을 거친다. merge conflict를 손으로 풀다
+            <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 표시를 남기거나, 값을 직접
+            고치다 쉼표를 빠뜨리면 JSON이 깨진다. 앞으로 플러그인과
+            <code>figma-sync</code> workflow도 같은 함수를 부르니, 입력이 늘
+            Figma 원본 그대로라고 볼 수도 없다. 이때 <code>JSON.parse</code>의
+            <code>SyntaxError</code>가 그대로 새어 나가면, 호출하는 쪽은 실패를
+            두 방식으로 다뤄야 한다. 그래서 깨진 JSON도
+            <code>token-json</code> 위반으로 바꿔 같은 오류에 담는다.
+          </p>
+          <p>
+            반대로 JSON 문법이 맞다고 규칙을 지킨 것은 아니다. 디자이너가 변수
+            이름을 잘못 짓거나 light에만 토큰을 더해도 Figma export는 문제없이
+            된다. 이런 실수를 막는 것이 세 번째 관문이고, 이 단계가 실제로 하는
+            일의 대부분이다.
+          </p>
+          <ol class="gates">
+            <li>
+              <div class="gate-check">
+                파일이 정확히 세 개인가 <code>token-files</code
+                ><small>Primitive/default, Semantic/light, Semantic/dark</small>
+              </div>
+              <div class="gate-fail">
+                <strong>바로 실패</strong>dark를 빼고 high-contrast를 넣으면 ①
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                파일마다 JSON 객체인가 <code>token-json</code
+                ><small>JSON.parse가 되고, 최상위가 객체</small>
+              </div>
+              <div class="gate-fail">
+                <strong>바로 실패</strong>dark 파일을 100자에서 자르면 ②
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                토큰마다 규칙을 지키는가
+                <small>semantic-alias, reference-exists 등 12개</small>
+              </div>
+              <div class="gate-fail">
+                <strong>모두 모아 실패</strong>light의 <code>bg-surface</code>에
+                실제 색을 넣고 <code>fg-default</code>가 없는 회색을 가리키게
+                하면 ③
+              </div>
+            </li>
+            <li class="pass">
+              <div class="gate-check">
+                통과<small>파일마다 JSON 객체를 담은 TokenCollections</small>
+              </div>
+            </li>
+          </ol>
+          <p>각 관문에서 걸렸을 때 실제로 나온 메시지다.</p>
+          <pre><code>① TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
+  Semantic/dark.tokens.json [token-files] 파일이 없다
+  Semantic/high-contrast.tokens.json [token-files] 토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json, Semantic/dark.tokens.json만 둔다
+
+② TokenValidationError: 토큰 JSON이 규칙을 1곳에서 어겼다.
+  Semantic/dark.tokens.json [token-json] JSON을 읽지 못했다: Unterminated string in JSON at position 100 (line 6 column 15)
+
+③ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
+  Semantic/light.tokens.json bg-surface [semantic-alias] Semantic은 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color여야 한다
+  Semantic/light.tokens.json fg-default [reference-exists] 참조 대상 토큰이 없다: color.gray.999</code></pre>
+
+          <h3>
+            토큰 규칙을 보려면 먼저 펼친다: <code>flattenTokenGroup</code>
+          </h3>
+          <p>
+            세 번째 관문의 규칙은 "토큰 하나"를 단위로 본다. 그래서 중첩된
+            그룹을 토큰 목록 한 줄로 펼친 뒤 검사한다. <code>$value</code>가
+            있는 객체가 토큰이고, 없는 객체는 그룹이다. 토큰을 찾아가는 키의
+            나열이 경로다.
+          </p>
+          <ol class="stages">
+            <li class="stage">
+              <div class="stage-head">
+                <span class="stage-name">펼치기</span>
+                <code>flattenTokenGroup({ group, path: [] })</code>
+                <span class="stage-where">src/figma-export.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label"
+                    >입력<small>Semantic/dark 객체</small></span
+                  >
+                  <pre class="stage-val">{
+  "bg-surface": {
+    $type, $value, $extensions
+  },
+  …,
+  "alpha": {        <span class="stage-dim">← 그룹</span>
+    "90": { $type, $value, $extensions }
+  },
+  "$extensions": { … }  <span class="stage-dim">← 건너뛴다</span>
+}</pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label"
+                    >출력<small>Token[] (dark는 9개)</small></span
+                  >
+                  <pre class="stage-val">[
+  { path: <b>["bg-surface"]</b>, type: "color",
+    value: { … }, extensions: { … } },
+  …,
+  { path: <b>["alpha", "90"]</b>, type: "color",
+    value: { … }, extensions: { … } }
+]</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                규칙 함수(<code>checkSemanticAlias</code>,
+                <code>checkReferenceExists</code> …)는 이 목록을 받아 위반
+                목록을 돌려준다. 펼친 목록은 검사에만 쓰고, ②의 출력은 펼치기
+                전의 JSON 객체다.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="kinds">
+          <h2>③ 정리 <code>toStyleDictionaryTokens</code>: 토큰 종류마다</h2>
+          <p>
+            Figma export에는 Style Dictionary가 그대로 읽지 못하는 표현이 세
+            가지 있다. collection을 넘는 alias가 계산한 색으로 적힌다. 간격과
+            모서리가 단위 없는 숫자다. 색에 32비트 float 오차가 있다.
+            <code>toStyleDictionaryToken</code>은 토큰마다 위에서부터 차례로
+            확인해 처음 맞는 줄대로 바꾼다. 표의 오른쪽 두 칸은 ③이 토큰을
+            무엇으로 바꾸는지와, 그 결과가 ④ Style Dictionary를 지나 CSS 파일에
+            어떤 값으로 적히는지다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>순서</th>
+                  <th>알아보는 법</th>
+                  <th>종류</th>
+                  <th>③ 정리가 바꾼 결과</th>
+                  <th>④ 출력 뒤 CSS 값</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><code>$value</code>가 <code>"{…}"</code> 문자열</td>
+                  <td>같은 collection 안의 alias</td>
+                  <td>그대로</td>
+                  <td><code>var()</code></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><code>com.figma.aliasData</code>가 있다</td>
+                  <td>collection을 넘는 alias</td>
+                  <td><code>$value</code> → <code>"{color.gray.950}"</code></td>
+                  <td><code>var()</code></td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><code>$type</code>이 <code>number</code></td>
+                  <td>간격, 모서리</td>
+                  <td>
+                    <code>dimension</code>, <code>{ value, unit: "px" }</code>
+                  </td>
+                  <td><code>16px</code></td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><code>$type</code>이 <code>color</code>이고 값이 객체</td>
+                  <td>Primitive 색, Composed Color</td>
+                  <td>4자리 반올림, <code>hex</code> 제거</td>
+                  <td>
+                    Primitive는 <code>#09090b</code>, Composed Color는
+                    <code>color-mix()</code>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            아래 추적은 종류마다 토큰 하나를 Figma export부터 CSS까지 따라간다.
+            <code>com.figma.variableId</code>와 <code>com.figma.scopes</code>는
+            어느 단계에서도 쓰지 않아 줄였다.
+          </p>
+
+          <h3>Primitive 색: 반올림한다</h3>
+          <ol class="trace">
+            <li class="trace-phase">
+              Figma export<small>Primitive/default.tokens.json</small>
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">color.gray.950</span>
+                <pre class="trace-val">
+{
+  "$type": "color",
+  "$value": {
+    "colorSpace": "srgb",
+    "components": [0.03530000150203705, 0.03530000150203705, 0.04309999942779541],
+    "alpha": 1,
+    "hex": "#09090B"
+  }
+}</pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>③ 4번 줄</strong>components와 alpha를 소수점 4자리로
+              반올림하고 <code>hex</code>를 뺀다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">Style Dictionary 입력</span>
+                <pre class="trace-val">{
+  "$type": "color",
+  "$value": {
+    "colorSpace": "srgb",
+    "components": [<b>0.0353, 0.0353, 0.0431</b>],
+    "alpha": 1
+  }
+}</pre>
+              </div>
+            </li>
+            <li class="trace-phase green">④ buildPrimitive</li>
+            <li class="trace-step green">
+              <strong>color/css</strong>transformGroup <code>css</code>의
+              transform이 0–255로 바꿔 hex로 쓴다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where">tokens.css <small>:root</small></span>
+                <pre class="trace-val">
+--gyeol-color-gray-950: <b>#09090b</b>;</pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            4자리면 0–255 정수로 바꿀 때 값이 달라지지 않는다.
+            <code>0.0353 × 255</code>는 약 9.0이라 <code>09</code>가 된다.
+          </p>
+
+          <h3>간격: px를 붙인다</h3>
+          <ol class="trace">
+            <li class="trace-phase">
+              Figma export<small>Primitive/default.tokens.json</small>
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">spacing.4</span>
+                <pre class="trace-val">{ "$type": "number", "$value": 16 }</pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>③ 3번 줄</strong><code>number</code>를 px dimension으로
+              바꾼다. 검사 규칙(<code>number-category</code>)으로
+              <code>spacing</code>, <code>radius</code>만 여기까지 온다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">Style Dictionary 입력</span>
+                <pre
+                  class="trace-val"
+                >{ "$type": "<b>dimension</b>", "$value": <b>{ "value": 16, "unit": "px" }</b> }</pre>
+              </div>
+            </li>
+            <li class="trace-phase green">④ buildPrimitive</li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where">tokens.css <small>:root</small></span>
+                <pre class="trace-val">--gyeol-spacing-4: <b>16px</b>;</pre>
+              </div>
+            </li>
+          </ol>
+
+          <h3>collection을 넘는 alias: 참조를 되살린다</h3>
+          <p>
+            Semantic이 Primitive를 가리키면 Figma는 <code>$value</code>에 가리킨
+            끝의 색을 계산해 넣고, 가리킨 변수 이름은
+            <code>com.figma.aliasData</code>에만 적는다. 계산한 색을 그대로 쓰면
+            CSS가 <code>var()</code> 대신 색을 직접 쓰게 되어, Primitive를
+            고쳐도 Semantic이 따라가지 않는다.
+          </p>
+          <ol class="trace">
+            <li class="trace-phase">
+              Figma export<small>Semantic/dark.tokens.json</small>
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">bg-surface</span>
+                <pre class="trace-val">
+{
+  "$type": "color",
+  "$value": { "components": [0.0353…, 0.0353…, 0.0430…],
+              "alpha": 1, "hex": "#09090B" },
+  "$extensions": {
+    "com.figma.aliasData": {
+      "targetVariableName": "<b>color/gray/950</b>",
+      "targetVariableSetName": "Primitive"
+    }
+  }
+}</pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>③ 2번 줄</strong><code>targetVariableName</code>의
+              <code>/</code>를 <code>.</code>로 바꿔 참조 문자열로 만든다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">Style Dictionary 입력</span>
+                <pre class="trace-val">
+{ "$type": "color", "$value": <b>"{color.gray.950}"</b>, "$extensions": { … } }</pre>
+              </div>
+            </li>
+            <li class="trace-phase green">④ buildSemantic(dark)</li>
+            <li class="trace-step green">
+              <strong>outputReferences</strong>참조를 <code>var()</code>로 쓴다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >tokens.css <small>dark 블록</small></span
+                >
+                <pre class="trace-val">
+--gyeol-bg-surface:
+  <b>var(--gyeol-color-gray-950)</b>;</pre>
+              </div>
+              <div class="trace-at dim">
+                <span class="trace-where">계산한 색을 썼다면</span>
+                <pre class="trace-val">--gyeol-bg-surface: #09090b;</pre>
+              </div>
+            </li>
+          </ol>
+
+          <h3>같은 collection 안의 alias: 그대로 둔다</h3>
+          <ol class="trace">
+            <li class="trace-phase">
+              Figma export<small>Semantic/dark.tokens.json</small>
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">ring-offset</span>
+                <pre class="trace-val">
+{ "$type": "color", "$value": "{bg-surface}" }</pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>③ 1번 줄</strong>이미 DTCG 참조 문법이라 바꾸지 않는다
+            </li>
+            <li class="trace-phase green">④ buildSemantic(dark)</li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >tokens.css <small>dark 블록</small></span
+                >
+                <pre class="trace-val">
+--gyeol-ring-offset: <b>var(--gyeol-bg-surface)</b>;</pre>
+              </div>
+            </li>
+          </ol>
+
+          <h3>Composed Color: 확장을 남겨 ④에서 color-mix로</h3>
+          <p>
+            Composed Color는 다른 색 토큰을 가리키면서 투명도를 따로 건 색이다.
+            Figma는 <code>$value</code>에 계산한 색(여기서는 흰색에 alpha
+            0.1)을, <code>com.figma.composedColor</code>에 가리킨 변수와
+            투명도(0–100)를 적는다. ③은 계산한 색만 반올림하고 확장은 그대로
+            넘긴다.
+          </p>
+          <ol class="trace">
+            <li class="trace-phase">
+              Figma export<small>Semantic/dark.tokens.json</small>
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">border-default</span>
+                <pre class="trace-val">
+{
+  "$type": "color",
+  "$value": { "components": [1, 1, 1],
+              "alpha": 0.10000000149011612, "hex": "#FFFFFF" },
+  "$extensions": {
+    "com.figma.composedColor": {
+      "colorArg": { "type": "alias",
+                    "alias": { "targetVariableName": "<b>color/white</b>" } },
+      "opacityArg": { "type": "number", "value": <b>10</b> }
+    }
+  }
+}</pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>③ 4번 줄</strong>계산한 색을 반올림한다. 확장은 손대지
+              않는다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">Style Dictionary 입력</span>
+                <pre class="trace-val">
+{
+  "$type": "color",
+  "$value": { "components": [1, 1, 1], "alpha": <b>0.1</b> },
+  "$extensions": { "com.figma.composedColor": { … 그대로 … } }
+}</pre>
+              </div>
+            </li>
+            <li class="trace-phase green">④ buildSemantic(dark)</li>
+            <li class="trace-step green">
+              <strong>applyColorMix</strong>확장에서 대상과 투명도를 읽어
+              <code>color-mix()</code>를 만든다. 계산한 색은 TS의 실제 색에만
+              쓴다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >tokens.css <small>dark 블록</small></span
+                >
+                <pre class="trace-val">--gyeol-border-default:
+  <b>color-mix(in srgb, var(--gyeol-color-white) 10%, transparent)</b>;</pre>
+              </div>
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >index.ts <small>values.dark</small></span
+                >
+                <pre
+                  class="trace-val"
+                >borderDefault: <b>"rgba(255, 255, 255, 0.1)"</b></pre>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="sd">
+          <h2>
+            ④ 출력 <code>buildPrimitive</code> · <code>buildSemantic</code>:
+            Style Dictionary 안에서
+          </h2>
+          <p>
+            ④는 Style Dictionary를 세 번 돌린다. Primitive 한 번, Color
+            Scheme마다 Semantic 한 번이다. Semantic을 돌릴 때가 조금 복잡하다.
+            가리키는 Primitive를 찾으려면 Primitive도 함께 넘겨야 하는데,
+            출력에는 Semantic만 남겨야 하기 때문이다.
+          </p>
+          <ol class="steps blue">
+            <li>
+              <strong>buildPrimitive(primitive)</strong>Primitive만 넘겨
+              <code>:root</code> 블록 하나와 TS 참조, 공개 토큰 목록 항목을
+              만든다. 실제 값이라 <code>var()</code>가 없다.
+            </li>
+            <li>
+              <strong>합친다</strong><code>mergeTokenGroups</code>로 Primitive와
+              그 Color Scheme의 Semantic을 한 그룹으로 합쳐 넘긴다. 이제
+              <code>{color.gray.950}</code>을 찾을 수 있다.
+            </li>
+            <li>
+              <strong>Semantic만 거른다</strong>filter가 합친 토큰마다
+              <code>hasTokenAtPath({ group: semantic, path })</code>를 물어,
+              Semantic 파일에 있는 경로만 출력한다.
+            </li>
+            <li>
+              <strong>Composed Color를 바꾼다</strong>format이 토큰을 쓰기 직전
+              <code>applyColorMix</code>가 확장을 읽어 값을
+              <code>color-mix()</code>로 바꾼다. Composed Color에는
+              <code>var()</code> 참조 출력(<code>outputReferences</code>)을
+              끈다.
+            </li>
+            <li>
+              <strong>블록으로 감싼다</strong>light는 블록 하나, dark는 블록 두
+              개(<code>@media (prefers-color-scheme: dark)</code> 안의 블록과
+              <code>[data-color-scheme="dark"]</code> 블록)에 같은 내용을 쓴다.
+            </li>
+          </ol>
+          <p>
+            마지막으로 <code>buildTokens</code>가 CSS 블록 네 개를 Primitive,
+            light, dark, dark 순서로 잇고, TS 참조와 공개 토큰 목록은
+            Semantic(light 기준) 다음에 Primitive 순서로 잇는다. 블록이 왜 두
+            개인지는
+            <a href="color-scheme-blocks.html">dark 블록이 두 개인 이유</a>,
+            옵션 하나하나는
+            <a href="style-dictionary-build.html"
+              >Style Dictionary로 토큰을 CSS로 빌드하기</a
+            >에 있다.
+          </p>
+        </section>
+
+        <section id="check">
+          <h2>점검 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. dark <code>bg-surface</code>의 Figma export
+              <code>$value</code>에는 이미 <code>#09090B</code>가 들어 있다. 왜
+              ③은 이 값을 버리는가?
+            </p>
+            <p class="quiz-context">
+              "③ 정리"의 collection을 넘는 alias 추적을 본다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  그 값은 Figma가 내보낸 순간에 계산한 결과일 뿐, 무엇을
+                  가리키는지는 담고 있지 않다. 그대로 쓰면 CSS에
+                  <code>--gyeol-bg-surface: #09090b</code>처럼 색이 박혀서,
+                  Primitive <code>color.gray.950</code>을 고쳐도 따라가지
+                  않는다. <code>aliasData</code>의 이름으로 참조
+                  <code>{color.gray.950}</code>을 되살려야
+                  <code>var(--gyeol-color-gray-950)</code>로 이어진다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. 아래처럼 light의 <code>fg-default</code>를 고치고 빌드하면 어느
+              단계에서 어떤 규칙으로 실패하는가?
+            </p>
+            <p class="quiz-context">
+              "② 검사: 세 관문"을 본다. Primitive에는
+              <code>color/gray/999</code>가 없다.
+            </p>
+            <pre><code class="language-diff"> "com.figma.aliasData": {
+-  "targetVariableName": "color/gray/900",
++  "targetVariableName": "color/gray/999",</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  ② 검사의 세 번째 관문에서 <code>reference-exists</code>로
+                  실패한다. 파일 구성과 JSON은 멀쩡하므로 앞의 두 관문은 지난다.
+                  메시지는
+                  <code
+                    >Semantic/light.tokens.json fg-default [reference-exists]
+                    참조 대상 토큰이 없다: color.gray.999</code
+                  >이고, ③과 ④는 실행되지 않는다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. Composed Color <code>border-default</code>의 계산한 색 (<code
+                >alpha: 0.1</code
+              >)은 CSS에 나오지 않는다. 그럼 ③이 이 값을 반올림하는 이유는
+              무엇인가?
+            </p>
+            <p class="quiz-context">"③ 정리"의 Composed Color 추적을 본다.</p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  TS 상수의 실제 색(<code>values.dark.borderDefault</code>)이 이
+                  값으로 만들어지기 때문이다. 반올림하지 않으면
+                  <code>0.10000000149011612</code>가 그대로 남는다. CSS는 참조를
+                  살린 <code>color-mix()</code>를 쓰고, CSS 밖에서 쓸 실제 색은
+                  <code>rgba(255, 255, 255, 0.1)</code>이 된다.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <ul>
+            <li>
+              <code>packages/tokens/scripts/build-tokens.ts</code>:
+              <code>buildTokens</code>, ① <code>readTokenFiles</code>, ④
+              <code>buildPrimitive</code>, <code>buildSemantic</code>,
+              <code>applyColorMix</code>
+            </li>
+            <li>
+              <code>packages/tokens/src/parse-figma-tokens.ts</code>: ②
+              <code>parseFigmaTokens</code>와 세 관문,
+              <code>TokenValidationError</code>
+            </li>
+            <li>
+              <code>packages/tokens/src/parse-figma-tokens.helper/</code>: 세
+              번째 관문의 규칙. 검사 함수 이름과 같은 파일에 하나씩 있다(예:
+              <code>semantic-alias</code> 규칙은
+              <code>check-semantic-alias.ts</code>)
+            </li>
+            <li>
+              <code>packages/tokens/src/figma-export.ts</code>:
+              <code>flattenTokenGroup</code>, <code>findAliasTarget</code>,
+              <code>findComposedColor</code>. 입력과 출력은 옆의
+              <code>read-figma-export.test.ts</code>에 있다
+            </li>
+            <li>
+              <code>packages/tokens/scripts/build-tokens.helper.ts</code>: ③
+              <code>toStyleDictionaryTokens</code>와
+              <code>toStyleDictionaryToken</code>(③의 네 줄), ④의
+              <code>mergeTokenGroups</code>, <code>hasTokenAtPath</code>,
+              <code>formatColorMix</code>
+            </li>
+            <li>
+              <code>packages/tokens/tokens/</code>: 이 노트가 따라간 실제 토큰
+              파일(Figma에서 받은 그대로)
+            </li>
+            <li>
+              <code>packages/tokens/README.md</code> "토큰 원본", "토큰 JSON이
+              지켜야 할 규칙": 변환 표와 규칙 표
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            단계마다의 입력과 출력, 오류 메시지는 저장소의 토큰 파일로
+            <code>readTokenFiles</code>, <code>parseFigmaTokens</code>,
+            <code>flattenTokenGroup</code>,
+            <code>toStyleDictionaryTokens</code>, <code>buildTokens</code>를
+            직접 실행해 얻었다(Node 26, Style Dictionary 5.8.0).
+            <code>com.figma.aliasData</code>,
+            <code>com.figma.composedColor</code>의 모양은 Figma에서 받은 export
+            파일(<code>packages/tokens/fixtures/figma-export/</code>)에서
+            확인했다.
+          </p>
+          <ul>
+            <li>
+              Figma Help Center,
+              <a
+                href="https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables"
+                >Modes for variables</a
+              >: mode 하나당 파일 하나로 DTCG import/export를 하고, collection을
+              넘는 alias를 지원한다
+            </li>
+            <li>
+              Design Tokens Community Group,
+              <a href="https://www.designtokens.org/tr/2025.10/format/"
+                >Design Tokens Format Module 2025.10</a
+              >: 토큰과 그룹(<code>$value</code>의 유무), <code>$type</code>,
+              <code>$extensions</code>, 참조 문법 <code>{group.token}</code>
+            </li>
+            <li>
+              Design Tokens Community Group,
+              <a href="https://www.designtokens.org/tr/2025.10/color/"
+                >Color Module 2025.10</a
+              >: <code>colorSpace</code>, <code>components</code>,
+              <code>alpha</code>, <code>hex</code>로 쓰는 색 값
+            </li>
+            <li>
+              Style Dictionary,
+              <a href="https://styledictionary.com/reference/config/">Config</a
+              >: 파일 대신 <code>tokens</code> 옵션으로 토큰 객체를 넘기기
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

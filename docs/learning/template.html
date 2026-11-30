@@ -23,6 +23,7 @@
           <li><a href="#scene">요청 장면</a></li>
           <li><a href="#pipe">변환 줄</a></li>
           <li><a href="#trace">추적</a></li>
+          <li><a href="#stages">단계 입출력</a></li>
           <li><a href="#inherit">상속 상자</a></li>
           <li><a href="#anatomy">해부도</a></li>
           <li><a href="#gates">관문</a></li>
@@ -304,6 +305,53 @@
               <div class="trace-at bad">
                 <span class="trace-where">의도와 다른 결과</span>
                 <pre class="trace-val"><b>#000000</b></pre>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="stages">
+          <h2>단계 입출력</h2>
+          <ol class="stages">
+            <li class="stage">
+              <div class="stage-head">
+                <span class="stage-name">첫 단계</span>
+                <code>readInput(path)</code>
+                <span class="stage-where">scripts/read.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label">입력<small>string</small></span>
+                  <pre class="stage-val">"input/"</pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label">출력<small>Files</small></span>
+                  <pre class="stage-val">{ "a.json": "<b>{ … }</b>" }</pre>
+                </div>
+                <div class="stage-fail">
+                  <span class="stage-label">실패하면</span>
+                  <pre class="stage-val">Error: …</pre>
+                </div>
+              </div>
+              <p class="stage-note">이 단계에서 무엇이 바뀌었는지 적는다.</p>
+            </li>
+            <li class="stage green" data-handoff="Files">
+              <div class="stage-head">
+                <span class="stage-name">다음 단계</span>
+                <code>build(files)</code>
+                <span class="stage-where">scripts/build.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label">입력<small>Files</small></span>
+                  <pre class="stage-val">{ "a.json": "{ … }" }</pre>
+                </div>
+                <div class="stage-out ok">
+                  <span class="stage-label">출력<small>string</small></span>
+                  <pre
+                    class="stage-val"
+                  ><b>"--a: 1px;"</b> <span class="stage-dim">// 결과</span></pre>
+                </div>
               </div>
             </li>
           </ol>

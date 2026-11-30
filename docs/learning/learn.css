@@ -1497,6 +1497,175 @@ details.fold {
   color: var(--green);
 }
 
+/* 단계 입출력: 함수 하나를 한 단계로 두고 입력과 출력을 나란히 보인다. 앞 단계의 출력이 다음 단계의 입력이 된다 */
+.stages {
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+.stage {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  counter-increment: stage;
+}
+.stage + .stage {
+  margin-top: 2.4rem;
+}
+/* 단계 사이의 화살표와 넘겨주는 값의 이름(data-handoff) */
+.stage + .stage::before {
+  content: "↓ " attr(data-handoff);
+  position: absolute;
+  top: -1.95rem;
+  left: 1.1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.stage-name {
+  font-weight: 600;
+  color: var(--blue);
+}
+.stage-name::before {
+  content: counter(stage);
+  display: inline-block;
+  min-width: 1.4rem;
+  margin-right: 0.45rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--surface);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.stage.green .stage-name {
+  color: var(--green);
+}
+.stage.green .stage-name::before {
+  background: var(--green);
+}
+.stage-head code {
+  font-size: 0.82rem;
+}
+.stage-where {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.stage-io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 1.8rem;
+}
+.stage-in,
+.stage-out,
+.stage-fail {
+  position: relative;
+  min-width: 0;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+.stage-out {
+  border-color: var(--blue);
+  background: var(--blue-bg);
+}
+.stage-out.ok {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+/* 입력에서 출력으로 가는 화살표 */
+.stage-out::before {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: -1.45rem;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.stage-fail {
+  grid-column: 1 / -1;
+  border-color: var(--accent);
+  background: var(--diff-del-bg);
+}
+.stage-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stage-label small {
+  margin-left: 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 400;
+}
+.stage-val {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stage-val + .stage-label {
+  margin-top: 0.55rem;
+}
+.stage-val b {
+  padding: 0 0.15rem;
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--blue);
+  font-weight: 600;
+}
+.stage-in .stage-val b {
+  background: var(--blue-bg);
+}
+.stage-out.ok .stage-val b {
+  color: var(--green);
+}
+.stage-fail .stage-val b {
+  color: var(--accent);
+}
+.stage-dim {
+  color: var(--muted);
+}
+.stage-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .stage-io {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .stage-out::before {
+    content: "↓";
+    top: -1.35rem;
+    left: 0.9rem;
+    transform: none;
+  }
+}
+
 /* 상속 상자: DOM 요소를 겹친 상자로 그리고, 요소마다 CSS 변수가 선언됐는지 물려받았는지와 계산된 값을 적는다 */
 .inherit-pair {
   display: grid;
