@@ -165,7 +165,7 @@ tools/
   - 내보내기 전에 검증하고, 인증 없이 읽은 `main`의 파일과 토큰 단위로 비교해 미리보기를 보여 준다. 변경이 없으면 동기화를 막는다.
   - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 `figma-sync` workflow를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). PAT는 `figma.clientStorage`에 저장하고, 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
   - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
-- `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-release` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
+- `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사하고, 실패하면 PR을 만들지 않는다. 비교는 토큰의 의미로 하므로 variable id만 바뀐 export는 올리지 않는다. 통과하면 `gyeol-ui-release` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
   - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 검증과 PR 본문 계산은 `packages/tokens/scripts/prepare-figma-sync.ts`가 한다.
 
 확인한 사실(2026-11):
