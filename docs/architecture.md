@@ -167,7 +167,7 @@ tools/
   - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
 - 플러그인 미리보기, workflow의 "변경 없음" 판단과 PR 본문은 `@gyeol-ui/tokens/figma`의 비교 함수 하나를 쓴다. 토큰은 collection, mode, 경로로 구분하고, 값은 표현이 아니라 의미(참조 대상, Composed Color의 대상과 투명도, 4자리로 반올림한 값)로 비교한다. scope(`com.figma.scopes`)도 순서 없이 비교해 값 변경과 따로 보여 준다. variable id나 float 오차만 바뀐 것은 변경이 아니므로 그런 export는 저장소에 올리지 않는다. Drift 검사도 같은 기준으로 비교한다.
 - `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-release` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
-  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 검증과 PR 본문 계산은 `packages/tokens/scripts/prepare-figma-sync.ts`가 한다.
+  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/tokens/figma`의 `encodeFigmaTokenFiles`와 `decodeFigmaTokenFiles`를 쓴다. 검증과 PR 본문 계산은 `packages/tokens/scripts/prepare-figma-sync.ts`가 한다.
 
 확인한 사실(2026-11):
 

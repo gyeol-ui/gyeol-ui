@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { FIGMA_TOKEN_FILES } from "../src/index.ts";
+import { encodeFigmaTokenFiles, FIGMA_TOKEN_FILES } from "../src/index.ts";
 import { editTokenFile } from "../src/__test__/edit-token-file.ts";
 import { readFigmaExportFixture } from "../src/__test__/figma-export-fixture.ts";
 import { prepareFigmaSync } from "./prepare-figma-sync.ts";
@@ -12,8 +12,8 @@ describe(prepareFigmaSync.name, () => {
     const files = editBlue600(base);
 
     // when
-    const result = prepareFigmaSync({
-      input: encode(files),
+    const result = await prepareFigmaSync({
+      input: await encodeFigmaTokenFiles(files),
       title: "feat(tokens): Figma 토큰을 동기화한다",
       base,
     });
@@ -34,8 +34,8 @@ describe(prepareFigmaSync.name, () => {
     const files = { ...editBlue600(base), "../../package.json": "{}" };
 
     // when
-    const result = prepareFigmaSync({
-      input: encode(files),
+    const result = await prepareFigmaSync({
+      input: await encodeFigmaTokenFiles(files),
       title: TITLE,
       base,
     });
@@ -59,8 +59,8 @@ describe(prepareFigmaSync.name, () => {
     });
 
     // when
-    const result = prepareFigmaSync({
-      input: encode(files),
+    const result = await prepareFigmaSync({
+      input: await encodeFigmaTokenFiles(files),
       title: TITLE,
       base,
     });
@@ -89,8 +89,8 @@ describe(prepareFigmaSync.name, () => {
       const base = await readFigmaExportFixture();
 
       // when
-      const result = prepareFigmaSync({
-        input: encode(editBlue600(base)),
+      const result = await prepareFigmaSync({
+        input: await encodeFigmaTokenFiles(editBlue600(base)),
         title,
         base,
       });
@@ -106,13 +106,15 @@ describe(prepareFigmaSync.name, () => {
   it("토큰을 지웠을 때 쓰는 ! 제목과 fix 제목을 받는다", async () => {
     // given
     const base = await readFigmaExportFixture();
-    const input = encode(editBlue600(base));
+    const input = await encodeFigmaTokenFiles(editBlue600(base));
 
     // when
-    const results = [
-      "feat(tokens)!: Figma 토큰을 동기화한다",
-      "fix(tokens): Figma 토큰을 동기화한다",
-    ].map((title) => prepareFigmaSync({ input, title, base }));
+    const results = await Promise.all(
+      [
+        "feat(tokens)!: Figma 토큰을 동기화한다",
+        "fix(tokens): Figma 토큰을 동기화한다",
+      ].map((title) => prepareFigmaSync({ input, title, base })),
+    );
 
     // then
     expect(results.map((result) => result.ok)).toEqual([true, true]);
@@ -124,8 +126,8 @@ describe(prepareFigmaSync.name, () => {
     const { [FIGMA_TOKEN_FILES.semantic.dark]: _, ...files } = base;
 
     // when
-    const result = prepareFigmaSync({
-      input: encode(files),
+    const result = await prepareFigmaSync({
+      input: await encodeFigmaTokenFiles(files),
       title: "feat: 토큰",
       base,
     });
@@ -144,18 +146,21 @@ describe(prepareFigmaSync.name, () => {
     ["base64가 아니면", "not base64!"],
     ["gzip이 아니면", Buffer.from("plain text").toString("base64")],
     ["JSON이 아니면", gzipSync("not json").toString("base64")],
-    ["파일 경로 → 문자열 객체가 아니면", encode({ "a.json": 1 })],
+    [
+      "파일 경로 → 문자열 객체가 아니면",
+      gzipSync(JSON.stringify({ "a.json": 1 })).toString("base64"),
+    ],
   ])("input이 %s 실패한다", async (_, input) => {
     // given
     const base = await readFigmaExportFixture();
 
     // when
-    const result = prepareFigmaSync({ input, title: TITLE, base });
+    const result = await prepareFigmaSync({ input, title: TITLE, base });
 
     // then
     expect(result).toEqual({
       ok: false,
-      errors: [expect.stringContaining("input")],
+      errors: [expect.stringMatching(/^\[token-input\] /)],
     });
   });
 
@@ -172,8 +177,8 @@ describe(prepareFigmaSync.name, () => {
     });
 
     // when
-    const result = prepareFigmaSync({
-      input: encode(files),
+    const result = await prepareFigmaSync({
+      input: await encodeFigmaTokenFiles(files),
       title: TITLE,
       base,
     });
@@ -187,10 +192,6 @@ describe(prepareFigmaSync.name, () => {
 });
 
 const TITLE = "feat(tokens): Figma 토큰을 동기화한다";
-
-/** 플러그인이 보내는 모양(파일 경로 → 내용 JSON을 gzip으로 압축하고 base64로 바꾼 것)으로 만든다 */
-const encode = (files: unknown): string =>
-  gzipSync(JSON.stringify(files)).toString("base64");
 
 const editBlue600 = (files: Record<string, string>): Record<string, string> =>
   editTokenFile({

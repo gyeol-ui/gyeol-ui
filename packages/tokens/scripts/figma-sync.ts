@@ -30,7 +30,7 @@ const base = Object.fromEntries(
   ),
 );
 
-const result = prepareFigmaSync({
+const result = await prepareFigmaSync({
   input: readEnv("FIGMA_SYNC_TOKENS"),
   title: readEnv("FIGMA_SYNC_TITLE"),
   base,
