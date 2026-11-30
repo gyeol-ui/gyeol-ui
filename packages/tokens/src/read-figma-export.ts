@@ -135,3 +135,10 @@ export const findReferences = (token: Token): string[] =>
   [findAliasTarget(token), findComposedColor(token)?.target].filter(
     (path) => path !== undefined,
   );
+
+/**
+ * Figma가 32비트 float로 저장해 생긴 오차를 지우려고 소수점 4자리로 반올림한다. 예: `0.980400025844574` → `0.9804`.
+ * 4자리면 색 components를 0–255 정수로 바꿀 때 값이 바뀌지 않는다. tokens 빌드와 토큰 비교가 같은 정밀도를 쓴다.
+ */
+export const roundToFourDigits = (value: number): number =>
+  Number(value.toFixed(4));

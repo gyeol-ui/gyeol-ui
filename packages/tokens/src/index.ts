@@ -10,3 +10,12 @@ export {
   type TokenCollections,
 } from "./parse-figma-tokens.ts";
 export type { RuleName, Violation } from "./parse-figma-tokens.helper/rule.ts";
+export {
+  diffFigmaTokens,
+  type FigmaTokenDiff,
+  type TokenChange,
+  type TokenCollectionMode,
+  type TokenEntry,
+  type TokenLocation,
+  type TokenValue,
+} from "./diff-figma-tokens.ts";
