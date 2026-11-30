@@ -210,7 +210,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 
 ### `@gyeol-ui/tokens/figma`
 
-Figma 기본 export를 읽고 검사하는 함수를 공개합니다. Style Dictionary 입력으로 바꾸는 함수는 tokens 빌드만 쓰므로 공개하지 않습니다. Node API에 의존하지 않아서 브라우저(Figma 플러그인)와 Node(동기화 workflow) 어디서나 씁니다. tokens 빌드도 같은 함수를 씁니다. gyeol-ui 저장소 안의 도구를 위한 것이라, 바깥에서 쓰는 것은 권하지 않습니다.
+Figma 기본 export를 읽고 검사하고 비교하는 함수를 공개합니다. Style Dictionary 입력으로 바꾸는 함수는 tokens 빌드만 쓰므로 공개하지 않습니다. Node API에 의존하지 않아서 브라우저(Figma 플러그인)와 Node(동기화 workflow) 어디서나 씁니다. tokens 빌드도 같은 함수를 씁니다. gyeol-ui 저장소 안의 도구를 위한 것이라, 바깥에서 쓰는 것은 권하지 않습니다.
 
 ```ts
 import {
@@ -236,8 +236,39 @@ try {
 | 이름 | 하는 일 |
 |---|---|
 | `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 위의 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다. 위반이 있으면 `TokenValidationError`를 던집니다. |
+| `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
 | `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
 | `TokenValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
+
+#### 토큰 비교
+
+토큰 내보내기 플러그인의 미리보기와 동기화 PR 본문이 같은 비교 결과를 씁니다.
+
+```ts
+diffFigmaTokens({ before: mainFiles, after: exportedFiles });
+// {
+//   added: [{ collection: "Primitive", mode: "default", path: "spacing.10", value: { kind: "number", value: 40 } }],
+//   removed: [],
+//   changed: [{
+//     collection: "Semantic", mode: "dark", path: "border-default",
+//     before: { kind: "composed-color", target: "color.white", opacity: 10 },
+//     after: { kind: "composed-color", target: "color.white", opacity: 20 },
+//   }],
+// }
+```
+
+- 토큰은 collection, mode, 토큰 경로(`.`로 이은 것)로 구분합니다. 이름을 바꾸면 삭제 하나와 추가 하나로 나옵니다.
+- 값은 JSON 표기가 아니라 의미로 비교합니다. `com.figma.variableId`, `hex`, 32비트 float 오차만 다르면 변경이 아닙니다.
+
+| `kind` | 비교하는 것 |
+|---|---|
+| `alias` | 참조 대상의 토큰 경로(`target`). 같은 collection 안의 참조와 collection을 넘는 참조를 구분하지 않습니다. |
+| `composed-color` | Composed Color의 참조 대상(`target`)과 불투명도(`opacity`, 0–100). Figma가 계산한 색은 보지 않습니다. |
+| `color` | 실제 색의 `components`와 `alpha`를 소수점 4자리로 반올림한 값. `alpha`가 없으면 1입니다. |
+| `number` | 실제 숫자를 소수점 4자리로 반올림한 값. |
+| `other` | 위에 해당하지 않는 실제 값의 `$value` 그대로. |
+
+`kind`가 바뀌어도(예: alias에서 Composed Color로) 값 변경입니다. 결과는 파일 순서(Primitive, light, dark), 파일 안에서는 토큰이 나오는 순서입니다.
 
 ## 개발
 
