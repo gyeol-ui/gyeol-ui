@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Figma 플러그인의 구조와 역할</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#overview">한눈에 보기: 두 실행 환경</a></li>
+          <li><a href="#files">파일 지도</a></li>
+          <li><a href="#manifest">manifest.json</a></li>
+          <li><a href="#build">빌드: 소스가 파일 두 개가 되기까지</a></li>
+          <li><a href="#run">실행 순서</a></li>
+          <li><a href="#messages">메시지 계약</a></li>
+          <li><a href="#snapshot">스냅샷: main이 읽는 것</a></li>
+          <li><a href="#convert">UI: 변환과 검증</a></li>
+          <li><a href="#why-ui">왜 변환을 UI에서 하나</a></li>
+          <li><a href="#test">테스트</a></li>
+          <li><a href="#check">점검 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>Figma 플러그인의 구조와 역할</h1>
+        <p class="lead">
+          <code>packages/figma-plugin</code>은 Figma 파일의 Variables를 읽어
+          Figma 기본 export와 똑같은 토큰 파일 세 개로 바꾸고, 토큰 규칙으로
+          검증한 결과를 창에 보여 준다. 이 노트는 플러그인이 왜 코드 두
+          벌(main과 UI)로 나뉘는지, 파일 하나하나가 어느 쪽에서 무슨 일을
+          하는지, 두 쪽이 메시지로 어떻게 이어지는지를 따라간다. 노트의 값은
+          저장소의 fixture로 변환기를 직접 실행하고 빌드
+          결과(<code>dist/</code>)를 열어 얻었다.
+        </p>
+
+        <section id="overview">
+          <h2>한눈에 보기: 두 실행 환경</h2>
+          <p>
+            Figma 플러그인 코드는 두 곳에서 돈다. <strong>main</strong>은
+            Figma가 주는 샌드박스에서 돌며 문서(레이어, Variables)에 닿지만
+            브라우저 API는 없다. <strong>UI</strong>는
+            <code>figma.showUI()</code>가 띄운 <code>&lt;iframe&gt;</code>에서
+            도는 보통 웹 페이지라 DOM과 브라우저 API를 쓰지만 문서에는 닿지
+            못한다. 둘을 잇는 길은 메시지 하나뿐이다.
+          </p>
+          <div class="realms">
+            <div class="realms-host">
+              Figma 데스크톱 앱 · Plugins → Development → gyeol-ui token export
+            </div>
+            <div class="realm blue">
+              <div class="realm-title">main<small>Figma 샌드박스</small></div>
+              <ul class="realm-reach">
+                <li class="yes"><code>figma.*</code> 문서와 Variables</li>
+                <li class="yes">JSON, Map, Promise 같은 JS 기본 기능</li>
+                <li class="no">
+                  DOM, <code>fetch</code>, <code>setTimeout</code>
+                </li>
+              </ul>
+              <ul class="realm-files">
+                <li><code>src/main.ts</code></li>
+                <li><code>src/variables-snapshot.ts</code> (타입)</li>
+                <li><code>src/messages.ts</code> (타입)</li>
+              </ul>
+              <p class="realm-out">dist/main.js · 2,192 B</p>
+            </div>
+            <ul class="realm-channel" data-label="메시지 (messages.ts)">
+              <li class="to-left">
+                <code>read-variables</code><small>읽어 달라</small>
+              </li>
+              <li class="to-right">
+                <code>variables</code><small>VariablesSnapshot</small>
+              </li>
+              <li class="to-right">
+                <code>read-failed</code><small>오류 문구</small>
+              </li>
+            </ul>
+            <div class="realm green">
+              <div class="realm-title">UI<small>플러그인 iframe</small></div>
+              <ul class="realm-reach">
+                <li class="yes">DOM, React, CSS</li>
+                <li class="yes">
+                  브라우저 API (네트워크는 manifest가 허락한 곳만)
+                </li>
+                <li class="no">Figma 문서</li>
+              </ul>
+              <ul class="realm-files">
+                <li><code>src/ui/</code> (화면)</li>
+                <li><code>src/to-figma-export*.ts</code> (변환)</li>
+                <li><code>@gyeol-ui/tokens/figma</code> (검증)</li>
+              </ul>
+              <p class="realm-out">dist/ui.html · 235,808 B</p>
+            </div>
+            <p class="realms-note">
+              가운데 칸이 두 환경 사이를 오가는 메시지 전부다. →는 main에서
+              UI로, ←는 UI에서 main으로 간다. 크기는 2026-11-30에 빌드한
+              <code>dist/</code>의 파일 크기다.
+            </p>
+          </div>
+          <div class="callout">
+            <p>
+              이 플러그인은 main을 얇게 둔다. main은 Variables를 읽어 그대로
+              보내기만 하고, 변환·검증·화면은 모두 UI가 한다. 문서에 닿는 일만
+              main이 할 수 있으니 main에는 그 일만 남긴 것이다.
+            </p>
+          </div>
+        </section>
+
+        <section id="files">
+          <h2>파일 지도</h2>
+          <p>
+            배지는 그 파일이 어디서 도는지다.
+            <span class="badge blue">main</span>은 Figma 샌드박스,
+            <span class="badge green">UI</span>는 iframe,
+            <span class="badge">Node</span>는 빌드와 테스트,
+            <span class="badge muted">타입</span>은 실행되지 않고 양쪽이 함께
+            쓰는 타입 선언이다.
+          </p>
+          <ul class="tree" style="--tree-col: 17rem">
+            <li>
+              <div class="tree-row">
+                <span class="tree-node">packages/figma-plugin/</span>
+              </div>
+              <ul>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">manifest.json</span>
+                    <span class="tree-note"
+                      >Figma가 플러그인을 불러올 때 가장 먼저 읽는 설명서. 이름,
+                      id, 실행할 파일 두 개, 권한</span
+                    >
+                  </div>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">vite.main.config.ts</span>
+                    <span class="tree-note"
+                      ><span class="badge">Node</span> main을
+                      <code>dist/main.js</code> 한 파일(IIFE)로 묶는다</span
+                    >
+                  </div>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">vite.ui.config.ts</span>
+                    <span class="tree-note"
+                      ><span class="badge">Node</span> UI를 JS, CSS까지 담은
+                      <code>dist/ui.html</code> 한 파일로 묶는다</span
+                    >
+                  </div>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">tsconfig.json</span>
+                    <span class="tree-note"
+                      >세 환경의 타입을 함께 켠다: Figma
+                      전역(<code>@figma/plugin-typings</code>),
+                      브라우저(<code>dom</code>), Node</span
+                    >
+                  </div>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">src/</span>
+                  </div>
+                  <ul>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">main.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge blue">main</span> 진입점. 창을
+                          띄우고, 요청이 오면 Variables를 읽어 보낸다</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">messages.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge muted">타입</span> 두 환경이
+                          주고받는 메시지의 모양(계약)</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">variables-snapshot.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge muted">타입</span> main이 읽어
+                          보내는 Variables의 모양. 직렬화할 수 있는 값만</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">to-figma-export.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge green">UI</span> 변환기. 스냅샷 →
+                          기본 export 파일 세 개</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">to-figma-export.helper.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge green">UI</span> 변환기의 작은
+                          순수 함수들: collection 검사, 색, scope, alias
+                          표기</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">*.test.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge">Node</span> 변환기 단위
+                          테스트(Vitest)</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">__test__/figma-fixture.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge">Node</span> 테스트가 쓰는
+                          fixture(스냅샷과 기본 export)를 읽는다</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">ui/</span>
+                      </div>
+                      <ul>
+                        <li>
+                          <div class="tree-row">
+                            <span class="tree-node">ui.html</span>
+                            <span class="tree-note"
+                              ><span class="badge green">UI</span> UI 빌드의
+                              입구. <code>#root</code>와 <code>main.tsx</code>를
+                              부른다</span
+                            >
+                          </div>
+                        </li>
+                        <li>
+                          <div class="tree-row">
+                            <span class="tree-node">main.tsx</span>
+                            <span class="tree-note"
+                              ><span class="badge green">UI</span> React를
+                              <code>#root</code>에 붙인다. main.ts와 이름만 같고
+                              다른 환경이다</span
+                            >
+                          </div>
+                        </li>
+                        <li>
+                          <div class="tree-row">
+                            <span class="tree-node">App.tsx</span>
+                            <span class="tree-note"
+                              ><span class="badge green">UI</span> 메시지를
+                              주고받고, 변환·검증 결과를 그린다</span
+                            >
+                          </div>
+                        </li>
+                        <li>
+                          <div class="tree-row">
+                            <span class="tree-node">style.css</span>
+                            <span class="tree-note"
+                              ><span class="badge green">UI</span> Figma 테마
+                              CSS 변수(<code>--figma-color-*</code>)만
+                              쓴다</span
+                            >
+                          </div>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">dist/</span>
+                    <span class="tree-note"
+                      >빌드 결과. git에 넣지 않는다. manifest가 이 안의 두
+                      파일을 가리킨다</span
+                    >
+                  </div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
+        <section id="manifest">
+          <h2>manifest.json</h2>
+          <p>
+            Figma는 "Import plugin from manifest…"로 고른 이 파일을 읽고,
+            플러그인을 실행할 때마다 여기 적힌 두 파일을 불러온다. 소스가 아니라
+            빌드 결과를 가리키므로 코드를 고친 뒤에는 다시 빌드해야 Figma가 새
+            코드를 본다.
+          </p>
+          <pre><code class="language-json">{
+  "name": "gyeol-ui token export",
+  "id": "1708748402106261840",
+  "api": "1.0.0",
+  "main": "dist/main.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://api.github.com"]
+  }
+}</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>필드</th>
+                  <th>뜻</th>
+                  <th>이 플러그인에서</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>name</code>, <code>id</code></td>
+                  <td>메뉴에 보일 이름과 플러그인 식별자</td>
+                  <td>Plugins → Development 메뉴에 이 이름으로 보인다</td>
+                </tr>
+                <tr>
+                  <td><code>api</code></td>
+                  <td>쓰는 Plugin API 버전</td>
+                  <td><code>1.0.0</code></td>
+                </tr>
+                <tr>
+                  <td><code>main</code></td>
+                  <td>샌드박스에서 실행할 JS 파일 하나</td>
+                  <td>
+                    <code>dist/main.js</code>
+                    <small>vite.main.config.ts가 만든다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>ui</code></td>
+                  <td>
+                    iframe에 띄울 HTML 파일 하나. main에서는 그 내용이 전역
+                    <code>__html__</code> 문자열로 보인다
+                  </td>
+                  <td>
+                    <code>dist/ui.html</code>
+                    <small>vite.ui.config.ts가 만든다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>editorType</code></td>
+                  <td>어느 편집기에서 실행되는지</td>
+                  <td>Figma Design만. FigJam, Slides에서는 보이지 않는다</td>
+                </tr>
+                <tr>
+                  <td><code>documentAccess</code></td>
+                  <td>
+                    <code>dynamic-page</code>면 실행할 때 모든 페이지를 미리
+                    불러오지 않는다. 대신 문서를 읽는 API는 비동기판을 써야
+                    한다. 새 플러그인은 반드시 넣어야 한다
+                  </td>
+                  <td>
+                    그래서 main이
+                    <code>getLocalVariablesAsync()</code>처럼
+                    <code>…Async</code> API를 쓴다
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>networkAccess</code></td>
+                  <td>플러그인이 요청을 보낼 수 있는 도메인 목록</td>
+                  <td>
+                    <code>https://api.github.com</code>만.
+                    <small
+                      >지금 코드는 아직 네트워크를 쓰지 않는다. ADR-0007의 다음
+                      단계(figma-sync workflow 실행)를 위해 미리 열어
+                      두었다</small
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="build">
+          <h2>빌드: 소스가 파일 두 개가 되기까지</h2>
+          <p>
+            manifest의 <code>main</code>과 <code>ui</code>는 각각 파일
+            <strong>하나</strong>를 가리킨다. 소스는 여러 파일이고 npm
+            패키지(React, <code>@gyeol-ui/tokens</code>)도 쓰므로, 각 쪽에
+            필요한 코드를 모두 그 파일 하나에 담아야 한다. 그래서
+            <code>pnpm build</code>는 Vite를 두 번 돌려 각 쪽을 파일 하나로
+            묶는다.
+          </p>
+          <pre><code class="language-json">"build": "vite build -c vite.main.config.ts &amp;&amp; vite build -c vite.ui.config.ts"</code></pre>
+          <div class="compare">
+            <div class="compare-card blue">
+              <div class="compare-title">
+                main 빌드<small>vite.main.config.ts</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>입구</dt>
+                <dd><code>src/main.ts</code></dd>
+                <dt>출력 형식</dt>
+                <dd>
+                  <strong>IIFE</strong> 함수 하나로 감싼 스크립트. 모듈
+                  문법(<code>import</code>/<code>export</code>)이 남지 않는다
+                </dd>
+                <dt>문법 수준 <code>target</code></dt>
+                <dd><code>es2017</code>로 낮춘다</dd>
+                <dt><code>emptyOutDir</code></dt>
+                <dd>
+                  <strong>true</strong> 먼저 돌므로 <code>dist/</code>를 비운다
+                </dd>
+              </dl>
+              <p class="compare-result">dist/main.js</p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                UI 빌드<small>vite.ui.config.ts</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>입구</dt>
+                <dd><code>src/ui/ui.html</code> → <code>main.tsx</code></dd>
+                <dt>출력 형식</dt>
+                <dd>
+                  <strong>HTML 하나</strong>.
+                  <code>vite-plugin-singlefile</code>이 JS와 CSS를
+                  <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code> 안에
+                  넣는다
+                </dd>
+                <dt>문법 수준 <code>target</code></dt>
+                <dd>Vite 기본값(iframe은 보통 브라우저다)</dd>
+                <dt><code>emptyOutDir</code></dt>
+                <dd>
+                  <strong>false</strong> 앞에서 만든 <code>dist/main.js</code>를
+                  지우지 않는다
+                </dd>
+              </dl>
+              <p class="compare-result">dist/ui.html</p>
+            </div>
+          </div>
+          <div class="callout warn">
+            <p>
+              두 빌드의 순서가 정해져 있다. 순서를 바꾸면 main 빌드가
+              <code>dist/</code>를 비우면서 방금 만든 <code>ui.html</code>을
+              지운다.
+            </p>
+          </div>
+          <p>
+            <code>target: "es2017"</code>은 보수적인 값이다. 지금 Figma 문서는
+            샌드박스가 ES2020 이후 문법(<code>?.</code>, <code>??</code>, 클래스
+            private 필드 등)을 지원한다고 적는다. es2017로 낮추면 그런 문법이 옛
+            문법으로 바뀌어, 빌드한 <code>dist/main.js</code> 앞부분에 Babel
+            helper(<code>@babel/helpers - typeof</code>)가 들어 있다.
+          </p>
+          <p>
+            <code>__html__</code>은 빌드가 만드는 값이 아니다. Figma가 실행할 때
+            manifest의 <code>ui</code> 파일 내용을 main의 전역 변수로 넣어 준다.
+            그래서 <code>dist/main.js</code>에는 <code>__html__</code>이라는
+            이름이 그대로 남아 있고, 타입은 <code>@figma/plugin-typings</code>가
+            선언한다.
+          </p>
+        </section>
+
+        <section id="run">
+          <h2>실행 순서</h2>
+          <p>
+            메뉴에서 플러그인을 실행하면 아래 순서로 움직인다. 1~8이 처음 실행할
+            때, 9 이후가 "다시 읽기"를 눌렀을 때다.
+          </p>
+          <div class="seq">
+            <ol class="seq-actors">
+              <li>사용자 · Figma</li>
+              <li>main (샌드박스)</li>
+              <li>UI (iframe)</li>
+            </ol>
+            <ol class="seq-steps">
+              <li data-from="1" data-to="2">
+                플러그인 실행 <small>dist/main.js를 처음부터 돌린다</small>
+              </li>
+              <li data-from="2" data-to="3">
+                <code>figma.showUI(__html__, …)</code>
+                <small>420×520 창, themeColors</small>
+              </li>
+              <li data-at="2">
+                <code>figma.ui.on("message", …)</code>
+                <small>요청을 기다린다</small>
+              </li>
+              <li data-at="3">
+                React 렌더, 상태 <code>reading</code>
+                <small>"Variables를 읽는 중…"</small>
+              </li>
+              <li data-from="3" data-to="2">
+                <code>{ type: "read-variables" }</code>
+                <small>useEffect에서 보낸다</small>
+              </li>
+              <li data-at="2">
+                <code>getLocalVariableCollectionsAsync()</code>,
+                <code>getLocalVariablesAsync()</code>
+                <small>스냅샷으로 복사</small>
+              </li>
+              <li class="reply" data-from="2" data-to="3">
+                <code>{ type: "variables", snapshot }</code>
+                <small>읽다 실패하면 read-failed</small>
+              </li>
+              <li data-at="3">
+                <code>checkSnapshot</code> → 결과 화면
+                <small>passed, invalid, failed 중 하나</small>
+              </li>
+              <li class="seq-note">"다시 읽기"를 누르면</li>
+              <li data-from="1" data-to="3">버튼 클릭</li>
+              <li data-from="3" data-to="2">
+                <code>{ type: "read-variables" }</code>
+              </li>
+              <li class="reply" data-from="2" data-to="3">
+                <code>{ type: "variables", snapshot }</code>
+              </li>
+            </ol>
+          </div>
+          <p>
+            요청을 보내는 쪽이 UI라는 점을 보자. main이 시작하자마자 Variables를
+            보내면 UI가 아직 메시지를 들을 준비가 안 됐을 수 있다. UI가 화면을
+            붙이고 리스너를 단 뒤에 "읽어 달라"고 하니, 받을 준비가 된 다음에만
+            답이 온다.
+          </p>
+          <div class="callout">
+            <p>
+              "다시 읽기"는 Variables만 다시 읽는다. 코드는 플러그인을 처음
+              실행할 때 한 번 불러오므로, 코드를 고쳤다면 다시 빌드하고
+              플러그인을 다시 실행해야 한다.
+            </p>
+          </div>
+        </section>
+
+        <section id="messages">
+          <h2>메시지 계약</h2>
+          <p>
+            <code>messages.ts</code>는 두 환경이 주고받는 메시지의 타입만
+            적는다. 양쪽이 같은 타입을 import하므로, 한쪽만 메시지 모양을 바꾸면
+            typecheck가 잡는다.
+          </p>
+          <pre><code class="language-ts">/** UI → main 메시지 */
+export type UiMessage = { type: "read-variables" };
+
+/** main → UI 메시지 */
+export type MainMessage =
+  | { type: "variables"; snapshot: VariablesSnapshot }
+  | { type: "read-failed"; message: string };</code></pre>
+          <p>
+            보내고 받는 문법은 쪽마다 조금 다르다. UI 쪽은 메시지를
+            <code>pluginMessage</code>라는 상자에 넣어 보내고, 받을 때도 그
+            상자에서 꺼낸다. main 쪽은 값을 그대로 주고받는다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>방향</th>
+                  <th>보내는 쪽 코드</th>
+                  <th>받는 쪽 코드</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>main → UI</td>
+                  <td>
+                    <code>figma.ui.postMessage(message, { origin: "*" })</code>
+                    <small>main.ts의 postToUi</small>
+                  </td>
+                  <td>
+                    <code>window.addEventListener("message", …)</code> 안에서
+                    <code>event.data.pluginMessage</code>
+                    <small>App.tsx의 onMessage</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>UI → main</td>
+                  <td>
+                    <code
+                      >parent.postMessage({ pluginMessage: message }, "*")</code
+                    >
+                    <small>App.tsx의 postToMain</small>
+                  </td>
+                  <td>
+                    <code>figma.ui.on("message", (message) =&gt; …)</code>
+                    <small>main.ts. 상자 없이 값이 바로 온다</small>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            UI의 <code>parent</code>는 iframe을 품은 Figma 창이다. 두 번째 인자
+            <code>"*"</code>는 받는 창의 origin을 가리지 않는다는 뜻이고, Figma
+            문서가 UI 쪽에서는 이 값을 쓰라고 정해 두었다. main 쪽의
+            <code>origin</code> 옵션은 iframe 안 문서의 origin이 맞을 때만
+            전달하는 기능인데(주로 OAuth용), 이 플러그인 iframe의 origin은
+            <code>null</code>이라 특정 값을 줄 수 없어 <code>"*"</code>를 쓴다.
+            <code>"*"</code>는 기본값이기도 해서 생략해도 같다.
+          </p>
+          <p>
+            UI의 리스너는 <code>pluginMessage</code>가 없는 메시지를 무시한다.
+            main이 보낸 값은 언제나 <code>pluginMessage</code>에 담겨 오므로,
+            그것이 없는 <code>message</code> 이벤트는 이 플러그인이 주고받는
+            메시지가 아니다.
+          </p>
+        </section>
+
+        <section id="snapshot">
+          <h2>스냅샷: main이 읽는 것</h2>
+          <p>
+            메시지로 보낼 수 있는 값은 직렬화할 수 있는 값뿐이다. Figma 문서는
+            객체, 배열, 숫자, 문자열, 불리언, <code>null</code>,
+            <code>undefined</code>, <code>Date</code>, <code>Uint8Array</code>를
+            보낼 수 있고 함수와 prototype chain은 보내지 않는다고 적는다.
+            <code>getLocalVariablesAsync()</code>가 돌려주는
+            <code>Variable</code>은 메서드(<code>setValueForMode</code>
+            등)를 가진 Figma 객체라, main은 필요한 필드만 골라 평범한 객체로
+            복사한다.
+          </p>
+          <pre><code class="language-ts" data-lines="5 8 10">async function readVariablesSnapshot(): Promise&lt;VariablesSnapshot&gt; {
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const variables = await figma.variables.getLocalVariablesAsync();
+  return {
+    // ① collection: id, 이름, mode 목록, 속한 변수 id
+    collections: collections.map((collection) =&gt; ({ /* … */ })),
+    variables: variables.map((variable) =&gt; ({
+      // ② 배열과 객체는 펼쳐서 새로 만든다
+      scopes: [...variable.scopes],
+      // ③ mode id → 값. 값은 색, 숫자, alias 객체 중 하나
+      valuesByMode: { ...variable.valuesByMode },
+      /* id, key, name, resolvedType, … */
+    })),
+  };
+}</code></pre>
+          <p>
+            필드 이름은 Plugin API의 <code>VariableCollection</code>,
+            <code>Variable</code>과 같게
+            두었다(<code>variables-snapshot.ts</code>). 그래서 스냅샷은 "Plugin
+            API로 읽은 그대로"의 기록이고, Figma 기본 export 모양으로 바꾸는
+            일은 전부 다음 절의 변환기가 맡는다. 저장소의 fixture 스냅샷에는
+            collection 2개, variable 31개가 있다.
+          </p>
+          <p>
+            Semantic의 <code>bg-surface</code> 하나가 스냅샷에서는 이렇게
+            보인다. mode는 이름이 아니라 id(<code>5:1</code>이 light,
+            <code>5:2</code>가 dark)로, 값은 가리키는 변수의 id로 적힌다.
+          </p>
+          <pre><code class="language-json">{
+  "id": "VariableID:5:26",
+  "key": "6470609ccf68ff2be52e6466323f9e8031549655",
+  "name": "bg-surface",
+  "variableCollectionId": "VariableCollectionId:5:25",
+  "resolvedType": "COLOR",
+  "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+  "description": "",
+  "hiddenFromPublishing": false,
+  "codeSyntax": {},
+  "valuesByMode": {
+    "5:1": { "type": "VARIABLE_ALIAS", "id": "VariableID:5:3" },
+    "5:2": { "type": "VARIABLE_ALIAS", "id": "VariableID:5:12" }
+  }
+}</code></pre>
+        </section>
+
+        <section id="convert">
+          <h2>UI: 변환과 검증</h2>
+          <p>
+            UI는 스냅샷을 받으면 <code>checkSnapshot</code> 하나로 변환과 검증을
+            차례로 한다. 단계마다 받는 것과 돌려주는 것은 이렇다.
+          </p>
+          <ol class="stages">
+            <li class="stage">
+              <div class="stage-head">
+                <span class="stage-name">변환</span>
+                <code>toFigmaExport(snapshot)</code>
+                <span class="stage-where">src/to-figma-export.ts</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label"
+                    >입력<small>VariablesSnapshot</small></span
+                  >
+                  <pre class="stage-val">
+{
+  collections: [
+    { name: "Primitive", modes: [default] },
+    { name: "Semantic", modes: [light, dark] }
+  ],
+  variables: [ <span class="stage-dim">// 31개</span>
+    { name: "<b>bg-surface</b>",
+      valuesByMode: {
+        "5:1": { type: "VARIABLE_ALIAS",
+                 id: "VariableID:5:3" }, …
+      } }, …
+  ]
+}</pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label"
+                    >출력<small>FigmaTokenFiles</small></span
+                  >
+                  <pre class="stage-val">
+{
+  "Primitive/default.tokens.json":
+    "{\n  \"color\": …",  <span class="stage-dim">// 6963자</span>
+  "Semantic/light.tokens.json":
+    "{\n  \"<b>bg-surface</b>\": …", <span class="stage-dim">// 5908자</span>
+  "Semantic/dark.tokens.json":
+    "…"  <span class="stage-dim">// 6237자</span>
+}</pre>
+                </div>
+                <div class="stage-fail">
+                  <span class="stage-label">실패하면</span>
+                  <pre class="stage-val">
+UnsupportedVariablesError: 내보낼 수 없는 Variables 구성이 1곳 있다.
+  Component collection은 내보내지 않는다. Primitive와 Semantic만 둔다</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                collection이 Primitive(default)와 Semantic(light, dark)인지 먼저
+                검사하고, mode 하나를 파일 하나로 쓴다. 결과는 Figma에서 Export
+                modes로 받은 파일과 글자 하나까지 같다.
+              </p>
+            </li>
+            <li class="stage green" data-handoff="FigmaTokenFiles">
+              <div class="stage-head">
+                <span class="stage-name">검증</span>
+                <code>parseFigmaTokens(files)</code>
+                <span class="stage-where">@gyeol-ui/tokens/figma</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label"
+                    >입력<small>FigmaTokenFiles</small></span
+                  >
+                  <pre class="stage-val">
+{
+  "Primitive/default.tokens.json": "…",
+  "Semantic/light.tokens.json": "…",
+  "Semantic/dark.tokens.json": "…"
+}</pre>
+                </div>
+                <div class="stage-out ok">
+                  <span class="stage-label"
+                    >출력<small>TokenCollections</small></span
+                  >
+                  <pre class="stage-val">
+{ <b>primitive</b>: { … }, <b>semantic</b>: { … } }
+<span class="stage-dim">// UI는 통과 여부만 쓰고 값은 버린다</span></pre>
+                </div>
+                <div class="stage-fail">
+                  <span class="stage-label">실패하면</span>
+                  <pre class="stage-val">
+TokenValidationError { violations: [{ file, path, rule, detail }, …] }</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                tokens 빌드가 저장소의 토큰 파일을 검사할 때 쓰는 바로 그
+                함수다. 플러그인에서 통과하면 그 파일을 저장소에 넣어도 빌드의
+                검사를 통과한다.
+              </p>
+            </li>
+          </ol>
+
+          <h3>결과 상태 네 가지</h3>
+          <p>
+            UI는 메시지를 받으면 먼저 type을 보고, <code>variables</code>면
+            <code>checkSnapshot</code>이 던져진 오류의 종류로 화면 상태를
+            고른다. 위에서부터 차례로 확인하고, 걸리면 옆의 상태가 된다.
+          </p>
+          <ol class="gates">
+            <li>
+              <div class="gate-check">
+                main이 읽기에 실패했나<small>메시지 type이 read-failed</small>
+              </div>
+              <div class="gate-fail">
+                <strong>failed</strong>"내보낼 수 없다"와 오류 문구 하나
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                collection·mode 구성이 맞나<small
+                  >toFigmaExport가 UnsupportedVariablesError를 던짐</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>failed</strong>문제를 모두 목록으로
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                변수를 변환할 수 있나<small
+                  >그 밖의 Error (순환 alias, 문자열 변수 등)</small
+                >
+              </div>
+              <div class="gate-fail"><strong>failed</strong>오류 문구 하나</div>
+            </li>
+            <li>
+              <div class="gate-check">
+                토큰 규칙을 지키나<small
+                  >parseFigmaTokens가 TokenValidationError를 던짐</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>invalid</strong>위반마다 collection/mode, 토큰 경로,
+                이유, 규칙 이름
+              </div>
+            </li>
+            <li class="pass">
+              <div class="gate-check">
+                passed<small>"검증 통과"와 파일 이름 세 개</small>
+              </div>
+            </li>
+          </ol>
+          <p>
+            처음과 "다시 읽기" 직후의 상태는 <code>reading</code>이다. 이
+            상태에서는 버튼이 꺼져 같은 요청이 겹치지 않는다.
+          </p>
+
+          <h3>변환기가 맞추는 표기 차이</h3>
+          <p>
+            Plugin API와 Figma 기본 export는 같은 Variables를 다르게 적는다.
+            변환기의 일 대부분이 이 차이를 맞추는 것이다. 아래 값은 fixture를
+            변환해 얻었다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>경우</th>
+                  <th>Plugin API 스냅샷</th>
+                  <th>기본 export</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    다른 collection을 가리키는 alias
+                    <small>bg-surface(light) → color/white</small>
+                  </td>
+                  <td>
+                    <code
+                      >{ type: "VARIABLE_ALIAS", id: "VariableID:5:3" }</code
+                    >
+                  </td>
+                  <td>
+                    <code>$value</code>에 푼 색(<code>#FFFFFF</code>),
+                    <code>com.figma.aliasData</code>에
+                    <code>VariableID:220d7a…/-1:-1</code>
+                    <small>id 대신 key로 만든 라이브러리 id를 쓴다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    같은 collection 안의 alias
+                    <small>ring-offset → bg-surface</small>
+                  </td>
+                  <td>
+                    <code
+                      >{ type: "VARIABLE_ALIAS", id: "VariableID:5:26" }</code
+                    >
+                  </td>
+                  <td>
+                    <code>$value: "{bg-surface}"</code>
+                    <small>참조 문자열만, aliasData 없음</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    Composed Color
+                    <small>border-default(dark) = white × 10%</small>
+                  </td>
+                  <td><code>{ color: { …alias }, opacity: 10 }</code></td>
+                  <td>
+                    <code>alpha: 0.10000000149011612</code>,
+                    <code>com.figma.composedColor</code>
+                    <small>투명도를 32비트 float(Math.fround)로 쓴다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>scope 이름</td>
+                  <td><code>STROKE_COLOR</code></td>
+                  <td><code>STROKE</code> <small>다른 scope는 같다</small></td>
+                </tr>
+                <tr>
+                  <td>색</td>
+                  <td><code>{ r: 0.9804…, g: …, b: …, a: 1 }</code></td>
+                  <td>
+                    <code
+                      >{ colorSpace: "srgb", components, alpha, hex: "#FAFAFA"
+                      }</code
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            파일 안 토큰 계층은 변수 이름을 <code>/</code>로 나눠 만든다.
+            <code>color/gray/50</code>은 <code>color → gray → 50</code>,
+            Semantic의 <code>alpha/90</code>은 <code>alpha → 90</code>이다.
+          </p>
+        </section>
+
+        <section id="why-ui">
+          <h2>왜 변환을 UI에서 하나</h2>
+          <p>
+            변환기와 검증기는 브라우저 API도 Figma API도 쓰지 않는 순수 함수라,
+            기술적으로는 main에서 돌려도 된다. 이 플러그인이 main을 "읽어서
+            보내기"로 좁힌 데에는 코드에서 확인할 수 있는 근거가 있다.
+          </p>
+          <ul>
+            <li>
+              <strong>결과를 쓰는 곳이 UI다.</strong> 검증 결과는 화면에 그리고,
+              다음 단계(ADR-0007)에서는 그 파일을 GitHub로 보낸다. 둘 다 UI 쪽
+              일이다. 샌드박스에는 <code>fetch</code>가 바로 있지 않고,
+              manifest의 <code>networkAccess</code>가 그 요청이 갈 곳을 정한다.
+            </li>
+            <li>
+              <strong>main은 Figma 안에서만 돌릴 수 있다.</strong> main 코드는
+              전역 <code>figma</code>가 없으면 돌지 않아 Node 테스트로 확인하기
+              어렵다. 변환기는 스냅샷만 받으므로 Vitest가 fixture로 바로 돌린다.
+              main에 남은 일이 적을수록 Figma 안에서만 확인할 수 있는 코드가
+              줄어든다.
+            </li>
+            <li>
+              <strong>메시지가 하나로 끝난다.</strong> main이 원본 스냅샷을 한
+              번 보내면, 변환이나 검증 규칙을 바꿔도 메시지 계약은 바뀌지
+              않는다.
+            </li>
+          </ul>
+        </section>
+
+        <section id="test">
+          <h2>테스트</h2>
+          <p>
+            변환기가 맞는지는 "같은 순간의 Figma 상태"를 두 방법으로 떠 둔
+            fixture로 확인한다. 하나는 Plugin API로 읽은 스냅샷, 하나는 Figma
+            Variables 창의 Export modes로 받은 기본 export다. 두 fixture는
+            tokens 패키지에 있고, tokens 빌드의 테스트도 같은 기본 export를
+            쓴다.
+          </p>
+          <div class="pipe">
+            <div class="pipe-row">
+              <span class="pipe-label">입력</span>
+              <span class="pipe-val"
+                >snapshot.json<small>Plugin API로 2026-11에 뜸</small></span
+              >
+              <span class="pipe-fn">toFigmaExport</span>
+              <span class="pipe-val">파일 세 개<small>변환 결과</small></span>
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label">기대값</span>
+              <span class="pipe-val"
+                >Primitive/, Semantic/<small>Export modes로 받음</small></span
+              >
+              <span class="pipe-fn green">toEqual</span>
+              <span class="pipe-val ok">글자 단위로 같다</span>
+            </div>
+          </div>
+          <p>
+            나머지 테스트는 fixture를 조금 고쳐(collection 더하기, mode 이름
+            바꾸기 등) 오류 문구를 확인한다. 작은 순수 함수들은
+            <code>to-figma-export.helper.test.ts</code>에서 따로 확인한다.
+            Figma가 export 형식을 바꾸면 fixture를 다시 떠서 변환기와 tokens
+            빌드를 함께 고친다(ADR-0006).
+          </p>
+          <div class="callout warn">
+            <p>
+              테스트가 확인하지 못하는 곳은 <code>main.ts</code>와
+              <code>App.tsx</code>다. 두 파일은 Figma 데스크톱 앱에서 플러그인을
+              실행해서 확인한다.
+            </p>
+          </div>
+        </section>
+
+        <section id="check">
+          <h2>점검 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. 화면에 현재 페이지 이름을 보여 주려고 App.tsx에서
+              <code>figma.currentPage.name</code>을 읽었다. 어떻게 되나?
+            </p>
+            <p class="quiz-context">
+              "한눈에 보기"의 두 환경과 "메시지 계약"을 떠올린다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  UI iframe에는 전역 <code>figma</code>가 없어 실행 중에 오류가
+                  난다. tsconfig가 <code>@figma/plugin-typings</code>를 패키지
+                  전체에 켜 두어 typecheck는 통과하므로 더 헷갈린다. 문서에 닿는
+                  값은 main이 읽어 메시지로 보내야 한다. 예를 들어
+                  <code>MainMessage</code>에 페이지 이름을 담는 메시지를 더하고
+                  main에서 보낸다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. package.json의 build를 아래처럼 바꾸면 Figma에서 플러그인을
+              실행할 때 무슨 일이 생기나?
+            </p>
+            <p class="quiz-context">
+              "빌드" 절의 <code>emptyOutDir</code>를 본다.
+            </p>
+            <pre><code class="language-diff">-"build": "vite build -c vite.main.config.ts &amp;&amp; vite build -c vite.ui.config.ts"
++"build": "vite build -c vite.ui.config.ts &amp;&amp; vite build -c vite.main.config.ts"</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  main 빌드가 <code>emptyOutDir: true</code>로
+                  <code>dist/</code>를 비우면서 먼저 만든
+                  <code>dist/ui.html</code>을 지운다. manifest의
+                  <code>ui</code>가 가리키는 파일이 없으니 플러그인을 불러올 수
+                  없다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. main.ts에서 스냅샷을 만들지 않고 아래처럼 Variable 객체를
+              그대로 보내면?
+            </p>
+            <p class="quiz-context">"스냅샷" 절의 직렬화 규칙을 본다.</p>
+            <pre><code class="language-diff">-postToUi({ type: "variables", snapshot: await readVariablesSnapshot() });
++postToUi({ type: "variables", snapshot: { collections, variables } });</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  Figma 문서는 메시지가 함수와 prototype chain을 보내지 않는다고
+                  적는다. <code>Variable</code>은 Figma 객체라 UI가 받는 값이
+                  변환기가 기대하는 <code>SnapshotVariable</code> 모양과 같다고
+                  보장할 수 없다. 스냅샷은 필요한 필드를 평범한 객체로 복사해,
+                  UI가 받는 모양을 <code>variables-snapshot.ts</code>의 타입과
+                  맞춘다. (실제로 어떤 필드가 남는지는 이 노트에서 실행해
+                  확인하지 않았다.)
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <ul>
+            <li>
+              <code>packages/figma-plugin/manifest.json</code>: 플러그인 설명서
+            </li>
+            <li>
+              <code>packages/figma-plugin/vite.main.config.ts</code>,
+              <code>vite.ui.config.ts</code>: 두 빌드
+            </li>
+            <li>
+              <code>packages/figma-plugin/src/main.ts</code>:
+              <code>figma.showUI</code>, 메시지 리스너,
+              <code>readVariablesSnapshot</code>
+            </li>
+            <li>
+              <code>packages/figma-plugin/src/messages.ts</code>,
+              <code>variables-snapshot.ts</code>: 두 환경이 함께 쓰는 타입
+            </li>
+            <li>
+              <code>packages/figma-plugin/src/to-figma-export.ts</code>,
+              <code>to-figma-export.helper.ts</code>: 변환기와
+              <code>UnsupportedVariablesError</code>
+            </li>
+            <li>
+              <code>packages/figma-plugin/src/ui/App.tsx</code>:
+              <code>checkSnapshot</code>, 결과 상태 네 가지,
+              <code>postToMain</code>
+            </li>
+            <li>
+              <code>packages/tokens/src/parse-figma-tokens.ts</code>: UI가
+              부르는 검증 <code>parseFigmaTokens</code>
+            </li>
+            <li>
+              <code>packages/tokens/fixtures/figma-export/</code>: 테스트
+              fixture
+            </li>
+            <li>
+              <code>docs/adr/0006-figma-native-dtcg-as-token-source.md</code>,
+              <code>0007-plugin-dispatches-sync-workflow.md</code>: 기본
+              export를 원본으로 삼는 이유, 플러그인의 다음 단계
+            </li>
+          </ul>
+          <p>
+            토큰 파일이 그 뒤 CSS가 되기까지는
+            <a href="figma-export-to-tokens.html"
+              >Figma export가 토큰 출력이 되기까지</a
+            >, collection과 mode 자체는
+            <a href="figma-collection-and-mode.html"
+              >Figma Variables의 collection과 mode</a
+            >를 본다.
+          </p>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            스냅샷과 변환 결과의 값, 파일 글자 수는
+            <code>readSnapshotFixture</code>와 <code>toFigmaExport</code>를
+            Vitest 5.1.0(Node 26)으로 직접 실행해 얻었다. <code>dist/</code>의
+            파일 크기와 내용은 2026-11-30에 빌드한 결과를 열어 확인했다.
+          </p>
+          <ul>
+            <li>
+              Figma Developers,
+              <a
+                href="https://developers.figma.com/docs/plugins/how-plugins-run/"
+                >How Plugins Run</a
+              >: main은 브라우저 API가 없는 샌드박스에서 돌고(ES2020 이후 문법
+              지원), UI iframe은 브라우저 API는 있지만 문서에는 닿지 않으며,
+              둘은 메시지로 통신한다
+            </li>
+            <li>
+              Figma Developers,
+              <a href="https://developers.figma.com/docs/plugins/creating-ui/"
+                >Creating a User Interface</a
+              >: UI 쪽은 <code>pluginMessage</code>에 담아 <code>'*'</code>와
+              함께 보내고 받는다
+            </li>
+            <li>
+              Figma Developers,
+              <a
+                href="https://developers.figma.com/docs/plugins/api/properties/figma-ui-postmessage/"
+                >figma.ui.postMessage</a
+              >: 보낼 수 있는 값의 종류, <code>origin</code> 옵션(기본값
+              <code>'*'</code>)
+            </li>
+            <li>
+              Figma Developers,
+              <a
+                href="https://developers.figma.com/docs/plugins/api/properties/figma-showui/"
+                >figma.showUI</a
+              >: <code>__html__</code>, <code>width</code>/<code>height</code>,
+              <code>themeColors</code>
+            </li>
+            <li>
+              Figma Developers,
+              <a href="https://developers.figma.com/docs/plugins/css-variables/"
+                >CSS Variables and Theming</a
+              >: <code>themeColors</code>가 넣는
+              <code>--figma-color-*</code> 변수와 <code>figma-light</code>/<code
+                >figma-dark</code
+              >
+              클래스
+            </li>
+            <li>
+              Figma Developers,
+              <a href="https://developers.figma.com/docs/plugins/manifest/"
+                >Plugin Manifest</a
+              >: <code>documentAccess</code>, <code>networkAccess</code>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

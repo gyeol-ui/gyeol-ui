@@ -33,6 +33,7 @@
           <li><a href="#erd">테이블 관계도</a></li>
           <li><a href="#vartable">변수 표</a></li>
           <li><a href="#frames">화면 미리보기</a></li>
+          <li><a href="#realms">실행 환경</a></li>
           <li><a href="#table">표와 배지</a></li>
           <li><a href="#callout">강조 상자</a></li>
           <li><a href="#check">접는 질문</a></li>
@@ -670,6 +671,41 @@
                 </div>
               </div>
             </figure>
+          </div>
+        </section>
+
+        <section id="realms">
+          <h2>실행 환경</h2>
+          <div class="realms">
+            <div class="realms-host">둘을 품은 곳</div>
+            <div class="realm blue">
+              <div class="realm-title">환경 A<small>어디서 도는지</small></div>
+              <ul class="realm-reach">
+                <li class="yes">쓸 수 있는 것</li>
+                <li class="no">쓸 수 없는 것</li>
+              </ul>
+              <ul class="realm-files">
+                <li><code>src/a.ts</code></li>
+              </ul>
+              <p class="realm-out">dist/a.js</p>
+            </div>
+            <ul class="realm-channel" data-label="통로 이름">
+              <li class="to-right">
+                <code>message-a</code><small>실어 보내는 값</small>
+              </li>
+              <li class="to-left"><code>message-b</code></li>
+            </ul>
+            <div class="realm green">
+              <div class="realm-title">환경 B<small>어디서 도는지</small></div>
+              <ul class="realm-reach">
+                <li class="yes">쓸 수 있는 것</li>
+                <li class="no">쓸 수 없는 것</li>
+              </ul>
+              <ul class="realm-files">
+                <li><code>src/b.ts</code></li>
+              </ul>
+            </div>
+            <p class="realms-note">읽는 법을 적는다.</p>
           </div>
         </section>
 
