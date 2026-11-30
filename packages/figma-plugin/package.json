@@ -1,0 +1,26 @@
+{
+  "name": "@gyeol-ui/figma-plugin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build -c vite.main.config.ts && vite build -c vite.ui.config.ts",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gyeol-ui/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "1.143.0",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.0"
+  }
+}

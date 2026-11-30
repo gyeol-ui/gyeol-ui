@@ -1,0 +1,12 @@
+{
+  "name": "gyeol-ui token export",
+  "id": "1708748402106261840",
+  "api": "1.0.0",
+  "main": "dist/main.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://api.github.com"]
+  }
+}
