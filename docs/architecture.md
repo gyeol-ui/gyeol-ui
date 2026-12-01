@@ -209,7 +209,7 @@ tools/
 - Icon(GLOSSARY)은 Figma 라이브러리 `Icons` 페이지의 Icon 컴포넌트(Figma)가 원본이다. 배포 패키지 `@gyeol-ui/icons`가 그 짝인 Icon 컴포넌트(React)를 내보낸다. 동기화는 "Figma"의 아이콘 내보내기 명령과 `figma-sync-icons` workflow로 한다.
 - Figma 라이브러리
   - Icon 하나는 24×24 프레임의 단일 컴포넌트다. component set과 variant는 쓰지 않는다. stroke는 outline하지 않고 그대로 둔다.
-  - 처음 Icon은 Lucide에서 골라 옮겼고, Figma 파일 설명에 출처를 적는다. 더 필요한 Icon은 그 Icon을 쓰는 컴포넌트 스펙에서 Figma에 더한다.
+  - 처음 Icon은 Lucide에서 골라 옮겼고, 출처는 `Icons` 페이지의 텍스트 노드에 한 줄로 적는다. 플러그인은 `Icons` 페이지의 컴포넌트만 내보내므로 텍스트 노드는 내보내기에 걸리지 않는다. 더 필요한 Icon은 그 Icon을 쓰는 컴포넌트 스펙에서 Figma에 더한다.
   - Figma에서는 Icon의 색을 신경 쓰지 않는다. 빌드가 `currentColor`로 바꾼다.
 - 이름 규칙
   - Figma 컴포넌트 이름은 kebab-case이고 접두어나 그룹이 없다.
