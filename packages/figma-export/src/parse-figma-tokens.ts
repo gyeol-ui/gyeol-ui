@@ -20,9 +20,9 @@ import { checkPrimitiveRealValue } from "./parse-figma-tokens.helper/check-primi
 import { checkReferenceExists } from "./parse-figma-tokens.helper/check-reference-exists.ts";
 import { checkReferenceNoCycle } from "./parse-figma-tokens.helper/check-reference-no-cycle.ts";
 import {
-  formatViolation,
+  ValidationError,
   type TokenFile,
-  type Violation,
+  type TokenViolation,
 } from "./@shared/violation.ts";
 import { checkSemanticAlias } from "./parse-figma-tokens.helper/check-semantic-alias.ts";
 import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-color.ts";
@@ -41,25 +41,17 @@ export interface TokenCollections {
 }
 
 /** 토큰 JSON이 규칙을 어겼을 때 던지는 오류. 위반을 모두 담는다 */
-export class TokenValidationError extends Error {
-  readonly violations: readonly Violation[];
-
-  constructor(violations: readonly Violation[]) {
-    super(
-      [
-        `토큰 JSON이 규칙을 ${violations.length}곳에서 어겼다.`,
-        ...violations.map((violation) => `  ${formatViolation(violation)}`),
-      ].join("\n"),
-    );
+export class TokenValidationError extends ValidationError<TokenViolation> {
+  constructor(violations: readonly TokenViolation[]) {
+    super({ subject: "토큰 JSON이", violations });
     this.name = "TokenValidationError";
-    this.violations = violations;
   }
 }
 
 /** {@link safeParseFigmaTokens}의 결과 */
 export type FigmaTokensParseResult =
   | { ok: true; collections: TokenCollections }
-  | { ok: false; violations: Violation[] };
+  | { ok: false; violations: TokenViolation[] };
 
 /**
  * Figma 기본 export 파일 세 개를 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
@@ -132,11 +124,11 @@ function parseTokenJson({
   file: string;
 }):
   | { ok: true; json: Record<string, unknown> }
-  | { ok: false; violation: Violation } {
+  | { ok: false; violation: TokenViolation } {
   const toFailure = (detail: string) =>
     ({
       ok: false,
-      violation: { file, path: "", rule: "token-json", detail },
+      violation: { file, rule: "token-json", detail },
     }) as const;
   let json: unknown;
   try {
@@ -150,7 +142,7 @@ function parseTokenJson({
 }
 
 /** 파일 세 개의 토큰에 검증 규칙을 모두 검사한다. 위반은 파일 순서(Primitive, light, dark)로 묶는다 */
-function checkCollections(collections: TokenCollections): Violation[] {
+function checkCollections(collections: TokenCollections): TokenViolation[] {
   const primitive = toTokenFile({
     file: FIGMA_TOKEN_FILES.primitive,
     group: collections.primitive,

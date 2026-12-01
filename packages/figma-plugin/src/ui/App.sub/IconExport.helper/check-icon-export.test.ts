@@ -46,7 +46,6 @@ describe(checkIconExport.name, () => {
       violations: [
         {
           file: "check.svg",
-          path: "",
           rule: "icon-name-unique",
           detail: "Icons 페이지에 이름이 check인 컴포넌트가 2개 있다",
         },

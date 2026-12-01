@@ -43,7 +43,6 @@ describe(parseIconSvg.name, () => {
       ok: false,
       violation: {
         file: "broken.svg",
-        path: "",
         rule: "icon-svg",
         detail: expect.stringMatching(/^SVG를 읽지 못했다: .+/),
       },
@@ -59,7 +58,6 @@ describe(parseIconSvg.name, () => {
       ok: false,
       violation: {
         file: "page.svg",
-        path: "",
         rule: "icon-svg",
         detail: "최상위 요소는 svg 하나여야 한다",
       },

@@ -2,7 +2,7 @@ import { findReferences } from "../read-figma-export.ts";
 import {
   type TokenFile,
   toViolation,
-  type Violation,
+  type TokenViolation,
 } from "../@shared/violation.ts";
 
 /**
@@ -16,7 +16,7 @@ export function checkReferenceExists({
   tokenFile: TokenFile;
   /** 가리킬 수 있는 토큰 경로 */
   targets: ReadonlySet<string>;
-}): Violation[] {
+}): TokenViolation[] {
   return tokens.flatMap((token) => {
     const missing = findReferences(token).filter(
       (reference) => !targets.has(reference),

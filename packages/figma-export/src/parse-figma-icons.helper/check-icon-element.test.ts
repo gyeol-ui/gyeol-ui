@@ -27,7 +27,6 @@ describe(checkIconElement.name, () => {
     expect(violations).toEqual([
       {
         file: "icon.svg",
-        path: "",
         rule: "icon-element",
         detail:
           "허용하는 요소는 path, circle, rect, line, polyline, polygon, g뿐이다: mask, text, image",

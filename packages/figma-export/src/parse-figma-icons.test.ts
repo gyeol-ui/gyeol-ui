@@ -55,7 +55,6 @@ describe(safeParseFigmaIcons.name, () => {
         "icons/check.svg",
       ].map((file) => ({
         file,
-        path: "",
         rule: "icon-name",
         detail:
           "파일 이름은 폴더 없이 영문 소문자로 시작하는 kebab-case(소문자, 숫자, -)에 .svg를 붙인 것이어야 한다",
@@ -76,7 +75,6 @@ describe(safeParseFigmaIcons.name, () => {
       ok: false,
       violations: ["arrow-2.svg", "arrow2.svg"].map((file) => ({
         file,
-        path: "",
         rule: "icon-name-unique",
         detail:
           "React 컴포넌트 이름 Arrow2Icon이 arrow-2.svg, arrow2.svg에서 겹친다",
@@ -100,14 +98,12 @@ describe(safeParseFigmaIcons.name, () => {
       violations: [
         {
           file: "no-view-box.svg",
-          path: "",
           rule: "icon-size",
           detail:
             '루트 svg는 width="24" height="24" viewBox="0 0 24 24"여야 한다: viewBox 없음',
         },
         {
           file: "small.svg",
-          path: "",
           rule: "icon-size",
           detail:
             '루트 svg는 width="24" height="24" viewBox="0 0 24 24"여야 한다: width="16", height="16", viewBox="0 0 16 16"',
@@ -136,14 +132,12 @@ describe(safeParseFigmaIcons.name, () => {
       violations: [
         {
           file: "gradient.svg",
-          path: "",
           rule: "icon-element",
           detail:
             "허용하는 요소는 path, circle, rect, line, polyline, polygon, g뿐이다: defs, linearGradient, stop",
         },
         {
           file: "text.svg",
-          path: "",
           rule: "icon-element",
           detail:
             "허용하는 요소는 path, circle, rect, line, polyline, polygon, g뿐이다: text",
@@ -197,7 +191,6 @@ describe(safeParseFigmaIcons.name, () => {
       violations: [
         {
           file: "two-colors.svg",
-          path: "",
           rule: "icon-color",
           detail: "fill과 stroke에 쓰는 색은 하나여야 한다: black, #ff0000",
         },
@@ -250,6 +243,7 @@ describe(parseFigmaIcons.name, () => {
     // then
     expect(thrown).toBeInstanceOf(IconValidationError);
     if (!(thrown instanceof IconValidationError)) return;
+    expect(thrown.name).toBe("IconValidationError");
     expect(thrown.message).toContain("아이콘 SVG가 규칙을 2곳에서 어겼다.");
     expect(safeParseFigmaIcons(files)).toEqual({
       ok: false,

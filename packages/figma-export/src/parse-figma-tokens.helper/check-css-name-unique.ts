@@ -3,7 +3,7 @@ import {
   formatTokenLocation,
   type TokenFile,
   toViolation,
-  type Violation,
+  type TokenViolation,
 } from "../@shared/violation.ts";
 
 /**
@@ -22,7 +22,7 @@ export function checkCssNameUnique({
 }: {
   tokenFile: TokenFile;
   taken: ReadonlyMap<string, string>;
-}): Violation[] {
+}): TokenViolation[] {
   const seen = new Map(taken);
   return tokens.flatMap((token) => {
     const name = toCssName(token);

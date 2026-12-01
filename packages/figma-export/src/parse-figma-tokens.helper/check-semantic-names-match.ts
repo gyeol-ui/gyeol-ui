@@ -3,7 +3,7 @@ import { joinTokenPath } from "../read-figma-export.ts";
 import {
   type TokenFile,
   toViolation,
-  type Violation,
+  type TokenViolation,
 } from "../@shared/violation.ts";
 
 /**
@@ -12,7 +12,7 @@ import {
  */
 export function checkSemanticNamesMatch(
   semantic: Record<ColorScheme, TokenFile>,
-): Violation[] {
+): TokenViolation[] {
   return COLOR_SCHEMES.flatMap((colorScheme) => {
     const { file } = semantic[colorScheme];
     const own = toPathSet(semantic[colorScheme]);

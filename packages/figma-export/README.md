@@ -26,7 +26,7 @@ const files = {
 // 위반을 사용자에게 보여 줄 때: 결과로 받는다
 const result = safeParseFigmaTokens(files);
 if (!result.ok) {
-  result.violations; // [{ file, path, rule, detail }, …]
+  result.violations; // TokenViolation[]: [{ file, path?, rule, detail }, …]
 }
 
 // 위반이 곧 멈춰야 할 상황일 때(빌드 등): 던지게 둔다
@@ -34,7 +34,7 @@ try {
   parseFigmaTokens(files);
 } catch (error) {
   if (error instanceof TokenValidationError) {
-    error.violations; // [{ file, path, rule, detail }, …]
+    error.violations; // TokenViolation[]: [{ file, path?, rule, detail }, …]
   }
 }
 ```
@@ -50,9 +50,27 @@ try {
 | `safeParseFigmaIcons(files)` | `parseFigmaIcons`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, icons }`, 위반이 있으면 `{ ok: false, violations }`입니다. |
 | `diffFigmaIcons({ before, after })` | 아이콘 SVG 묶음 두 개를 Icon 단위로 비교해 추가(`added`), 삭제(`removed`), 변경(`changed`)을 원본 SVG와 함께 돌려줍니다. 두 묶음 모두 `parseFigmaIcons`로 검사하므로 위반이 있으면 `IconValidationError`를 던집니다. |
 | `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
-| `TokenValidationError`, `IconValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
-| `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 비어 있는 파일과 토큰 경로는 뺍니다. `TokenValidationError`의 메시지, 플러그인 화면, `figma-sync` workflow의 job 출력이 같은 모양을 씁니다. |
+| `TokenValidationError`, `IconValidationError` | 위반을 모두 `violations`에 담은 오류입니다. 메시지 첫 줄의 대상(`토큰 JSON이`, `아이콘 SVG가`)만 다르고 구현은 같습니다. |
+| `TokenViolation`, `IconViolation`, `InputViolation` | 위반 하나의 타입입니다. 검증 대상마다 따로 두고, 위반에 없는 위치는 필드도 없습니다. 아래 "위반의 모양"을 참고하세요. |
+| `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 위반에 없는 파일과 토큰 경로는 뺍니다. 세 위반 타입을 모두 받습니다. 오류 메시지, 플러그인 화면, 동기화 workflow의 job 출력이 같은 모양을 씁니다. |
 | `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
+
+### 위반의 모양
+
+위반 타입은 검증 대상마다 따로 있습니다. 위반을 쓰는 곳(플러그인 화면, workflow 스크립트)은 무엇을 검증했는지 이미 알고 있으므로 하나로 합치지 않았습니다.
+
+| 타입 | 필드 | 나오는 곳 |
+|---|---|---|
+| `TokenViolation` | `file`, `path?`, `rule`, `detail` | `safeParseFigmaTokens`, `TokenValidationError`. `path`는 토큰 경로(`color.gray.900`)이고, 파일 자체의 위반(`token-files`, `token-json`)에는 없습니다. |
+| `IconViolation` | `file`, `rule`, `detail` | `safeParseFigmaIcons`, `IconValidationError` |
+| `InputViolation` | `rule`(`dispatch-input`), `detail` | `decodeFileBundle` |
+
+```txt
+Semantic/light.tokens.json ring-offset [reference-exists] 참조 대상 토큰이 없다: color.white
+Semantic/dark.tokens.json [token-files] 파일이 없다
+chevron-down.svg [icon-color] fill과 stroke에 쓰는 색은 하나여야 한다: #000, #fff
+[dispatch-input] base64가 아니다
+```
 
 ### 토큰 비교
 
@@ -86,7 +104,7 @@ diffFigmaTokens({ before: mainFiles, after: exportedFiles });
 
 ### 아이콘 검사와 비교
 
-아이콘 내보내기 플러그인, `figma-sync-icons` workflow, icons 빌드가 같은 검사를 씁니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 Icon으로 보지 않고 검사하지 않습니다. 위반은 파일 이름 순이고, `path`는 빈 문자열입니다.
+아이콘 내보내기 플러그인, `figma-sync-icons` workflow, icons 빌드가 같은 검사를 씁니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 Icon으로 보지 않고 검사하지 않습니다. 위반은 파일 이름 순입니다. 파일 하나가 곧 Icon 하나라서 위반은 `IconViolation`이고 토큰 경로(`path`)가 없습니다.
 
 | 규칙 | 뜻 |
 |---|---|

@@ -37,6 +37,9 @@ describe(parseFigmaTokens.name, () => {
     // then
     expect(parse).toThrow(TokenValidationError);
     expect(parse).toThrow(
+      expect.objectContaining({ name: "TokenValidationError" }),
+    );
+    expect(parse).toThrow(
       [
         "토큰 JSON이 규칙을 2곳에서 어겼다.",
         "  Semantic/dark.tokens.json [token-files] 파일이 없다",
@@ -94,13 +97,11 @@ describe(safeParseFigmaTokens.name, () => {
       violations: [
         {
           file: "Semantic/dark.tokens.json",
-          path: "",
           rule: "token-files",
           detail: "파일이 없다",
         },
         {
           file: "Semantic/high-contrast.tokens.json",
-          path: "",
           rule: "token-files",
           detail:
             "토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json, Semantic/dark.tokens.json만 둔다",

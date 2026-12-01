@@ -1,7 +1,7 @@
 import {
   safeParseFigmaIcons,
   type FigmaIconFiles,
-  type Violation,
+  type IconViolation,
 } from "@gyeol-ui/figma-export";
 import type { ExportedIcon } from "../../../@shared/exported-icon.type.ts";
 import type { IconExportState } from "./icon-export-state.type.ts";
@@ -39,14 +39,13 @@ export function checkIconExport(
 }
 
 /** 이름이 같은 컴포넌트가 둘 이상인 이름마다 위반 하나를 돌려준다 */
-function checkDuplicateNames(icons: readonly ExportedIcon[]): Violation[] {
+function checkDuplicateNames(icons: readonly ExportedIcon[]): IconViolation[] {
   const counts = new Map<string, number>();
   for (const { name } of icons) counts.set(name, (counts.get(name) ?? 0) + 1);
   return [...counts]
     .filter(([, count]) => count > 1)
     .map(([name, count]) => ({
       file: `${name}.svg`,
-      path: "",
       rule: "icon-name-unique",
       detail: `Icons 페이지에 이름이 ${name}인 컴포넌트가 ${count}개 있다`,
     }));

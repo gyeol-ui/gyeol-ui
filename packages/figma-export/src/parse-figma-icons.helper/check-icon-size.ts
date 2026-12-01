@@ -1,8 +1,8 @@
-import type { Violation } from "../@shared/violation.ts";
+import type { IconViolation } from "../@shared/violation.ts";
 import type { IconSvg } from "./parse-icon-svg.ts";
 
 /** 루트 `<svg>`의 `width`, `height`는 `24`이고 `viewBox`는 `0 0 24 24`다. Figma에서 24×24 프레임으로 그린 Icon이다 */
-export function checkIconSize({ file, root }: IconSvg): Violation[] {
+export function checkIconSize({ file, root }: IconSvg): IconViolation[] {
   const { width, height, viewBox } = root.attributes;
   const isValid =
     width === "24" &&
@@ -21,7 +21,6 @@ export function checkIconSize({ file, root }: IconSvg): Violation[] {
   return [
     {
       file,
-      path: "",
       rule: "icon-size",
       detail: `루트 svg는 width="24" height="24" viewBox="0 0 24 24"여야 한다: ${actual}`,
     },

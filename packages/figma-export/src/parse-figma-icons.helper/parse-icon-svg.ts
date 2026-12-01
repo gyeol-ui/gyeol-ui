@@ -1,5 +1,5 @@
 import { optimize, type XastElement, type XastRoot } from "svgo/browser";
-import type { Violation } from "../@shared/violation.ts";
+import type { IconViolation } from "../@shared/violation.ts";
 
 /** 문서 트리로 푼 SVG 파일 하나. `root`는 최상위 `<svg>` 요소다 */
 export interface IconSvg {
@@ -18,11 +18,11 @@ export function parseIconSvg({
 }: {
   file: string;
   svg: string;
-}): { ok: true; icon: IconSvg } | { ok: false; violation: Violation } {
+}): { ok: true; icon: IconSvg } | { ok: false; violation: IconViolation } {
   const toFailure = (detail: string) =>
     ({
       ok: false,
-      violation: { file, path: "", rule: "icon-svg", detail },
+      violation: { file, rule: "icon-svg", detail },
     }) as const;
   let document: XastRoot | undefined;
   try {

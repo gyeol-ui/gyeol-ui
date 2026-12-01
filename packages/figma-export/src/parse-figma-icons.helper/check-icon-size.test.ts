@@ -23,7 +23,6 @@ describe(checkIconSize.name, () => {
     expect(violations).toEqual([
       {
         file: "icon.svg",
-        path: "",
         rule: "icon-size",
         detail:
           '루트 svg는 width="24" height="24" viewBox="0 0 24 24"여야 한다: height="24px", viewBox 없음',

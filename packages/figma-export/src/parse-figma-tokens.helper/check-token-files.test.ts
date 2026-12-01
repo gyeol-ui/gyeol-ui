@@ -13,13 +13,11 @@ describe(checkTokenFiles.name, () => {
     expect(violations).toEqual([
       {
         file: "Semantic/light.tokens.json",
-        path: "",
         rule: "token-files",
         detail: "파일이 없다",
       },
       {
         file: "Semantic/hc.tokens.json",
-        path: "",
         rule: "token-files",
         detail:
           "토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json만 둔다",
