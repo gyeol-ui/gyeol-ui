@@ -28,6 +28,7 @@ jobs:
             tokens
             tailwind
             react
+            icons
             figma-plugin
             figma-export
             storybook

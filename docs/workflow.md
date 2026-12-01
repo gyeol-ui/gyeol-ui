@@ -94,7 +94,7 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
   - 웹에서 merge했으면 `git switch main && git pull`로 맞춘 뒤 `git branch -D <브랜치>`로 지운다. squash merge라 `main`의 이력에 브랜치 커밋이 없어서 `-d`는 거절된다.
   - 원격에서 지워진 브랜치의 추적 ref(`origin/<브랜치>`)는 `git fetch --prune`이 정리한다. `git config fetch.prune true`를 켜 두면 `git pull`할 때마다 정리된다.
 - PR 제목은 Conventional Commit 형식으로 쓴다. release-please가 이 제목을 읽는다.
-- scope는 패키지나 앱 이름(`tokens`, `tailwind`, `react`, `figma-plugin`, `figma-export`, `storybook`)이다. 저장소 전체 변경에는 scope를 쓰지 않는다.
+- scope는 패키지나 앱 이름(`tokens`, `tailwind`, `react`, `icons`, `figma-plugin`, `figma-export`, `storybook`)이다. 저장소 전체 변경에는 scope를 쓰지 않는다.
 - PR 제목과 커밋 제목의 설명은 한국어로 쓰고, type과 scope는 영어 그대로 둔다(예: `ci: PR 제목 검사를 별도 워크플로로 분리`).
 
 ### 7. 스펙 마무리
