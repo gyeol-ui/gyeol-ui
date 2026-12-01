@@ -282,6 +282,9 @@ tools/
   - 0.x에서 breaking과 feat은 minor를, fix는 patch를 올린다(`bump-minor-pre-major`). 1.0은 `release-as`로 직접 정한다.
   - `node-workspace` 플러그인을 쓴다. tokens가 릴리스되면 tailwind도 patch로 올라간다. tailwind는 tokens에 `workspace:*`로 의존하고, pnpm이 배포할 때 정확한 버전으로 바꾼다. tailwind 클래스가 토큰 이름을 그대로 쓰기 때문이다(ADR-0005). icons는 tokens에 의존하지 않으므로 함께 오르지 않는다. icons가 릴리스되면 react도 patch로 올라간다(`dependencies`로 의존하므로).
   - 태그는 npm 관례대로 `@gyeol-ui/<패키지>@<버전>`이다.
+  - 새 배포 패키지는 첫 릴리스 직전에 release-please 대상에 더한다. 릴리스 PR이 하나로 묶여 있어서, 일찍 더하면 다른 패키지가 릴리스될 때 미완성 패키지가 함께 배포되기 때문이다. 그 전까지 `private`는 붙이지 않는다. publish job은 릴리스된 경로만 배포한다.
+  - 첫 배포는 사람 티켓 하나로 이어서 한다. release-please에 더하는 PR이 merge되어 릴리스 PR이 열리면, placeholder `0.0.0`을 직접 배포하고, trusted publisher를 등록하고, 2일 안에 릴리스 PR을 merge한다(아래 "확인한 사실"). icons가 이 순서로 배포됐다(#120, #110).
+  - `react`는 첫 컴포넌트(Button) 스펙의 마지막에 `0.1.0`으로 처음 배포한다.
   - squash 커밋에는 PR 제목만 담는다([workflow](./workflow.md) "6. merge"). release-please가 커밋 본문을 읽지 않게 해서, 본문 때문에 커밋이 CHANGELOG에서 빠지거나 버전이 잘못 오르지 않게 하려는 것이다. PR 본문은 커밋 제목의 `(#번호)`로 찾는다.
   - 이미 `main`에 들어간 커밋의 CHANGELOG 항목은 merge된 PR 본문에 `BEGIN_COMMIT_OVERRIDE` 블록을 넣어 고친다.
 - `.github/workflows/release.yml`이 `main` push마다 돈다.
