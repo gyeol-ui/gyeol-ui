@@ -1,6 +1,6 @@
 import { encodeFileBundle, type FileBundle } from "@gyeol-ui/figma-export";
 import { REPOSITORY } from "../../helper/github-repository.ts";
-import type { SyncWorkflow } from "../../sync-target.type.ts";
+import type { SyncWorkflow } from "../../type/sync-target.type.ts";
 import {
   type GitHubFailure,
   PAT_CHECK_WORKFLOW,

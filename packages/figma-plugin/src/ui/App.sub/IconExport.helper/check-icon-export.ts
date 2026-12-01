@@ -4,7 +4,7 @@ import {
   type Violation,
 } from "@gyeol-ui/figma-export";
 import type { ExportedIcon } from "../../../@shared/exported-icon.type.ts";
-import type { IconExportState } from "../@shared/icon-export-state.type.ts";
+import type { IconExportState } from "../@shared/type/icon-export-state.type.ts";
 
 /**
  * Icons 페이지에서 내보낸 Icon 목록을 아이콘 SVG 묶음(`<컴포넌트 이름>.svg` → SVG)으로 바꾸고 `@gyeol-ui/figma-export`의 규칙으로 검증한다.

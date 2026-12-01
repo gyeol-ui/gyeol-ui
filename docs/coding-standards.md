@@ -164,7 +164,8 @@ src/
         │   │       └── format-pr-title.ts
         │   ├── helper/      # 함께 쓰는 로직
         │   │   └── read-main-files.ts
-        │   └── sync-target.type.ts
+        │   └── type/        # 함께 쓰는 타입
+        │       └── sync-target.type.ts
         ├── TokenExport.helper/   # TokenExport만 쓴다
         │   ├── to-figma-export.ts
         │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
@@ -190,7 +191,7 @@ src/
 
 - 쓰는 곳들의 가장 가까운 공통 조상 폴더 아래 `@shared/`에 둔다. 예: main과 UI가 함께 쓰는 메시지 타입은 `src/@shared/`, UI 안에서만 함께 쓰는 것은 `src/ui/@shared/`에 둔다.
 - 한 곳만 쓰게 되면 그곳의 `.helper`로 옮긴다.
-- 함께 쓰는 컴포넌트와 로직이 한 `@shared/`에 섞이면 컴포넌트는 `sub/`, 로직(함수, hook, 상수)은 `helper/`로 나눈다. 타입만 있는 파일(`.type`)은 `@shared/` 바로 아래에 둔다. 컴포넌트가 없는 `@shared/`는 나누지 않는다. 예: `App.sub/@shared/sub/SyncPanel.tsx`, `App.sub/@shared/helper/read-main-files.ts`, `App.sub/@shared/sync-target.type.ts`.
+- 함께 쓰는 컴포넌트와 로직이 한 `@shared/`에 섞이면 컴포넌트는 `sub/`, 로직(함수, hook, 상수)은 `helper/`, 타입만 있는 파일(`.type`)은 `type/`으로 나눈다. 컴포넌트가 없는 `@shared/`는 나누지 않는다. 예: `App.sub/@shared/sub/SyncPanel.tsx`, `App.sub/@shared/helper/read-main-files.ts`, `App.sub/@shared/type/sync-target.type.ts`.
 - 상대 경로로 import한다(`./@shared/messages.type.ts`). 경로 별칭은 쓰지 않는다([아키텍처](./architecture.md)).
 
 ### `.type`: 타입만 있는 파일

@@ -4,7 +4,7 @@ import {
   safeParseFigmaTokens,
   type FigmaTokenFiles,
 } from "@gyeol-ui/figma-export";
-import type { ExportPreview } from "../@shared/export-state.type.ts";
+import type { ExportPreview } from "../@shared/type/export-state.type.ts";
 import type { MainFiles } from "../@shared/helper/read-main-files.ts";
 
 /**

@@ -1,4 +1,4 @@
-import type { SyncTarget } from "../../sync-target.type.ts";
+import type { SyncTarget } from "../../type/sync-target.type.ts";
 
 /**
  * 삭제된 것(토큰, Icon)이 있는데 `!`를 붙이지 않았으면 붙이라는 안내를 돌려준다. 붙이지 않아도 동기화는 막지 않는다.

@@ -1,4 +1,4 @@
-import type { IconExportState } from "../@shared/icon-export-state.type.ts";
+import type { IconExportState } from "../@shared/type/icon-export-state.type.ts";
 
 /** 동기화를 막아야 하면 사용자에게 보여 줄 이유를, `main`과 다른 Icon이 있어 동기화할 수 있으면 `undefined`를 돌려준다 */
 export const findIconSyncBlockReason = (

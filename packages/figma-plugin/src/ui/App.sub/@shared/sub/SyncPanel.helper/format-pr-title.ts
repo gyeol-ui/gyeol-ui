@@ -1,4 +1,4 @@
-import type { SyncTarget } from "../../sync-target.type.ts";
+import type { SyncTarget } from "../../type/sync-target.type.ts";
 
 /** 동기화 PR의 타입. workflow는 `feat`과 `fix`만 받는다 */
 export type PrType = "feat" | "fix";
