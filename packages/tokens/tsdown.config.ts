@@ -4,8 +4,6 @@ const config: UserConfig = defineConfig({
   entry: {
     // scripts/build.ts가 generated/에 만든 TS 소스가 패키지 진입점이다. dist/index.js로 나온다
     index: "generated/index.ts",
-    // Figma 기본 export를 읽고 검사하는 순수 함수(@gyeol-ui/tokens/figma). dist/figma.js로 나온다
-    figma: "src/index.ts",
   },
   format: "esm",
   platform: "neutral",

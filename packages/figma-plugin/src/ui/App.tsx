@@ -2,7 +2,7 @@ import {
   parseFigmaTokens,
   TokenValidationError,
   type FigmaTokenFiles,
-} from "@gyeol-ui/tokens/figma";
+} from "@gyeol-ui/figma-export";
 import { useEffect, useRef, useState } from "react";
 import type { MainMessage } from "../@shared/messages.type.ts";
 import { readMainTokenFiles } from "./App.helper/read-main-token-files.ts";
@@ -77,7 +77,7 @@ export function App() {
   );
 }
 
-/** 스냅샷을 기본 export 파일로 바꾸고 `@gyeol-ui/tokens/figma`의 규칙으로 검증한다. 통과해야 `main`과 비교한다 */
+/** 스냅샷을 기본 export 파일로 바꾸고 `@gyeol-ui/figma-export`의 규칙으로 검증한다. 통과해야 `main`과 비교한다 */
 function checkSnapshot(
   snapshot: VariablesSnapshot,
 ):

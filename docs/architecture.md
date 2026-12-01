@@ -13,6 +13,7 @@ packages/
   tokens/          # DTCG JSON + Style Dictionary 빌드 → CSS 변수, TS 상수
   tailwind/        # Tailwind v4 @theme CSS
   react/           # 컴포넌트 + 빌드된 CSS (스토리, 테스트는 컴포넌트 옆에 둔다)
+  figma-export/    # Figma 기본 export를 읽고, 검증하고, 비교하는 함수와 figma-sync 스크립트 (private)
   figma-plugin/    # Variables 내보내기와 동기화 시작 (private)
   eslint-plugin/   # (나중에) 사용 규칙과 deprecation 경고
 apps/
@@ -25,7 +26,7 @@ tools/
 
 - 모노레포는 pnpm과 Turborepo로 구성한다.
 - `react` 빌드에서는 `*.stories.tsx`를 제외한다.
-- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. `figma-plugin`은 `tokens`에만 의존한다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
+- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. `figma-export`는 다른 패키지에 의존하지 않고, `tokens`(빌드할 때만, `devDependencies`)와 `figma-plugin`이 `figma-export`에 의존한다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
 - 공용 설정은 루트 파일(`tsconfig.base.json`, 루트 oxlint 설정)로 두고, 설정 전용 내부 패키지는 만들지 않는다.
 - `eslint-plugin`은 gyeol-ui 사용자를 위한 패키지다. 이 저장소는 oxlint를 쓰므로 규칙 단위 테스트와 `apps/example`에서 검증한다.
 
@@ -60,7 +61,7 @@ tools/
 - 토큰 파일은 Figma 기본 DTCG export가 내는 형식 그대로 두고 Style Dictionary로 빌드한다 ([ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md)). collection의 mode 하나를 파일 하나로 두고(`packages/tokens/tokens/Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`), Color Scheme마다 따로 빌드한다.
   - 토큰 JSON은 손으로 편집하지 않는다. 플러그인이 연 PR이나 Figma 기본 export로만 바꾼다.
   - 빌드는 먼저 `com.figma.*` 확장을 읽어 원본을 Style Dictionary 입력으로 바꾼다. `com.figma.aliasData`는 참조로, `com.figma.composedColor`는 Composed Color로 바꾸고, `number`는 경로의 범주(`spacing`, `radius`)를 보고 px dimension으로 바꾼다.
-  - Figma 형식을 읽고 검사하는 함수는 Node API에 의존하지 않는 순수 함수로 두고 `@gyeol-ui/tokens/figma`로 공개한다. 빌드, 플러그인, 동기화 workflow가 이 함수를 함께 쓴다.
+  - Figma 형식을 읽고 검사하는 함수는 Node API에 의존하지 않는 순수 함수로 두고, 배포하지 않는 private 패키지 `@gyeol-ui/figma-export`에 둔다. 빌드, 플러그인, 동기화 workflow가 이 함수를 함께 쓴다. tokens의 공개 API로 두면 토큰 값과 상관없이 tokens의 버전이 오르기 때문이다([ADR-0008](./adr/0008-figma-export-private-package.md)). 이 패키지는 release-please 대상이 아니다.
 - 토큰 빌드는 아래 규칙을 검사하고, 어기면 실패한다.
   - 디렉터리와 파일은 정확히 `Primitive/default`, `Semantic/light`, `Semantic/dark` 세 개다. 다른 collection이나 mode가 있으면 실패한다.
   - Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 `alpha`는 실제 값이므로 허용한다.
@@ -165,9 +166,9 @@ tools/
   - 내보내기 전에 검증하고, 인증 없이 읽은 `main`의 파일과 토큰 단위로 비교해 미리보기를 보여 준다. 변경이 없으면 동기화를 막는다.
   - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 `figma-sync` workflow를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). PAT는 `figma.clientStorage`에 저장하고, 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
   - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
-- 플러그인 미리보기, workflow의 "변경 없음" 판단과 PR 본문은 `@gyeol-ui/tokens/figma`의 비교 함수 하나를 쓴다. 토큰은 collection, mode, 경로로 구분하고, 값은 표현이 아니라 의미(참조 대상, Composed Color의 대상과 투명도, 4자리로 반올림한 값)로 비교한다. scope(`com.figma.scopes`)도 순서 없이 비교해 값 변경과 따로 보여 준다. variable id나 float 오차만 바뀐 것은 변경이 아니므로 그런 export는 저장소에 올리지 않는다. Drift 검사도 같은 기준으로 비교한다.
+- 플러그인 미리보기, workflow의 "변경 없음" 판단과 PR 본문은 `@gyeol-ui/figma-export`의 비교 함수 하나를 쓴다. 토큰은 collection, mode, 경로로 구분하고, 값은 표현이 아니라 의미(참조 대상, Composed Color의 대상과 투명도, 4자리로 반올림한 값)로 비교한다. scope(`com.figma.scopes`)도 순서 없이 비교해 값 변경과 따로 보여 준다. variable id나 float 오차만 바뀐 것은 변경이 아니므로 그런 export는 저장소에 올리지 않는다. Drift 검사도 같은 기준으로 비교한다.
 - `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-bot` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
-  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/tokens/figma`의 `encodeFigmaTokenFiles`와 `decodeFigmaTokenFiles`를 쓴다. 검증과 PR 본문 계산은 `packages/tokens/scripts/prepare-figma-sync.ts`가 한다.
+  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/figma-export`의 `encodeFigmaTokenFiles`와 `decodeFigmaTokenFiles`를 쓴다. 검증과 PR 본문 계산은 `packages/figma-export/scripts/prepare-figma-sync.ts`가 한다. workflow는 의존성을 설치하지 않고 스크립트를 Node로 바로 돌리므로, 스크립트는 같은 패키지의 `src`를 상대 경로로 읽는다.
 
 확인한 사실(2026-11):
 

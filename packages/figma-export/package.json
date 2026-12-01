@@ -1,0 +1,26 @@
+{
+  "name": "@gyeol-ui/figma-export",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Figma 기본 export 파일 묶음을 읽고, 검증하고, 비교하고, 인코딩하는 함수. 저장소 안(tokens 빌드, figma-plugin, figma-sync workflow)에서만 쓴다",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

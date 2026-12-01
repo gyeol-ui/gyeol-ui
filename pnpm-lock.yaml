@@ -228,11 +228,26 @@ importers:
         specifier: 5.1.0
         version: 5.1.0(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/figma-export:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
+      tsdown:
+        specifier: 0.23.7
+        version: 0.23.7(oxc-resolver@11.21.2)(publint@0.3.25)(typescript@7.0.2)
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/figma-plugin:
     dependencies:
-      '@gyeol-ui/tokens':
+      '@gyeol-ui/figma-export':
         specifier: workspace:*
-        version: link:../tokens
+        version: link:../figma-export
     devDependencies:
       '@figma/plugin-typings':
         specifier: 1.143.0
@@ -295,6 +310,9 @@ importers:
 
   packages/tokens:
     devDependencies:
+      '@gyeol-ui/figma-export':
+        specifier: workspace:*
+        version: link:../figma-export
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6

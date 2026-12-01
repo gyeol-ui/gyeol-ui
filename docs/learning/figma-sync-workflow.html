@@ -37,7 +37,7 @@
           이 노트는 디자이너가 동기화 버튼을 누른 순간부터 PR이 열리거나 갱신될
           때까지를 순서대로 따라간다. 단계마다 무엇을 왜 하는지, 실패하면 무엇이
           남는지를 보인다. 노트의 크기와 메시지는 저장소의 토큰 파일로
-          <code>packages/tokens/scripts/figma-sync.ts</code>를 직접 실행해
+          <code>packages/figma-export/scripts/figma-sync.ts</code>를 직접 실행해
           얻었다.
         </p>
 
@@ -235,7 +235,7 @@
           <p>
             윗줄은 <code>encodeFigmaTokenFiles</code>, 아랫줄은
             <code>decodeFigmaTokenFiles</code>다. 둘 다
-            <code>@gyeol-ui/tokens/figma</code>에 있고, 브라우저와 Node에 모두
+            <code>@gyeol-ui/figma-export</code>에 있고, 브라우저와 Node에 모두
             있는 <code>CompressionStream</code>을 쓴다. 한 쌍을 같은 곳에 두어서
             플러그인과 workflow가 포장 형식을 따로 정할 일이 없다.
           </p>
@@ -357,7 +357,7 @@
           <p>
             1번은 YAML의 step이 하고, 2~6번은
             <code>prepareFigmaSync</code
-            >(<code>packages/tokens/scripts/prepare-figma-sync.ts</code>)가
+            >(<code>packages/figma-export/scripts/prepare-figma-sync.ts</code>)가
             한다. 오른쪽의 1번 메시지는 YAML에 적힌 그대로이고, 2~6번은 일부러
             잘못된 input을 넣고 직접 실행해 얻었다.
           </p>
@@ -867,26 +867,27 @@ echo "동기화 PR: $url" | tee -a "$GITHUB_STEP_SUMMARY"</code></pre>
               <code>main</code> 확인, App 토큰, force push, PR 열기와 갱신
             </li>
             <li>
-              <code>packages/tokens/scripts/figma-sync.ts</code>: 환경 변수를
-              읽어 진입 함수를 부르고, 파일과 PR 본문을 쓰거나 오류를 job 출력에
-              남긴다
+              <code>packages/figma-export/scripts/figma-sync.ts</code>: 환경
+              변수를 읽어 진입 함수를 부르고, 파일과 PR 본문을 쓰거나 오류를 job
+              출력에 남긴다
             </li>
             <li>
-              <code>packages/tokens/scripts/prepare-figma-sync.ts</code>: 진입
-              함수 <code>prepareFigmaSync</code>. 검사 2~6번
+              <code>packages/figma-export/scripts/prepare-figma-sync.ts</code>:
+              진입 함수 <code>prepareFigmaSync</code>. 검사 2~6번
             </li>
             <li>
-              <code>packages/tokens/scripts/prepare-figma-sync.helper.ts</code>:
-              토큰 변경 목록 → PR 본문 표(<code>formatSyncPrBody</code>)
+              <code
+                >packages/figma-export/scripts/prepare-figma-sync.helper.ts</code
+              >: 토큰 변경 목록 → PR 본문 표(<code>formatSyncPrBody</code>)
             </li>
             <li>
-              <code>packages/tokens/src/encode-figma-token-files.ts</code>:
-              input 포장과 풀기(<code>encodeFigmaTokenFiles</code>,
+              <code>packages/figma-export/src/encode-figma-token-files.ts</code
+              >: input 포장과 풀기(<code>encodeFigmaTokenFiles</code>,
               <code>decodeFigmaTokenFiles</code>)
             </li>
             <li>
-              <code>packages/tokens/src/diff-figma-tokens.ts</code>: 토큰 단위
-              비교(<code>diffFigmaTokens</code>)
+              <code>packages/figma-export/src/diff-figma-tokens.ts</code>: 토큰
+              단위 비교(<code>diffFigmaTokens</code>)
             </li>
             <li>
               <code>docs/adr/0007-plugin-dispatches-sync-workflow.md</code>:
@@ -900,9 +901,10 @@ echo "동기화 PR: $url" | tee -a "$GITHUB_STEP_SUMMARY"</code></pre>
           <p>
             크기와 메시지는 2026-11-30에 저장소의 토큰 파일로
             <code>encodeFigmaTokenFiles</code>와
-            <code>packages/tokens/scripts/figma-sync.ts</code>를 Node 26으로
-            직접 실행해 얻었다. 두 주입 방식의 결과는 같은 날 bash로 직접 실행해
-            얻었다. force push의 거절과 덮어쓰기는 빈 저장소를 만들어 확인했다.
+            <code>packages/figma-export/scripts/figma-sync.ts</code>를 Node
+            26으로 직접 실행해 얻었다. 두 주입 방식의 결과는 같은 날 bash로 직접
+            실행해 얻었다. force push의 거절과 덮어쓰기는 빈 저장소를 만들어
+            확인했다.
           </p>
           <ul>
             <li>

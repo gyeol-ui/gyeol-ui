@@ -9,9 +9,9 @@ import {
   toStyleDictionaryTokens,
   wrapInColorSchemeBlock,
 } from "./build-tokens.helper.ts";
-import { parseFigmaTokens } from "../src/parse-figma-tokens.ts";
-import { readFigmaExportFixture } from "../src/__test__/figma-export-fixture.ts";
-import { ALIAS_DATA, COMPOSED_COLOR } from "../src/__test__/token-fixture.ts";
+import { parseFigmaTokens } from "@gyeol-ui/figma-export";
+import { readFigmaExportFixture } from "./__test__/figma-export-fixture.ts";
+import { ALIAS_DATA, COMPOSED_COLOR } from "./__test__/token-fixture.ts";
 
 // Composed Color를 CSS color-mix()로 쓴다
 describe(formatColorMix.name, () => {

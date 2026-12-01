@@ -1,4 +1,4 @@
-import { FIGMA_TOKEN_FILES } from "@gyeol-ui/tokens/figma";
+import { FIGMA_TOKEN_FILES } from "@gyeol-ui/figma-export";
 import { describe, expect, it } from "vitest";
 import {
   readFigmaExportFixture,

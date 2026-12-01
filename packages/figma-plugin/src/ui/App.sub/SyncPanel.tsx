@@ -1,4 +1,4 @@
-import type { FigmaTokenFiles } from "@gyeol-ui/tokens/figma";
+import type { FigmaTokenFiles } from "@gyeol-ui/figma-export";
 import { useEffect, useState } from "react";
 import {
   verifyPat,

@@ -20,17 +20,16 @@ import {
   type SelectorChain,
   type TsEntry,
 } from "./build-tokens.helper.ts";
-import { COLOR_SCHEMES, type ColorScheme } from "../src/figma-token-files.ts";
 import {
+  COLOR_SCHEMES,
   findComposedColor,
   isObject,
-  type ComposedColor,
-} from "../src/read-figma-export.ts";
-import {
   parseFigmaTokens,
+  type ColorScheme,
+  type ComposedColor,
   type FigmaTokenFiles,
   type TokenCollections,
-} from "../src/parse-figma-tokens.ts";
+} from "@gyeol-ui/figma-export";
 
 export interface BuildResult {
   /** `tokens.css`의 내용 */

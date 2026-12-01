@@ -23,3 +23,12 @@ export {
   decodeFigmaTokenFiles,
   encodeFigmaTokenFiles,
 } from "./encode-figma-token-files.ts";
+export {
+  findAliasTarget,
+  findComposedColor,
+  isObject,
+  isReference,
+  roundToFourDigits,
+  type ComposedColor,
+  type Token,
+} from "./read-figma-export.ts";

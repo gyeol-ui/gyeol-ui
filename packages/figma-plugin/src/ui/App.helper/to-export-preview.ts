@@ -4,7 +4,7 @@ import {
   TokenValidationError,
   type FigmaTokenFiles,
   type Violation,
-} from "@gyeol-ui/tokens/figma";
+} from "@gyeol-ui/figma-export";
 import type { ExportPreview } from "../@shared/export-state.type.ts";
 import type { MainTokenFiles } from "./read-main-token-files.ts";
 

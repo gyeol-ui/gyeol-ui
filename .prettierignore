@@ -11,4 +11,4 @@ docs/learning/vendor/
 
 # Figma 기본 export를 받은 그대로 둔다. 플러그인과 Figma가 만드는 파일과 바이트 단위로 같아야 diff가 생기지 않는다
 packages/tokens/tokens/
-packages/tokens/fixtures/figma-export/
+packages/figma-export/fixtures/

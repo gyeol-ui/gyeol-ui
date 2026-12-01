@@ -15,7 +15,9 @@ import { fileURLToPath } from "node:url";
 import { COLOR_SCHEMES, FIGMA_TOKEN_FILES } from "../src/index.ts";
 import { prepareFigmaSync } from "./prepare-figma-sync.ts";
 
-const tokensDir = fileURLToPath(new URL("../tokens", import.meta.url));
+const tokensDir = fileURLToPath(
+  new URL("../../tokens/tokens", import.meta.url),
+);
 const paths = [
   FIGMA_TOKEN_FILES.primitive,
   ...COLOR_SCHEMES.map((c) => FIGMA_TOKEN_FILES.semantic[c]),
