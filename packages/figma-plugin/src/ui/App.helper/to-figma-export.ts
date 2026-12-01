@@ -14,7 +14,7 @@ import type {
   SnapshotCollection,
   SnapshotVariable,
   VariablesSnapshot,
-} from "./variables-snapshot.ts";
+} from "../../@shared/variables-snapshot.ts";
 
 /**
  * Plugin API로 읽은 Variables 스냅샷을 Figma 기본 export와 똑같은 파일 세 개(토큰 폴더 기준 경로 → JSON 텍스트)로 바꾼다.

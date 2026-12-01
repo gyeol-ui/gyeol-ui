@@ -4,17 +4,18 @@ import {
   type FigmaTokenFiles,
 } from "@gyeol-ui/tokens/figma";
 import { useEffect, useRef, useState } from "react";
-import type { MainMessage } from "../messages.ts";
-import { readMainTokenFiles } from "../read-main-token-files.ts";
+import type { MainMessage } from "../@shared/messages.ts";
+import { readMainTokenFiles } from "./App.helper/read-main-token-files.ts";
 import {
   toFigmaExport,
   UnsupportedVariablesError,
-} from "../to-figma-export.ts";
-import type { VariablesSnapshot } from "../variables-snapshot.ts";
-import { toExportPreview, type ExportState } from "./App.helper.ts";
+} from "./App.helper/to-figma-export.ts";
+import type { VariablesSnapshot } from "../@shared/variables-snapshot.ts";
+import type { ExportState } from "./@shared/export-state.ts";
+import { postToMain } from "./@shared/post-to-main.ts";
+import { toExportPreview } from "./App.helper/to-export-preview.ts";
 import { ExportStateView } from "./App.sub/ExportStateView.tsx";
 import { SyncPanel } from "./App.sub/SyncPanel.tsx";
-import { postToMain } from "./post-to-main.ts";
 
 export function App() {
   const [state, setState] = useState<ExportState>({ status: "reading" });

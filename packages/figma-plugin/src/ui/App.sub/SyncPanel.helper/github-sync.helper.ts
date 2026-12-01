@@ -1,3 +1,5 @@
+import { REPOSITORY } from "../../@shared/github-repository.ts";
+
 /** 실패한 GitHub 응답 */
 export interface GitHubFailure {
   status: number;
@@ -40,8 +42,6 @@ export const toRunUrl = (body: unknown): string =>
     ? body.html_url
     : `https://github.com/${REPOSITORY}/actions/workflows/${WORKFLOW_FILE}`;
 
-/** 동기화 workflow가 있는 저장소 */
-export const REPOSITORY = "gyeol-ui/gyeol-ui";
 /** 동기화 workflow 파일 이름. API 경로에서 workflow id 대신 쓴다 */
 export const WORKFLOW_FILE = "figma-sync.yml";
 

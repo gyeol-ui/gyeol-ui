@@ -2,7 +2,7 @@ import {
   FIGMA_TOKEN_FILES,
   type FigmaTokenFiles,
 } from "@gyeol-ui/tokens/figma";
-import { REPOSITORY } from "./github-sync.helper.ts";
+import { REPOSITORY } from "../@shared/github-repository.ts";
 import {
   MAIN_TOKENS_DIR,
   toMainReadFailureReason,

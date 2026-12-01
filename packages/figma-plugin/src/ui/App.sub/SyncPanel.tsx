@@ -1,14 +1,18 @@
 import type { FigmaTokenFiles } from "@gyeol-ui/tokens/figma";
 import { useEffect, useState } from "react";
-import { verifyPat, dispatchFigmaSync } from "../../github-sync.ts";
-import type { MainMessage } from "../../messages.ts";
-import { findSyncBlockReason, type ExportState } from "../App.helper.ts";
-import { postToMain } from "../post-to-main.ts";
 import {
-  findBreakingHint,
+  verifyPat,
+  dispatchFigmaSync,
+} from "./SyncPanel.helper/github-sync.ts";
+import type { MainMessage } from "../../@shared/messages.ts";
+import type { ExportState } from "../@shared/export-state.ts";
+import { postToMain } from "../@shared/post-to-main.ts";
+import { findBreakingHint } from "./SyncPanel.helper/find-breaking-hint.ts";
+import { findSyncBlockReason } from "./SyncPanel.helper/find-sync-block-reason.ts";
+import {
   formatPrTitle,
   type PrType,
-} from "./SyncPanel.helper.ts";
+} from "./SyncPanel.helper/format-pr-title.ts";
 
 /** PAT를 저장하고, PR 제목을 정해 figma-sync workflow를 실행시키는 영역. 실행하면 workflow 실행 링크를 보여 준다 */
 export function SyncPanel({ state }: { state: ExportState }) {
