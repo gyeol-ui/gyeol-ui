@@ -55,3 +55,9 @@ _Avoid_: Subcomponent, Slot
 
 **Compound Component**:
 여러 Part를 조합해 쓰는 컴포넌트 (예: `Select.Root`, `Select.Trigger`, `Select.Popup`).
+
+## 아이콘
+
+**Icon**:
+의미를 그림 하나로 나타내는 디자인 요소. Figma 라이브러리의 Icon 컴포넌트 하나가 원본이고, React 컴포넌트 하나가 그 짝이다. 둘을 구분할 때는 "Icon 컴포넌트(Figma)"와 "Icon 컴포넌트(React)"로 부른다.
+_Avoid_: Glyph, Symbol, Pictogram
