@@ -5,7 +5,7 @@ import {
   type FigmaTokenFiles,
 } from "@gyeol-ui/figma-export";
 import type { ExportPreview } from "../@shared/export-state.type.ts";
-import type { MainFiles } from "../@shared/read-main-files.ts";
+import type { MainFiles } from "../@shared/helper/read-main-files.ts";
 
 /**
  * 내보낸 파일을 `main`의 파일과 토큰 단위로 비교한 미리보기를 만든다.

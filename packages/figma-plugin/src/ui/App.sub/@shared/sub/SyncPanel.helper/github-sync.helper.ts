@@ -1,4 +1,4 @@
-import { REPOSITORY } from "../github-repository.ts";
+import { REPOSITORY } from "../../helper/github-repository.ts";
 
 /** 실패한 GitHub 응답 */
 export interface GitHubFailure {

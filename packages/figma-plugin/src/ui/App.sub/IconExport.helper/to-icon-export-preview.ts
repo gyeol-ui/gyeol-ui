@@ -5,7 +5,7 @@ import {
   type FigmaIconFiles,
 } from "@gyeol-ui/figma-export";
 import type { IconExportPreview } from "../@shared/icon-export-state.type.ts";
-import type { MainFiles } from "../@shared/read-main-files.ts";
+import type { MainFiles } from "../@shared/helper/read-main-files.ts";
 
 /**
  * 내보낸 아이콘 SVG 묶음을 `main`의 아이콘 SVG와 Icon 단위로 비교한 미리보기를 만든다.

@@ -5,9 +5,9 @@ import {
 } from "@gyeol-ui/figma-export";
 import { useEffect, useState } from "react";
 import type { MainMessage } from "../../@shared/messages.type.ts";
-import { readMainFiles } from "./@shared/read-main-files.ts";
+import { readMainFiles } from "./@shared/helper/read-main-files.ts";
 import type { SyncTarget } from "./@shared/sync-target.type.ts";
-import { SyncPanel } from "./@shared/SyncPanel.tsx";
+import { SyncPanel } from "./@shared/sub/SyncPanel.tsx";
 import { findSyncBlockReason } from "./TokenExport.helper/find-sync-block-reason.ts";
 import {
   toFigmaExport,
@@ -16,8 +16,8 @@ import {
 import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
 import type { ExportState } from "./@shared/export-state.type.ts";
 import { postToMain } from "../@shared/post-to-main.ts";
-import { useMainPreview } from "./@shared/use-main-preview.ts";
-import { useStoredPat } from "./@shared/use-stored-pat.ts";
+import { useMainPreview } from "./@shared/helper/use-main-preview.ts";
+import { useStoredPat } from "./@shared/helper/use-stored-pat.ts";
 import { toExportPreview } from "./TokenExport.helper/to-export-preview.ts";
 import { ExportStateView } from "./TokenExport.sub/ExportStateView.tsx";
 
