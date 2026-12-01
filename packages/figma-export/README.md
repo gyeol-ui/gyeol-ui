@@ -112,7 +112,7 @@ diffFigmaIcons({ before: mainFiles, after: exportedFiles });
 
 [`scripts/figma-sync.ts`](./scripts/figma-sync.ts)는 `figma-sync` workflow(`.github/workflows/figma-sync.yml`)가 의존성 설치 없이 Node로 바로 돌리는 스크립트입니다. 그래서 같은 패키지의 `src/`를 상대 경로로 읽고, Node 내장 모듈 말고는 import하지 않습니다. 검증과 PR 본문 계산은 [`scripts/figma-sync.helper/prepare-figma-sync.ts`](./scripts/figma-sync.helper/prepare-figma-sync.ts)의 `prepareFigmaSync`가 하고, 통과하면 `packages/tokens/tokens/` 아래 세 파일만 덮어씁니다.
 
-[`scripts/figma-sync-icons.ts`](./scripts/figma-sync-icons.ts)는 `figma-sync-icons` workflow(`.github/workflows/figma-sync-icons.yml`)가 Node로 바로 돌리는 스크립트입니다. 같은 패키지의 `src/`를 상대 경로로 읽지만, 아이콘 검증과 비교가 SVGO를 쓰므로 workflow가 이 패키지의 `dependencies`만 먼저 설치합니다. 검증과 PR 본문 계산은 [`scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts`](./scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts)의 `prepareFigmaSyncIcons`가 하고, 통과하면 `packages/icons/svg/`를 input의 Icon으로 맞춥니다. 묶음에 없는 SVG는 지웁니다.
+[`scripts/figma-sync-icons.ts`](./scripts/figma-sync-icons.ts)는 `figma-sync-icons` workflow(`.github/workflows/figma-sync-icons.yml`)가 Node로 바로 돌리는 스크립트입니다. 같은 패키지의 `src/`를 상대 경로로 읽지만, 아이콘 검증과 비교가 SVGO를 쓰므로 workflow가 이 패키지의 `dependencies`만 먼저 설치합니다. 검증과 PR 본문 계산은 [`scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts`](./scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts)의 `prepareFigmaSyncIcons`가 하고, 통과하면 `packages/icons/svg/`를 input의 Icon으로 맞춥니다. 묶음에 없는 SVG는 지웁니다. 다만 Icon이 하나도 없는 묶음은 `main`의 Icon을 모두 지우게 되므로 실패로 막습니다.
 
 ## 개발
 

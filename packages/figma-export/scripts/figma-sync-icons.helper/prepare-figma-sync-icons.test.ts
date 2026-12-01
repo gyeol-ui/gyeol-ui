@@ -160,6 +160,42 @@ describe(prepareFigmaSyncIcons.name, () => {
     });
   });
 
+  it.each([
+    ["빈 묶음", {}],
+    ["`.`으로 시작하는 파일만 있는 묶음", { ".DS_Store": "" }],
+  ])(
+    "Icon이 하나도 없는 묶음은 main의 Icon을 모두 지우지 않고 실패한다: %s",
+    async (_, files) => {
+      // given
+      const base = await readIconExportFixture();
+
+      // when
+      const result = await prepareFigmaSyncIcons({
+        input: await encodeFileBundle(files),
+        title: "feat(icons)!: Figma 아이콘을 동기화한다",
+        base,
+      });
+
+      // then
+      expect(result).toEqual({
+        ok: false,
+        errors: [EMPTY_BUNDLE_ERROR],
+      });
+    },
+  );
+
+  it("Icon이 없는 묶음은 main에도 아이콘 SVG가 없을 때 변경 없음이 아니라 빈 묶음으로 실패한다", async () => {
+    // when
+    const result = await prepareFigmaSyncIcons({
+      input: await encodeFileBundle({}),
+      title: TITLE,
+      base: {},
+    });
+
+    // then
+    expect(result).toEqual({ ok: false, errors: [EMPTY_BUNDLE_ERROR] });
+  });
+
   it("main에 아이콘 SVG가 없으면 모든 Icon이 추가다", async () => {
     // given
     const files = await readIconExportFixture();
@@ -215,6 +251,9 @@ describe(prepareFigmaSyncIcons.name, () => {
 });
 
 const TITLE = "feat(icons): Figma 아이콘을 동기화한다";
+
+const EMPTY_BUNDLE_ERROR =
+  "묶음에 Icon이 하나도 없다. Icon을 모두 지우려면 workflow가 아니라 PR을 직접 연다";
 
 /** check의 선을 굵게 한 묶음. main과 비교해 Icon 하나가 바뀐 export다 */
 const editCheck = (files: Record<string, string>): Record<string, string> => ({
