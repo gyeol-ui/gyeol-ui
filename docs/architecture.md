@@ -199,6 +199,11 @@ tools/
 - `workflow_dispatch` input은 모두 합쳐 65,535자까지이고, top-level input은 25개까지다. input 하나의 길이 제한은 문서에 없다([workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#onworkflow_dispatchinputs), [REST API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)). 2026-11의 토큰 파일 세 개를 gzip과 base64로 보내면 약 2,600자다.
 - 저장소 ruleset은 `main`에 PR을 요구하지만 필요한 승인 수는 0개다. fine-grained PAT의 Contents 쓰기 권한으로는 API로 PR을 merge할 수 있다.
 
+확인한 사실(2026-12):
+
+- Figma REST API의 파일과 이미지 export(`/v1/images`)는 Professional에서도 쓸 수 있다. 하지만 Figma PAT가 최대 90일 후 만료되므로(위의 확인한 사실) 아이콘 동기화는 REST가 아니라 플러그인으로 한다.
+- Plugin API `exportAsync`의 SVG 옵션 기본값은 `svgOutlineText: true`(텍스트를 `<text>`가 아니라 path로 내보냄), `svgIdAttribute: false`(레이어 이름을 id로 넣지 않음, mask와 gradient는 항상 id가 붙음), `svgSimplifyStroke: true`(inside/outside stroke를 center stroke로 근사)다(`@figma/plugin-typings` 1.143.0). 그래서 기본 옵션으로 내보내면 텍스트 레이어는 `<text>`가 아니라 path로 나와 텍스트 검사에 걸리지 않는다.
+
 ## 아이콘
 
 - Icon(GLOSSARY)은 Figma 라이브러리 `Icons` 페이지의 Icon 컴포넌트(Figma)가 원본이다. 배포 패키지 `@gyeol-ui/icons`가 그 짝인 Icon 컴포넌트(React)를 내보낸다. 동기화는 "Figma"의 아이콘 내보내기 명령과 `figma-sync-icons` workflow로 한다.
@@ -225,7 +230,7 @@ tools/
   - SVGR은 쓰지 않는다 ([ADR-0009](./adr/0009-no-svgr-for-icons.md)).
   - `sideEffects: false`다. exports는 `.`(모든 Icon과 `createIcon`, `IconProps`의 named export)와 `./*`(Icon 하나, 예: `@gyeol-ui/icons/chevron-down`) 둘이다.
   - 패키지 `LICENSE`에 gyeol-ui MIT와 함께 Lucide ISC 고지와 Feather MIT 고지(Feather에서 온 Icon)를 넣는다.
-  - Storybook 아이콘 갤러리 스토리를 패키지 안에 둔다. 모든 Icon을 이름과 함께 격자로 보여 준다.
+  - Storybook 아이콘 갤러리 스토리를 패키지 안에 둔다. 모든 Icon을 이름과 함께 격자로 보여 주고, `size`, `label`, 색(`className`) controls를 둔다.
 - 아이콘 검사와 비교는 `@gyeol-ui/figma-export`의 순수 함수다. 입력은 "경로 → SVG 문자열" 묶음이고, 플러그인, workflow, icons 빌드가 함께 쓴다(ADR-0008과 같은 이유).
   - 검사 규칙. 어기면 빌드가 실패한다.
     - 루트 크기와 viewBox는 24×24다.
@@ -237,8 +242,6 @@ tools/
 
 확인한 사실(2026-12):
 
-- Figma REST API의 파일과 이미지 export(`/v1/images`)는 Professional에서도 쓸 수 있다. 하지만 Figma PAT가 최대 90일 후 만료되므로("Figma"의 확인한 사실) 아이콘 동기화는 REST가 아니라 플러그인으로 한다.
-- Plugin API `exportAsync`의 SVG 옵션 기본값은 `svgOutlineText: true`(텍스트를 `<text>`가 아니라 path로 내보냄), `svgIdAttribute: false`(레이어 이름을 id로 넣지 않음, mask와 gradient는 항상 id가 붙음), `svgSimplifyStroke: true`(inside/outside stroke를 center stroke로 근사)다(`@figma/plugin-typings` 1.143.0). 그래서 기본 옵션으로 내보내면 텍스트 레이어는 `<text>`가 아니라 path로 나와 텍스트 검사에 걸리지 않는다.
 - SVGR(`@svgr/core`)의 마지막 릴리스는 8.1.0(2023-08-15)이고 SVGO 3에 묶여 있다. SVGO 4로 옮기는 PR은 2024년부터 merge되지 않았다. SVGO는 4.1.0이다.
 - Lucide, Octicons, Radix Icons는 SVGR 없이 자체 생성기를 쓴다. Octicons는 Figma 플러그인으로 PR을 열고, SVG만 커밋하고 생성한 TSX는 gitignore한다.
 - Lucide에서 Feather 파생 Icon(`check`, `x`, `chevron-*`, `search`, `plus`, `minus`, `info` 등)은 MIT이고, 나머지는 ISC다. Feather 이후 이름이 바뀐 Icon(`circle-alert`, `circle-check`)은 Lucide LICENSE 목록에서 원래 이름(`alert-circle`, `check-circle`)으로 찾는다.
