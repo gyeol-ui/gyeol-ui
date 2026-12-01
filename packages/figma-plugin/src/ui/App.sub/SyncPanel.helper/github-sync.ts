@@ -42,7 +42,13 @@ export async function dispatchFigmaSync({
   files: FigmaTokenFiles;
   title: string;
 }): Promise<GitHubResult<{ runUrl: string }>> {
-  const tokens = await encodeFigmaTokenFiles(files);
+  let tokens: string;
+  try {
+    tokens = await encodeFigmaTokenFiles(files);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, reason: `토큰 파일을 압축하지 못했다(${message}).` };
+  }
   return requestGitHub({
     pat,
     method: "POST",
