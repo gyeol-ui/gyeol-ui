@@ -46,8 +46,8 @@ export function App() {
           status: "failed",
           problems: [error instanceof Error ? error.message : String(error)],
         }))
-        .then((next) => {
-          if (current === readCount.current) setState(next);
+        .then((comparedState) => {
+          if (current === readCount.current) setState(comparedState);
         });
     };
     window.addEventListener("message", onMessage);
