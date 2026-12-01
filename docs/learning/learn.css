@@ -1931,6 +1931,151 @@ details.fold {
   margin-top: auto;
 }
 
+/* 파일 묶음: 경우마다 파일을 상자로 그리고, 파일 안의 코드가 모양(데이터)인지 동작인지 색으로 나눈다.
+   손으로 쓴 파일은 실선, 생성된 파일은 점선이다. */
+.filesets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+}
+.fileset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.fileset figcaption {
+  font-weight: 700;
+}
+.fileset figcaption small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.fs-file {
+  padding: 0.45rem 0.6rem 0.55rem;
+  border: 1.5px dashed var(--muted);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.fs-file.hand {
+  border-style: solid;
+  border-color: var(--text);
+}
+.fs-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.fs-name::after {
+  content: "생성";
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.fs-file.hand .fs-name::after {
+  content: "손으로 씀";
+}
+.fs-parts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fs-parts li {
+  padding: 0.12rem 0.5rem;
+  border-left: 3px solid var(--muted);
+  border-radius: 3px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.fs-parts li.shape {
+  border-left-color: var(--green);
+  background: var(--green-bg);
+}
+.fs-parts li.behavior {
+  border-left-color: var(--blue);
+  background: var(--blue-bg);
+}
+/* 다른 파일에도 똑같이 들어 있는 코드 */
+.fs-parts li.dup::after {
+  content: " ↻ 반복";
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+.fs-more {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.fileset-result {
+  margin: auto 0 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: var(--code-bg);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.filesets-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* 아이콘 견본: 같은 아이콘을 글자 색과 크기가 다른 자리에 넣어, 아이콘이 무엇을 따라가는지 보인다.
+   열은 놓는 자리, 행은 SVG 변형이다. 칸의 견본은 --g-color, --g-size를 글자 색과 크기로 쓴다. */
+table.glyphs th small {
+  display: block;
+  font-weight: 400;
+}
+table.glyphs tbody th {
+  text-align: left;
+  vertical-align: middle;
+}
+table.glyphs td {
+  vertical-align: middle;
+  border-left: 3px solid transparent;
+}
+table.glyphs td.ok {
+  border-left-color: var(--green);
+  background: var(--green-bg);
+}
+table.glyphs td.bad {
+  border-left-color: var(--accent);
+}
+.glyph-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--g-color, var(--text));
+  font-size: var(--g-size, 1rem);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.glyph-sample svg {
+  flex: none;
+}
+.glyphs-note {
+  margin-top: -0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 /* 유출 표: 상황마다 공격자가 가진 것(●/○)과, 그것으로 통과할 수 있는 확인(✓/✕), 결과를 한 줄로 보인다. */
 table.breach th,
 table.breach td {
