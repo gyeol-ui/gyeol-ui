@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { FIGMA_TOKEN_FILES } from "../figma-token-files.ts";
+import { FIGMA_TOKEN_FILES } from "../src/figma-token-files.ts";
 
 /**
  * Figma 기본 export fixture(2026-11에 Figma에서 받은 그대로, fixtures/)를 파일 묶음으로 읽는다.
@@ -21,7 +21,7 @@ export async function readFigmaExportFixture(): Promise<
       paths.map(async (path) => [
         path,
         await readFile(
-          fileURLToPath(new URL(`../../fixtures/${path}`, import.meta.url)),
+          fileURLToPath(new URL(`../fixtures/${path}`, import.meta.url)),
           "utf8",
         ),
       ]),

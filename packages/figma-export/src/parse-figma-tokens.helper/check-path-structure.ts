@@ -1,4 +1,8 @@
-import { type TokenFile, toViolation, type Violation } from "./rule.ts";
+import {
+  type TokenFile,
+  toViolation,
+  type Violation,
+} from "../@shared/violation.ts";
 
 /**
  * 경로 단계 수를 검사한다. 경로는 최대 3단계이고, 그룹은 collection마다 정한 단계까지만 둔다.

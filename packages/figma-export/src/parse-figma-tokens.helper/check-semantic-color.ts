@@ -1,4 +1,8 @@
-import { type TokenFile, toViolation, type Violation } from "./rule.ts";
+import {
+  type TokenFile,
+  toViolation,
+  type Violation,
+} from "../@shared/violation.ts";
 
 /** Semantic의 타입은 색만 허용한다 */
 export function checkSemanticColor({ file, tokens }: TokenFile): Violation[] {

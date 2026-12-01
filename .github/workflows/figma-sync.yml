@@ -1,7 +1,7 @@
 name: Figma sync
 
 # Figma 플러그인(packages/figma-plugin)이 dispatch하면 토큰 파일 PR을 열거나 갱신한다(ADR-0007).
-# 검증과 PR 본문 계산은 packages/figma-export/scripts/prepare-figma-sync.ts가 하고(figma-sync.ts가 부른다), 여기에는 git과 GitHub 호출만 둔다.
+# 검증과 PR 본문 계산은 packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts가 하고(figma-sync.ts가 부른다), 여기에는 git과 GitHub 호출만 둔다.
 # 실패하면 PR을 만들지 않고 이유를 job 로그의 오류 annotation과 job summary에 남긴다.
 on:
   workflow_dispatch:

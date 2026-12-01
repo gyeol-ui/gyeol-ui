@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupTokensByCategory } from "./group-tokens-by-category.helper.ts";
+import { groupTokensByCategory } from "./group-tokens-by-category.ts";
 
 describe(groupTokensByCategory.name, () => {
   it("color는 색, dimension은 경로의 첫 조각(spacing, radius)으로 나눈다", () => {

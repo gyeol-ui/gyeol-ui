@@ -738,8 +738,8 @@
           <h2>쓰인 곳</h2>
           <ul>
             <li>
-              <code>packages/tailwind/scripts/format-theme.ts</code>의
-              <code>formatTheme</code>: 테마 텍스트를
+              <code>packages/tailwind/scripts/build.helper/format-theme.ts</code
+              >의 <code>formatTheme</code>: 테마 텍스트를
               <code>"@theme inline {"</code>으로 시작한다
             </li>
             <li>
@@ -748,10 +748,11 @@
               <code>var(--gyeol-…)</code>를 가리킨다
             </li>
             <li>
-              <code>packages/tailwind/scripts/format-theme.test.ts</code>:
-              컴파일한 클래스의 선언이 <code>var(--gyeol-…)</code>인지 확인한다.
-              테마가 inline이 아니면 <code>var(--background-color-…)</code>가
-              나와 실패한다
+              <code
+                >packages/tailwind/scripts/build.helper/format-theme.test.ts</code
+              >: 컴파일한 클래스의 선언이 <code>var(--gyeol-…)</code>인지
+              확인한다. 테마가 inline이 아니면
+              <code>var(--background-color-…)</code>가 나와 실패한다
             </li>
             <li>
               <code>docs/architecture.md</code> "Tailwind 테마":

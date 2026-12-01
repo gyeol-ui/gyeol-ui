@@ -357,7 +357,7 @@
           <p>
             1번은 YAML의 step이 하고, 2~6번은
             <code>prepareFigmaSync</code
-            >(<code>packages/figma-export/scripts/prepare-figma-sync.ts</code>)가
+            >(<code>packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts</code>)가
             한다. 오른쪽의 1번 메시지는 YAML에 적힌 그대로이고, 2~6번은 일부러
             잘못된 input을 넣고 직접 실행해 얻었다.
           </p>
@@ -872,12 +872,13 @@ echo "동기화 PR: $url" | tee -a "$GITHUB_STEP_SUMMARY"</code></pre>
               출력에 남긴다
             </li>
             <li>
-              <code>packages/figma-export/scripts/prepare-figma-sync.ts</code>:
-              진입 함수 <code>prepareFigmaSync</code>. 검사 2~6번
+              <code
+                >packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts</code
+              >: 진입 함수 <code>prepareFigmaSync</code>. 검사 2~6번
             </li>
             <li>
               <code
-                >packages/figma-export/scripts/prepare-figma-sync.helper.ts</code
+                >packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.helper.ts</code
               >: 토큰 변경 목록 → PR 본문 표(<code>formatSyncPrBody</code>)
             </li>
             <li>

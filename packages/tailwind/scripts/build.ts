@@ -3,8 +3,8 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatTheme } from "./format-theme.ts";
-import { readPublicTokens } from "./read-public-tokens.ts";
+import { formatTheme } from "./build.helper/format-theme.ts";
+import { readPublicTokens } from "./build.helper/read-public-tokens.ts";
 
 const distDir = fileURLToPath(new URL("../dist", import.meta.url));
 

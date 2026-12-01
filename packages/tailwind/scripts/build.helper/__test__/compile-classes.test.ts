@@ -6,7 +6,7 @@ import { compileClasses } from "./compile-classes.ts";
 import { findDeclarations } from "./css-rules.ts";
 
 const tmpRoot = fileURLToPath(
-  new URL("../../node_modules/.tmp", import.meta.url),
+  new URL("../../../node_modules/.tmp", import.meta.url),
 );
 
 /** 손으로 쓴 테마. 토큰 CSS를 import하고 색 하나만 넣는다 */

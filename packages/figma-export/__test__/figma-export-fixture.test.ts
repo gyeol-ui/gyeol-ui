@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIGMA_TOKEN_FILES } from "../figma-token-files.ts";
+import { FIGMA_TOKEN_FILES } from "../src/figma-token-files.ts";
 import { readFigmaExportFixture } from "./figma-export-fixture.ts";
 
 describe(readFigmaExportFixture.name, () => {

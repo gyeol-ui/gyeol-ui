@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TokenValue } from "../src/index.ts";
+import type { TokenValue } from "../../src/index.ts";
 import {
   formatSyncPrBody,
   formatTokenValue,

@@ -13,7 +13,7 @@ import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COLOR_SCHEMES, FIGMA_TOKEN_FILES } from "../src/index.ts";
-import { prepareFigmaSync } from "./prepare-figma-sync.ts";
+import { prepareFigmaSync } from "./figma-sync.helper/prepare-figma-sync.ts";
 
 const tokensDir = fileURLToPath(
   new URL("../../tokens/tokens", import.meta.url),

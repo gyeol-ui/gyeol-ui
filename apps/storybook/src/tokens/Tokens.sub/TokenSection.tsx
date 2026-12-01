@@ -7,7 +7,7 @@ import {
 import type {
   CategoryToken,
   TokenCategory,
-} from "./group-tokens-by-category.helper.ts";
+} from "../@shared/group-tokens-by-category.ts";
 
 /** 한 범주의 Token마다 시각화, 이름, CSS 변수, 계산된 값을 보이는 표 */
 export function TokenSection({

@@ -1,7 +1,7 @@
 import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { TokenSection } from "./TokenSection.tsx";
-import { groupTokensByCategory } from "./group-tokens-by-category.helper.ts";
+import { TokenSection } from "./Tokens.sub/TokenSection.tsx";
+import { groupTokensByCategory } from "./@shared/group-tokens-by-category.ts";
 
 // 공개 토큰 목록을 범주별로 나눈다. 토큰이 추가되거나 바뀌어도 이 파일은 고치지 않는다
 const groups = groupTokensByCategory(publicTokens);

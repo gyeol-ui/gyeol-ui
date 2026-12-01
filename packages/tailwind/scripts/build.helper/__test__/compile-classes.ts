@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { compile } from "@tailwindcss/node";
 import { onTestFinished } from "vitest";
 
-const packageDir = fileURLToPath(new URL("../..", import.meta.url));
+const packageDir = fileURLToPath(new URL("../../..", import.meta.url));
 const entryPath = join(packageDir, "entry.css");
 
 /**
