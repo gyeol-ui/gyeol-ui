@@ -151,16 +151,25 @@ src/
 ├── @shared/                 # main.ts와 ui/가 함께 쓴다
 │   └── messages.type.ts
 └── ui/
-    ├── App.tsx
-    ├── @shared/             # App과 그 하위 컴포넌트가 함께 쓴다
-    │   └── export-state.type.ts
-    ├── App.helper/          # App만 쓴다
-    │   ├── to-figma-export.ts
-    │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
+    ├── App.tsx              # 명령에 따라 TokenExport나 IconExport를 그린다
+    ├── @shared/             # App과 그 하위가 함께 쓴다
+    │   └── post-to-main.ts
     └── App.sub/             # App이 그린다
-        ├── SyncPanel.tsx
-        └── SyncPanel.helper/
-            └── format-pr-title.ts
+        ├── TokenExport.tsx
+        ├── IconExport.tsx
+        ├── @shared/         # TokenExport, IconExport와 그 하위가 함께 쓴다
+        │   ├── sub/         # 함께 그리는 컴포넌트
+        │   │   ├── SyncPanel.tsx
+        │   │   └── SyncPanel.helper/
+        │   │       ├── format-pr-title.ts
+        │   │       └── sync-target.type.ts   # SyncPanel의 prop 타입
+        │   └── helper/      # 함께 쓰는 로직
+        │       └── read-main-files.ts
+        ├── TokenExport.helper/   # TokenExport만 쓴다
+        │   ├── to-figma-export.ts
+        │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
+        └── TokenExport.sub/      # TokenExport가 그린다
+            └── TokenStateView.tsx
 ```
 
 ### `.helper`: 한 모듈의 로직을 쪼갠 파일
@@ -168,12 +177,12 @@ src/
 - 순수 함수만 두는 곳이 아니다. 그 모듈만 쓰는 로직이면 GitHub 호출처럼 바깥에 의존하는 코드도 둔다.
 - 기본은 `<모듈>.helper.ts` 파일 하나다. 한 파일에 담기 어려울 때만 `<모듈>.helper/` 폴더로 나눈다.
 - 폴더에서는 파일 하나에 함수 하나를 두고, 파일 이름은 그 함수 이름을 kebab-case로 짓는다(예: `formatPrTitle` → `format-pr-title.ts`). 그 함수만 쓰는 작은 함수는 같은 파일에 둔다. 함께 쓰는 내부 함수가 있어 함수마다 나누기 어려우면 파일 하나에 여러 함수를 둬도 된다.
-- helper의 로직을 다시 쪼갤 때는 `<모듈>.helper/` 폴더 안에서만 쪼갠다. `<모듈>.helper.ts` 파일 하나일 때 쪼갤 것이 생기면 먼저 폴더로 바꾸고, 폴더 안에 `<helper>.helper.ts`를 둔다. 예: `App.helper/to-figma-export.ts`만 쓰는 로직 → `App.helper/to-figma-export.helper.ts`.
+- helper의 로직을 다시 쪼갤 때는 `<모듈>.helper/` 폴더 안에서만 쪼갠다. `<모듈>.helper.ts` 파일 하나일 때 쪼갤 것이 생기면 먼저 폴더로 바꾸고, 폴더 안에 `<helper>.helper.ts`를 둔다. 예: `App.sub/TokenExport.helper/to-figma-export.ts`만 쓰는 로직 → `App.sub/TokenExport.helper/to-figma-export.helper.ts`.
 - 입력을 받아 값을 돌려주는 순수 함수는 테스트를 쓴다(아래 "helper와 입출력 문서").
 
 ### `.sub`: 하위 컴포넌트
 
-- 컴포넌트가 직접 그리는 하위 컴포넌트를 파일 하나에 하나씩 둔다. 파일 이름은 컴포넌트 이름 그대로 쓴다(예: `App.sub/SyncPanel.tsx`).
+- 컴포넌트가 직접 그리는 하위 컴포넌트를 파일 하나에 하나씩 둔다. 파일 이름은 컴포넌트 이름 그대로 쓴다(예: `App.sub/TokenExport.tsx`, 그 아래 `App.sub/TokenExport.sub/TokenStateView.tsx`).
 - 그 하위 컴포넌트 안에서만 쓰는 작은 컴포넌트는 같은 파일에 둔다.
 - 스토리 파일이 그리는 하위 컴포넌트는 `.stories`를 뺀 이름으로 `.sub/`를 만든다. 예: `Tokens.stories.tsx` → `Tokens.sub/TokenSection.tsx`.
 
@@ -181,11 +190,13 @@ src/
 
 - 쓰는 곳들의 가장 가까운 공통 조상 폴더 아래 `@shared/`에 둔다. 예: main과 UI가 함께 쓰는 메시지 타입은 `src/@shared/`, UI 안에서만 함께 쓰는 것은 `src/ui/@shared/`에 둔다.
 - 한 곳만 쓰게 되면 그곳의 `.helper`로 옮긴다.
+- 함께 쓰는 컴포넌트와 로직이 한 `@shared/`에 섞이면 컴포넌트는 `sub/`, 로직(함수, hook, 상수)은 `helper/`로 나눈다. 컴포넌트가 없는 `@shared/`는 나누지 않는다. 예: `App.sub/@shared/sub/SyncPanel.tsx`, `App.sub/@shared/helper/read-main-files.ts`.
+- 타입만 있는 파일(`.type`)은 그 타입의 주인 모듈 옆에 둔다. 주인은 그 타입을 정의하는 쪽이다(컴포넌트의 prop 타입이면 그 컴포넌트, 화면 상태면 그 화면). 주인의 `.helper`에 두고, 다른 곳은 값을 만들거나 받기만 하면서 그 경로로 import한다. 예: `SyncPanel`의 prop 타입은 `@shared/sub/SyncPanel.helper/sync-target.type.ts`, `TokenExport` 화면 상태는 `TokenExport.helper/token-export-state.type.ts`. 주인을 정할 수 없을 때만(예: main과 UI가 주고받는 메시지 타입) `@shared/`에 두고, 그 `@shared/`가 `sub/`와 `helper/`로 나뉘어 있으면 `type/`에 둔다.
 - 상대 경로로 import한다(`./@shared/messages.type.ts`). 경로 별칭은 쓰지 않는다([아키텍처](./architecture.md)).
 
 ### `.type`: 타입만 있는 파일
 
-값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
+값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `token-export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
 
 ## 파일 안의 배치
 

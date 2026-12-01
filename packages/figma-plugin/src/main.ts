@@ -1,12 +1,33 @@
-// Figma 샌드박스에서 도는 진입점. Variables를 읽어 UI로 보내고 PAT를 clientStorage에 둔다. 변환, 검증, GitHub 호출은 UI가 한다
-import type { MainMessage, UiMessage } from "./@shared/messages.type.ts";
+// Figma 샌드박스에서 도는 진입점. 명령에 따라 Variables나 Icons 페이지의 Icon을 읽어 UI로 보내고, PAT를 clientStorage에 둔다.
+// 변환, 검증, GitHub 호출은 UI가 한다. UI는 하나이고, 어느 명령으로 실행됐는지 물어 그 명령의 화면을 그린다
+import type {
+  MainMessage,
+  PluginCommand,
+  UiMessage,
+} from "./@shared/messages.type.ts";
+import type { ExportedIcon } from "./@shared/exported-icon.type.ts";
 import type { VariablesSnapshot } from "./@shared/variables-snapshot.type.ts";
 
-figma.showUI(__html__, { themeColors: true, width: 420, height: 520 });
+const command: PluginCommand =
+  figma.command === "export-icons" ? "export-icons" : "export-tokens";
+
+figma.showUI(__html__, {
+  themeColors: true,
+  width: 420,
+  height: 520,
+  title:
+    command === "export-icons"
+      ? "gyeol-ui 아이콘 내보내기"
+      : "gyeol-ui 토큰 내보내기",
+});
 
 figma.ui.on("message", async (message: UiMessage) => {
-  if (message.type === "read-variables") {
+  if (message.type === "read-command") {
+    postToUi({ type: "command", command });
+  } else if (message.type === "read-variables") {
     await postVariables();
+  } else if (message.type === "read-icons") {
+    await postIcons();
   } else if (message.type === "read-pat") {
     postToUi({ type: "pat", pat: await readPat() });
   } else if (message.type === "save-pat") {
@@ -33,6 +54,40 @@ async function postVariables() {
     });
   }
 }
+
+/** Icons 페이지의 Icon을 내보내 UI로 보낸다. 읽지 못하면 이유를 보낸다 */
+async function postIcons() {
+  try {
+    postToUi({ type: "icons", icons: await exportIcons() });
+  } catch (error) {
+    postToUi({
+      type: "read-failed",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+/**
+ * `Icons` 페이지 안의 컴포넌트를 모두 기본 옵션의 SVG 문자열로 내보낸다. 다른 페이지의 컴포넌트와 컴포넌트가 아닌 노드(출처 텍스트 등)는 무시한다.
+ * 페이지 바로 아래가 아니라 section이나 frame 안에 둔 컴포넌트도 내보낸다. 이름 검사와 중복 검사는 UI가 한다
+ */
+async function exportIcons(): Promise<ExportedIcon[]> {
+  const page = figma.root.children.find((p) => p.name === ICONS_PAGE);
+  if (page === undefined) {
+    throw new Error(`이 파일에 ${ICONS_PAGE} 페이지가 없다.`);
+  }
+  // documentAccess가 dynamic-page라 다른 페이지는 불러온 뒤에 읽을 수 있다
+  await page.loadAsync();
+  const components = page.findAllWithCriteria({ types: ["COMPONENT"] });
+  return Promise.all(
+    components.map(async (component) => ({
+      name: component.name,
+      svg: await component.exportAsync({ format: "SVG_STRING" }),
+    })),
+  );
+}
+
+const ICONS_PAGE = "Icons";
 
 /** 저장된 PAT. 없거나 문자열이 아니면 `null`이다 */
 async function readPat(): Promise<string | null> {
