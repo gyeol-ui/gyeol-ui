@@ -8,18 +8,18 @@ import type { MainMessage } from "../../@shared/messages.type.ts";
 import { readMainFiles } from "./@shared/helper/read-main-files.ts";
 import type { SyncTarget } from "./@shared/sub/SyncPanel.helper/sync-target.type.ts";
 import { SyncPanel } from "./@shared/sub/SyncPanel.tsx";
-import { findSyncBlockReason } from "./TokenExport.helper/find-sync-block-reason.ts";
+import { findTokenSyncBlockReason } from "./TokenExport.helper/find-token-sync-block-reason.ts";
 import {
   toFigmaExport,
   UnsupportedVariablesError,
 } from "./TokenExport.helper/to-figma-export.ts";
 import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
-import type { ExportState } from "./TokenExport.helper/export-state.type.ts";
+import type { TokenExportState } from "./TokenExport.helper/token-export-state.type.ts";
 import { postToMain } from "../@shared/post-to-main.ts";
 import { useMainPreview } from "./@shared/helper/use-main-preview.ts";
 import { useStoredPat } from "./@shared/helper/use-stored-pat.ts";
-import { toExportPreview } from "./TokenExport.helper/to-export-preview.ts";
-import { ExportStateView } from "./TokenExport.sub/ExportStateView.tsx";
+import { toTokenExportPreview } from "./TokenExport.helper/to-token-export-preview.ts";
+import { TokenStateView } from "./TokenExport.sub/TokenStateView.tsx";
 
 /** "토큰 내보내기" 명령의 화면. Variables를 기본 export 파일로 바꿔 검증하고, PAT로 읽은 `main`과 비교해 보여 준 뒤 figma-sync workflow로 동기화한다 */
 export function TokenExport() {
@@ -32,7 +32,7 @@ export function TokenExport() {
     pat,
     compare: compareWithMain,
   });
-  const state: ExportState =
+  const state: TokenExportState =
     checked.status === "valid" ? (preview ?? { status: "comparing" }) : checked;
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function TokenExport() {
           다시 읽기
         </button>
       </header>
-      <ExportStateView state={state} />
+      <TokenStateView state={state} />
       <SyncPanel
         target={TOKEN_SYNC}
         pat={pat}
@@ -74,7 +74,7 @@ export function TokenExport() {
         removedCount={
           state.status === "changed" ? state.diff.removed.length : 0
         }
-        blockReason={findSyncBlockReason(state)}
+        blockReason={findTokenSyncBlockReason(state)}
       />
     </main>
   );
@@ -83,7 +83,7 @@ export function TokenExport() {
 /** Variables를 읽어 검증한 결과. 통과하면(`valid`) PAT로 `main`을 읽어 비교한다 */
 type CheckedSnapshot =
   | { status: "valid"; files: FigmaTokenFiles }
-  | Extract<ExportState, { status: "reading" | "invalid" | "failed" }>;
+  | Extract<TokenExportState, { status: "reading" | "invalid" | "failed" }>;
 
 /** 검증을 통과한 토큰 파일을 PAT로 읽은 `main`의 토큰 파일과 비교한다. 던지지 않는다 */
 const compareWithMain = async ({
@@ -92,14 +92,14 @@ const compareWithMain = async ({
 }: {
   files: FigmaTokenFiles;
   pat: string;
-}): Promise<ExportState> => {
+}): Promise<TokenExportState> => {
   try {
     const main = await readMainFiles({
       dir: MAIN_TOKENS_DIR,
       pat,
       paths: TOKEN_FILE_PATHS,
     });
-    return toExportPreview({ files, main });
+    return toTokenExportPreview({ files, main });
   } catch (error) {
     return {
       status: "failed",
@@ -113,7 +113,7 @@ function checkSnapshot(
   snapshot: VariablesSnapshot,
 ):
   | { status: "valid"; files: FigmaTokenFiles }
-  | Extract<ExportState, { status: "invalid" | "failed" }> {
+  | Extract<TokenExportState, { status: "invalid" | "failed" }> {
   try {
     const files = toFigmaExport(snapshot);
     const parsed = safeParseFigmaTokens(files);

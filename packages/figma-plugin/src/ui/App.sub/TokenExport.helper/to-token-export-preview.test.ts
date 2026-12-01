@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFigmaExportFixture } from "../__test__/figma-fixture.ts";
-import { toExportPreview } from "./to-export-preview.ts";
+import { toTokenExportPreview } from "./to-token-export-preview.ts";
 
-describe(toExportPreview.name, () => {
+describe(toTokenExportPreview.name, () => {
   it("내보낸 파일이 main과 토큰 단위로 같으면 변경 없음이다", async () => {
     // given
     const files = await readFigmaExportFixture();
 
     // when
-    const preview = toExportPreview({ files, main: { ok: true, files } });
+    const preview = toTokenExportPreview({ files, main: { ok: true, files } });
 
     // then
     expect(preview).toEqual({ status: "unchanged" });
@@ -34,7 +34,7 @@ describe(toExportPreview.name, () => {
     });
 
     // when
-    const preview = toExportPreview({
+    const preview = toTokenExportPreview({
       files: exported,
       main: { ok: true, files: main },
     });
@@ -78,7 +78,7 @@ describe(toExportPreview.name, () => {
     const files = await readFigmaExportFixture();
 
     // when
-    const preview = toExportPreview({
+    const preview = toTokenExportPreview({
       files,
       main: { ok: false, reason: "GitHub에 연결하지 못했다(Failed to fetch)." },
     });
@@ -96,7 +96,10 @@ describe(toExportPreview.name, () => {
     const { "Semantic/dark.tokens.json": _, ...main } = files;
 
     // when
-    const preview = toExportPreview({ files, main: { ok: true, files: main } });
+    const preview = toTokenExportPreview({
+      files,
+      main: { ok: true, files: main },
+    });
 
     // then
     expect(preview).toEqual({

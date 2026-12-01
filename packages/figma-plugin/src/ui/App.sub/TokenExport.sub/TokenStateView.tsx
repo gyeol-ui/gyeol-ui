@@ -4,11 +4,11 @@ import type {
   TokenLocation,
   TokenValue,
 } from "@gyeol-ui/figma-export";
-import type { ExportState } from "../TokenExport.helper/export-state.type.ts";
-import { toHex } from "./ExportStateView.helper.ts";
+import type { TokenExportState } from "../TokenExport.helper/token-export-state.type.ts";
+import { toHex } from "./TokenStateView.helper.ts";
 
 /** Variables를 읽고, 검증하고, `main`과 비교한 결과를 보여 주는 패널. 비교했으면 추가, 삭제, 값 변경 목록을 그린다 */
-export function ExportStateView({ state }: { state: ExportState }) {
+export function TokenStateView({ state }: { state: TokenExportState }) {
   if (state.status === "reading") {
     return <p className="muted">Variables를 읽는 중…</p>;
   }

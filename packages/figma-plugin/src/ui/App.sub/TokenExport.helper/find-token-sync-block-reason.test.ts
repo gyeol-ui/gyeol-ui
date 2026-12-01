@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findSyncBlockReason } from "./find-sync-block-reason.ts";
+import { findTokenSyncBlockReason } from "./find-token-sync-block-reason.ts";
 
-describe(findSyncBlockReason.name, () => {
+describe(findTokenSyncBlockReason.name, () => {
   it("main과 다른 토큰이 있으면 막지 않는다", () => {
     // given, when
-    const reason = findSyncBlockReason({
+    const reason = findTokenSyncBlockReason({
       status: "changed",
       files: {},
       diff: {
@@ -61,7 +61,7 @@ describe(findSyncBlockReason.name, () => {
     [{ status: "comparing" }, "main과 비교하는 중이다."],
   ] as const)("%o 상태면 막고 이유를 돌려준다", (state, expected) => {
     // given, when
-    const reason = findSyncBlockReason(state);
+    const reason = findTokenSyncBlockReason(state);
 
     // then
     expect(reason).toBe(expected);

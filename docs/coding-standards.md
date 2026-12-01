@@ -169,7 +169,7 @@ src/
         │   ├── to-figma-export.ts
         │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
         └── TokenExport.sub/      # TokenExport가 그린다
-            └── ExportStateView.tsx
+            └── TokenStateView.tsx
 ```
 
 ### `.helper`: 한 모듈의 로직을 쪼갠 파일
@@ -182,7 +182,7 @@ src/
 
 ### `.sub`: 하위 컴포넌트
 
-- 컴포넌트가 직접 그리는 하위 컴포넌트를 파일 하나에 하나씩 둔다. 파일 이름은 컴포넌트 이름 그대로 쓴다(예: `App.sub/TokenExport.tsx`, 그 아래 `App.sub/TokenExport.sub/ExportStateView.tsx`).
+- 컴포넌트가 직접 그리는 하위 컴포넌트를 파일 하나에 하나씩 둔다. 파일 이름은 컴포넌트 이름 그대로 쓴다(예: `App.sub/TokenExport.tsx`, 그 아래 `App.sub/TokenExport.sub/TokenStateView.tsx`).
 - 그 하위 컴포넌트 안에서만 쓰는 작은 컴포넌트는 같은 파일에 둔다.
 - 스토리 파일이 그리는 하위 컴포넌트는 `.stories`를 뺀 이름으로 `.sub/`를 만든다. 예: `Tokens.stories.tsx` → `Tokens.sub/TokenSection.tsx`.
 
@@ -191,12 +191,12 @@ src/
 - 쓰는 곳들의 가장 가까운 공통 조상 폴더 아래 `@shared/`에 둔다. 예: main과 UI가 함께 쓰는 메시지 타입은 `src/@shared/`, UI 안에서만 함께 쓰는 것은 `src/ui/@shared/`에 둔다.
 - 한 곳만 쓰게 되면 그곳의 `.helper`로 옮긴다.
 - 함께 쓰는 컴포넌트와 로직이 한 `@shared/`에 섞이면 컴포넌트는 `sub/`, 로직(함수, hook, 상수)은 `helper/`로 나눈다. 컴포넌트가 없는 `@shared/`는 나누지 않는다. 예: `App.sub/@shared/sub/SyncPanel.tsx`, `App.sub/@shared/helper/read-main-files.ts`.
-- 타입만 있는 파일(`.type`)은 그 타입의 주인 모듈 옆에 둔다. 주인은 그 타입을 정의하는 쪽이다(컴포넌트의 prop 타입이면 그 컴포넌트, 화면 상태면 그 화면). 주인의 `.helper`에 두고, 다른 곳은 값을 만들거나 받기만 하면서 그 경로로 import한다. 예: `SyncPanel`의 prop 타입은 `@shared/sub/SyncPanel.helper/sync-target.type.ts`, `TokenExport` 화면 상태는 `TokenExport.helper/export-state.type.ts`. 주인을 정할 수 없을 때만(예: main과 UI가 주고받는 메시지 타입) `@shared/`에 두고, 그 `@shared/`가 `sub/`와 `helper/`로 나뉘어 있으면 `type/`에 둔다.
+- 타입만 있는 파일(`.type`)은 그 타입의 주인 모듈 옆에 둔다. 주인은 그 타입을 정의하는 쪽이다(컴포넌트의 prop 타입이면 그 컴포넌트, 화면 상태면 그 화면). 주인의 `.helper`에 두고, 다른 곳은 값을 만들거나 받기만 하면서 그 경로로 import한다. 예: `SyncPanel`의 prop 타입은 `@shared/sub/SyncPanel.helper/sync-target.type.ts`, `TokenExport` 화면 상태는 `TokenExport.helper/token-export-state.type.ts`. 주인을 정할 수 없을 때만(예: main과 UI가 주고받는 메시지 타입) `@shared/`에 두고, 그 `@shared/`가 `sub/`와 `helper/`로 나뉘어 있으면 `type/`에 둔다.
 - 상대 경로로 import한다(`./@shared/messages.type.ts`). 경로 별칭은 쓰지 않는다([아키텍처](./architecture.md)).
 
 ### `.type`: 타입만 있는 파일
 
-값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
+값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `token-export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
 
 ## 파일 안의 배치
 

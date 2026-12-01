@@ -4,7 +4,7 @@ import {
   safeParseFigmaTokens,
   type FigmaTokenFiles,
 } from "@gyeol-ui/figma-export";
-import type { ExportPreview } from "./export-state.type.ts";
+import type { TokenExportPreview } from "./token-export-state.type.ts";
 import type { MainFiles } from "../@shared/helper/read-main-files.ts";
 
 /**
@@ -12,13 +12,13 @@ import type { MainFiles } from "../@shared/helper/read-main-files.ts";
  * - `main`을 읽지 못했거나 `main`의 파일이 규칙을 어기면 비교하지 않고 이유를 담는다
  * - 내보낸 파일은 먼저 검증을 통과한 것이어야 한다. 위반이 있으면 `TokenValidationError`를 던진다
  */
-export function toExportPreview({
+export function toTokenExportPreview({
   files,
   main,
 }: {
   files: FigmaTokenFiles;
   main: MainFiles;
-}): ExportPreview {
+}): TokenExportPreview {
   if (!main.ok) return { status: "main-unavailable", reason: main.reason };
   const parsedMain = safeParseFigmaTokens(main.files);
   if (!parsedMain.ok) {

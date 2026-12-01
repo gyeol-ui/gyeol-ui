@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toHex } from "./ExportStateView.helper.ts";
+import { toHex } from "./TokenStateView.helper.ts";
 
 describe(toHex.name, () => {
   it("sRGB components(0–1)를 반올림해 대문자 #RRGGBB로 쓴다", () => {
