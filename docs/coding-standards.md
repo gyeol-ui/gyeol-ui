@@ -102,6 +102,26 @@ function groupTokensByCategory(tokens: readonly PublicToken[]): TokensByCategory
 | 참거짓을 돌려준다 | `is`, `has` | `isReference` |
 | 함수를 돌려준다 | `create` | 아래 "함수를 만드는 함수" |
 
+## 실패 처리
+
+실패를 사용자에게 보여 주는 경계의 함수는 예상된 실패를 던지지 않고 결과로 돌려준다. 경계는 플러그인 화면이 부르는 함수(GitHub 호출, `main` 읽기)와 workflow 진입 함수다. 예상된 실패는 외부 응답(401, 404, 네트워크 오류)이나 잘못된 입력처럼 정상 흐름에서 늘 일어날 수 있는 실패다.
+
+```ts
+type GitHubResult<T> = ({ ok: true } & T) | { ok: false; reason: string };
+
+export async function dispatchFigmaSync(…): Promise<GitHubResult<{ runUrl: string }>> {}
+
+const response = await dispatchFigmaSync(…);
+if (!response.ok) return showReason(response.reason);
+openRunPage(response.runUrl); // ok를 확인하기 전에는 runUrl을 꺼낼 수 없다
+```
+
+TypeScript는 함수가 무엇을 던지는지 시그니처에 드러내지 않는다. 결과로 돌려주면 호출하는 쪽이 실패 분기를 빠뜨렸을 때 타입 오류가 난다.
+
+- 결과를 돌려주는 함수는 안에서 부르는 함수의 예상된 실패를 모두 잡아 결과로 바꾼다. 하나라도 새어 나가면 호출하는 쪽에 안전망이 없다.
+- 경계 안쪽의 함수는 위반을 담은 오류 클래스를 던져도 된다(예: `parseFigmaTokens`의 `TokenValidationError`). 경계에서 잡아 결과로 바꾼다.
+- 버그나 실행 환경 문제(토큰 폴더가 없다 등)는 결과로 바꾸지 않고 던진다.
+
 ## 파일 위치
 
 ### 같이 두고, 필요하면 나눈다
