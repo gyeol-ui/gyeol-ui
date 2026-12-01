@@ -26,13 +26,15 @@ export function App() {
     const onMessage = (
       event: MessageEvent<{ pluginMessage?: MainMessage }>,
     ) => {
-      // Variables 읽기 결과(read-failed, variables)만 받는다
       const message = event.data.pluginMessage;
-      if (message?.type === "read-failed") {
+      // 플러그인 main이 보낸 메시지가 아니다
+      if (message === undefined) return;
+      // Variables 읽기 결과(read-failed, variables)만 받는다
+      if (message.type === "read-failed") {
         setState({ status: "failed", problems: [message.message] });
         return;
       }
-      if (message?.type !== "variables") return;
+      if (message.type !== "variables") return;
       const checked = checkSnapshot(message.snapshot);
       if (checked.status !== "valid") {
         setState(checked);
