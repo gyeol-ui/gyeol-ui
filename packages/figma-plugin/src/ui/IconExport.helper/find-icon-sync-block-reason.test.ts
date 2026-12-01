@@ -32,4 +32,12 @@ describe(findIconSyncBlockReason.name, () => {
     // then
     expect(reason).toBe("규칙 위반을 Figma에서 고친 뒤 다시 읽는다.");
   });
+
+  it("PAT가 없으면 main을 읽을 수 없어 PAT를 먼저 저장하라고 막는다", () => {
+    // given, when
+    const reason = findIconSyncBlockReason({ status: "needs-pat" });
+
+    // then
+    expect(reason).toBe("PAT를 먼저 저장한다.");
+  });
 });

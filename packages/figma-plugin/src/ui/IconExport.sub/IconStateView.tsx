@@ -6,6 +6,17 @@ export function IconStateView({ state }: { state: IconExportState }) {
   if (state.status === "reading") {
     return <p className="muted">Icons 페이지를 읽는 중…</p>;
   }
+  if (state.status === "needs-pat") {
+    return (
+      <section className="result">
+        <h2>PAT가 필요하다</h2>
+        <p className="muted">
+          검증을 통과했다. main의 아이콘 SVG을 PAT로 읽어 비교하므로 아래에
+          PAT를 저장한다.
+        </p>
+      </section>
+    );
+  }
   if (state.status === "comparing") {
     return <p className="muted">main의 아이콘 SVG와 비교하는 중…</p>;
   }

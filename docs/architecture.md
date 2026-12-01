@@ -163,7 +163,9 @@ tools/
   - 플러그인 ID는 하나이고, manifest `menu`에 명령 두 개("토큰 내보내기", "아이콘 내보내기")를 둔다. 명령마다 다른 UI를 띄운다.
   - Figma에서 GitHub 쪽으로 내보내기만 한다. Variables, 컴포넌트, Icon을 만들거나 고치는 기능은 두지 않는다.
   - UI는 React로 만들고 Figma 테마 CSS 변수(`themeColors: true`)로 스타일링한다. 빌드는 Vite 하나에 설정 두 개를 둔다. UI는 `vite-plugin-singlefile`로 HTML 파일 하나에 묶고, main은 library 모드의 IIFE로 묶는다. 타입 검사는 `tsc --noEmit`, 테스트는 Vitest로 한다.
-  - 두 명령 모두 내보내기 전에 검증하고, 인증 없이 읽은 `main`의 파일과 비교해 미리보기를 보여 준다. 변경이 없거나 위반이 있으면 동기화를 막는다.
+  - 두 명령 모두 내보내기 전에 검증하고, 동기화에 쓰는 PAT로 읽은 `main`의 파일과 비교해 미리보기를 보여 준다. 변경이 없거나 위반이 있거나 PAT가 없으면 동기화를 막는다.
+    - 인증 없이 읽으면 요청 한도가 IP마다 시간당 60번이다. 아이콘은 Icon마다 한 번씩 읽으므로 Icon이 늘면 "다시 읽기"를 거의 할 수 없어서 PAT로 읽는다(PAT마다 시간당 5,000번). 그래서 PAT를 저장하기 전에는 검증 결과까지만 보인다.
+    - 이 저장소는 공개 저장소라 Actions 권한만 가진 PAT로도 `main`의 파일을 읽을 수 있다. 비공개 저장소라면 PAT에 Contents 읽기 권한이 더 필요하다.
   - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 명령마다 정해진 동기화 workflow(토큰은 `figma-sync`, 아이콘은 `figma-sync-icons`)를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). 동기화하면 workflow 실행 링크를 보여 준다.
   - PAT 저장, PAT 확인, GitHub dispatch 코드는 두 명령이 함께 쓴다. PAT는 `figma.clientStorage`에 저장하므로 같은 플러그인 ID 안에서 한 번만 입력한다. 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
   - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.

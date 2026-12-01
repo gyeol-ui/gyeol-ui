@@ -2,29 +2,29 @@
 
 gyeol-ui Figma 라이브러리의 Variables와 Icon을 저장소의 원본(`packages/tokens/tokens/`, `packages/icons/svg/`)과 같은 형식으로 내보내고 동기화 PR을 여는 Figma 개발 플러그인입니다. Community에 배포하지 않고 Figma 데스크톱 앱에서 개발 플러그인으로만 씁니다.
 
-플러그인 하나에 명령이 두 개 있고, 명령마다 다른 화면을 띄웁니다. PAT는 두 명령이 함께 씁니다.
+플러그인 하나에 명령이 두 개 있고, 명령마다 다른 화면을 띄웁니다. PAT는 두 명령이 함께 쓰고, `main`의 파일을 읽어 비교할 때와 동기화할 때 모두 씁니다. PAT를 저장하기 전에는 검증 결과까지만 보입니다.
 
 ### 토큰 내보내기
 
 1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾼다.
 2. `@gyeol-ui/figma-export`의 규칙으로 검증한다. 위반이 있으면 collection/mode, 토큰 경로, 이유를 보여 준다.
-3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 인증 없이 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다.
-4. 변경이 없거나, 검증에 실패했거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
+3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 PAT로 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다.
+4. 변경이 없거나, 검증에 실패했거나, PAT가 없거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
 5. PR 제목을 확인하고 동기화하면, 저장한 PAT로 `figma-sync` workflow를 실행시키고 실행 링크를 보여 준다. workflow가 다시 검증하고 토큰 파일 PR을 열거나 갱신한다([ADR-0007](../../docs/adr/0007-plugin-dispatches-sync-workflow.md)).
 
 ### 아이콘 내보내기
 
 1. `Icons` 페이지 안의 컴포넌트를 모두 `exportAsync({ format: "SVG_STRING" })`(기본 옵션)로 내보낸다. 파일 이름은 `<컴포넌트 이름>.svg`다. 다른 페이지의 컴포넌트와 컴포넌트가 아닌 노드(출처 텍스트 등)는 무시한다.
 2. `@gyeol-ui/figma-export`의 아이콘 규칙으로 검증한다. 이름이 같은 컴포넌트가 여럿인 것도 위반이다. 위반이 있으면 Icon 이름, 이유, 규칙을 보여 준다.
-3. 검증을 통과하면 `main`의 `packages/icons/svg/`를 인증 없이 읽어(내보낸 SVG와 바이트까지 같은 파일은 받지 않는다) Icon 단위로 비교하고, 추가, 삭제, 변경된 Icon을 그림으로 보여 준다. 변경은 바뀌기 전과 후의 그림을 나란히 그린다.
-4. 변경이 없거나, 검증에 실패했거나, `Icons` 페이지에 컴포넌트가 없거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
+3. 검증을 통과하면 `main`의 `packages/icons/svg/`를 PAT로 읽어 Icon 단위로 비교하고, 추가, 삭제, 변경된 Icon을 그림으로 보여 준다. 변경은 바뀌기 전과 후의 그림을 나란히 그린다.
+4. 변경이 없거나, 검증에 실패했거나, `Icons` 페이지에 컴포넌트가 없거나, PAT가 없거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
 5. PR 제목(기본값 `feat(icons): Figma 아이콘을 동기화한다`)을 확인하고 동기화하면, 저장한 PAT로 `figma-sync-icons` workflow를 실행시키고 실행 링크를 보여 준다. 삭제된 Icon이 있으면 `!`를 붙이라고 안내한다.
 
-인증 없는 GitHub API 요청은 IP마다 시간당 60번까지입니다. 토큰은 한 번 읽을 때 세 번을 쓰므로 "다시 읽기"는 한 시간에 20번까지 됩니다. 아이콘은 폴더 목록 한 번에, `main`과 내용이 다른 Icon(바뀌었거나 Figma에서 지운 것)마다 한 번을 더 씁니다. 목록에 있는 파일마다의 git blob SHA를 내보낸 SVG로 계산한 SHA와 비교해, 같으면 받지 않습니다. 그래서 Icon 수와 상관없이 바뀐 것이 없으면 한 번에 1번이고, Icon 3개를 고쳤으면 4번입니다. 한도를 넘으면 풀릴 때까지 남은 시간을 보여 줍니다.
+`main`은 PAT로 읽으므로 GitHub API 요청 한도는 PAT마다 시간당 5,000번입니다. 토큰은 한 번 읽을 때 세 번, 아이콘은 폴더 목록 한 번과 Icon마다 한 번을 씁니다. 한도를 넘으면 풀릴 때까지 남은 시간을 보여 줍니다. 인증 없이 읽으면 한도가 IP마다 시간당 60번이라 Icon이 늘면 "다시 읽기"를 거의 할 수 없어서 PAT로 읽습니다.
 
 ## PAT 만들고 넣기
 
-동기화에는 `gyeol-ui/gyeol-ui`의 Actions 쓰기 권한만 가진 fine-grained PAT가 필요합니다. 이 PAT로는 workflow를 실행시키는 것만 할 수 있고, 코드를 쓰거나 PR을 merge할 수 없습니다(ADR-0007).
+미리보기와 동기화에는 `gyeol-ui/gyeol-ui`의 Actions 쓰기 권한만 가진 fine-grained PAT가 필요합니다. 이 PAT로는 workflow를 실행시키는 것만 할 수 있고, 코드를 쓰거나 PR을 merge할 수 없습니다(ADR-0007). 이 저장소는 공개 저장소라 권한을 더하지 않아도 같은 PAT로 `main`의 파일을 읽을 수 있습니다. 비공개 저장소에서 쓴다면 Contents "Read-only"를 더해야 하고, 없으면 플러그인이 403 안내를 보여 줍니다.
 
 1. GitHub의 Settings → Developer settings → Personal access tokens → Fine-grained tokens에서 "Generate new token"을 누릅니다.
 2. Resource owner는 `gyeol-ui`, Expiration은 30일, Repository access는 "Only select repositories"로 `gyeol-ui/gyeol-ui` 하나를 고릅니다.

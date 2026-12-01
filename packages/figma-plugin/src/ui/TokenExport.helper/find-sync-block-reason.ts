@@ -14,5 +14,6 @@ const SYNC_BLOCK_REASONS: Record<
   "main-unavailable": "main과 비교하지 못했다.",
   failed: "Variables를 내보낼 수 없다.",
   reading: "Variables를 읽는 중이다.",
+  "needs-pat": "PAT를 먼저 저장한다.",
   comparing: "main과 비교하는 중이다.",
 };

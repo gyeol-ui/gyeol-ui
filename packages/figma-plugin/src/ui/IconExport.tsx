@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import type { FigmaIconFiles } from "@gyeol-ui/figma-export";
+import { useEffect, useState } from "react";
 import type { MainMessage } from "../@shared/messages.type.ts";
 import type { IconExportState } from "./@shared/icon-export-state.type.ts";
 import { postToMain } from "./@shared/post-to-main.ts";
+import { useMainPreview } from "./@shared/use-main-preview.ts";
+import { useStoredPat } from "./@shared/use-stored-pat.ts";
 import { readMainFiles } from "./@shared/read-main-files.ts";
 import type { SyncTarget } from "./@shared/sync-target.type.ts";
 import { SyncPanel } from "./@shared/SyncPanel.tsx";
@@ -10,39 +13,28 @@ import { findIconSyncBlockReason } from "./IconExport.helper/find-icon-sync-bloc
 import { toIconExportPreview } from "./IconExport.helper/to-icon-export-preview.ts";
 import { IconStateView } from "./IconExport.sub/IconStateView.tsx";
 
-/** "아이콘 내보내기" 명령의 화면. Icons 페이지의 Icon을 SVG로 내보내 검증하고, `main`과 비교해 보여 준 뒤 figma-sync-icons workflow로 동기화한다 */
+/** "아이콘 내보내기" 명령의 화면. Icons 페이지의 Icon을 SVG로 내보내 검증하고, PAT로 읽은 `main`과 비교해 보여 준 뒤 figma-sync-icons workflow로 동기화한다 */
 export function IconExport() {
-  const [state, setState] = useState<IconExportState>({ status: "reading" });
-  // 다시 읽기를 누르면 앞서 시작한 main 읽기의 결과는 버린다
-  const readCount = useRef(0);
+  const pat = useStoredPat();
+  const [checked, setChecked] = useState<CheckedIcons>({ status: "reading" });
+  const preview = useMainPreview({
+    files: checked.status === "valid" ? checked.files : undefined,
+    pat,
+    compare: compareWithMain,
+  });
+  const state: IconExportState =
+    checked.status === "valid" ? (preview ?? { status: "comparing" }) : checked;
 
   useEffect(() => {
     const onMessage = (
       event: MessageEvent<{ pluginMessage?: MainMessage }>,
     ) => {
       const message = event.data.pluginMessage;
-      if (message === undefined) return;
-      if (message.type === "read-failed") {
-        setState({ status: "failed", problems: [message.message] });
-        return;
+      if (message?.type === "read-failed") {
+        setChecked({ status: "failed", problems: [message.message] });
+      } else if (message?.type === "icons") {
+        setChecked(checkIconExport(message.icons));
       }
-      if (message.type !== "icons") return;
-      const checked = checkIconExport(message.icons);
-      if (checked.status !== "valid") {
-        setState(checked);
-        return;
-      }
-      setState({ status: "comparing" });
-      const current = readCount.current;
-      void readMainFiles(MAIN_ICONS_DIR, { knownFiles: checked.files })
-        .then((main) => toIconExportPreview({ files: checked.files, main }))
-        .catch((error: unknown): IconExportState => ({
-          status: "failed",
-          problems: [error instanceof Error ? error.message : String(error)],
-        }))
-        .then((comparedState) => {
-          if (current === readCount.current) setState(comparedState);
-        });
     };
     window.addEventListener("message", onMessage);
     postToMain({ type: "read-icons" });
@@ -50,8 +42,7 @@ export function IconExport() {
   }, []);
 
   const reread = () => {
-    readCount.current += 1;
-    setState({ status: "reading" });
+    setChecked({ status: "reading" });
     postToMain({ type: "read-icons" });
   };
 
@@ -68,6 +59,7 @@ export function IconExport() {
       <IconStateView state={state} />
       <SyncPanel
         target={ICON_SYNC}
+        pat={pat}
         files={state.status === "changed" ? state.files : undefined}
         removedCount={
           state.status === "changed" ? state.diff.removed.length : 0
@@ -77,6 +69,30 @@ export function IconExport() {
     </main>
   );
 }
+
+/** Icons 페이지를 읽어 검증한 결과. 통과하면(`valid`) PAT로 `main`을 읽어 비교한다 */
+type CheckedIcons =
+  | { status: "valid"; files: FigmaIconFiles }
+  | Extract<IconExportState, { status: "reading" | "invalid" | "failed" }>;
+
+/** 검증을 통과한 아이콘 SVG 묶음을 PAT로 읽은 `main`의 아이콘 SVG와 비교한다. 던지지 않는다 */
+const compareWithMain = async ({
+  files,
+  pat,
+}: {
+  files: FigmaIconFiles;
+  pat: string;
+}): Promise<IconExportState> => {
+  try {
+    const main = await readMainFiles({ dir: MAIN_ICONS_DIR, pat });
+    return toIconExportPreview({ files, main });
+  } catch (error) {
+    return {
+      status: "failed",
+      problems: [error instanceof Error ? error.message : String(error)],
+    };
+  }
+};
 
 /** 저장소 루트 기준 아이콘 원본 SVG 디렉터리. figma-sync-icons workflow가 쓰는 곳과 같다 */
 const MAIN_ICONS_DIR = "packages/icons/svg";

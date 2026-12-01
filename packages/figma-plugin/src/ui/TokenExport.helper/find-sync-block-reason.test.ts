@@ -57,6 +57,7 @@ describe(findSyncBlockReason.name, () => {
       "Variables를 내보낼 수 없다.",
     ],
     [{ status: "reading" }, "Variables를 읽는 중이다."],
+    [{ status: "needs-pat" }, "PAT를 먼저 저장한다."],
     [{ status: "comparing" }, "main과 비교하는 중이다."],
   ] as const)("%o 상태면 막고 이유를 돌려준다", (state, expected) => {
     // given, when

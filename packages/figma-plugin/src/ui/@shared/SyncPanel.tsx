@@ -1,6 +1,5 @@
 import type { FileBundle } from "@gyeol-ui/figma-export";
-import { useEffect, useState } from "react";
-import type { MainMessage } from "../../@shared/messages.type.ts";
+import { useState } from "react";
 import { postToMain } from "./post-to-main.ts";
 import { findBreakingHint } from "./SyncPanel.helper/find-breaking-hint.ts";
 import {
@@ -16,22 +15,24 @@ import type { SyncTarget } from "./sync-target.type.ts";
 /**
  * PAT를 저장하고, PR 제목을 정해 동기화 workflow를 실행시키는 영역. 실행하면 workflow 실행 링크를 보여 준다.
  * 토큰 명령과 아이콘 명령이 함께 쓴다. PAT는 같은 플러그인의 clientStorage에 있어 두 명령이 같은 PAT를 쓴다.
+ * - `pat`: 저장된 PAT. 읽는 중이면 `undefined`, 없으면 `null`이다. 화면이 `main`을 읽는 데도 쓰므로 화면에서 받는다
  * - `files`: 동기화할 파일 묶음. `main`과 비교해 바뀐 것이 없으면 `undefined`다
  * - `removedCount`: `main`에서 삭제된 것의 개수. `!`를 권하는 데 쓴다
  * - `blockReason`: 명령의 상태(읽는 중, 위반, 변경 없음 등)로 동기화를 막는 이유
  */
 export function SyncPanel({
   target,
+  pat,
   files,
   removedCount,
   blockReason,
 }: {
   target: SyncTarget;
+  pat: string | null | undefined;
   files: FileBundle | undefined;
   removedCount: number;
   blockReason: string | undefined;
 }) {
-  const pat = useStoredPat();
   const [type, setType] = useState<PrType>("feat");
   const [breaking, setBreaking] = useState(false);
   const [description, setDescription] = useState(target.defaultDescription);
@@ -142,23 +143,6 @@ export function SyncPanel({
       </section>
     </footer>
   );
-}
-
-/** main의 clientStorage에 저장된 PAT. 읽는 중이면 `undefined`, 없으면 `null`이다 */
-function useStoredPat(): string | null | undefined {
-  const [pat, setPat] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
-    const onMessage = (
-      event: MessageEvent<{ pluginMessage?: MainMessage }>,
-    ) => {
-      const message = event.data.pluginMessage;
-      if (message?.type === "pat") setPat(message.pat);
-    };
-    window.addEventListener("message", onMessage);
-    postToMain({ type: "read-pat" });
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-  return pat;
 }
 
 /** PAT 입력과 지우기. 입력한 PAT는 GitHub로 확인한 뒤에만 저장한다 */
