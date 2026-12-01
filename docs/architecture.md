@@ -153,6 +153,33 @@ tools/
 
 - Base UI(1.9)에는 날짜 컴포넌트와 내장 가상화가 없고, Combobox의 IME 이슈가 아직 열려 있다. React Aria(RAC 1.22)는 ko-KR 문구와 CJK IME 수정 사항을 갖추고 있다.
 
+### `react`의 export
+
+- 공개 subpath는 `.`(모든 컴포넌트), `./<component>`(컴포넌트 하나, 예: `@gyeol-ui/react/dialog`, `@gyeol-ui/react/text-field`), `./package.json`이다. 컴포넌트 이름은 kebab-case로 쓰고 소스 폴더 이름과 같다. icons와 같은 관례다.
+- Part가 둘 이상인 컴포넌트는 네임스페이스로만 공개한다(`Dialog.Root`, `Dialog.Trigger`). `DialogRoot` 같은 평평한 이름의 값은 공개하지 않는다. import하는 방법을 하나로 두려는 것이다.
+- Part가 하나뿐인 컴포넌트는 네임스페이스 없이 평평하게 공개한다(`Button`). 나중에 Part가 늘어 `Button.Root`로 바꾸면 깨지는 변경이다. Part가 몇 개인지는 각 컴포넌트 스펙에서 정한다.
+- 타입은 `Dialog.Root.Props`, `Dialog.Root.State`처럼 네임스페이스 아래에 붙이고, 문서와 예제는 이 이름만 쓴다. 각 진입점은 `DialogRootProps` 같은 평평한 타입도 함께 export한다. gyeol-ui를 감싼 컴포넌트를 `declaration: true`로 빌드할 때, 네임스페이스로만 닿는 타입은 TypeScript가 공개 경로로 이름 붙이지 못해 TS2742("cannot be named without a reference to …")로 실패하기 때문이다.
+- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과에 표시가 남는지는 Button 스펙에서 확인한다.
+- 폴더와 파일 배치는 [코딩 규칙](./coding-standards.md)의 "`react`의 Part 파일"을 따른다.
+
+확인한 사실(2026-12):
+
+- Base UI(1.9)는 `export * as Dialog from './index.parts'`로 네임스페이스만 값으로 공개하고, `export type *`로 평평한 타입도 공개한다. 평평한 타입은 감싼 라이브러리의 선언 파일 생성(TS2742)을 고치려고 [더했다](https://github.com/mui/base-ui/pull/2912).
+- Base UI와 Ark는 컴포넌트 파일마다 `'use client'`를 두고, Radix는 패키지 `index.ts`에 둔다.
+
+### Part 어휘
+
+같은 뜻의 Part는 Phase 1 전체에서 아래 이름을 쓴다. Base UI의 어휘를 따른다(Radix의 `Content`, `Overlay` 대신 `Popup`, `Backdrop`). 컴포넌트에 어떤 Part가 있는지는 각 컴포넌트 스펙에서 정하고, 목록에 없는 이름이 필요하면 스펙에서 정해 여기에 더한다.
+
+| 쓰임 | 이름 |
+|---|---|
+| 공통 | `Root`, `Trigger`, `Label`, `Description`, `Indicator`(체크 표시 등), `Close` |
+| 떠 있는 것(Dialog, Menu, Tooltip) | `Portal`, `Positioner`, `Popup`, `Backdrop`, `Arrow` |
+| 제목 | `Title` |
+| 목록 | `Item`, `Group`, `GroupLabel`, `Separator` |
+| 탭 | `List`, `Tab`, `Panel` |
+| 입력 | `Input`, `Error` |
+
 ## Figma
 
 - Professional Full seat를 기준으로 한다. Variables REST API는 Enterprise 전용이므로 동기화는 플러그인으로 한다.

@@ -198,6 +198,32 @@ src/
 
 값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `token-export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
 
+### `react`의 Part 파일
+
+`react`의 Part는 처음부터 공개 API이므로, "같이 두고, 필요하면 나눈다"의 예외로 처음부터 Part 하나를 파일 하나에 둔다. 그 밖의 코드(Part 하나만 쓰는 hook, 상수, 하위 컴포넌트)는 위 규칙(`.helper`, `.sub`, `@shared`)을 그대로 따른다.
+
+```text
+packages/react/src/
+├── index.ts                 # export * as Dialog from "./dialog/index.parts"; export { Button } from "./button"; …
+├── @shared/                 # 여러 컴포넌트가 함께 쓴다(render 유틸 등)
+├── button/                  # Part가 하나뿐: index.parts.ts 없이
+│   ├── index.ts
+│   └── Button.tsx
+└── dialog/                  # 폴더 이름 = subpath 이름(kebab-case)
+    ├── index.ts             # subpath 진입점: export * as Dialog from "./index.parts" + 평평한 타입
+    ├── index.parts.ts       # export { DialogRoot as Root } from "./DialogRoot"; …
+    ├── DialogRoot.tsx       # Part 하나 = 파일 하나, 이름은 <컴포넌트><Part>
+    ├── DialogRoot.test.tsx  # 테스트와 스토리는 Part 옆에 둔다
+    ├── DialogRoot.stories.tsx
+    ├── DialogTrigger.tsx
+    ├── DialogTrigger.helper.ts  # DialogTrigger만 쓴다
+    └── @shared/
+        └── dialog-context.ts    # 여러 Part가 함께 쓴다
+```
+
+- Part는 컴포넌트 폴더에 평평하게 둔다. Base UI처럼 Part마다 하위 폴더(`root/DialogRoot.tsx`)를 두지 않는다. Part 하나만 쓰는 코드는 `.helper`로 옆에 둘 수 있어서다.
+- Part의 타입은 Part 파일 안에서 컴포넌트와 같은 이름의 타입 전용 `namespace`로 붙인다(`export namespace DialogRoot { export type Props = DialogRootProps }`).
+
 ## 다른 패키지 import
 
 - `react` 안에서 Icon은 subpath로 하나씩 import한다(`import { CheckIcon } from "@gyeol-ui/icons/check"`). root(`@gyeol-ui/icons`)에서 가져오면 Vite dev 서버처럼 번들하지 않는 환경에서 사용자가 모든 Icon 모듈을 불러오게 된다.
