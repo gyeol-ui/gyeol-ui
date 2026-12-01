@@ -25,7 +25,7 @@ export function IconStateView({ state }: { state: IconExportState }) {
       <section className="result">
         <h2>main과 같다</h2>
         <p className="muted">
-          검증을 통과했고 main의 아이콘 SVG와 Icon 단위로 같다.
+          검증을 통과했고 main의 아이콘 SVG와 아이콘 단위로 같다.
         </p>
       </section>
     );
@@ -36,7 +36,7 @@ export function IconStateView({ state }: { state: IconExportState }) {
       <section className="result invalid">
         <h2>main과 비교하지 못했다</h2>
         <p>{state.reason}</p>
-        <p className="muted">내보낸 Icon은 검증을 통과했다.</p>
+        <p className="muted">내보낸 아이콘은 검증을 통과했다.</p>
       </section>
     );
   }

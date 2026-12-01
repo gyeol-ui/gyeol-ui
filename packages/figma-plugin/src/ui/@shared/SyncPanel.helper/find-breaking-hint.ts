@@ -21,5 +21,5 @@ export const findBreakingHint = ({
 /** 동기화 대상마다 안내 문구에 쓰는 단위 이름. 문구의 조사(이/을)가 맞도록 모두 받침으로 끝난다 */
 const UNIT_NAMES: Record<SyncTarget["scope"], string> = {
   tokens: "토큰",
-  icons: "Icon",
+  icons: "아이콘",
 };

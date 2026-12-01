@@ -19,7 +19,7 @@ describe(findIconSyncBlockReason.name, () => {
     const reason = findIconSyncBlockReason({ status: "unchanged" });
 
     // then
-    expect(reason).toBe("main과 다른 Icon이 없다.");
+    expect(reason).toBe("main과 다른 아이콘이 없다.");
   });
 
   it("규칙 위반이 있으면 Figma에서 고치라고 막는다", () => {

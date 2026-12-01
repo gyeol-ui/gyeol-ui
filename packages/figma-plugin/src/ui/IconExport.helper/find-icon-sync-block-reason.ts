@@ -11,10 +11,10 @@ const SYNC_BLOCK_REASONS: Record<
   Exclude<IconExportState["status"], "changed">,
   string
 > = {
-  unchanged: "main과 다른 Icon이 없다.",
+  unchanged: "main과 다른 아이콘이 없다.",
   invalid: "규칙 위반을 Figma에서 고친 뒤 다시 읽는다.",
   "main-unavailable": "main과 비교하지 못했다.",
-  failed: "Icon을 내보낼 수 없다.",
+  failed: "아이콘을 내보낼 수 없다.",
   reading: "Icons 페이지를 읽는 중이다.",
   "needs-pat": "PAT를 먼저 저장한다.",
   comparing: "main과 비교하는 중이다.",

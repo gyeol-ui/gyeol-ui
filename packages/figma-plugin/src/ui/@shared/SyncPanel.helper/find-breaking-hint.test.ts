@@ -16,7 +16,7 @@ describe(findBreakingHint.name, () => {
     );
   });
 
-  it("안내 문구는 scope에 맞는 단위 이름(icons → Icon)을 쓴다", () => {
+  it("안내 문구는 scope에 맞는 단위 이름(icons → 아이콘)을 쓴다", () => {
     // given, when
     const hint = findBreakingHint({
       scope: "icons",
@@ -26,7 +26,7 @@ describe(findBreakingHint.name, () => {
 
     // then
     expect(hint).toBe(
-      "삭제된 Icon이 1개 있다. Icon을 지우거나 이름을 바꾸면 쓰는 코드가 깨지므로 !를 붙인다.",
+      "삭제된 아이콘이 1개 있다. 아이콘을 지우거나 이름을 바꾸면 쓰는 코드가 깨지므로 !를 붙인다.",
     );
   });
 

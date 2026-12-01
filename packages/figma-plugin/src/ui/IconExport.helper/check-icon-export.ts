@@ -22,7 +22,7 @@ export function checkIconExport(
     return {
       status: "failed",
       problems: [
-        "Icons 페이지에 컴포넌트가 없다. Icon은 Icons 페이지에 컴포넌트로 둔다.",
+        "Icons 페이지에 컴포넌트가 없다. 아이콘은 Icons 페이지에 컴포넌트로 둔다.",
       ],
     };
   }

@@ -102,5 +102,5 @@ const ICON_SYNC: SyncTarget = {
   workflow: { name: "figma-sync-icons", input: "icons" },
   defaultDescription: "Figma 아이콘을 동기화한다",
   typeGuide:
-    "feat는 Icon 추가나 모양 변경, fix는 잘못 그린 Icon 바로잡기다. Icon을 지우거나 이름을 바꾸면 !를 붙인다.",
+    "feat는 아이콘 추가나 모양 변경, fix는 잘못 그린 아이콘 바로잡기다. 아이콘을 지우거나 이름을 바꾸면 !를 붙인다.",
 };
