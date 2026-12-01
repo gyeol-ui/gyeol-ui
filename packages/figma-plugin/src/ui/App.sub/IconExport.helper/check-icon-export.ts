@@ -3,7 +3,7 @@ import {
   type FigmaIconFiles,
   type Violation,
 } from "@gyeol-ui/figma-export";
-import type { ExportedIcon } from "../../@shared/exported-icon.type.ts";
+import type { ExportedIcon } from "../../../@shared/exported-icon.type.ts";
 import type { IconExportState } from "../@shared/icon-export-state.type.ts";
 
 /**

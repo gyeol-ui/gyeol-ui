@@ -1,8 +1,8 @@
 import type { FigmaIconFiles } from "@gyeol-ui/figma-export";
 import { useEffect, useState } from "react";
-import type { MainMessage } from "../@shared/messages.type.ts";
+import type { MainMessage } from "../../@shared/messages.type.ts";
 import type { IconExportState } from "./@shared/icon-export-state.type.ts";
-import { postToMain } from "./@shared/post-to-main.ts";
+import { postToMain } from "../@shared/post-to-main.ts";
 import { useMainPreview } from "./@shared/use-main-preview.ts";
 import { useStoredPat } from "./@shared/use-stored-pat.ts";
 import { readMainFiles } from "./@shared/read-main-files.ts";

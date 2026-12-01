@@ -1,6 +1,6 @@
 import type { FileBundle } from "@gyeol-ui/figma-export";
 import { useState } from "react";
-import { postToMain } from "./post-to-main.ts";
+import { postToMain } from "../../@shared/post-to-main.ts";
 import { findBreakingHint } from "./SyncPanel.helper/find-breaking-hint.ts";
 import {
   formatPrTitle,

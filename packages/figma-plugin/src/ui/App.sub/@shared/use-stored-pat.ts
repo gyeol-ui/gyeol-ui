@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { MainMessage } from "../../@shared/messages.type.ts";
-import { postToMain } from "./post-to-main.ts";
+import type { MainMessage } from "../../../@shared/messages.type.ts";
+import { postToMain } from "../../@shared/post-to-main.ts";
 
 /**
  * main의 clientStorage에 저장된 PAT. 읽는 중이면 `undefined`, 없으면 `null`이다.

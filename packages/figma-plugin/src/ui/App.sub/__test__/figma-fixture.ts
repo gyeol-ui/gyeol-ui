@@ -1,8 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { FIGMA_TOKEN_FILES } from "@gyeol-ui/figma-export";
-import type { ExportedIcon } from "../../@shared/exported-icon.type.ts";
-import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
+import type { ExportedIcon } from "../../../@shared/exported-icon.type.ts";
+import type { VariablesSnapshot } from "../../../@shared/variables-snapshot.type.ts";
 
 /**
  * 같은 Figma 상태에서 2026-11에 뜬 Plugin API 스냅샷(`@gyeol-ui/figma-export`의 fixtures/snapshot.json)을 읽는다.
@@ -69,5 +69,5 @@ const readFixtureFile = (path: string): Promise<string> =>
 
 const fixturePath = (path: string): string =>
   fileURLToPath(
-    new URL(`../../../../figma-export/fixtures/${path}`, import.meta.url),
+    new URL(`../../../../../figma-export/fixtures/${path}`, import.meta.url),
   );

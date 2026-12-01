@@ -4,7 +4,7 @@ import {
   type FigmaTokenFiles,
 } from "@gyeol-ui/figma-export";
 import { useEffect, useState } from "react";
-import type { MainMessage } from "../@shared/messages.type.ts";
+import type { MainMessage } from "../../@shared/messages.type.ts";
 import { readMainFiles } from "./@shared/read-main-files.ts";
 import type { SyncTarget } from "./@shared/sync-target.type.ts";
 import { SyncPanel } from "./@shared/SyncPanel.tsx";
@@ -13,9 +13,9 @@ import {
   toFigmaExport,
   UnsupportedVariablesError,
 } from "./TokenExport.helper/to-figma-export.ts";
-import type { VariablesSnapshot } from "../@shared/variables-snapshot.type.ts";
+import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
 import type { ExportState } from "./@shared/export-state.type.ts";
-import { postToMain } from "./@shared/post-to-main.ts";
+import { postToMain } from "../@shared/post-to-main.ts";
 import { useMainPreview } from "./@shared/use-main-preview.ts";
 import { useStoredPat } from "./@shared/use-stored-pat.ts";
 import { toExportPreview } from "./TokenExport.helper/to-export-preview.ts";
