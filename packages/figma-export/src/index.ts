@@ -13,8 +13,11 @@ export {
 } from "./parse-figma-tokens.ts";
 export {
   formatViolation,
-  type RuleName,
-  type Violation,
+  type IconRuleName,
+  type IconViolation,
+  type InputViolation,
+  type TokenRuleName,
+  type TokenViolation,
 } from "./@shared/violation.ts";
 export {
   diffFigmaTokens,

@@ -377,8 +377,8 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toThrow(TokenValidationError);
       await expect(result).rejects.toMatchObject({
         violations: [
-          { file: "Semantic/light.tokens.json", path: "", rule: "token-files" },
-          { file: "Semantic/dark.tokens.json", path: "", rule: "token-files" },
+          { file: "Semantic/light.tokens.json", rule: "token-files" },
+          { file: "Semantic/dark.tokens.json", rule: "token-files" },
         ],
       });
     });
@@ -405,13 +405,11 @@ describe(buildTokens.name, () => {
         violations: expect.arrayContaining([
           {
             file: "Semantic/high-contrast.tokens.json",
-            path: "",
             rule: "token-files",
             detail: expect.any(String),
           },
           {
             file: "Component/default.tokens.json",
-            path: "",
             rule: "token-files",
             detail: expect.any(String),
           },
@@ -447,7 +445,6 @@ describe(buildTokens.name, () => {
         violations: [
           {
             file: "Semantic/dark.tokens.json",
-            path: "",
             rule: "token-json",
             detail: expect.stringMatching(/^JSON을 읽지 못했다/),
           },

@@ -1,4 +1,4 @@
-import { formatViolation, type Violation } from "./@shared/violation.ts";
+import { ValidationError, type IconViolation } from "./@shared/violation.ts";
 import type { FileBundle } from "./@shared/file-bundle.type.ts";
 import { checkIconName } from "./parse-figma-icons.helper/check-icon-name.ts";
 import { checkIconColor } from "./parse-figma-icons.helper/check-icon-color.ts";
@@ -20,24 +20,16 @@ export interface FigmaIcon {
 }
 
 /** 아이콘 SVG가 규칙을 어겼을 때 던지는 오류. 위반을 모두 담는다 */
-export class IconValidationError extends Error {
-  readonly violations: readonly Violation[];
-
-  constructor(violations: readonly Violation[]) {
-    super(
-      [
-        `아이콘 SVG가 규칙을 ${violations.length}곳에서 어겼다.`,
-        ...violations.map((violation) => `  ${formatViolation(violation)}`),
-      ].join("\n"),
-    );
+export class IconValidationError extends ValidationError<IconViolation> {
+  constructor(violations: readonly IconViolation[]) {
+    super({ subject: "아이콘 SVG가", violations });
     this.name = "IconValidationError";
-    this.violations = violations;
   }
 }
 
 /** {@link safeParseFigmaIcons}의 결과 */
 export type FigmaIconsParseResult =
-  { ok: true; icons: FigmaIcon[] } | { ok: false; violations: Violation[] };
+  { ok: true; icons: FigmaIcon[] } | { ok: false; violations: IconViolation[] };
 
 /**
  * 아이콘 SVG 묶음의 검사 규칙을 모두 검사하고, Icon을 이름 순으로 돌려준다.
@@ -85,7 +77,7 @@ function checkIconSvg({
 }: {
   file: string;
   svg: string;
-}): Violation[] {
+}): IconViolation[] {
   const parsed = parseIconSvg({ file, svg });
   if (!parsed.ok) return [parsed.violation];
   return [

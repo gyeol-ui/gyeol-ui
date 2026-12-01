@@ -17,14 +17,12 @@ describe(checkIconNameUnique.name, () => {
     expect(violations).toEqual([
       {
         file: "arrow-2.svg",
-        path: "",
         rule: "icon-name-unique",
         detail:
           "React 컴포넌트 이름 Arrow2Icon이 arrow-2.svg, arrow2.svg에서 겹친다",
       },
       {
         file: "arrow2.svg",
-        path: "",
         rule: "icon-name-unique",
         detail:
           "React 컴포넌트 이름 Arrow2Icon이 arrow-2.svg, arrow2.svg에서 겹친다",

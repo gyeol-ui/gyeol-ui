@@ -1,7 +1,7 @@
 import {
   type TokenFile,
   toViolation,
-  type Violation,
+  type TokenViolation,
 } from "../@shared/violation.ts";
 
 /**
@@ -20,7 +20,7 @@ export function checkPathStructure({
   maxDepth: number;
   /** 오류 메시지에 쓰는 경로 모양. 예: `범주/(그룹)/이름` */
   shape: string;
-}): Violation[] {
+}): TokenViolation[] {
   return tokens.flatMap((token) =>
     token.path.length >= minDepth && token.path.length <= maxDepth
       ? []

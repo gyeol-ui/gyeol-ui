@@ -72,7 +72,7 @@ describe(decodeFileBundle.name, () => {
       // then
       expect(result).toEqual({
         ok: false,
-        violations: [{ file: "", path: "", rule: "dispatch-input", detail }],
+        violations: [{ rule: "dispatch-input", detail }],
       });
     },
   );

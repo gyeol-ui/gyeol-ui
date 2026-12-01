@@ -35,7 +35,6 @@ describe(checkIconColor.name, () => {
     expect(violations).toEqual([
       {
         file: "icon.svg",
-        path: "",
         rule: "icon-color",
         detail:
           "fill과 stroke에 쓰는 색은 하나여야 한다: white, black, #ff0000",

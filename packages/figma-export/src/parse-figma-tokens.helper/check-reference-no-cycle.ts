@@ -2,7 +2,7 @@ import { findReferences, joinTokenPath } from "../read-figma-export.ts";
 import {
   type TokenFile,
   toViolation,
-  type Violation,
+  type TokenViolation,
 } from "../@shared/violation.ts";
 
 /**
@@ -14,13 +14,13 @@ import {
 export function checkReferenceNoCycle({
   file,
   tokens,
-}: TokenFile): Violation[] {
+}: TokenFile): TokenViolation[] {
   const byPath = new Map(tokens.map((token) => [joinTokenPath(token), token]));
   const order = [...byPath.keys()];
   const findNextPaths = (path: string): string[] =>
     findReferences(byPath.get(path)!).filter((next) => byPath.has(next));
 
-  const violations: Violation[] = [];
+  const violations: TokenViolation[] = [];
   const done = new Set<string>();
   // 깊이 우선으로 따라가며, 지금 따라가는 중인 경로(stack)로 돌아오면 순환이다
   const visit = ({

@@ -55,7 +55,7 @@ export function TokenStateView({ state }: { state: TokenExportState }) {
             <li key={i}>
               <div className="item-path">
                 <code>{toCollectionMode(violation.file)}</code>
-                {violation.path !== "" && <code>{violation.path}</code>}
+                {violation.path !== undefined && <code>{violation.path}</code>}
               </div>
               <div>{violation.detail}</div>
               <div className="muted">{violation.rule}</div>

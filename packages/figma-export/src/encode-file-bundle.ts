@@ -1,7 +1,7 @@
 import { fromBase64, toBase64 } from "./encode-file-bundle.helper.ts";
 import { isObject } from "./read-figma-export.ts";
 import type { FileBundle } from "./@shared/file-bundle.type.ts";
-import type { Violation } from "./@shared/violation.ts";
+import type { InputViolation } from "./@shared/violation.ts";
 
 /**
  * 파일 묶음을 동기화 workflow의 dispatch input 문자열로 바꾼다.
@@ -17,7 +17,7 @@ export async function encodeFileBundle(files: FileBundle): Promise<string> {
 
 /** {@link decodeFileBundle}의 결과 */
 export type FileBundleDecodeResult =
-  { ok: true; files: FileBundle } | { ok: false; violations: Violation[] };
+  { ok: true; files: FileBundle } | { ok: false; violations: InputViolation[] };
 
 /**
  * {@link encodeFileBundle}이 만든 문자열을 파일 묶음으로 되돌린다. 위반은 던지지 않고 결과로 돌려준다.
@@ -60,10 +60,10 @@ const isFileBundle = (value: unknown): value is FileBundle =>
   isObject(value) &&
   Object.values(value).every((content) => typeof content === "string");
 
-/** input 자체가 깨졌다는 위반 하나를 담은 실패. 파일이 아니라 input 전체의 위반이라 파일과 경로가 비어 있다 */
+/** input 자체가 깨졌다는 위반 하나를 담은 실패. 파일이 아니라 input 전체의 위반이라 파일과 경로가 없다 */
 const toInputFailure = (
   detail: string,
 ): Extract<FileBundleDecodeResult, { ok: false }> => ({
   ok: false,
-  violations: [{ file: "", path: "", rule: "dispatch-input", detail }],
+  violations: [{ rule: "dispatch-input", detail }],
 });
