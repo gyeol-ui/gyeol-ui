@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // scripts/는 figma-sync workflow가 Node로 바로 돌리는 스크립트이고, 테스트는 Node에서 fixture를 읽는다
+    "types": ["node"]
+  },
+  "include": ["scripts", "src", "tsdown.config.ts"]
+}

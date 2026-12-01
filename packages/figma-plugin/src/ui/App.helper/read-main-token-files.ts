@@ -1,7 +1,7 @@
 import {
   FIGMA_TOKEN_FILES,
   type FigmaTokenFiles,
-} from "@gyeol-ui/tokens/figma";
+} from "@gyeol-ui/figma-export";
 import { REPOSITORY } from "../@shared/github-repository.ts";
 import {
   MAIN_TOKENS_DIR,

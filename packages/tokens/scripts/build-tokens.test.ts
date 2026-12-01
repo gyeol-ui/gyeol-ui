@@ -4,14 +4,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { buildTokens, type PublicToken } from "./build-tokens.ts";
-import { FIGMA_TOKEN_FILES, TokenValidationError } from "../src/index.ts";
+import {
+  FIGMA_TOKEN_FILES,
+  TokenValidationError,
+} from "@gyeol-ui/figma-export";
 import {
   toColorToken,
   toComposedColor,
   toCrossAlias,
   toSameAlias,
   toSrgbColor,
-} from "../src/__test__/token-fixture.ts";
+} from "./__test__/token-fixture.ts";
 
 const resolveFixturePath = (name: string): string =>
   fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));

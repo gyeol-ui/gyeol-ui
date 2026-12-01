@@ -1,7 +1,7 @@
 import {
   encodeFigmaTokenFiles,
   type FigmaTokenFiles,
-} from "@gyeol-ui/tokens/figma";
+} from "@gyeol-ui/figma-export";
 import { REPOSITORY } from "../../@shared/github-repository.ts";
 import {
   type GitHubFailure,

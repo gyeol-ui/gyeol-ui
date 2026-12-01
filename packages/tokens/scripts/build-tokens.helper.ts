@@ -1,13 +1,14 @@
 import { camelCase } from "change-case";
-import { COLOR_SCHEMES, type ColorScheme } from "../src/figma-token-files.ts";
 import {
+  COLOR_SCHEMES,
   findAliasTarget,
   isObject,
   isReference,
   roundToFourDigits,
+  type ColorScheme,
   type Token,
-} from "../src/read-figma-export.ts";
-import type { TokenCollections } from "../src/parse-figma-tokens.ts";
+  type TokenCollections,
+} from "@gyeol-ui/figma-export";
 
 /** 바깥에서 안쪽 순서로 중첩하는 selector 목록. 예: `["@media …", ":root"]` */
 export type SelectorChain = readonly string[];

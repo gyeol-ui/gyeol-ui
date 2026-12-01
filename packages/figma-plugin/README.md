@@ -5,7 +5,7 @@ gyeol-ui Figma 라이브러리의 Variables를 토큰 원본(`packages/tokens/to
 플러그인은 다음을 합니다.
 
 1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾼다.
-2. `@gyeol-ui/tokens/figma`의 규칙으로 검증한다. 위반이 있으면 collection/mode, 토큰 경로, 이유를 보여 준다.
+2. `@gyeol-ui/figma-export`의 규칙으로 검증한다. 위반이 있으면 collection/mode, 토큰 경로, 이유를 보여 준다.
 3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 인증 없이 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다.
 4. 변경이 없거나, 검증에 실패했거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
 5. PR 제목을 확인하고 동기화하면, 저장한 PAT로 `figma-sync` workflow를 실행시키고 실행 링크를 보여 준다. workflow가 다시 검증하고 토큰 파일 PR을 열거나 갱신한다([ADR-0007](../../docs/adr/0007-plugin-dispatches-sync-workflow.md)).
@@ -27,7 +27,7 @@ PAT는 Figma의 `figma.clientStorage`에 저장되어 이 기기의 이 플러�
 
 ## 빌드
 
-저장소 루트에서 실행합니다. `@gyeol-ui/tokens`가 먼저 빌드됩니다.
+저장소 루트에서 실행합니다. `@gyeol-ui/figma-export`가 먼저 빌드됩니다.
 
 ```sh
 pnpm install
@@ -54,4 +54,4 @@ pnpm turbo run build --filter @gyeol-ui/figma-plugin
 | `pnpm test` | 변환기 테스트(Plugin API 스냅샷 → 기본 export)와 미리보기, PR 제목, GitHub 응답 helper 테스트를 돌린다 |
 | `pnpm typecheck` | `tsc --noEmit` |
 
-변환기 테스트의 입력과 기대값은 `packages/tokens/fixtures/figma-export/`의 스냅샷과 기본 export입니다. Figma가 export 형식을 바꾸면 fixture를 다시 떠서 변환기와 tokens 빌드를 함께 고칩니다([ADR-0006](../../docs/adr/0006-figma-native-dtcg-as-token-source.md)).
+변환기 테스트의 입력과 기대값은 `packages/figma-export/fixtures/`의 스냅샷과 기본 export입니다. Figma가 export 형식을 바꾸면 fixture를 다시 떠서 변환기와 tokens 빌드를 함께 고칩니다([ADR-0006](../../docs/adr/0006-figma-native-dtcg-as-token-source.md)).

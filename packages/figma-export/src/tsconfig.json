@@ -1,7 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    // @gyeol-ui/tokens/figma는 Figma 플러그인(브라우저)에서도 쓰므로 Node API를 쓰지 않는다.
+    // 이 함수들은 Figma 플러그인(브라우저)에서도 쓰므로 Node API를 쓰지 않는다.
     // Node 타입을 넣지 않아 node: 모듈을 import하면 타입 검사가 실패하게 한다
     "types": [],
     // 플러그인과 workflow에 다 있는 웹 표준 API(CompressionStream, Blob, Response, btoa 등)의 타입을 쓰려고 넣는다.
@@ -9,6 +9,6 @@
     "lib": ["es2023", "dom"]
   },
   "include": ["."],
-  // 테스트와 fixture를 읽는 테스트 전용 함수는 Node API를 쓴다. 배포하지 않으므로 뺀다
+  // 테스트와 fixture를 읽는 테스트 전용 함수는 Node API를 쓴다. 패키지 진입점에 들어가지 않으므로 뺀다
   "exclude": ["**/*.test.ts", "__test__/figma-export-fixture.ts"]
 }

@@ -1,0 +1,89 @@
+# @gyeol-ui/figma-export
+
+Figma 기본 export 파일 묶음(`Primitive/default`, `Semantic/light`, `Semantic/dark`)을 읽고, 검증하고, 비교하고, 인코딩하는 함수입니다. 배포하지 않는 private 패키지이고, 저장소 안의 tokens 빌드, 토큰 내보내기 플러그인(`packages/figma-plugin`), `figma-sync` workflow가 같은 함수를 씁니다. tokens에 두지 않고 따로 둔 이유는 [ADR-0008](../../docs/adr/0008-figma-export-private-package.md)에 있습니다.
+
+토큰 JSON이 지켜야 할 규칙(검사 규칙 이름과 뜻)과 `com.figma.*` 확장을 읽는 방법은 [tokens README](../tokens/README.md)의 "토큰 원본"에 있습니다.
+
+## 함수
+
+`src/`의 함수는 Node API에 의존하지 않아서 브라우저(Figma 플러그인)와 Node(tokens 빌드, 동기화 workflow) 어디서나 씁니다.
+
+```ts
+import {
+  FIGMA_TOKEN_FILES,
+  parseFigmaTokens,
+  TokenValidationError,
+} from "@gyeol-ui/figma-export";
+
+try {
+  // 키는 토큰 폴더 기준 경로, 값은 파일 내용(JSON 텍스트)이다
+  parseFigmaTokens({
+    [FIGMA_TOKEN_FILES.primitive]: primitiveText,
+    [FIGMA_TOKEN_FILES.semantic.light]: lightText,
+    [FIGMA_TOKEN_FILES.semantic.dark]: darkText,
+  });
+} catch (error) {
+  if (error instanceof TokenValidationError) {
+    error.violations; // [{ file, path, rule, detail }, …]
+  }
+}
+```
+
+| 이름 | 하는 일 |
+|---|---|
+| `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 토큰 JSON 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다. 위반이 있으면 `TokenValidationError`를 던집니다. |
+| `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
+| `encodeFigmaTokenFiles(files)` | 파일 묶음을 JSON 객체 하나로 쓰고 gzip으로 압축해 base64 문자열로 바꿉니다(`Promise<string>`). 토큰 내보내기 플러그인이 `figma-sync` workflow의 dispatch input으로 보냅니다. |
+| `decodeFigmaTokenFiles(input)` | `encodeFigmaTokenFiles`가 만든 문자열을 파일 묶음으로 되돌립니다(`Promise<FigmaTokenFiles>`). 파일 구성과 내용은 검사하지 않으므로 돌려받은 묶음을 `parseFigmaTokens`로 검사합니다. input이 깨졌으면 `token-input` 위반으로 `TokenValidationError`를 던집니다. 두 함수가 한 곳에 있어서 플러그인과 workflow가 같은 형식을 씁니다. |
+| `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
+| `TokenValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
+| `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
+
+### 토큰 비교
+
+토큰 내보내기 플러그인의 미리보기와 동기화 PR 본문이 같은 비교 결과를 씁니다.
+
+```ts
+diffFigmaTokens({ before: mainFiles, after: exportedFiles });
+// {
+//   added: [{ collection: "Primitive", mode: "default", path: "spacing.10", value: { kind: "number", value: 40 } }],
+//   removed: [],
+//   changed: [{
+//     collection: "Semantic", mode: "dark", path: "border-default",
+//     before: { kind: "composed-color", target: "color.white", opacity: 10 },
+//     after: { kind: "composed-color", target: "color.white", opacity: 20 },
+//   }],
+// }
+```
+
+- 토큰은 collection, mode, 토큰 경로(`.`로 이은 것)로 구분합니다. 이름을 바꾸면 삭제 하나와 추가 하나로 나옵니다.
+- 값은 JSON 표기가 아니라 의미로 비교합니다. `com.figma.variableId`, `hex`, 32비트 float 오차만 다르면 변경이 아닙니다.
+
+| `kind` | 비교하는 것 |
+|---|---|
+| `alias` | 참조 대상의 토큰 경로(`target`). 같은 collection 안의 참조와 collection을 넘는 참조를 구분하지 않습니다. |
+| `composed-color` | Composed Color의 참조 대상(`target`)과 불투명도(`opacity`, 0–100). Figma가 계산한 색은 보지 않습니다. |
+| `color` | 실제 색의 `components`와 `alpha`를 소수점 4자리로 반올림한 값. `alpha`가 없으면 1입니다. |
+| `number` | 실제 숫자를 소수점 4자리로 반올림한 값. |
+| `other` | 위에 해당하지 않는 실제 값의 `$value` 그대로. |
+
+`kind`가 바뀌어도(예: alias에서 Composed Color로) 값 변경입니다. 결과는 파일 순서(Primitive, light, dark), 파일 안에서는 토큰이 나오는 순서입니다.
+
+## figma-sync 스크립트
+
+[`scripts/figma-sync.ts`](./scripts/figma-sync.ts)는 `figma-sync` workflow(`.github/workflows/figma-sync.yml`)가 의존성 설치 없이 Node로 바로 돌리는 스크립트입니다. 그래서 같은 패키지의 `src/`를 상대 경로로 읽고, Node 내장 모듈 말고는 import하지 않습니다. 검증과 PR 본문 계산은 [`scripts/prepare-figma-sync.ts`](./scripts/prepare-figma-sync.ts)의 `prepareFigmaSync`가 하고, 통과하면 `packages/tokens/tokens/` 아래 세 파일만 덮어씁니다.
+
+## 개발
+
+저장소 루트에서 의존성을 설치한 뒤 이 폴더에서 실행합니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `pnpm build` | tsdown으로 `src/index.ts`에서 `dist/`에 ESM과 타입 선언을 만든다 |
+| `pnpm lint` | oxlint로 코드를 검사한다 |
+| `pnpm test` | Vitest로 테스트를 실행한다 |
+| `pnpm typecheck` | `tsc`로 타입을 검사한다. `src/`는 Node 타입 없이 한 번 더 검사한다(`src/tsconfig.json`). `src/`에서 Node API를 쓰면 실패한다 |
+
+함수가 무엇을 받아 무엇을 돌려주는지는 각 파일 옆의 `*.test.ts`에서 볼 수 있습니다.
+
+[`fixtures/`](./fixtures/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트하고, tokens 빌드 테스트도 기본 export를 읽습니다. 두 패키지는 이 fixture를 파일 경로로 읽습니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 이 패키지, tokens 빌드, 변환기를 함께 고칩니다. Figma가 낸 그대로 두므로 Prettier가 건드리지 않습니다.

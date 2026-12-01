@@ -1,7 +1,7 @@
 name: Figma sync
 
 # Figma 플러그인(packages/figma-plugin)이 dispatch하면 토큰 파일 PR을 열거나 갱신한다(ADR-0007).
-# 검증과 PR 본문 계산은 packages/tokens/scripts/prepare-figma-sync.ts가 하고(figma-sync.ts가 부른다), 여기에는 git과 GitHub 호출만 둔다.
+# 검증과 PR 본문 계산은 packages/figma-export/scripts/prepare-figma-sync.ts가 하고(figma-sync.ts가 부른다), 여기에는 git과 GitHub 호출만 둔다.
 # 실패하면 PR을 만들지 않고 이유를 job 로그의 오류 annotation과 job summary에 남긴다.
 on:
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # 검증 스크립트는 Node 내장 모듈과 tokens 패키지의 src만 쓰므로 의존성을 설치하지 않는다
+      # 검증 스크립트는 Node 내장 모듈과 figma-export 패키지의 src만 쓰므로 의존성을 설치하지 않는다
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
@@ -56,7 +56,7 @@ jobs:
           FIGMA_SYNC_TOKENS: ${{ inputs.tokens }}
           FIGMA_SYNC_TITLE: ${{ env.PR_TITLE }}
           FIGMA_SYNC_BODY_FILE: ${{ runner.temp }}/pr-body.md
-        run: node packages/tokens/scripts/figma-sync.ts
+        run: node packages/figma-export/scripts/figma-sync.ts
 
       # GITHUB_TOKEN으로 만든 PR에서는 다른 워크플로가 돌지 않아 필수 검사(CI, PR title)를 통과할 수 없다.
       # 그래서 release.yml처럼 GitHub App(gyeol-ui-bot)의 토큰을 쓴다. 검증을 통과한 뒤에만 만든다

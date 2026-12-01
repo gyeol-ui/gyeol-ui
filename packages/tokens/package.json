@@ -31,10 +31,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./figma": {
-      "types": "./dist/figma.d.ts",
-      "default": "./dist/figma.js"
-    },
     "./tokens.css": "./dist/tokens.css",
     "./tokens.json": "./dist/tokens.json",
     "./package.json": "./package.json"
@@ -46,9 +42,10 @@
     "build": "node scripts/build.ts && tsdown",
     "lint": "oxlint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@gyeol-ui/figma-export": "workspace:*",
     "@types/node": "26.6.6",
     "change-case": "5.4.4",
     "publint": "0.3.25",

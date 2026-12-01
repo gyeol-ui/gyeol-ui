@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@gyeol-ui/tokens": "workspace:*"
+    "@gyeol-ui/figma-export": "workspace:*"
   },
   "devDependencies": {
     "@figma/plugin-typings": "1.143.0",

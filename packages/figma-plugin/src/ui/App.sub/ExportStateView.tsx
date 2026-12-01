@@ -3,7 +3,7 @@ import type {
   TokenEntry,
   TokenLocation,
   TokenValue,
-} from "@gyeol-ui/tokens/figma";
+} from "@gyeol-ui/figma-export";
 import type { ExportState } from "../@shared/export-state.type.ts";
 import { toHex } from "./ExportStateView.helper.ts";
 
