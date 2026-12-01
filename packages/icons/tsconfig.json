@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // scripts/와 테스트는 Node에서 돈다. src/는 브라우저에서 돌고, 스토리와 테스트가 DOM 타입을 쓴다
+    "types": ["node"],
+    "lib": ["es2023", "dom"],
+    "jsx": "react-jsx"
+  },
+  "include": ["scripts", "src", "tsdown.config.ts"]
+}
