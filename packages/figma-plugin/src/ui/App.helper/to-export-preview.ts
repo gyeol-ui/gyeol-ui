@@ -1,9 +1,8 @@
 import {
   diffFigmaTokens,
-  parseFigmaTokens,
-  TokenValidationError,
+  formatViolation,
+  safeParseFigmaTokens,
   type FigmaTokenFiles,
-  type Violation,
 } from "@gyeol-ui/figma-export";
 import type { ExportPreview } from "../@shared/export-state.type.ts";
 import type { MainTokenFiles } from "./read-main-token-files.ts";
@@ -21,14 +20,12 @@ export function toExportPreview({
   main: MainTokenFiles;
 }): ExportPreview {
   if (!main.ok) return { status: "main-unavailable", reason: main.reason };
-  try {
-    parseFigmaTokens(main.files);
-  } catch (error) {
-    if (!(error instanceof TokenValidationError)) throw error;
-    const [first] = error.violations;
+  const parsedMain = safeParseFigmaTokens(main.files);
+  if (!parsedMain.ok) {
+    const [first] = parsedMain.violations.map(formatViolation);
     return {
       status: "main-unavailable",
-      reason: `main의 토큰 파일이 규칙을 ${error.violations.length}곳에서 어겨 비교할 수 없다. 첫 위반: ${formatViolation(first)}`,
+      reason: `main의 토큰 파일이 규칙을 ${parsedMain.violations.length}곳에서 어겨 비교할 수 없다. 첫 위반: ${first ?? ""}`,
     };
   }
   const diff = diffFigmaTokens({ before: main.files, after: files });
@@ -38,8 +35,3 @@ export function toExportPreview({
     ? { status: "changed", files, diff }
     : { status: "unchanged" };
 }
-
-const formatViolation = (violation: Violation | undefined): string =>
-  violation === undefined
-    ? ""
-    : `${[violation.file, violation.path].filter(Boolean).join(" ")} [${violation.rule}] ${violation.detail}`;

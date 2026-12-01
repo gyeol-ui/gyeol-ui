@@ -119,8 +119,17 @@ openRunPage(response.runUrl); // ok를 확인하기 전에는 runUrl을 꺼낼 �
 TypeScript는 함수가 무엇을 던지는지 시그니처에 드러내지 않는다. 결과로 돌려주면 호출하는 쪽이 실패 분기를 빠뜨렸을 때 타입 오류가 난다.
 
 - 결과를 돌려주는 함수는 안에서 부르는 함수의 예상된 실패를 모두 잡아 결과로 바꾼다. 하나라도 새어 나가면 호출하는 쪽에 안전망이 없다.
-- 경계 안쪽의 함수는 위반을 담은 오류 클래스를 던져도 된다(예: `parseFigmaTokens`의 `TokenValidationError`). 경계에서 잡아 결과로 바꾼다.
+- 경계 안쪽의 함수는 위반을 담은 오류 클래스를 던져도 된다. 경계에서 잡아 결과로 바꾼다. 결과를 돌려주는 짝(아래 `safeParse…`)이 있으면 잡지 않고 그것을 쓴다.
 - 버그나 실행 환경 문제(토큰 폴더가 없다 등)는 결과로 바꾸지 않고 던진다.
+
+같은 검사를 던지는 쪽과 결과로 받는 쪽이 모두 쓰면 함수를 `parse…`/`safeParse…` 한 쌍으로 둔다(zod의 `parse`/`safeParse`와 같다). `safeParse…`가 검사를 하고 `{ ok: true, … } | { ok: false, violations }`를 돌려주며, `parse…`는 그것을 불러 실패면 오류 클래스를 던진다. 검사를 두 번 구현하지 않는다. 경계는 `safeParse…`를 써서 `try/catch` 없이 실패를 분기하고, 검증 실패가 곧 멈춰야 할 곳(빌드 등)은 `parse…`를 쓴다.
+
+```ts
+const parsed = safeParseFigmaTokens(files); // 플러그인 화면, workflow 진입
+if (!parsed.ok) return { status: "invalid", violations: parsed.violations };
+
+const collections = parseFigmaTokens(files); // tokens 빌드: 위반이면 멈춘다
+```
 
 ## 파일 위치
 

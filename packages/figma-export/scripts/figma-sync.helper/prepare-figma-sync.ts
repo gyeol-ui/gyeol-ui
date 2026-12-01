@@ -1,10 +1,9 @@
 import {
   decodeFigmaTokenFiles,
   diffFigmaTokens,
-  parseFigmaTokens,
-  TokenValidationError,
+  formatViolation,
+  safeParseFigmaTokens,
   type FigmaTokenFiles,
-  type Violation,
 } from "../../src/index.ts";
 import { formatSyncPrBody } from "./prepare-figma-sync.helper.ts";
 
@@ -33,17 +32,21 @@ export async function prepareFigmaSync({
   base: FigmaTokenFiles;
 }): Promise<FigmaSyncResult> {
   const errors = checkTitle(title);
-  let files: FigmaTokenFiles;
-  try {
-    files = await decodeFigmaTokenFiles(input);
-    parseFigmaTokens(files);
-  } catch (error) {
-    if (!(error instanceof TokenValidationError)) throw error;
+  const decoded = await decodeFigmaTokenFiles(input);
+  if (!decoded.ok) {
     return {
       ok: false,
-      errors: [...errors, ...error.violations.map(formatViolation)],
+      errors: [...errors, ...decoded.violations.map(formatViolation)],
     };
   }
+  const parsed = safeParseFigmaTokens(decoded.files);
+  if (!parsed.ok) {
+    return {
+      ok: false,
+      errors: [...errors, ...parsed.violations.map(formatViolation)],
+    };
+  }
+  const { files } = decoded;
   const diff = diffFigmaTokens({ before: base, after: files });
   if (diff.added.length + diff.removed.length + diff.changed.length === 0) {
     errors.push("main과 비교해 바뀐 토큰이 없다");
@@ -59,10 +62,6 @@ function checkTitle(title: string): string[] {
     `PR 제목은 "feat(tokens): 설명"이나 "fix(tokens)!: 설명" 모양의 한 줄이어야 한다: ${JSON.stringify(title)}`,
   ];
 }
-
-/** 검증 위반 하나를 job 출력에 쓸 한 줄로 쓴다. 예: `Semantic/light.tokens.json ring-offset [reference-exists] …` */
-const formatViolation = ({ file, path, rule, detail }: Violation): string =>
-  [file, path, `[${rule}]`, detail].filter(Boolean).join(" ");
 
 /** 토큰 변경의 PR 제목. `feat`(추가, 값 변경)과 `fix`만 받고, 토큰을 지우거나 이름을 바꾸면 `!`를 붙인다 */
 const TITLE_PATTERN = /^(feat|fix)\(tokens\)!?: \S[^\r\n]*$/;

@@ -5,11 +5,17 @@ export {
 } from "./figma-token-files.ts";
 export {
   parseFigmaTokens,
+  safeParseFigmaTokens,
   TokenValidationError,
   type FigmaTokenFiles,
+  type FigmaTokensParseResult,
   type TokenCollections,
 } from "./parse-figma-tokens.ts";
-export type { RuleName, Violation } from "./@shared/violation.ts";
+export {
+  formatViolation,
+  type RuleName,
+  type Violation,
+} from "./@shared/violation.ts";
 export {
   diffFigmaTokens,
   type FigmaTokenDiff,
@@ -22,6 +28,7 @@ export {
 export {
   decodeFigmaTokenFiles,
   encodeFigmaTokenFiles,
+  type FigmaTokenFilesDecodeResult,
 } from "./encode-figma-token-files.ts";
 export {
   findAliasTarget,
