@@ -39,6 +39,7 @@ pnpm learning
 | `figma` | Figma Variables, 플러그인, Figma와 코드의 동기화 |
 | `design-token` | Design Token의 형식, 계층, 빌드 |
 | `tailwind` | Tailwind CSS의 테마, 유틸리티, 컴파일 동작 |
+| `icon` | 아이콘 SVG의 정리와 React 컴포넌트 생성 |
 
 ## 모듈
 
@@ -67,6 +68,8 @@ pnpm learning
 | 상속 상자 | `inherit-pair`, `inherit`, `inh-el`, `inh-tag`, `inh-vars`, `set`, `inh-name`, `inh-val`, `inh-paint`, `inherit-note` | DOM 요소를 겹친 상자로 그리고, 요소마다 CSS 변수가 선언됐는지 물려받았는지와 계산된 값을 적기. 아래 "상속 상자" 참고 |
 | 해부도 | `anatomy`, `part`, `anatomy-caption` | URL, 쿠키 값, 토큰처럼 한 값을 부분으로 나눠 이름 달기. 아래 "해부도" 참고 |
 | 비교 카드 | `compare`, `compare-card`, `compare-title`, `compare-facts`, `compare-result` | 같은 항목을 가진 선택지 두세 개(정책, 설정값)를 나란히 놓고 견주기. 아래 "비교 카드" 참고 |
+| 파일 묶음 | `filesets`, `fileset`, `fs-file`, `hand`, `fs-name`, `fs-parts`, `shape`, `behavior`, `dup`, `fs-more`, `fileset-result`, `filesets-note` | 방식마다 파일을 상자로 그리고, 파일 안의 코드가 모양(데이터)인지 동작인지, 다른 파일에 반복되는지 견주기(코드 생성기가 만드는 파일과 손으로 쓴 공통 코드). 아래 "파일 묶음" 참고 |
+| 아이콘 견본 | `table.glyphs`, `glyph-sample`, `ok`, `bad`, `glyphs-note` | 같은 아이콘을 글자 색과 크기가 다른 자리에 실제로 그려, SVG 변형마다 아이콘이 글자를 따라가는지 견주기. 아래 "아이콘 견본" 참고 |
 | 유출 표 | `table.breach`, `has`, `lacks`, `pass`, `fail`, `bad`, `safe`, `group-start` | 상황마다 공격자가 가진 것, 그것으로 통과할 수 있는 확인, 결과를 한 줄로 비교하기(서명과 해시가 각각 무엇을 막는지). 아래 "유출 표" 참고 |
 | 나머지 격자 | `modgrid`, `modgrid-caption` | 값의 범위를 나머지(`%`)로 접었을 때 결과마다 몇 번 대응하는지(모듈로 편향, 거부 샘플링). 아래 "나머지 격자" 참고 |
 | 관문 | `gates`, `gate-check`, `gate-fail`, `pass` | 차례로 확인하다 하나라도 걸리면 옆으로 빠지는 흐름(가드, 검증). 아래 "관문" 참고 |
@@ -166,6 +169,22 @@ pnpm learning
 - 카드 맨 위 `div.compare-title`에 선택지 이름을, 그 안 `small`에 코드 이름을 적는다. 카드 색은 `blue`, `green`이다.
 - `dl.compare-facts`에 항목을 `dt`(항목 이름, 코드 이름은 `code`)와 `dd`(값과 짧은 설명, 핵심 값은 `strong`)로 적는다. 카드끼리 항목 순서를 맞춘다.
 - 맨 아래 `p.compare-result`에 그 선택지를 고르면 사용자에게 무슨 일이 생기는지 한 문장으로 적는다. 카드 높이가 달라도 결과는 바닥에 맞춰진다.
+
+파일 묶음(`filesets`)은 방식마다 `figure.fileset`을 하나씩 둔다. 나란히 놓이고 좁으면 아래로 쌓인다. 그리는 일은 CSS만 한다.
+
+- `figcaption`에 방식 이름을, 그 안 `small`에 한 줄 설명을 적는다.
+- 파일마다 `div.fs-file`을 두고 맨 위에 `span.fs-name`(파일 이름)을 둔다. 생성된 파일은 점선 상자에 "생성", 손으로 쓴 파일은 `hand`를 붙여 실선 상자에 "손으로 씀"이 붙는다.
+- `ul.fs-parts`에 파일 안의 코드 덩어리를 `li`로 적는다. 아이콘의 path처럼 파일마다 다른 데이터는 `shape`(초록), 공통 로직은 `behavior`(파랑)다. 다른 파일에도 똑같이 들어 있는 덩어리는 `dup`을 더해 "↻ 반복"을 붙인다.
+- 같은 모양의 파일이 더 있으면 `p.fs-more`에 "… 아이콘 수만큼"처럼 적는다.
+- 맨 아래 `p.fileset-result`에 그 방식에서 무엇을 바꿀 때 어떤 일이 생기는지 한 문장으로 적는다. 상자 높이가 달라도 바닥에 맞춰진다.
+- 마지막 `fileset` 뒤 `p.filesets-note`에 선과 색을 읽는 법을 적는다. 전체 폭에 걸친다.
+
+아이콘 견본(`table.glyphs`)은 `table-wrap` 안의 표에 `glyphs`를 붙인다. 아이콘을 그림이 아닌 실제 SVG로 넣어 이 페이지에서 그려지게 한다.
+
+- 열 머리글은 아이콘을 놓는 자리이고, 글자 크기와 색을 `small`에 적는다. 행 머리글(`tbody th`)은 SVG 변형이고, 어디서 나온 변형인지와 색, 크기 값을 `small`에 적는다.
+- 칸마다 `span.glyph-sample`에 `style="--g-color: var(--accent); --g-size: 13px"`처럼 그 자리의 글자 색과 크기를 주고, 안에 SVG와 옆 글자를 넣는다. 색은 테마 변수(`--text`, `--blue`, `--accent`)를 써서 다크 모드에서도 의도대로 보이게 한다.
+- 글자를 따라가는 칸은 `td.ok`(초록 배경), 따라가지 않는 칸은 `td.bad`(빨간 왼쪽 선)를 붙인다.
+- 표 바로 아래 `p.glyphs-note`에 무엇을 견주어 볼지 적는다.
 
 유출 표(`table.breach`)는 `table-wrap` 안의 표에 `breach`를 붙인다.
 

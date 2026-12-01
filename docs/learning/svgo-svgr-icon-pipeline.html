@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SVGO와 SVGR, 아이콘을 React 컴포넌트로 만들기</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#overview">한눈에 보기</a></li>
+          <li><a href="#svg">SVG는 그리기 명령이다</a></li>
+          <li><a href="#figma-svg">Figma가 내보낸 SVG</a></li>
+          <li><a href="#svgo">SVGO: 정리하는 도구</a></li>
+          <li><a href="#color-size">색과 크기를 글자에 맡기기</a></li>
+          <li><a href="#svgr">SVGR: React로 바꾸는 도구</a></li>
+          <li><a href="#svgr-state">SVGR의 지금 상태</a></li>
+          <li><a href="#split">모양과 동작 나누기</a></li>
+          <li><a href="#decision">gyeol-ui의 선택</a></li>
+          <li><a href="#check">점검 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>SVGO와 SVGR, 아이콘을 React 컴포넌트로 만들기</h1>
+        <p class="lead">
+          Figma에서 그린 아이콘이 <code>&lt;SearchIcon /&gt;</code>가 되려면 두
+          가지 일이 필요하다. 군더더기를 지우는 정리와, React 컴포넌트로 바꾸는
+          변환이다. SVGO는 정리를, SVGR은 변환을 맡는 도구다. 같은 SVG 하나를 두
+          도구에 직접 넣어 본 결과로 각 도구가 무엇을 하는지 보이고, gyeol-ui가
+          SVGR 대신 SVGO와 자체 생성기, 공통 <code>createIcon</code>을 고른
+          이유(ADR-0009)를 설명한다.
+        </p>
+
+        <section id="overview">
+          <h2>한눈에 보기</h2>
+          <p>
+            두 줄 모두 SVGO로 정리하는 데서 출발한다. 다른 점은 SVG를 React
+            코드로 바꾸는 단계다. 파란 줄은 SVGR이 아이콘마다 완성된 컴포넌트를
+            만드는 길이고, 초록 줄은 gyeol-ui가 고른 길이다. 짧은 스크립트가
+            모양 데이터만 뽑아 쓰고, 동작은 손으로 쓴
+            <code>createIcon</code> 하나가 맡는다.
+          </p>
+          <div class="flow">
+            <div class="lane blue">
+              <div class="lane-title">SVGR</div>
+              <ol class="chain">
+                <li><span>Figma에서 SVG 내보내기</span></li>
+                <li><span>SVGO 3으로 정리 (SVGR 안에서)</span></li>
+                <li><span>Babel로 JSX 컴포넌트 생성</span></li>
+                <li><span>아이콘마다 완성된 컴포넌트</span></li>
+              </ol>
+            </div>
+            <div class="lane green">
+              <div class="lane-title">SVGO + 자체 생성기 + createIcon</div>
+              <ol class="chain">
+                <li><span>Figma에서 SVG 내보내기</span></li>
+                <li><span>SVGO 4로 정리</span></li>
+                <li><span>스크립트가 요소 데이터만 TSX에 기록</span></li>
+                <li><span>createIcon이 데이터를 그림</span></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section id="svg">
+          <h2>SVG는 그리기 명령이다</h2>
+          <p>
+            PNG는 점(픽셀)을 늘어놓은 그림이지만, SVG는 "여기에 원을 그리고
+            저기로 선을 그어라" 같은 명령을 적은 XML 텍스트다. 브라우저가
+            그때그때 명령을 따라 그리므로 크게 키워도 깨지지 않는다.
+            텍스트이므로 CSS로 색을 바꿀 수 있고, HTML 안에 바로 넣을(inline)
+            수도 있다. 이 노트에서 끝까지 따라갈 돋보기 아이콘을 정리하고 나면
+            아래처럼 된다.
+          </p>
+          <div class="anatomy">
+            <span class="part dim" data-label="SVG 시작">&lt;svg </span
+            ><span class="part blue" data-label="좌표계: 24×24 칸"
+              >viewBox="0 0 24 24" </span
+            ><span class="part green" data-label="선 색: 글자 색을 따름"
+              >stroke="currentColor"</span
+            ><span class="part dim" data-label="">&gt;</span
+            ><span class="part warn" data-label="렌즈: 중심 (11,11) 반지름 8"
+              >&lt;circle cx="11" cy="11" r="8"/&gt;</span
+            ><span class="part warn" data-label="손잡이: (21,21)에서 대각선"
+              >&lt;path d="m21 21-4.34-4.34"/&gt;</span
+            ><span class="part dim" data-label="">&lt;/svg&gt;</span>
+            <span class="anatomy-caption"
+              >주황 부분이 모양이다. 아이콘마다 다른 것은 이 부분뿐이고,
+              나머지는 모든 아이콘이 같다. 이 사실이 뒤의
+              <a href="#split">모양과 동작 나누기</a>의 출발점이다.</span
+            >
+          </div>
+          <p>
+            <code>viewBox</code>는 그림 안의 좌표계다. <code>0 0 24 24</code>는
+            "가로세로 24칸짜리 모눈종이"라는 뜻이고, 화면에 실제로 몇 px로
+            그릴지는 <code>width</code>, <code>height</code>가 정한다. 좌표계와
+            화면 크기가 따로라서 같은 그림을 16px로도 48px로도 그릴 수 있다.
+          </p>
+        </section>
+
+        <section id="figma-svg">
+          <h2>Figma가 내보낸 SVG</h2>
+          <p>
+            Figma의 Export(SVG)는 화면에 보이는 그대로를 옮기는 데 집중한다.
+            코드에서 쓰기 좋게 다듬지는 않는다. 아래는 Figma가 내보내는 모양을
+            따라 쓴 예시다(<code>id</code> 속성 포함 옵션을 켜고, 프레임의 Clip
+            content가 켜진 경우). 이 파일을 이 노트의 모든 실행에 입력으로 썼다.
+            실제 파일은 들여쓰기 없이 541바이트이고, 아래는 읽기 쉽게 들여쓰기를
+            더했다.
+          </p>
+          <pre><code class="language-xml">&lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"&gt;
+  &lt;g id="icon/search" clip-path="url(#clip0_12_345)"&gt;
+    &lt;circle id="Ellipse 1" cx="11.0000" cy="11.0000" r="8.0000" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/&gt;
+    &lt;path id="Vector" d="M21.0000 21.0000L16.6600 16.6600" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;
+    &lt;clipPath id="clip0_12_345"&gt;
+      &lt;rect width="24" height="24" fill="white"/&gt;
+    &lt;/clipPath&gt;
+  &lt;/defs&gt;
+&lt;/svg&gt;</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>보이는 것</th>
+                  <th>왜 곤란한가</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id="Vector"</code>, <code>id="Ellipse 1"</code></td>
+                  <td>
+                    Figma 레이어 이름이다. 그림에는 영향이 없고 바이트만 늘린다.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>11.0000</code>, <code>M21.0000 21.0000L…</code></td>
+                  <td>
+                    같은 값을 더 짧게 쓸 수 있다. 아이콘 수백 개가 모이면 번들이
+                    커진다.
+                  </td>
+                </tr>
+                <tr>
+                  <td>요소마다 반복되는 <code>stroke</code> 속성 다섯 개</td>
+                  <td>부모 <code>&lt;g&gt;</code>에 한 번만 적어도 된다.</td>
+                </tr>
+                <tr>
+                  <td><code>stroke="#1E1E1E"</code></td>
+                  <td>
+                    색이 박혀 있다. 빨간 버튼 안에 넣어도, 다크 모드에서도
+                    아이콘은 계속 거의 검정이다.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>width="24" height="24"</code></td>
+                  <td>
+                    크기가 박혀 있다. 글자를 키워도 아이콘은 24px 그대로다.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>clipPath id="clip0_12_345"</code></td>
+                  <td>
+                    24×24 밖을 잘라내는 마스크인데, 그림이 원래 그 안에 있어
+                    하는 일이 없다. 게다가 <code>id</code>는 문서 전체에서
+                    하나여야 한다. 아이콘을 HTML에 바로 넣으면 다른 아이콘의
+                    <code>id</code>와 부딪칠 수 있다.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="svgo">
+          <h2>SVGO: 정리하는 도구</h2>
+          <p>
+            SVGO(SVG Optimizer)는 SVG를 읽어 그림은 그대로 두고 텍스트만 줄이는
+            Node 도구다. 일은 플러그인 단위로 나뉜다. 숫자 줄이기
+            (<code>cleanupNumericValues</code>), 같은 속성을 부모로 모으기
+            (<code>moveElemsAttrsToGroup</code>) 같은 플러그인 수십 개가 있고,
+            안전한 것들을 묶은 <code>preset-default</code>가 기본으로 돈다.
+            결과물은 여전히 SVG다. React와는 상관없다.
+          </p>
+          <p>
+            같은 입력을 SVGO 4.1.0에 설정 두 가지로 넣어 봤다. 기본 설정은
+            <code>preset-default</code>만, 맞춤 설정은 아래 플러그인 셋을 더한
+            것이다.
+          </p>
+          <pre><code class="language-js">optimize(svg, {
+  multipass: true,
+  plugins: [
+    "preset-default",
+    "removeDimensions", // width, height를 지운다
+    { name: "removeAttrs", params: { attrs: ["clip-path"] } },
+    { name: "convertColors", params: { currentColor: true } }, // 색을 currentColor로
+  ],
+});</code></pre>
+          <ol class="trace">
+            <li class="trace-phase">Figma 내보내기<small>541바이트</small></li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">search.svg<small>입력</small></span>
+                <pre class="trace-val">
+&lt;svg width="24" height="24" …&gt;
+  &lt;g id="icon/search" clip-path="url(#clip0_12_345)"&gt;
+    &lt;circle id="Ellipse 1" cx="11.0000" … stroke="#1E1E1E" …/&gt;
+    &lt;path id="Vector" d="M21.0000 21.0000L16.6600 16.6600" stroke="#1E1E1E" …/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;clipPath id="clip0_12_345"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
+&lt;/svg&gt;</pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>preset-default</strong>id를 지우고, 숫자를 줄이고, 반복
+              속성을 <code>&lt;g&gt;</code>로 모은다. clipPath는 남기고 id만
+              <code>a</code>로 줄인다.
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >기본 설정<small>346바이트</small></span
+                >
+                <pre
+                  class="trace-val"
+                >&lt;svg width="24" height="24" fill="none" viewBox="0 0 24 24"&gt;
+  &lt;g stroke="<b>#1e1e1e</b>" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" clip-path="url(<b>#a</b>)"&gt;
+    &lt;circle cx="11" cy="11" r="8"/&gt;
+    &lt;path d="<b>m21 21-4.34-4.34</b>"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;clipPath id="<b>a</b>"&gt;&lt;path fill="#fff" d="M0 0h24v24H0z"/&gt;&lt;/clipPath&gt;&lt;/defs&gt;
+&lt;/svg&gt;</pre>
+              </div>
+            </li>
+            <li class="trace-phase green">맞춤 설정</li>
+            <li class="trace-step green">
+              <strong>removeDimensions, removeAttrs, convertColors</strong
+              >크기를 지우고, clip-path를 떼어 쓸모없어진 clipPath까지 사라지게
+              하고, 색을 <code>currentColor</code>로 바꾼다.
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >맞춤 설정<small>230바이트</small></span
+                >
+                <pre class="trace-val">
+&lt;svg fill="none" viewBox="0 0 24 24"&gt;
+  &lt;g stroke="<b>currentColor</b>" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"&gt;
+    &lt;circle cx="11" cy="11" r="8"/&gt;
+    &lt;path d="m21 21-4.34-4.34"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            위 결과는 보기 쉽게 줄을 바꿔 들여쓰고 <code>xmlns</code>를
+            생략했다. 실제 출력은 한 줄이다. 바이트 수는 실제 출력 기준이다.
+          </p>
+          <div class="callout warn">
+            <p>
+              기본 설정만으로는 <code>id="a"</code>가 남는다. SVGO는 파일 하나만
+              보므로 다른 아이콘도 똑같이 <code>a</code>가 된다. 두 아이콘을 한
+              페이지에 바로 넣으면 <code>url(#a)</code>가 엉뚱한 아이콘의
+              마스크를 가리킬 수 있다. <code>prefixIds</code> 플러그인으로
+              <code>search__a</code>처럼 파일 이름을 붙이거나, 이 예처럼
+              쓸모없는 clipPath를 아예 지운다.
+            </p>
+          </div>
+          <div class="callout warn">
+            <p>
+              <code>convertColors</code>의 <code>currentColor: true</code>는
+              색을 가리지 않고 모두 바꾼다. clip-path를 떼지 않고 돌려 보면
+              clipPath 안의 <code>fill="#fff"</code>까지
+              <code>currentColor</code>가 된다. 두 가지 색을 쓰는 아이콘이면
+              색이 하나로 뭉개지므로, 단색 아이콘에만 쓴다.
+            </p>
+          </div>
+        </section>
+
+        <section id="color-size">
+          <h2>색과 크기를 글자에 맡기기</h2>
+          <p>
+            <code>currentColor</code>는 "이 요소의 CSS <code>color</code> 값"을
+            뜻하는 키워드다. <code>1em</code>은 "이 요소의 글자 크기"다.
+            아이콘의 선 색을 <code>currentColor</code>로, 크기를
+            <code>1em</code>으로 두면 아이콘은 옆에 있는 글자와 같은 색, 같은
+            크기가 된다. 아래는 같은 돋보기를 글자 색과 크기가 다른 세 자리에
+            넣어 이 페이지에서 직접 그린 것이다.
+          </p>
+          <div class="table-wrap">
+            <table class="glyphs">
+              <thead>
+                <tr>
+                  <th>SVG</th>
+                  <th>버튼 글자<small>13px, 빨강</small></th>
+                  <th>본문<small>16px, 본문 색</small></th>
+                  <th>제목<small>28px, 파랑</small></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>
+                    색, 크기 박힘<small
+                      >Figma 원본, SVGO 기본 설정<br /><code>#1e1e1e</code>,
+                      <code>24</code></small
+                    >
+                  </th>
+                  <td class="bad">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--accent); --g-size: 13px"
+                      ><svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="#1e1e1e"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                  <td class="bad">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--text); --g-size: 16px"
+                      ><svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="#1e1e1e"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                  <td class="bad">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--blue); --g-size: 28px"
+                      ><svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="#1e1e1e"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <th>
+                    색만 currentColor<small
+                      ><code>currentColor</code>, <code>24</code></small
+                    >
+                  </th>
+                  <td class="bad">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--accent); --g-size: 13px"
+                      ><svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                  <td class="bad">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--text); --g-size: 16px"
+                      ><svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                  <td class="bad">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--blue); --g-size: 28px"
+                      ><svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <th>
+                    색과 크기 모두 글자에<small
+                      ><code>currentColor</code>, <code>1em</code></small
+                    >
+                  </th>
+                  <td class="ok">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--accent); --g-size: 13px"
+                      ><svg
+                        width="1em"
+                        height="1em"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                  <td class="ok">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--text); --g-size: 16px"
+                      ><svg
+                        width="1em"
+                        height="1em"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                  <td class="ok">
+                    <span
+                      class="glyph-sample"
+                      style="--g-color: var(--blue); --g-size: 28px"
+                      ><svg
+                        width="1em"
+                        height="1em"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <g
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.34-4.34" />
+                        </g></svg
+                      >검색</span
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="glyphs-note">
+            첫 줄은 어디서나 같은 색, 같은 크기다. 다크 모드로 보면 배경에 묻혀
+            거의 보이지 않는다. 둘째 줄은 색은 따라가지만 13px 글자 옆에서 크고
+            28px 글자 옆에서 작다. 셋째 줄만 글자와 맞는다.
+          </p>
+          <p>
+            SVGO로 <code>width</code>, <code>height</code>를 지우기만 하고 아무
+            크기도 주지 않으면, 바로 넣은 SVG는 부모 폭만큼 커진다. 그래서 지운
+            자리에 컴포넌트가 <code>1em</code>을 다시 넣어야 한다. SVGO는 색과
+            크기를 "비우는" 데까지 하고, "무엇으로 채울지"는 React 쪽이 정한다.
+          </p>
+        </section>
+
+        <section id="svgr">
+          <h2>SVGR: React로 바꾸는 도구</h2>
+          <p>
+            정리한 SVG를 React에서
+            <code>&lt;SearchIcon className="…" /&gt;</code>
+            처럼 쓰려면 SVG를 컴포넌트로 감싸야 한다. 손으로 하면 이런 일을
+            아이콘마다 해야 한다.
+          </p>
+          <ul>
+            <li>
+              JSX 이름으로 바꾸기: <code>stroke-width</code> →
+              <code>strokeWidth</code>, <code>clip-path</code> →
+              <code>clipPath</code>, <code>class</code> → <code>className</code>
+            </li>
+            <li>
+              사용자가 넘긴 props(<code>className</code>, <code>onClick</code>,
+              <code>aria-*</code>)를 <code>&lt;svg&gt;</code>로 넘기기
+            </li>
+            <li><code>forwardRef</code>로 ref 넘기기</li>
+            <li>TypeScript 타입 붙이기</li>
+          </ul>
+          <p>
+            SVGR은 이 일을 자동으로 하는 도구다. 내부는 두 단계다.
+            <code>@svgr/plugin-svgo</code>가 SVGO로 정리하고,
+            <code>@svgr/plugin-jsx</code>가 Babel로 JSX 코드를 만든다. 같은
+            입력을 SVGR 8.1.0에 아래 옵션으로 넣었다.
+          </p>
+          <pre><code class="language-js">transform(svg, {
+  plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
+  icon: true, // width, height를 1em으로
+  ref: true, // forwardRef로 감싼다
+  typescript: true,
+  replaceAttrValues: { "#1E1E1E": "currentColor" },
+}, { componentName: "SearchIcon" });</code></pre>
+          <ol class="stages">
+            <li class="stage">
+              <div class="stage-head">
+                <span class="stage-name">정리</span>
+                <code>@svgr/plugin-svgo</code>
+                <span class="stage-where">안에서 SVGO 3.3.5가 돈다</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label">입력<small>SVG 문자열</small></span>
+                  <pre
+                    class="stage-val"
+                  >search.svg <span class="stage-dim">// 541바이트, Figma 모양</span></pre>
+                </div>
+                <div class="stage-out">
+                  <span class="stage-label">출력<small>SVG 문자열</small></span>
+                  <pre class="stage-val">
+&lt;svg width="24" height="24" fill="none" viewBox="0 0 24 24"&gt;
+  &lt;g stroke="#1E1E1E" … clip-path="url(<b>#prefix__a</b>)"&gt;
+    &lt;circle cx="11" cy="11" r="8"/&gt;
+    &lt;path d="m21 21-4.34-4.34"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;clipPath id="<b>prefix__a</b>"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
+&lt;/svg&gt;</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                SVGR의 기본 SVGO 설정이 돈다. id에 <code>prefix__</code>가
+                붙지만 clipPath는 남는다.
+              </p>
+            </li>
+            <li class="stage green" data-handoff="SVG 문자열">
+              <div class="stage-head">
+                <span class="stage-name">변환</span>
+                <code>@svgr/plugin-jsx</code>
+                <span class="stage-where">Babel로 JSX를 만든다</span>
+              </div>
+              <div class="stage-io">
+                <div class="stage-in">
+                  <span class="stage-label">입력<small>SVG 문자열</small></span>
+                  <pre
+                    class="stage-val"
+                  ><span class="stage-dim">앞 단계 출력</span></pre>
+                </div>
+                <div class="stage-out ok">
+                  <span class="stage-label"
+                    >출력<small>SearchIcon.tsx</small></span
+                  >
+                  <pre class="stage-val">import * as React from "react";
+import type { SVGProps } from "react";
+import { Ref, forwardRef } from "react";
+const SearchIcon = (props: SVGProps&lt;SVGSVGElement&gt;, ref: Ref&lt;SVGSVGElement&gt;) =&gt;
+  &lt;svg xmlns="…" <b>width="1em" height="1em"</b> fill="none" viewBox="0 0 24 24"
+    <b>ref={ref} {...props}</b>&gt;
+    &lt;g stroke="<b>currentColor</b>" <b>strokeLinecap</b>="round" <b>strokeLinejoin</b>="round"
+       <b>strokeWidth={2}</b> <b>clipPath</b>="url(#prefix__a)"&gt;
+      &lt;circle cx={11} cy={11} r={8} /&gt;
+      &lt;path d="m21 21-4.34-4.34" /&gt;
+    &lt;/g&gt;
+    &lt;defs&gt;&lt;clipPath id="prefix__a"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
+  &lt;/svg&gt;;
+const ForwardRef = <b>forwardRef(SearchIcon)</b>;
+export default ForwardRef;</pre>
+                </div>
+              </div>
+              <p class="stage-note">
+                속성 이름이 JSX식으로 바뀌고, props와 ref가 연결되고, 크기와
+                색이 옵션대로 바뀌었다. 실제 출력은 한 줄이고, 보기 쉽게 줄을
+                바꿔 들여썼다.
+              </p>
+            </li>
+          </ol>
+          <p>
+            옵션 몇 개로 쓸 만한 컴포넌트가 나온다. 이 편리함이 SVGR이 널리
+            쓰이는 이유다. 다만 두 가지가 눈에 띈다.
+          </p>
+          <ul>
+            <li>
+              <strong>id가 모두 같다.</strong> 같은 입력의 레이어 이름만 바꿔
+              <code>HomeIcon</code>으로 돌려도 id는 똑같이
+              <code>prefix__a</code>다. 접두어가 파일마다 달라지지 않아서, SVGO
+              기본 설정의 <code>a</code>와 같은 충돌이 그대로 남는다. SVGR
+              저장소에는 이 문제를 고치려는 PR(#1028)이 열려 있다.
+            </li>
+            <li>
+              <strong>동작이 파일 안에 박힌다.</strong> <code>1em</code>,
+              <code>forwardRef</code>, props 펼치기가 이 파일에 들어 있다.
+              아이콘이 300개면 같은 코드가 300번 들어간다.
+            </li>
+          </ul>
+        </section>
+
+        <section id="svgr-state">
+          <h2>SVGR의 지금 상태</h2>
+          <p>2026-12-01에 npm과 GitHub에서 확인한 사실이다.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>항목</th>
+                  <th>확인한 값</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>마지막 릴리스</td>
+                  <td>
+                    <code>@svgr/core</code> 8.1.0, 2023-08-15
+                    <small>저장소의 마지막 커밋은 2025-10-05</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>SVGO 의존</td>
+                  <td>
+                    <code>@svgr/plugin-svgo</code>가 <code>svgo: ^3.0.2</code>를
+                    요구한다
+                    <small
+                      >SVGO 4.1.0과 함께 설치하면 <code>node_modules</code>에
+                      SVGO 3.3.5가 따로 하나 더 깔린다</small
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>SVGO 4로 옮기는 PR</td>
+                  <td>
+                    #966 "deps: migrate to svgo v4"
+                    <small>2024-06-09에 열린 뒤 merge되지 않았다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Babel 의존</td>
+                  <td>
+                    <code>@svgr/core</code>가 <code>@babel/core</code>를
+                    요구한다
+                    <small
+                      >설치하면 <code>node_modules/@babel</code>이 10MB다</small
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            지금도 동작은 한다. 하지만 SVGO의 새 기능이나 보안 수정을 받으려면
+            SVGR이 움직여야 하는데 움직이지 않는다. 오래 유지할 라이브러리의
+            빌드가 멈춘 도구에 묶이는 것이 문제다.
+          </p>
+        </section>
+
+        <section id="split">
+          <h2>모양과 동작 나누기</h2>
+          <p>
+            <a href="#svg">처음의 해부도</a>에서 봤듯 아이콘마다 다른 것은 요소
+            몇 개(모양)뿐이다. 색, 크기, ref, 접근성 처리(동작)는 모든 아이콘이
+            같다. 그렇다면 생성된 파일에는 모양만 두고, 동작은 한 곳에 모으면
+            된다. Lucide가 이렇게 한다. <code>lucide-react</code> 1.85.0의
+            <code>icons/search.mjs</code>는 실제로 이것뿐이다.
+          </p>
+          <pre><code class="language-js">import createLucideIcon from '../createLucideIcon.mjs';
+
+const __iconData = {
+  name: "search",
+  size: 24,
+  node: [
+    ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+    ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
+  ]
+};
+const Search = createLucideIcon(__iconData);</code></pre>
+          <p>
+            <code>node</code>는 <code>[태그 이름, 속성]</code> 쌍의 배열이다.
+            SVGO가 정리한 SVG에서 요소를 읽어 이 배열로 옮겨 쓰는 일은 Babel
+            없이 템플릿 문자열 몇 줄로 된다. 공통 컴포넌트는 이 배열을 돌며
+            <code>createElement(tag, attrs)</code>로 그리고, 바깥
+            <code>&lt;svg&gt;</code>에 색, 크기, ref, props를 붙인다. 아래는 두
+            방식에서 코드가 어느 파일에 있는지 견준 것이다.
+          </p>
+          <div class="filesets">
+            <figure class="fileset">
+              <figcaption>
+                SVGR<small>아이콘마다 완성된 컴포넌트를 생성</small>
+              </figcaption>
+              <div class="fs-file">
+                <span class="fs-name">SearchIcon.tsx</span>
+                <ul class="fs-parts">
+                  <li class="behavior dup">forwardRef, props 펼치기</li>
+                  <li class="behavior dup">width, height = 1em</li>
+                  <li class="shape">circle, path</li>
+                </ul>
+              </div>
+              <div class="fs-file">
+                <span class="fs-name">HomeIcon.tsx</span>
+                <ul class="fs-parts">
+                  <li class="behavior dup">forwardRef, props 펼치기</li>
+                  <li class="behavior dup">width, height = 1em</li>
+                  <li class="shape">path 2개</li>
+                </ul>
+              </div>
+              <p class="fs-more">… 아이콘 수만큼</p>
+              <p class="fileset-result">
+                동작을 바꾸려면 템플릿을 고치고 모든 파일을 다시 생성한다.
+              </p>
+            </figure>
+            <figure class="fileset">
+              <figcaption>
+                자체 생성기 + createIcon<small
+                  >생성 파일은 모양만, 동작은 한 곳</small
+                >
+              </figcaption>
+              <div class="fs-file hand">
+                <span class="fs-name">createIcon.tsx</span>
+                <ul class="fs-parts">
+                  <li class="behavior">forwardRef, props 펼치기</li>
+                  <li class="behavior">width, height = 1em</li>
+                  <li class="behavior">stroke = currentColor</li>
+                  <li class="behavior">aria-hidden, label</li>
+                </ul>
+              </div>
+              <div class="fs-file">
+                <span class="fs-name">SearchIcon.tsx</span>
+                <ul class="fs-parts">
+                  <li class="shape">circle, path</li>
+                </ul>
+              </div>
+              <div class="fs-file">
+                <span class="fs-name">HomeIcon.tsx</span>
+                <ul class="fs-parts">
+                  <li class="shape">path 2개</li>
+                </ul>
+              </div>
+              <p class="fs-more">… 아이콘 수만큼</p>
+              <p class="fileset-result">
+                동작을 바꾸려면 createIcon.tsx 하나만 고친다. 다시 생성하지
+                않는다.
+              </p>
+            </figure>
+            <p class="filesets-note">
+              실선 상자는 손으로 쓴 파일, 점선 상자는 스크립트가 생성한
+              파일이다. 파랑은 동작, 초록은 모양이다.
+            </p>
+          </div>
+          <p>
+            Lucide의 공통 컴포넌트(<code>Icon.mjs</code>)는 기본 크기가 24px이고
+            (<code>size: contextSize = 24</code>), 색 기본값은
+            <code>currentColor</code>다. gyeol-ui는 기본 크기를
+            <code>1em</code>으로 두기로 해 이 점이 다르다. 이렇게 기본값이
+            라이브러리마다 다른 것도, 동작을 한 곳에 모아 두었기 때문에 한 줄만
+            바꾸면 되는 일이다.
+          </p>
+        </section>
+
+        <section id="decision">
+          <h2>gyeol-ui의 선택</h2>
+          <div class="compare">
+            <div class="compare-card blue">
+              <div class="compare-title">SVGR 8<small>@svgr/core</small></div>
+              <dl class="compare-facts">
+                <dt>의존성</dt>
+                <dd>SVGR, <strong>SVGO 3</strong>, Babel</dd>
+                <dt>공통 동작이 있는 곳</dt>
+                <dd>생성된 파일 <strong>전부</strong>에 복제</dd>
+                <dt>동작을 바꿀 때</dt>
+                <dd>템플릿 수정 후 전부 다시 생성</dd>
+                <dt>id 충돌</dt>
+                <dd>접두어가 파일마다 같다(<code>prefix__a</code>)</dd>
+                <dt>처음 만들기</dt>
+                <dd><strong>쉽다.</strong> 옵션만 고르면 된다</dd>
+              </dl>
+              <p class="compare-result">
+                빨리 시작하지만, 멈춘 도구와 SVGO 3에 묶인다.
+              </p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                SVGO 4 + 자체 생성기<small>createIcon</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>의존성</dt>
+                <dd><strong>SVGO 4</strong>만</dd>
+                <dt>공통 동작이 있는 곳</dt>
+                <dd><code>createIcon</code> <strong>한 곳</strong></dd>
+                <dt>동작을 바꿀 때</dt>
+                <dd>createIcon만 고치고 테스트한다</dd>
+                <dt>id 충돌</dt>
+                <dd>SVGO 설정에서 직접 정한다</dd>
+                <dt>처음 만들기</dt>
+                <dd>생성 스크립트를 <strong>직접 써야</strong> 한다</dd>
+              </dl>
+              <p class="compare-result">
+                스크립트를 유지할 부담이 있지만, 동작을 한 곳에서 지키고
+                시험한다.
+              </p>
+            </div>
+          </div>
+          <p>
+            gyeol-ui는 오른쪽을 골랐다(ADR-0009). 설계 인터뷰에서 정한 세 가지
+            동작, 색은 <code>currentColor</code>(Q7), 기본 크기는
+            <code>1em</code>(Q8), <code>label</code>이 없으면
+            <code>aria-hidden</code>(Q9)이 모두 <code>createIcon</code> 안에
+            있다. Phase 1 컴포넌트의 <code>forwardRef</code> 규칙도 여기서만
+            지키면 된다. <code>createIcon</code> 하나를 테스트하면 모든 아이콘이
+            검증된다. 대가로, SVG에 새 요소가 나오면 생성 스크립트를 직접 고쳐야
+            한다.
+          </p>
+          <p>
+            아래는 아직 구현 전인 <code>createIcon</code>의 모양을 보이기 위한
+            스케치다. 실제 코드는 아이콘 파이프라인 스펙에서 정한다.
+          </p>
+          <pre><code class="language-tsx">// 스케치: 실제 구현이 아니다
+type IconNode = [tag: string, attrs: Record&lt;string, string&gt;][];
+
+export function createIcon(name: string, nodes: IconNode) {
+  const Icon = forwardRef&lt;SVGSVGElement, IconProps&gt;(({ label, ...props }, ref) =&gt; (
+    &lt;svg
+      ref={ref}
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+      role={label ? "img" : undefined}
+      {...props}
+    &gt;
+      {nodes.map(([tag, attrs], i) =&gt; createElement(tag, { key: i, ...attrs }))}
+    &lt;/svg&gt;
+  ));
+  Icon.displayName = name;
+  return Icon;
+}</code></pre>
+        </section>
+
+        <section id="check">
+          <h2>점검 문제</h2>
+          <details>
+            <summary>1. SVGO만 돌리면 React 컴포넌트가 나오나?</summary>
+            <p>
+              아니다. SVGO의 출력은 여전히 SVG 문자열이다. React 컴포넌트로
+              바꾸는 일은 SVGR이나 자체 생성기가 한다.
+            </p>
+          </details>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. 한 페이지에 아이콘 두 개를 넣었더니 하나의 모양이 잘려 보인다.
+              무엇을 의심하나?
+            </p>
+            <p class="quiz-context">
+              <a href="#svgo">SVGO</a>와 <a href="#svgr">SVGR</a> 절의 출력에서
+              두 아이콘이 모두 아래를 가지고 있다고 생각한다.
+            </p>
+            <pre><code class="language-xml">&lt;g clip-path="url(#prefix__a)"&gt;…&lt;/g&gt;
+&lt;defs&gt;&lt;clipPath id="prefix__a"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  id 충돌이다. 두 아이콘이 같은 <code>prefix__a</code>를 쓰면,
+                  두 번째 아이콘의 <code>url(#prefix__a)</code>가 문서에서 먼저
+                  나온 첫 아이콘의 clipPath를 가리킬 수 있다. 마스크 모양이
+                  다르면 잘려 보인다. 쓸모없는 clipPath는 SVGO에서 지우고, 꼭
+                  필요한 id라면 아이콘 이름을 접두어로
+                  붙인다(<code>prefixIds</code>).
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. 기본 크기를 <code>1em</code>에서 <code>1.25em</code>으로
+              바꾸기로 했다. 두 방식에서 각각 무엇을 고치나?
+            </p>
+            <p class="quiz-context">
+              <a href="#split">모양과 동작 나누기</a>의 파일 묶음을 떠올린다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  SVGR은 <code>icon</code> 옵션 대신 템플릿이나
+                  <code>svgProps</code>를 바꾸고 모든 아이콘을 다시 생성한다.
+                  diff는 아이콘 수만큼 생긴다. 자체 생성기 방식은
+                  <code>createIcon</code>의 한 줄만 바꾼다. 생성 파일은 모양만
+                  가지고 있으므로 그대로다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <details>
+            <summary>
+              4. <code>convertColors</code>의 <code>currentColor: true</code>를
+              켜면 안 되는 아이콘은?
+            </summary>
+            <p>
+              두 가지 이상의 색을 쓰는 아이콘이다. 모든 색이
+              <code>currentColor</code> 하나로 바뀌어 색 구분이 사라진다.
+            </p>
+          </details>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <ul>
+            <li>
+              <code>docs/adr/0009-no-svgr-for-icons.md</code>: SVGR 없이 SVGO와
+              자체 생성기, <code>createIcon</code>을 쓰기로 한 결정
+            </li>
+            <li>
+              <code>docs/roadmap.md</code> Phase 0의 "아이콘 파이프라인(Figma →
+              SVG → React)". <code>@gyeol-ui/icons</code> 패키지는 아직 없다.
+              패키지가 생기면 생성 스크립트와 <code>createIcon</code> 위치를
+              여기에 더한다.
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <ul>
+            <li>
+              직접 실행(2026-12-01): svgo 4.1.0, @svgr/core 8.1.0과
+              @svgr/plugin-svgo, @svgr/plugin-jsx 8.1.0, lucide-react 1.85.0을
+              빈 폴더에 설치하고 이 노트의 <code>search.svg</code>를 넣었다.
+              출력, 바이트 수, 설치된 SVGO 버전, <code>@babel</code> 크기는 이
+              실행 결과다.
+            </li>
+            <li>
+              SVGO 문서:
+              <a href="https://svgo.dev/docs/preset-default/">preset-default</a
+              >,
+              <a href="https://svgo.dev/docs/plugins/convertColors/"
+                >convertColors</a
+              >,
+              <a href="https://svgo.dev/docs/plugins/removeDimensions/"
+                >removeDimensions</a
+              >,
+              <a href="https://svgo.dev/docs/plugins/prefixIds/">prefixIds</a>
+            </li>
+            <li>
+              SVGR 문서:
+              <a href="https://react-svgr.com/docs/options/">Options</a>
+            </li>
+            <li>
+              SVGR 저장소:
+              <a href="https://github.com/gregberge/svgr/pull/966"
+                >#966 deps: migrate to svgo v4</a
+              >,
+              <a href="https://github.com/gregberge/svgr/pull/1028"
+                >#1028 feat: add runtime unique SVG ids</a
+              >
+            </li>
+            <li>
+              Lucide:
+              <a
+                href="https://github.com/lucide-icons/lucide/tree/main/tools/build-icons"
+                >tools/build-icons</a
+              >
+              (아이콘 파일 생성 스크립트), npm 패키지
+              <code>lucide-react</code>의
+              <code>dist/esm/createLucideIcon.mjs</code>, <code>Icon.mjs</code>,
+              <code>icons/search.mjs</code>
+            </li>
+            <li>
+              MDN:
+              <a
+                href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#currentcolor_keyword"
+                >currentColor</a
+              >,
+              <a
+                href="https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/viewBox"
+                >viewBox</a
+              >
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

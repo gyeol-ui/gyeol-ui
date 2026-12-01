@@ -63,6 +63,11 @@ const learnFolders = [
         title: "figma-sync workflow가 PR을 만들기까지",
         tags: ["github-actions", "figma", "git"],
       },
+      {
+        file: "svgo-svgr-icon-pipeline.html",
+        title: "SVGO와 SVGR, 아이콘을 React 컴포넌트로 만들기",
+        tags: ["icon"],
+      },
     ],
   },
 ];

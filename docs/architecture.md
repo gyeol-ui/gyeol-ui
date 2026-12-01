@@ -13,8 +13,9 @@ packages/
   tokens/          # DTCG JSON + Style Dictionary 빌드 → CSS 변수, TS 상수
   tailwind/        # Tailwind v4 @theme CSS
   react/           # 컴포넌트 + 빌드된 CSS (스토리, 테스트는 컴포넌트 옆에 둔다)
-  figma-export/    # Figma 기본 export를 읽고, 검증하고, 비교하는 함수와 figma-sync 스크립트 (private)
-  figma-plugin/    # Variables 내보내기와 동기화 시작 (private)
+  icons/           # Figma에서 내보낸 원본 SVG → Icon 컴포넌트(React) 생성과 빌드
+  figma-export/    # Figma에서 내보낸 파일을 읽고, 검증하고, 비교하는 함수와 동기화 workflow 스크립트 (private)
+  figma-plugin/    # 토큰·아이콘 내보내기와 동기화 시작 (private)
   eslint-plugin/   # (나중에) 사용 규칙과 deprecation 경고
 apps/
   storybook/       # Storybook 설정과 앱. 모든 패키지의 *.stories.tsx를 모은다
@@ -25,8 +26,8 @@ tools/
 ```
 
 - 모노레포는 pnpm과 Turborepo로 구성한다.
-- `react` 빌드에서는 `*.stories.tsx`를 제외한다.
-- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. `figma-export`는 다른 패키지에 의존하지 않고, `tokens`(빌드할 때만, `devDependencies`)와 `figma-plugin`이 `figma-export`에 의존한다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
+- `react`와 `icons` 빌드에서는 `*.stories.tsx`를 제외한다.
+- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. `icons`는 다른 gyeol-ui 배포 패키지에 의존하지 않는다. Icon만 바뀌어도 `tokens`나 `react`의 버전이 오르지 않게 하려는 것이다. `figma-export`는 다른 패키지에 의존하지 않고, `tokens`와 `icons`(둘 다 빌드할 때만, `devDependencies`), `figma-plugin`이 `figma-export`에 의존한다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
 - 공용 설정은 루트 파일(`tsconfig.base.json`, 루트 oxlint 설정)로 두고, 설정 전용 내부 패키지는 만들지 않는다.
 - `eslint-plugin`은 gyeol-ui 사용자를 위한 패키지다. 이 저장소는 oxlint를 쓰므로 규칙 단위 테스트와 `apps/example`에서 검증한다.
 
@@ -155,20 +156,36 @@ tools/
 ## Figma
 
 - Professional Full seat를 기준으로 한다. Variables REST API는 Enterprise 전용이므로 동기화는 플러그인으로 한다.
-- Figma가 원본(Source of Truth)이다. 플러그인이 내보낸 결과를 PR로 반영하고, 토큰 JSON은 손으로 고치지 않는다. 토큰 JSON이 곧 Figma 기본 export라서 따로 비교할 스냅샷이 없으므로 Drift 검사는 두지 않는다 ([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
-- Figma 라이브러리(Variables, 컴포넌트, variant)는 직접 만든다. 디자인 품질보다 구조에 집중한다. 라이브러리 파일은 [gyeol-ui](https://www.figma.com/design/dXV2PHLnvNOd0h2pJwh2Db/gyeol-ui)(file key `dXV2PHLnvNOd0h2pJwh2Db`)다.
-- 에이전트가 Figma 파일(Variables, 컴포넌트)을 만들거나 고칠 때는 Figma MCP `use_figma`를 쓴다. 일회성 스크립트는 저장소에 남기지 않는다.
-- 토큰 내보내기 플러그인(`packages/figma-plugin`)은 Community에 배포하지 않고 Figma 데스크톱 앱의 개발 플러그인으로만 쓴다.
-  - Figma에서 GitHub 쪽으로 내보내기만 한다. Variables를 만들거나 고치는 기능은 두지 않는다.
-  - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
-  - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
+- Figma가 원본(Source of Truth)이다. 플러그인이 내보낸 결과를 PR로 반영하고, 토큰 JSON과 아이콘 원본 SVG는 손으로 고치지 않는다. 토큰 JSON이 곧 Figma 기본 export라서 따로 비교할 스냅샷이 없으므로 Drift 검사는 두지 않는다 ([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
+- Figma 라이브러리(Variables, 컴포넌트, variant, Icon)는 직접 만든다. 디자인 품질보다 구조에 집중한다. 라이브러리 파일은 [gyeol-ui](https://www.figma.com/design/dXV2PHLnvNOd0h2pJwh2Db/gyeol-ui)(file key `dXV2PHLnvNOd0h2pJwh2Db`)다.
+- 에이전트가 Figma 파일(Variables, 컴포넌트, Icon)을 만들거나 고칠 때는 Figma MCP `use_figma`를 쓴다. 일회성 스크립트는 저장소에 남기지 않는다.
+- Figma 내보내기 플러그인(`packages/figma-plugin`)은 Community에 배포하지 않고 Figma 데스크톱 앱의 개발 플러그인으로만 쓴다.
+  - 플러그인 ID는 하나이고, manifest `menu`에 명령 두 개("토큰 내보내기", "아이콘 내보내기")를 둔다. 명령마다 다른 UI를 띄운다.
+  - Figma에서 GitHub 쪽으로 내보내기만 한다. Variables, 컴포넌트, Icon을 만들거나 고치는 기능은 두지 않는다.
   - UI는 React로 만들고 Figma 테마 CSS 변수(`themeColors: true`)로 스타일링한다. 빌드는 Vite 하나에 설정 두 개를 둔다. UI는 `vite-plugin-singlefile`로 HTML 파일 하나에 묶고, main은 library 모드의 IIFE로 묶는다. 타입 검사는 `tsc --noEmit`, 테스트는 Vitest로 한다.
-  - 내보내기 전에 검증하고, 인증 없이 읽은 `main`의 파일과 토큰 단위로 비교해 미리보기를 보여 준다. 변경이 없으면 동기화를 막는다.
-  - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 `figma-sync` workflow를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). PAT는 `figma.clientStorage`에 저장하고, 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
-  - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 기본값은 `feat(tokens): Figma 토큰을 동기화한다`이고, 토큰 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
-- 플러그인 미리보기, workflow의 "변경 없음" 판단과 PR 본문은 `@gyeol-ui/figma-export`의 비교 함수 하나를 쓴다. 토큰은 collection, mode, 경로로 구분하고, 값은 표현이 아니라 의미(참조 대상, Composed Color의 대상과 투명도, 4자리로 반올림한 값)로 비교한다. 빌드 출력에 영향이 없는 것(variable id, scope `com.figma.scopes`, float 오차)만 바뀐 것은 변경이 아니므로 그런 export는 저장소에 올리지 않는다. 그래서 저장소의 id와 scope는 Figma보다 늦을 수 있고, 다른 변경과 함께 동기화될 때 따라 올라간다. 코드나 도구가 저장소의 scope를 읽게 되면 scope를 비교 대상에 넣는다.
-- `figma-sync` workflow는 `main` ref에서만 돈다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사하고, 실패하면 PR을 만들지 않는다. 통과하면 `gyeol-ui-bot` App 토큰으로 고정 브랜치 `figma/sync-tokens`에 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(토큰 변경 목록)은 workflow가 직접 계산한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
-  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/figma-export`의 `encodeFigmaTokenFiles`와 `decodeFigmaTokenFiles`를 쓴다. 검증과 PR 본문 계산은 `packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts`가 한다. workflow는 의존성을 설치하지 않고 스크립트를 Node로 바로 돌리므로, 스크립트는 같은 패키지의 `src`를 상대 경로로 읽는다.
+  - 두 명령 모두 내보내기 전에 검증하고, 인증 없이 읽은 `main`의 파일과 비교해 미리보기를 보여 준다. 변경이 없거나 위반이 있으면 동기화를 막는다.
+  - PR은 직접 만들지 않는다. Actions 쓰기 권한 하나만 가진 fine-grained PAT로 명령마다 정해진 동기화 workflow(토큰은 `figma-sync`, 아이콘은 `figma-sync-icons`)를 `workflow_dispatch`로 실행하고, gzip과 base64로 압축한 파일과 PR 제목을 넘긴다 ([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)). 동기화하면 workflow 실행 링크를 보여 준다.
+  - PAT 저장, PAT 확인, GitHub dispatch 코드는 두 명령이 함께 쓴다. PAT는 `figma.clientStorage`에 저장하므로 같은 플러그인 ID 안에서 한 번만 입력한다. 입력할 때 workflow 조회로 바로 확인한다. manifest의 `allowedDomains`는 `https://api.github.com` 하나다.
+  - PR 제목은 사용자가 타입(`feat`/`fix`)과 설명을 입력한다. 삭제나 이름 변경이 있으면 `!`를 붙이도록 권한다.
+  - 토큰 내보내기
+    - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
+    - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
+    - 미리보기는 토큰 단위로 비교한다. PR 제목 기본값은 `feat(tokens): Figma 토큰을 동기화한다`다.
+  - 아이콘 내보내기
+    - `Icons` 페이지의 컴포넌트를 `exportAsync({ format: 'SVG_STRING' })`(기본 옵션)로 내보낸다. `Icons` 페이지 밖의 컴포넌트는 무시한다.
+    - 미리보기는 Icon 단위로 추가, 변경, 삭제를 보여 주고, 바뀌기 전과 후의 그림을 나란히 보여 준다. PR 제목 기본값은 `feat(icons): Figma 아이콘을 동기화한다`다.
+    - 검사와 비교 규칙은 "아이콘"을 따른다.
+- 토큰 쪽 플러그인 미리보기, workflow의 "변경 없음" 판단과 PR 본문은 `@gyeol-ui/figma-export`의 비교 함수 하나를 쓴다. 토큰은 collection, mode, 경로로 구분하고, 값은 표현이 아니라 의미(참조 대상, Composed Color의 대상과 투명도, 4자리로 반올림한 값)로 비교한다. 빌드 출력에 영향이 없는 것(variable id, scope `com.figma.scopes`, float 오차)만 바뀐 것은 변경이 아니므로 그런 export는 저장소에 올리지 않는다. 그래서 저장소의 id와 scope는 Figma보다 늦을 수 있고, 다른 변경과 함께 동기화될 때 따라 올라간다. 코드나 도구가 저장소의 scope를 읽게 되면 scope를 비교 대상에 넣는다.
+- 동기화 workflow는 `figma-sync`(토큰)와 `figma-sync-icons`(아이콘) 두 개다. workflow 하나가 쓰는 경로는 하나다(ADR-0007). 두 workflow에 공통인 규칙은 아래와 같다.
+  - `workflow_dispatch`로만 돌고 `main` ref가 아니면 실패한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
+  - 검사가 하나라도 실패하면 PR을 만들지 않고 이유를 job 출력에 남긴다.
+  - 통과하면 `gyeol-ui-bot` App 토큰으로 고정 브랜치에 `main` 기준 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(변경 목록)은 workflow가 비교 함수로 직접 계산한다.
+  - 검증과 PR 본문 계산은 `packages/figma-export/scripts/` 아래의 진입 함수(input 문자열과 PR 제목 → 검증 결과, 파일, PR 본문) 하나로 묶는다. YAML에는 그 함수를 부르는 일과 git/GitHub 호출만 둔다. workflow는 의존성을 설치하지 않고 스크립트를 Node로 바로 돌리므로, 스크립트는 같은 패키지의 `src`를 상대 경로로 읽는다.
+- `figma-sync`는 `packages/tokens/tokens/` 아래만 쓰고, 고정 브랜치는 `figma/sync-tokens`다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사한다.
+  - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/figma-export`의 `encodeFigmaTokenFiles`와 `decodeFigmaTokenFiles`를 쓴다. 진입 함수는 `packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts`다.
+- `figma-sync-icons`는 `packages/icons/svg/` 아래만 쓰고, 고정 브랜치는 `figma/sync-icons`다. 묶음에 없는 SVG는 지운다(Figma에서 삭제한 Icon). 아이콘 형식 검증을 통과하는지, PR 제목이 `(icons)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 Icon이 있는지 검사한다.
+  - input은 압축한 SVG 묶음(경로 → SVG 문자열, gzip과 base64)과 PR 제목 두 개다.
+  - 비교가 SVGO에 의존하므로, 의존성 없이 Node로 바로 도는지 구현할 때 확인한다. 안 되면 이 workflow만 의존성을 설치하고 그 이유를 여기에 적는다.
 
 확인한 사실(2026-11):
 
@@ -181,6 +198,53 @@ tools/
 - `@create-figma-plugin/build`(4.0.3, 마지막 릴리스 2025-08)의 `--typecheck`는 `ts.createProgram`을 써서 TypeScript 7에서 깨진다.
 - `workflow_dispatch` input은 모두 합쳐 65,535자까지이고, top-level input은 25개까지다. input 하나의 길이 제한은 문서에 없다([workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#onworkflow_dispatchinputs), [REST API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)). 2026-11의 토큰 파일 세 개를 gzip과 base64로 보내면 약 2,600자다.
 - 저장소 ruleset은 `main`에 PR을 요구하지만 필요한 승인 수는 0개다. fine-grained PAT의 Contents 쓰기 권한으로는 API로 PR을 merge할 수 있다.
+
+확인한 사실(2026-12):
+
+- Figma REST API의 파일과 이미지 export(`/v1/images`)는 Professional에서도 쓸 수 있다. 하지만 Figma PAT가 최대 90일 후 만료되므로(위의 확인한 사실) 아이콘 동기화는 REST가 아니라 플러그인으로 한다.
+- Plugin API `exportAsync`의 SVG 옵션 기본값은 `svgOutlineText: true`(텍스트를 `<text>`가 아니라 path로 내보냄), `svgIdAttribute: false`(레이어 이름을 id로 넣지 않음, mask와 gradient는 항상 id가 붙음), `svgSimplifyStroke: true`(inside/outside stroke를 center stroke로 근사)다(`@figma/plugin-typings` 1.143.0). 그래서 기본 옵션으로 내보내면 텍스트 레이어는 `<text>`가 아니라 path로 나와 텍스트 검사에 걸리지 않는다.
+
+## 아이콘
+
+- Icon(GLOSSARY)은 Figma 라이브러리 `Icons` 페이지의 Icon 컴포넌트(Figma)가 원본이다. 배포 패키지 `@gyeol-ui/icons`가 그 짝인 Icon 컴포넌트(React)를 내보낸다. 동기화는 "Figma"의 아이콘 내보내기 명령과 `figma-sync-icons` workflow로 한다.
+- Figma 라이브러리
+  - Icon 하나는 24×24 프레임의 단일 컴포넌트다. component set과 variant는 쓰지 않는다. stroke는 outline하지 않고 그대로 둔다.
+  - 처음 Icon은 Lucide에서 골라 옮겼고, Figma 파일 설명에 출처를 적는다. 더 필요한 Icon은 그 Icon을 쓰는 컴포넌트 스펙에서 Figma에 더한다.
+  - Figma에서는 Icon의 색을 신경 쓰지 않는다. 빌드가 `currentColor`로 바꾼다.
+- 이름 규칙
+  - Figma 컴포넌트 이름은 kebab-case이고 접두어나 그룹이 없다.
+  - Figma `chevron-down` → 원본 `chevron-down.svg` → React `ChevronDownIcon`. `Icon` 접미어는 `Menu` 같은 컴포넌트 이름과 부딪치지 않게 하려는 것이다.
+- Icon 모델
+  - Icon 하나에 드로잉 하나다. 크기별 드로잉, outline/filled 스타일, variant는 두지 않는다.
+  - 단색만 지원한다. 원본의 색은 무엇이든 빌드가 `currentColor`로 바꾸고, 사용자는 글자색이나 `className`(예: `text-fg-muted`)으로 색을 정한다. `color` prop은 두지 않는다.
+  - stroke는 크기와 함께 비율대로 바뀐다. `strokeWidth`와 `absoluteStrokeWidth` 같은 prop은 두지 않는다.
+  - 기본 `width`/`height`는 `1em`이라 주변 글자 크기를 따른다. `size?: number | string`을 받고, `className`(예: `size-4`)으로 크기를 정해도 된다.
+  - 접근성: `label`이 없으면 장식용으로 보고 `aria-hidden="true"`와 `focusable="false"`를 붙인다. `label`이 있으면 `role="img"`와 `aria-label`을 붙인다. SVG `<title>`은 쓰지 않는다.
+  - 나머지 SVG 속성과 ref는 루트 `<svg>`에 넘긴다. React 18을 지원하므로 `forwardRef`로 감싼다.
+  - 공통 동작은 모두 `createIcon` 하나에 있다. Icon 하나의 모양은 데이터(정리한 SVG의 요소 목록)이고, Icon마다 생성되는 모듈은 이 데이터를 `createIcon`에 넘기기만 한다. `createIcon`과 `IconProps`는 공개 API다.
+- `@gyeol-ui/icons` 패키지
+  - peer는 `react >=18`이다. 다른 gyeol-ui 배포 패키지에 의존하지 않는다("구조").
+  - 원본은 Figma에서 내보낸 SVG 그대로이고 `packages/icons/svg/`에 커밋한다. 손으로 편집하지 않는다. 정리는 빌드에서 하므로, 정리 방식을 바꿔도 Figma에서 다시 내보낼 필요가 없다.
+  - 빌드 순서: (1) `@gyeol-ui/figma-export`의 검사 함수로 원본 SVG를 검증한다. (2) SVGO 4로 정리하고 색을 `currentColor`로 바꾼다. (3) 자체 생성 스크립트(템플릿 문자열)로 Icon마다 모듈을 만든다. (4) tsdown unbundle로 Icon 하나가 파일 하나가 되게 빌드한다.
+  - 생성한 모듈은 저장소에 커밋하지 않는다(gitignore).
+  - SVGR은 쓰지 않는다 ([ADR-0009](./adr/0009-no-svgr-for-icons.md)).
+  - `sideEffects: false`다. exports는 `.`(모든 Icon과 `createIcon`, `IconProps`의 named export)와 `./*`(Icon 하나, 예: `@gyeol-ui/icons/chevron-down`) 둘이다.
+  - 패키지 `LICENSE`에 gyeol-ui MIT와 함께 Lucide ISC 고지와 Feather MIT 고지(Feather에서 온 Icon)를 넣는다.
+  - Storybook 아이콘 갤러리 스토리를 패키지 안에 둔다. 모든 Icon을 이름과 함께 격자로 보여 주고, `size`, `label`, 색(`className`) controls를 둔다.
+- 아이콘 검사와 비교는 `@gyeol-ui/figma-export`의 순수 함수다. 입력은 "경로 → SVG 문자열" 묶음이고, 플러그인, workflow, icons 빌드가 함께 쓴다(ADR-0008과 같은 이유).
+  - 검사 규칙. 어기면 빌드가 실패한다.
+    - 루트 크기와 viewBox는 24×24다.
+    - 허용하는 요소는 `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `g`뿐이다. 텍스트, 이미지, gradient, mask, filter, clipPath 등은 허용하지 않는다.
+    - fill과 stroke에 쓰인 색은 하나뿐이다.
+    - 파일 이름은 kebab-case이고 서로 겹치지 않는다. `.`으로 시작하는 파일은 Icon으로 보지 않는다.
+  - 토큰 쪽과 같은 모양으로, 던지는 함수와 `{ ok: false, violations }`를 돌려주는 safe 함수를 함께 둔다. 위반을 사용자에게 보여 주는 경계(플러그인, workflow 진입)는 safe 함수를, 빌드는 던지는 함수를 쓴다.
+  - 비교는 Icon 단위로 추가, 변경, 삭제를 계산한다. 변경 여부는 원본 문자열이 아니라 SVGO로 정리한 결과로 판단하므로, 속성 순서나 float 오차만 다른 export는 변경이 아니다. 이름 변경은 삭제 하나와 추가 하나로 보인다.
+
+확인한 사실(2026-12):
+
+- SVGR(`@svgr/core`)의 마지막 릴리스는 8.1.0(2023-08-15)이고 SVGO 3에 묶여 있다. SVGO 4로 옮기는 PR은 2024년부터 merge되지 않았다. SVGO는 4.1.0이다.
+- Lucide, Octicons, Radix Icons는 SVGR 없이 자체 생성기를 쓴다. Octicons는 Figma 플러그인으로 PR을 열고, SVG만 커밋하고 생성한 TSX는 gitignore한다.
+- Lucide에서 Feather 파생 Icon(`check`, `x`, `chevron-*`, `search`, `plus`, `minus`, `info` 등)은 MIT이고, 나머지는 ISC다. Feather 이후 이름이 바뀐 Icon(`circle-alert`, `circle-check`)은 Lucide LICENSE 목록에서 원래 이름(`alert-circle`, `check-circle`)으로 찾는다.
 
 ## Storybook
 
