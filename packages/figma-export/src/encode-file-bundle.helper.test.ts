@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromBase64, toBase64 } from "./encode-figma-token-files.helper.ts";
+import { fromBase64, toBase64 } from "./encode-file-bundle.helper.ts";
 
 describe(toBase64.name, () => {
   it("바이트를 base64 문자열로 바꾼다", () => {

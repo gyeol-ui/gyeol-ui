@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { encodeFigmaTokenFiles, FIGMA_TOKEN_FILES } from "../../src/index.ts";
+import { encodeFileBundle, FIGMA_TOKEN_FILES } from "../../src/index.ts";
 import { editTokenFile } from "../../__test__/edit-token-file.ts";
 import { readFigmaExportFixture } from "../../__test__/figma-export-fixture.ts";
 import { prepareFigmaSync } from "./prepare-figma-sync.ts";
@@ -13,7 +13,7 @@ describe(prepareFigmaSync.name, () => {
 
     // when
     const result = await prepareFigmaSync({
-      input: await encodeFigmaTokenFiles(files),
+      input: await encodeFileBundle(files),
       title: "feat(tokens): Figma 토큰을 동기화한다",
       base,
     });
@@ -35,7 +35,7 @@ describe(prepareFigmaSync.name, () => {
 
     // when
     const result = await prepareFigmaSync({
-      input: await encodeFigmaTokenFiles(files),
+      input: await encodeFileBundle(files),
       title: TITLE,
       base,
     });
@@ -60,7 +60,7 @@ describe(prepareFigmaSync.name, () => {
 
     // when
     const result = await prepareFigmaSync({
-      input: await encodeFigmaTokenFiles(files),
+      input: await encodeFileBundle(files),
       title: TITLE,
       base,
     });
@@ -90,7 +90,7 @@ describe(prepareFigmaSync.name, () => {
 
       // when
       const result = await prepareFigmaSync({
-        input: await encodeFigmaTokenFiles(editBlue600(base)),
+        input: await encodeFileBundle(editBlue600(base)),
         title,
         base,
       });
@@ -106,7 +106,7 @@ describe(prepareFigmaSync.name, () => {
   it("토큰을 지웠을 때 쓰는 ! 제목과 fix 제목을 받는다", async () => {
     // given
     const base = await readFigmaExportFixture();
-    const input = await encodeFigmaTokenFiles(editBlue600(base));
+    const input = await encodeFileBundle(editBlue600(base));
 
     // when
     const results = await Promise.all(
@@ -127,7 +127,7 @@ describe(prepareFigmaSync.name, () => {
 
     // when
     const result = await prepareFigmaSync({
-      input: await encodeFigmaTokenFiles(files),
+      input: await encodeFileBundle(files),
       title: "feat: 토큰",
       base,
     });
@@ -160,7 +160,7 @@ describe(prepareFigmaSync.name, () => {
     // then
     expect(result).toEqual({
       ok: false,
-      errors: [expect.stringMatching(/^\[token-input\] /)],
+      errors: [expect.stringMatching(/^\[dispatch-input\] /)],
     });
   });
 
@@ -178,7 +178,7 @@ describe(prepareFigmaSync.name, () => {
 
     // when
     const result = await prepareFigmaSync({
-      input: await encodeFigmaTokenFiles(files),
+      input: await encodeFileBundle(files),
       title: TITLE,
       base,
     });

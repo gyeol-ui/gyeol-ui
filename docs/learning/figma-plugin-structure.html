@@ -756,7 +756,10 @@ UnsupportedVariablesError: 내보낼 수 없는 Variables 구성이 1곳 있다.
               <p class="stage-note">
                 collection이 Primitive(default)와 Semantic(light, dark)인지 먼저
                 검사하고, mode 하나를 파일 하나로 쓴다. 결과는 Figma에서 Export
-                modes로 받은 파일과 글자 하나까지 같다.
+                modes로 받은 파일과 글자 하나까지 같다. 출력 타입
+                <code>FigmaTokenFiles</code>는 파일 묶음 타입
+                <code>FileBundle</code>(경로 → 내용 문자열)의 토큰 쪽 별칭이라,
+                dispatch할 때 그대로 <code>encodeFileBundle</code>에 넘긴다.
               </p>
             </li>
             <li class="stage green" data-handoff="FigmaTokenFiles">

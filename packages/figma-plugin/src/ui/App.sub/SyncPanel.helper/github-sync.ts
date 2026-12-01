@@ -1,7 +1,4 @@
-import {
-  encodeFigmaTokenFiles,
-  type FigmaTokenFiles,
-} from "@gyeol-ui/figma-export";
+import { encodeFileBundle, type FigmaTokenFiles } from "@gyeol-ui/figma-export";
 import { REPOSITORY } from "../../@shared/github-repository.ts";
 import {
   type GitHubFailure,
@@ -31,7 +28,7 @@ export async function verifyPat(pat: string): Promise<GitHubResult> {
 
 /**
  * 파일 묶음과 PR 제목으로 `main`의 figma-sync workflow를 실행시킨다. 실패해도 던지지 않고 이유를 돌려준다.
- * 파일은 `encodeFigmaTokenFiles`로 바꿔 보낸다. workflow가 같은 패키지의 `decodeFigmaTokenFiles`로 되돌린다
+ * 파일은 `encodeFileBundle`로 바꿔 보낸다. workflow가 같은 패키지의 `decodeFileBundle`로 되돌린다
  */
 export async function dispatchFigmaSync({
   pat,
@@ -44,7 +41,7 @@ export async function dispatchFigmaSync({
 }): Promise<GitHubResult<{ runUrl: string }>> {
   let tokens: string;
   try {
-    tokens = await encodeFigmaTokenFiles(files);
+    tokens = await encodeFileBundle(files);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { ok: false, reason: `토큰 파일을 압축하지 못했다(${message}).` };
