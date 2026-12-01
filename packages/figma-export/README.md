@@ -43,7 +43,7 @@ try {
 |---|---|
 | `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 토큰 JSON 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다. 위반이 있으면 `TokenValidationError`를 던집니다. 빌드처럼 검증 실패가 곧 멈춰야 할 상황인 곳에서 씁니다. |
 | `safeParseFigmaTokens(files)` | `parseFigmaTokens`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, collections }`, 위반이 있으면 `{ ok: false, violations }`입니다. 플러그인 화면과 `figma-sync` workflow처럼 위반을 사용자에게 보여 주는 곳에서 씁니다. |
-| `diffFigmaTokens({ before, after })` | 검사를 통과한 토큰 두 벌(`TokenCollections`)을 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 검사는 하지 않으므로 `parseFigmaTokens`나 `safeParseFigmaTokens`가 돌려준 `collections`를 넘깁니다. |
+| `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
 | `encodeFigmaTokenFiles(files)` | 파일 묶음을 JSON 객체 하나로 쓰고 gzip으로 압축해 base64 문자열로 바꿉니다(`Promise<string>`). 토큰 내보내기 플러그인이 `figma-sync` workflow의 dispatch input으로 보냅니다. |
 | `decodeFigmaTokenFiles(input)` | `encodeFigmaTokenFiles`가 만든 문자열을 파일 묶음으로 되돌립니다. 던지지 않고 결과로 돌려줍니다(`Promise<{ ok: true, files } \| { ok: false, violations }>`). input이 깨졌으면 `token-input` 위반 하나가 담깁니다. 파일 구성과 내용은 검사하지 않으므로 돌려받은 묶음을 `safeParseFigmaTokens`로 검사합니다. 두 함수가 한 곳에 있어서 플러그인과 workflow가 같은 형식을 씁니다. |
 | `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
@@ -56,10 +56,7 @@ try {
 토큰 내보내기 플러그인의 미리보기와 동기화 PR 본문이 같은 비교 결과를 씁니다.
 
 ```ts
-diffFigmaTokens({
-  before: parseFigmaTokens(mainFiles),
-  after: parseFigmaTokens(exportedFiles),
-});
+diffFigmaTokens({ before: mainFiles, after: exportedFiles });
 // {
 //   added: [{ collection: "Primitive", mode: "default", path: "spacing.10", value: { kind: "number", value: 40 } }],
 //   removed: [],

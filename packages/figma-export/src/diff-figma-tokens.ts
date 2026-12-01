@@ -1,5 +1,8 @@
 import { COLOR_SCHEMES, type ColorScheme } from "./figma-token-files.ts";
-import type { TokenCollections } from "./parse-figma-tokens.ts";
+import {
+  parseFigmaTokens,
+  type FigmaTokenFiles,
+} from "./parse-figma-tokens.ts";
 import { flattenTokenGroup, joinTokenPath } from "./read-figma-export.ts";
 import { toTokenValue, type TokenValue } from "./diff-figma-tokens.helper.ts";
 
@@ -33,18 +36,18 @@ export interface FigmaTokenDiff {
 }
 
 /**
- * 검사를 통과한 토큰 두 벌을 토큰 단위로 비교해 추가, 삭제, 값 변경을 돌려준다.
+ * Figma 기본 export 파일 묶음 두 개를 토큰 단위로 비교해 추가, 삭제, 값 변경을 돌려준다.
  * - 토큰은 collection, mode, 토큰 경로로 구분한다. 이름 변경은 삭제 하나와 추가 하나로 나온다
  * - 값은 의미로 비교한다({@link TokenValue}). `com.figma.variableId`나 32비트 float 오차만 다르면 변경이 아니다
  * - 결과는 파일 순서(Primitive, light, dark), 파일 안에서는 토큰이 나오는 순서다. 추가는 `after`, 삭제와 값 변경은 `before`의 순서를 따른다
- * - 검사는 하지 않는다. 두 벌 모두 `parseFigmaTokens`나 `safeParseFigmaTokens`가 돌려준 {@link TokenCollections}를 넘긴다
+ * - 두 묶음 모두 {@link parseFigmaTokens}로 검사한다. 위반이 있으면 `TokenValidationError`를 던진다
  */
 export function diffFigmaTokens({
   before,
   after,
 }: {
-  before: TokenCollections;
-  after: TokenCollections;
+  before: FigmaTokenFiles;
+  after: FigmaTokenFiles;
 }): FigmaTokenDiff {
   const beforeTokens = indexTokens(before);
   const afterTokens = indexTokens(after);
@@ -64,8 +67,9 @@ export function diffFigmaTokens({
   return diff;
 }
 
-/** 토큰을 위치 키(`collection/mode/path`) → 토큰으로 펼친다. Map은 넣은 순서를 지킨다 */
-function indexTokens(collections: TokenCollections): Map<string, TokenEntry> {
+/** 파일 묶음을 검사하고 토큰을 위치 키(`collection/mode/path`) → 토큰으로 펼친다. Map은 넣은 순서를 지킨다 */
+function indexTokens(files: FigmaTokenFiles): Map<string, TokenEntry> {
+  const collections = parseFigmaTokens(files);
   const groups: (TokenCollectionMode & { group: Record<string, unknown> })[] = [
     {
       collection: "Primitive",

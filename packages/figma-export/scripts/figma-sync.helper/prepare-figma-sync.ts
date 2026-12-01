@@ -2,7 +2,6 @@ import {
   decodeFigmaTokenFiles,
   diffFigmaTokens,
   formatViolation,
-  parseFigmaTokens,
   safeParseFigmaTokens,
   type FigmaTokenFiles,
 } from "../../src/index.ts";
@@ -48,10 +47,7 @@ export async function prepareFigmaSync({
     };
   }
   const { files } = decoded;
-  const diff = diffFigmaTokens({
-    before: parseFigmaTokens(base),
-    after: parsed.collections,
-  });
+  const diff = diffFigmaTokens({ before: base, after: files });
   if (diff.added.length + diff.removed.length + diff.changed.length === 0) {
     errors.push("main과 비교해 바뀐 토큰이 없다");
   }
