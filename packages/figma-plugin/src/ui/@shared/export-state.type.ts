@@ -1,0 +1,19 @@
+import type {
+  FigmaTokenDiff,
+  FigmaTokenFiles,
+  Violation,
+} from "@gyeol-ui/tokens/figma";
+
+/** 내보낸 파일을 `main`과 비교한 미리보기. 바뀐 토큰이 있으면 동기화할 파일(`files`)을 함께 담는다 */
+export type ExportPreview =
+  | { status: "unchanged" }
+  | { status: "changed"; files: FigmaTokenFiles; diff: FigmaTokenDiff }
+  | { status: "main-unavailable"; reason: string };
+
+/** 플러그인 화면의 상태. Variables를 읽고, 바꾸고, 검증하고, `main`과 비교하는 순서로 나아간다 */
+export type ExportState =
+  | { status: "reading" }
+  | { status: "failed"; problems: readonly string[] }
+  | { status: "invalid"; violations: readonly Violation[] }
+  | { status: "comparing" }
+  | ExportPreview;

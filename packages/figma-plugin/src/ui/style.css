@@ -212,8 +212,8 @@ h3 {
 
 .app-footer {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--figma-color-border);
 }
@@ -227,4 +227,54 @@ button.primary {
 button.primary:disabled {
   background: var(--figma-color-bg-disabled);
   color: var(--figma-color-text-disabled);
+}
+
+.pat,
+.sync {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title-row,
+.sync-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+input[type="text"],
+input[type="password"],
+select {
+  padding: 4px 6px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 5px;
+  background: var(--figma-color-bg);
+  color: var(--figma-color-text);
+  font: inherit;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.warning {
+  margin: 0;
+  color: var(--figma-color-text-warning);
+}
+
+.danger {
+  margin: 0;
+  color: var(--figma-color-text-danger);
+}
+
+a {
+  color: var(--figma-color-text-brand);
 }

@@ -2,6 +2,7 @@ import {
   FIGMA_TOKEN_FILES,
   type FigmaTokenFiles,
 } from "@gyeol-ui/tokens/figma";
+import { REPOSITORY } from "../@shared/github-repository.ts";
 import {
   MAIN_TOKENS_DIR,
   toMainReadFailureReason,
@@ -58,5 +59,3 @@ async function readMainTokenFile(path: string): Promise<string> {
 
 /** GitHub가 실패로 답했을 때 던진다. 메시지가 사용자에게 보여 줄 이유다 */
 class MainReadError extends Error {}
-
-const REPOSITORY = "gyeol-ui/gyeol-ui";
