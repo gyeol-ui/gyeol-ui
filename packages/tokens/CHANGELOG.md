@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tokens@0.1.0...@gyeol-ui/tokens@0.2.0) (2026-12-01)
+
+
+### Features
+
+* **tokens:** Figma 토큰 파일을 토큰 단위로 비교한다 ([#81](https://github.com/gyeol-ui/gyeol-ui/issues/81)) ([a9f863c](https://github.com/gyeol-ui/gyeol-ui/commit/a9f863c92f9361457a9b245a14810d11f87c2cf4))
+* **tokens:** Figma 토큰을 동기화한다, radius/md 를 변경 ([#97](https://github.com/gyeol-ui/gyeol-ui/issues/97)) ([cac3694](https://github.com/gyeol-ui/gyeol-ui/commit/cac369416c006f2dc5ac980607ba4ecc82474794))
+* **tokens:** figma-sync workflow가 토큰 파일 PR을 열거나 갱신한다 ([#85](https://github.com/gyeol-ui/gyeol-ui/issues/85)) ([706af34](https://github.com/gyeol-ui/gyeol-ui/commit/706af34b085dd41579f07f5f31712921f8c0cb41))
+* **tokens:** tokens 빌드가 Figma 기본 export를 읽는다 ([#79](https://github.com/gyeol-ui/gyeol-ui/issues/79)) ([739cc9d](https://github.com/gyeol-ui/gyeol-ui/commit/739cc9d1d0bdbf7027292f4de597fffffedd7215))
+
 ## 0.1.0 (2026-11-29)
 
 
