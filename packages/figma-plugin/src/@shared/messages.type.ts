@@ -1,4 +1,4 @@
-import type { VariablesSnapshot } from "./variables-snapshot.ts";
+import type { VariablesSnapshot } from "./variables-snapshot.type.ts";
 
 /**
  * UI → main 메시지.

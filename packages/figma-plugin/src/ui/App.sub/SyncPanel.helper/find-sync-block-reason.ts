@@ -1,4 +1,4 @@
-import type { ExportState } from "../../@shared/export-state.ts";
+import type { ExportState } from "../../@shared/export-state.type.ts";
 
 /** 동기화를 막아야 하면 사용자에게 보여 줄 이유를, `main`과 다른 토큰이 있어 동기화할 수 있으면 `undefined`를 돌려준다 */
 export const findSyncBlockReason = (state: ExportState): string | undefined =>

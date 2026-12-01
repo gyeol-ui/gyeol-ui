@@ -4,14 +4,14 @@ import {
   type FigmaTokenFiles,
 } from "@gyeol-ui/tokens/figma";
 import { useEffect, useRef, useState } from "react";
-import type { MainMessage } from "../@shared/messages.ts";
+import type { MainMessage } from "../@shared/messages.type.ts";
 import { readMainTokenFiles } from "./App.helper/read-main-token-files.ts";
 import {
   toFigmaExport,
   UnsupportedVariablesError,
 } from "./App.helper/to-figma-export.ts";
-import type { VariablesSnapshot } from "../@shared/variables-snapshot.ts";
-import type { ExportState } from "./@shared/export-state.ts";
+import type { VariablesSnapshot } from "../@shared/variables-snapshot.type.ts";
+import type { ExportState } from "./@shared/export-state.type.ts";
 import { postToMain } from "./@shared/post-to-main.ts";
 import { toExportPreview } from "./App.helper/to-export-preview.ts";
 import { ExportStateView } from "./App.sub/ExportStateView.tsx";

@@ -120,11 +120,11 @@ hook, 함수, 상수, 컴포넌트는 처음에는 쓰는 파일 안에 두고 e
 src/
 ├── main.ts                  # Figma 샌드박스 진입점
 ├── @shared/                 # main.ts와 ui/가 함께 쓴다
-│   └── messages.ts
+│   └── messages.type.ts
 └── ui/
     ├── App.tsx
     ├── @shared/             # App과 그 하위 컴포넌트가 함께 쓴다
-    │   └── export-state.ts
+    │   └── export-state.type.ts
     ├── App.helper/          # App만 쓴다
     │   ├── to-figma-export.ts
     │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
@@ -151,7 +151,11 @@ src/
 
 - 쓰는 곳들의 가장 가까운 공통 조상 폴더 아래 `@shared/`에 둔다. 예: main과 UI가 함께 쓰는 메시지 타입은 `src/@shared/`, UI 안에서만 함께 쓰는 것은 `src/ui/@shared/`에 둔다.
 - 한 곳만 쓰게 되면 그곳의 `.helper`로 옮긴다.
-- 상대 경로로 import한다(`./@shared/messages.ts`). 경로 별칭은 쓰지 않는다([아키텍처](./architecture.md)).
+- 상대 경로로 import한다(`./@shared/messages.type.ts`). 경로 별칭은 쓰지 않는다([아키텍처](./architecture.md)).
+
+### `.type`: 타입만 있는 파일
+
+값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
 
 ## 파일 안의 배치
 

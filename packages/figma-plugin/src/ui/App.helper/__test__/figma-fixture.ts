@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { FIGMA_TOKEN_FILES } from "@gyeol-ui/tokens/figma";
-import type { VariablesSnapshot } from "../../../@shared/variables-snapshot.ts";
+import type { VariablesSnapshot } from "../../../@shared/variables-snapshot.type.ts";
 
 /**
  * 같은 Figma 상태에서 2026-11에 뜬 Plugin API 스냅샷(`@gyeol-ui/tokens`의 fixtures/figma-export/snapshot.json)을 읽는다.

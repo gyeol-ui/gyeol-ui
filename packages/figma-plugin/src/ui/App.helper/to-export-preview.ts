@@ -5,7 +5,7 @@ import {
   type FigmaTokenFiles,
   type Violation,
 } from "@gyeol-ui/tokens/figma";
-import type { ExportPreview } from "../@shared/export-state.ts";
+import type { ExportPreview } from "../@shared/export-state.type.ts";
 import type { MainTokenFiles } from "./read-main-token-files.ts";
 
 /**

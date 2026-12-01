@@ -4,8 +4,8 @@ import {
   verifyPat,
   dispatchFigmaSync,
 } from "./SyncPanel.helper/github-sync.ts";
-import type { MainMessage } from "../../@shared/messages.ts";
-import type { ExportState } from "../@shared/export-state.ts";
+import type { MainMessage } from "../../@shared/messages.type.ts";
+import type { ExportState } from "../@shared/export-state.type.ts";
 import { postToMain } from "../@shared/post-to-main.ts";
 import { findBreakingHint } from "./SyncPanel.helper/find-breaking-hint.ts";
 import { findSyncBlockReason } from "./SyncPanel.helper/find-sync-block-reason.ts";

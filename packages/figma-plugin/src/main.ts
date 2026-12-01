@@ -1,6 +1,6 @@
 // Figma 샌드박스에서 도는 진입점. Variables를 읽어 UI로 보내고 PAT를 clientStorage에 둔다. 변환, 검증, GitHub 호출은 UI가 한다
-import type { MainMessage, UiMessage } from "./@shared/messages.ts";
-import type { VariablesSnapshot } from "./@shared/variables-snapshot.ts";
+import type { MainMessage, UiMessage } from "./@shared/messages.type.ts";
+import type { VariablesSnapshot } from "./@shared/variables-snapshot.type.ts";
 
 figma.showUI(__html__, { themeColors: true, width: 420, height: 520 });
 
