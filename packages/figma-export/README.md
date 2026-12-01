@@ -99,3 +99,22 @@ diffFigmaTokens({ before: mainFiles, after: exportedFiles });
 함수가 무엇을 받아 무엇을 돌려주는지는 각 파일 옆의 `*.test.ts`에서 볼 수 있습니다.
 
 [`fixtures/`](./fixtures/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트하고, tokens 빌드 테스트도 기본 export를 읽습니다. 두 패키지는 이 fixture를 파일 경로로 읽습니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 이 패키지, tokens 빌드, 변환기를 함께 고칩니다. Figma가 낸 그대로 두므로 Prettier가 건드리지 않습니다.
+
+[`fixtures/icons/`](./fixtures/icons/)에는 2026-12에 Figma 라이브러리 `Icons` 페이지의 Icon 컴포넌트(Figma) 12개를 SVG로 뜬 것이 있습니다. 파일 이름은 `<컴포넌트 이름>.svg`입니다. 아이콘 검증, 비교, icons 빌드 테스트가 이 fixture를 실제 Figma 출력으로 삼습니다. 테스트에서는 [`__test__/icon-export-fixture.ts`](./__test__/icon-export-fixture.ts)의 `readIconExportFixture`로 "파일 이름 → SVG 문자열" 묶음을 읽습니다. 토큰 fixture처럼 Prettier가 건드리지 않습니다.
+
+`Icons` 페이지의 Icon을 바꾸거나 Figma가 SVG 형식을 바꾸면 다음처럼 다시 뜹니다. 플러그인의 아이콘 내보내기와 같은 방식(`exportAsync`, `SVG_STRING`, 기본 옵션)이어야 합니다.
+
+1. Figma 라이브러리 파일(file key `dXV2PHLnvNOd0h2pJwh2Db`)에서 Figma MCP `use_figma`로 아래 코드를 실행합니다. 개발 플러그인 콘솔에서 실행해도 됩니다.
+
+   ```js
+   const page = figma.root.children.find((p) => p.name === "Icons");
+   await figma.setCurrentPageAsync(page);
+   const out = {};
+   for (const c of page.children.filter((n) => n.type === "COMPONENT")) {
+     out[c.name] = await c.exportAsync({ format: "SVG_STRING" });
+   }
+   return out;
+   ```
+
+2. 돌려받은 객체의 값마다 `fixtures/icons/<키>.svg`에 그대로 씁니다. 끝의 줄바꿈까지 바꾸지 않습니다. Figma에서 지운 Icon의 파일은 지웁니다.
+3. 개수나 이름이 바뀌었으면 `__test__/icon-export-fixture.test.ts`의 목록을 고칩니다.
