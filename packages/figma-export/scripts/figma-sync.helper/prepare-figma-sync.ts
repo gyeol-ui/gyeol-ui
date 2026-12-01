@@ -1,9 +1,9 @@
 import {
   decodeFigmaTokenFiles,
   diffFigmaTokens,
+  formatViolation,
   safeParseFigmaTokens,
   type FigmaTokenFiles,
-  type Violation,
 } from "../../src/index.ts";
 import { formatSyncPrBody } from "./prepare-figma-sync.helper.ts";
 
@@ -62,10 +62,6 @@ function checkTitle(title: string): string[] {
     `PR 제목은 "feat(tokens): 설명"이나 "fix(tokens)!: 설명" 모양의 한 줄이어야 한다: ${JSON.stringify(title)}`,
   ];
 }
-
-/** 검증 위반 하나를 job 출력에 쓸 한 줄로 쓴다. 예: `Semantic/light.tokens.json ring-offset [reference-exists] …` */
-const formatViolation = ({ file, path, rule, detail }: Violation): string =>
-  [file, path, `[${rule}]`, detail].filter(Boolean).join(" ");
 
 /** 토큰 변경의 PR 제목. `feat`(추가, 값 변경)과 `fix`만 받고, 토큰을 지우거나 이름을 바꾸면 `!`를 붙인다 */
 const TITLE_PATTERN = /^(feat|fix)\(tokens\)!?: \S[^\r\n]*$/;

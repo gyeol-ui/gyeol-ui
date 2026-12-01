@@ -29,6 +29,18 @@ export interface Violation {
   detail: string;
 }
 
+/**
+ * 위반 하나를 사람이 읽는 한 줄로 쓴다. 비어 있는 파일과 토큰 경로는 뺀다.
+ * 예: `Semantic/light.tokens.json ring-offset [reference-exists] …`, `[token-input] base64가 아니다`
+ */
+export const formatViolation = ({
+  file,
+  path,
+  rule,
+  detail,
+}: Violation): string =>
+  [file, path, `[${rule}]`, detail].filter(Boolean).join(" ");
+
 /** 토큰 파일 하나에서 읽은 토큰 */
 export interface TokenFile {
   /** 토큰 폴더 기준 파일 경로 */

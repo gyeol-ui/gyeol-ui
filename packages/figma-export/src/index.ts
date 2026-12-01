@@ -11,7 +11,11 @@ export {
   type FigmaTokensParseResult,
   type TokenCollections,
 } from "./parse-figma-tokens.ts";
-export type { RuleName, Violation } from "./@shared/violation.ts";
+export {
+  formatViolation,
+  type RuleName,
+  type Violation,
+} from "./@shared/violation.ts";
 export {
   diffFigmaTokens,
   type FigmaTokenDiff,

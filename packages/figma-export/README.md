@@ -48,6 +48,7 @@ try {
 | `decodeFigmaTokenFiles(input)` | `encodeFigmaTokenFiles`가 만든 문자열을 파일 묶음으로 되돌립니다. 던지지 않고 결과로 돌려줍니다(`Promise<{ ok: true, files } \| { ok: false, violations }>`). input이 깨졌으면 `token-input` 위반 하나가 담깁니다. 파일 구성과 내용은 검사하지 않으므로 돌려받은 묶음을 `safeParseFigmaTokens`로 검사합니다. 두 함수가 한 곳에 있어서 플러그인과 workflow가 같은 형식을 씁니다. |
 | `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
 | `TokenValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
+| `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 비어 있는 파일과 토큰 경로는 뺍니다. `TokenValidationError`의 메시지, 플러그인 화면, `figma-sync` workflow의 job 출력이 같은 모양을 씁니다. |
 | `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
 
 ### 토큰 비교

@@ -19,7 +19,11 @@ import { checkPathStructure } from "./parse-figma-tokens.helper/check-path-struc
 import { checkPrimitiveRealValue } from "./parse-figma-tokens.helper/check-primitive-real-value.ts";
 import { checkReferenceExists } from "./parse-figma-tokens.helper/check-reference-exists.ts";
 import { checkReferenceNoCycle } from "./parse-figma-tokens.helper/check-reference-no-cycle.ts";
-import type { TokenFile, Violation } from "./@shared/violation.ts";
+import {
+  formatViolation,
+  type TokenFile,
+  type Violation,
+} from "./@shared/violation.ts";
 import { checkSemanticAlias } from "./parse-figma-tokens.helper/check-semantic-alias.ts";
 import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-color.ts";
 import { checkSemanticNamesMatch } from "./parse-figma-tokens.helper/check-semantic-names-match.ts";
@@ -43,10 +47,7 @@ export class TokenValidationError extends Error {
     super(
       [
         `토큰 JSON이 규칙을 ${violations.length}곳에서 어겼다.`,
-        ...violations.map(
-          ({ file, path, rule, detail }) =>
-            `  ${[file, path].filter(Boolean).join(" ")} [${rule}] ${detail}`,
-        ),
+        ...violations.map((violation) => `  ${formatViolation(violation)}`),
       ].join("\n"),
     );
     this.name = "TokenValidationError";
