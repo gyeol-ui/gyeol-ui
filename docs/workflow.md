@@ -72,10 +72,39 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
 
 - `main`에서 티켓 브랜치 `ticket/<이슈 번호>-<이름>`(예: `ticket/12-token-build`)을 만들고 그 위에서 작업한다.
 - 앞 티켓의 PR이 merge된 뒤에 다음 티켓을 시작한다. 서로 막지 않는 티켓은 동시에 진행해도 된다.
+- 기본은 저장소 폴더 하나에서 `git switch`로 브랜치를 바꿔 가며 작업한다. worktree는 세션 여러 개가 동시에 작업할 때만 만든다("worktree" 참고).
 - `/implement`는 티켓과 함께 부모 spec 이슈를 읽고 작업한다.
 - `/implement`는 내부에서 `tdd`와 `code-review` 스킬을 실행하고 현재 브랜치에 커밋한다. 따로 실행하지 않는다.
 - `/implement-spec`은 쓰지 않는다. 모든 티켓을 통합 브랜치 하나에 모아 PR 하나로 내기 때문이다. 티켓마다 `/implement`를 따로 실행한다.
 - 티켓을 구현하면 PR을 연다. PR 본문에 `Closes #<이슈 번호>`를 적어 merge할 때 티켓이 닫히게 한다.
+
+#### worktree
+
+worktree는 같은 저장소를 다른 폴더에 한 벌 더 꺼내 둔 것이다. 폴더가 따로 있으니 브랜치 두 개를 동시에 열어 둘 수 있다.
+
+```text
+design-system/                                    ← 저장소 폴더: ticket/105 작업 중
+design-system/.claude/worktrees/ticket-106-name/  ← worktree: ticket/106 작업 중
+```
+
+**언제 만드나**
+
+- 다른 세션이 저장소 폴더를 쓰고 있는데 동시에 작업해야 할 때만 만든다. 같은 폴더에서 브랜치를 바꾸면 그 세션이 작업하던 파일이 바뀌기 때문이다.
+- 예: 세션 A가 저장소 폴더에서 `ticket/105`를 하는 동안 세션 B가 `ticket/106`이나 문서 PR을 시작하면, B만 worktree를 만든다.
+- 티켓을 하나씩 진행할 때는 만들지 않는다.
+
+**이름**
+
+- 브랜치 이름은 저장소 폴더에서 작업할 때와 같다(`ticket/12-token-build`).
+- 폴더는 브랜치 이름의 `/`를 `-`로 바꿔 `.claude/worktrees/ticket-12-token-build`에 둔다.
+- Claude Code의 `EnterWorktree`는 브랜치 이름을 `worktree-<이름>`으로 붙인다. 만든 직후 `git branch -m ticket/12-token-build`로 바꾼다.
+
+**worktree 안에서 git 쓰기**
+
+- git 명령은 worktree 폴더에서 실행한다. 저장소 폴더는 다른 세션이 쓰고 있으므로 `cd`나 `git -C`로 그쪽을 가리키지 않는다.
+- git 명령은 하나씩 실행한다(예: `git commit`, `git push`, `gh pr create`를 각각). Claude Code의 worktree 세션은 git이 다른 폴더를 건드리지 않는지 실행 전에 검사하는데, `&&`로 길게 이은 명령은 대상 폴더를 확인할 수 없어 통째로 거절한다.
+
+merge한 뒤 지우는 방법은 "6. merge"에 있다.
 
 ### 5. 사람 리뷰
 
@@ -92,6 +121,11 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
   - 원격: 저장소 설정 "Automatically delete head branches"가 켜져 있어 GitHub가 지운다.
   - CLI로 merge할 때는 저장소 폴더 안에서 `gh pr merge <번호> --squash --delete-branch`를 실행한다. 로컬 브랜치를 지우고 `main`으로 옮겨 최신으로 맞춘다. `--repo`를 붙이면 `gh`가 로컬 저장소를 건드리지 않아 로컬 브랜치가 남으므로 붙이지 않는다.
   - 웹에서 merge했으면 `git switch main && git pull`로 맞춘 뒤 `git branch -D <브랜치>`로 지운다. squash merge라 `main`의 이력에 브랜치 커밋이 없어서 `-d`는 거절된다.
+  - worktree에서 작업한 브랜치는 merge하기 전에 worktree를 지운다. 브랜치가 worktree에 체크아웃되어 있으면 git이 그 로컬 브랜치를 지우지 못하기 때문이다. 순서는 이렇다.
+    1. worktree에 커밋하지 않은 변경이 없는지 확인한다.
+    2. 저장소 폴더로 나온다. Claude Code에서는 `ExitWorktree`의 `keep`을 쓴다. `remove`는 squash merge로 `main`에 들어가지 않는 브랜치 커밋을 버릴 작업으로 보고 확인을 요구한다.
+    3. 저장소 폴더에서 `git worktree remove <worktree 경로>`로 지운다.
+    4. 위 CLI 절차대로 `gh pr merge`를 실행한다. 저장소 폴더가 다른 브랜치에 있으면 `gh`는 그 브랜치를 그대로 두고 PR 브랜치만 지운다.
   - 원격에서 지워진 브랜치의 추적 ref(`origin/<브랜치>`)는 `git fetch --prune`이 정리한다. `git config fetch.prune true`를 켜 두면 `git pull`할 때마다 정리된다.
 - PR 제목은 Conventional Commit 형식으로 쓴다. release-please가 이 제목을 읽는다.
 - scope는 패키지나 앱 이름(`tokens`, `tailwind`, `react`, `icons`, `figma-plugin`, `figma-export`, `storybook`)이다. 저장소 전체 변경에는 scope를 쓰지 않는다.
