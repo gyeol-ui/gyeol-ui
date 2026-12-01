@@ -15,6 +15,9 @@
     },
     "packages/tailwind": {
       "component": "@gyeol-ui/tailwind"
+    },
+    "packages/icons": {
+      "component": "@gyeol-ui/icons"
     }
   }
 }
