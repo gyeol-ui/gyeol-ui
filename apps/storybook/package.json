@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@gyeol-ui/icons": "workspace:*",
     "@gyeol-ui/tokens": "workspace:*"
   },
   "devDependencies": {

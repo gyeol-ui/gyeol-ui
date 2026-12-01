@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // Storybook이 아이콘 스토리에서 src/generated/를 읽는다. 캐시에서 복원할 때 dist/와 함께 돌려놓는다
+      "outputs": ["dist/**", "src/generated/**"]
+    }
+  }
+}

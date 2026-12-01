@@ -6,7 +6,7 @@ gyeol-ui의 Design Token과 컴포넌트를 보여 주는 Storybook 앱입니다
 
 ## 실행
 
-`@gyeol-ui/tokens`의 빌드 결과(`tokens.css`, `tokens.json`)를 읽으므로, 처음에는 저장소 루트에서 한 번 빌드합니다.
+`@gyeol-ui/tokens`의 빌드 결과(`tokens.css`, `tokens.json`)와 `@gyeol-ui/icons`가 생성한 Icon 모듈(`packages/icons/src/generated/`)을 읽으므로, 처음에는 저장소 루트에서 한 번 빌드합니다.
 
 ```sh
 pnpm build
@@ -35,6 +35,10 @@ http://localhost:6006 에서 봅니다.
 Token마다 이름(경로), CSS 변수, `getComputedStyle`로 읽은 계산된 값이 보입니다. 공개 API가 아닌 Primitive 색은 보여 주지 않습니다.
 
 스토리는 공개 토큰 목록(`@gyeol-ui/tokens/tokens.json`)에서 생성하므로, 토큰이 추가되거나 바뀌어도 스토리를 고치지 않습니다. 범주를 정할 수 없는 토큰(모르는 `type`이나 범주)이 생기면 `src/tokens/@shared/group-tokens-by-category.ts`가 실패하고, `src/tokens/public-tokens.test.ts`가 CI에서 이를 잡습니다.
+
+## 아이콘 스토리
+
+`Icons` 스토리는 `packages/icons/src/IconGallery.stories.tsx`에 있습니다. 모든 Icon을 이름과 함께 격자로 보여 주고, `size`, `label`, `className`(색) controls가 있습니다. Icon이 없으면 안내 문구를 보여 줍니다. 이 앱은 아이콘 스토리를 빌드하기 전에 turbo가 Icon 모듈을 생성하도록 `@gyeol-ui/icons`에 의존합니다.
 
 ## 스토리 위치
 

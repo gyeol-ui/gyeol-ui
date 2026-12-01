@@ -1,0 +1,67 @@
+{
+  "name": "@gyeol-ui/icons",
+  "version": "0.0.0",
+  "description": "gyeol-ui의 Icon 컴포넌트(React)",
+  "keywords": [
+    "design-system",
+    "icons",
+    "react",
+    "svg",
+    "figma",
+    "gyeol-ui"
+  ],
+  "license": "MIT",
+  "homepage": "https://gyeol-ui.github.io/gyeol-ui/",
+  "bugs": {
+    "url": "https://github.com/gyeol-ui/gyeol-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gyeol-ui/gyeol-ui.git",
+    "directory": "packages/icons"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/icons/*.d.ts",
+      "default": "./dist/icons/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts && tsdown",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "node scripts/build.ts && tsc --noEmit && tsc --noEmit -p src"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@gyeol-ui/figma-export": "workspace:*",
+    "@storybook/react-vite": "10.6.9",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.0.1",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "svgo": "4.1.0",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
