@@ -26,13 +26,13 @@ export function App() {
     const onMessage = (
       event: MessageEvent<{ pluginMessage?: MainMessage }>,
     ) => {
+      // Variables 읽기 결과(read-failed, variables)만 받는다
       const message = event.data.pluginMessage;
-      // PAT 메시지는 SyncPanel이 받는다
-      if (message === undefined || message.type === "pat") return;
-      if (message.type === "read-failed") {
+      if (message?.type === "read-failed") {
         setState({ status: "failed", problems: [message.message] });
         return;
       }
+      if (message?.type !== "variables") return;
       const checked = checkSnapshot(message.snapshot);
       if (checked.status !== "valid") {
         setState(checked);
