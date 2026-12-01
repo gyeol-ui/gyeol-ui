@@ -29,4 +29,5 @@ jobs:
             tailwind
             react
             figma-plugin
+            figma-export
             storybook
