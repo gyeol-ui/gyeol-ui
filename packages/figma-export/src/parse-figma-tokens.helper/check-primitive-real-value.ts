@@ -8,7 +8,7 @@ import {
   type TokenFile,
   toViolation,
   type Violation,
-} from "../@shared/rule.ts";
+} from "../@shared/violation.ts";
 
 /** Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 alpha는 실제 값이라 허용한다 */
 export function checkPrimitiveRealValue({

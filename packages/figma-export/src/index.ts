@@ -9,7 +9,7 @@ export {
   type FigmaTokenFiles,
   type TokenCollections,
 } from "./parse-figma-tokens.ts";
-export type { RuleName, Violation } from "./@shared/rule.ts";
+export type { RuleName, Violation } from "./@shared/violation.ts";
 export {
   diffFigmaTokens,
   type FigmaTokenDiff,

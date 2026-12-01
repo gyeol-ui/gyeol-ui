@@ -2,7 +2,7 @@ import {
   type TokenFile,
   toViolation,
   type Violation,
-} from "../@shared/rule.ts";
+} from "../@shared/violation.ts";
 
 /** Semantic 이름의 첫 조각에 올 수 있는 Role. 색이 칠해지는 자리다. docs/architecture.md의 Role 표와 같다 */
 const ROLES = ["bg", "fg", "border", "ring-offset"] as const;

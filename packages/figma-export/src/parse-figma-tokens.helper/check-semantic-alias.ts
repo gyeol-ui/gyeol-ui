@@ -7,7 +7,7 @@ import {
   type TokenFile,
   toViolation,
   type Violation,
-} from "../@shared/rule.ts";
+} from "../@shared/violation.ts";
 
 /**
  * Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color다.

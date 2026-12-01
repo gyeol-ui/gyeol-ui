@@ -3,7 +3,7 @@ import {
   type TokenFile,
   toViolation,
   type Violation,
-} from "../@shared/rule.ts";
+} from "../@shared/violation.ts";
 
 /**
  * 참조 대상이 존재해야 한다. Semantic은 Primitive와 같은 Color Scheme 파일의 Semantic을 가리킬 수 있다.

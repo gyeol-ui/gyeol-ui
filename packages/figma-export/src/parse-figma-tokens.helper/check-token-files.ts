@@ -1,4 +1,4 @@
-import { type Violation } from "../@shared/rule.ts";
+import { type Violation } from "../@shared/violation.ts";
 
 /**
  * 토큰 파일이 정확히 `expected`의 파일들인지 검사한다. 빠진 파일과 더 있는 파일을 모두 알린다.

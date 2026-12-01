@@ -19,7 +19,7 @@ import { checkPathStructure } from "./parse-figma-tokens.helper/check-path-struc
 import { checkPrimitiveRealValue } from "./parse-figma-tokens.helper/check-primitive-real-value.ts";
 import { checkReferenceExists } from "./parse-figma-tokens.helper/check-reference-exists.ts";
 import { checkReferenceNoCycle } from "./parse-figma-tokens.helper/check-reference-no-cycle.ts";
-import type { TokenFile, Violation } from "./@shared/rule.ts";
+import type { TokenFile, Violation } from "./@shared/violation.ts";
 import { checkSemanticAlias } from "./parse-figma-tokens.helper/check-semantic-alias.ts";
 import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-color.ts";
 import { checkSemanticNamesMatch } from "./parse-figma-tokens.helper/check-semantic-names-match.ts";

@@ -3,7 +3,7 @@ import {
   type TokenFile,
   toViolation,
   type Violation,
-} from "../@shared/rule.ts";
+} from "../@shared/violation.ts";
 
 /** 색은 `srgb` 색 객체다. 참조 문자열은 참조 대상에서 검사하므로 건너뛰고, alias와 Composed Color의 `$value`(계산한 색)는 검사한다 */
 export function checkColorSrgb({ file, tokens }: TokenFile): Violation[] {
