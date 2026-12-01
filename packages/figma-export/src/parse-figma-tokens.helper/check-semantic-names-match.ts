@@ -1,6 +1,10 @@
 import { COLOR_SCHEMES, type ColorScheme } from "../figma-token-files.ts";
 import { joinTokenPath } from "../read-figma-export.ts";
-import { type TokenFile, toViolation, type Violation } from "./rule.ts";
+import {
+  type TokenFile,
+  toViolation,
+  type Violation,
+} from "../@shared/rule.ts";
 
 /**
  * 모든 Color Scheme 파일에 같은 Semantic 이름이 있어야 한다.

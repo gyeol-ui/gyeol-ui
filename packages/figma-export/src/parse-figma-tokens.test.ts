@@ -5,7 +5,7 @@ import {
   TokenValidationError,
   type FigmaTokenFiles,
 } from "./index.ts";
-import { readFigmaExportFixture } from "./__test__/figma-export-fixture.ts";
+import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 
 describe(parseFigmaTokens.name, () => {
   it("Figma 기본 export 세 파일을 그대로 넣으면 검증을 통과하고 파일마다 JSON을 돌려준다", async () => {

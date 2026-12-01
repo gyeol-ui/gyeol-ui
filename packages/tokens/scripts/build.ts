@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildTokens } from "./build-tokens.ts";
+import { buildTokens } from "./build.helper/build-tokens.ts";
 
 const tokensDir = fileURLToPath(new URL("../tokens", import.meta.url));
 const generatedDir = fileURLToPath(new URL("../generated", import.meta.url));

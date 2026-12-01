@@ -1,8 +1,8 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { encodeFigmaTokenFiles, FIGMA_TOKEN_FILES } from "../src/index.ts";
-import { editTokenFile } from "../src/__test__/edit-token-file.ts";
-import { readFigmaExportFixture } from "../src/__test__/figma-export-fixture.ts";
+import { encodeFigmaTokenFiles, FIGMA_TOKEN_FILES } from "../../src/index.ts";
+import { editTokenFile } from "../../__test__/edit-token-file.ts";
+import { readFigmaExportFixture } from "../../__test__/figma-export-fixture.ts";
 import { prepareFigmaSync } from "./prepare-figma-sync.ts";
 
 describe(prepareFigmaSync.name, () => {

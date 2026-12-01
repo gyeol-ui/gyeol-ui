@@ -5,7 +5,7 @@ import {
   TokenValidationError,
   type FigmaTokenFiles,
   type Violation,
-} from "../src/index.ts";
+} from "../../src/index.ts";
 import { formatSyncPrBody } from "./prepare-figma-sync.helper.ts";
 
 /** {@link prepareFigmaSync}의 결과. 실패하면 PR을 만들지 않고 `errors`를 job 출력에 남긴다 */

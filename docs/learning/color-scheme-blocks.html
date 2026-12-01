@@ -460,18 +460,21 @@
           <h2>쓰인 곳</h2>
           <ul>
             <li>
-              <code>packages/tokens/scripts/build-tokens.ts</code>의
-              <code>SCHEME_SELECTORS</code>: Color Scheme마다 블록의 selector
-              목록. dark에 selector 묶음이 두 개 있어서 dark 블록이 두 번 나온다
+              <code>packages/tokens/scripts/build.helper/build-tokens.ts</code
+              >의 <code>SCHEME_SELECTORS</code>: Color Scheme마다 블록의
+              selector 목록. dark에 selector 묶음이 두 개 있어서 dark 블록이 두
+              번 나온다
             </li>
             <li>
-              <code>packages/tokens/scripts/build-tokens.helper.ts</code>의
-              <code>wrapInColorSchemeBlock</code>: 변수 줄을 selector 묶음 안에
-              넣고 <code>@media</code>처럼 중첩된 블록을 들여 쓴다
+              <code
+                >packages/tokens/scripts/build.helper/build-tokens.helper.ts</code
+              >의 <code>wrapInColorSchemeBlock</code>: 변수 줄을 selector 묶음
+              안에 넣고 <code>@media</code>처럼 중첩된 블록을 들여 쓴다
             </li>
             <li>
-              <code>packages/tokens/scripts/build-tokens.test.ts</code>: 세
-              블록의 selector와, <code>data-color-scheme</code> 속성이
+              <code
+                >packages/tokens/scripts/build.helper/build-tokens.test.ts</code
+              >: 세 블록의 selector와, <code>data-color-scheme</code> 속성이
               <code>&lt;html&gt;</code>에서만 동작하는지 단언하는 테스트
             </li>
             <li>

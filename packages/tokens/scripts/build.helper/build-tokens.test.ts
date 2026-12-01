@@ -17,7 +17,7 @@ import {
 } from "./__test__/token-fixture.ts";
 
 const resolveFixturePath = (name: string): string =>
-  fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../fixtures/${name}`, import.meta.url));
 
 /** 규칙을 지키는 가장 작은 토큰. 잘못된 fixture는 이 중 한 파일만 바꿔서 만든다 */
 const MINIMAL = {
@@ -313,7 +313,7 @@ describe(buildTokens.name, () => {
   describe("토큰 폴더", () => {
     it("실제 토큰 폴더로 빌드가 성공한다", async () => {
       // given
-      const tokensDir = fileURLToPath(new URL("../tokens", import.meta.url));
+      const tokensDir = fileURLToPath(new URL("../../tokens", import.meta.url));
 
       // when
       const { css, ts, json } = await buildTokens(tokensDir);

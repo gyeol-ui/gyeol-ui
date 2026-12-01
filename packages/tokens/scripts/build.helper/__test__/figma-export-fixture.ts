@@ -22,7 +22,10 @@ export async function readFigmaExportFixture(): Promise<
         path,
         await readFile(
           fileURLToPath(
-            new URL(`../../../figma-export/fixtures/${path}`, import.meta.url),
+            new URL(
+              `../../../../figma-export/fixtures/${path}`,
+              import.meta.url,
+            ),
           ),
           "utf8",
         ),

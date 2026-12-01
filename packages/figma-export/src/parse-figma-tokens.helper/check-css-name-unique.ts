@@ -4,7 +4,7 @@ import {
   type TokenFile,
   toViolation,
   type Violation,
-} from "./rule.ts";
+} from "../@shared/rule.ts";
 
 /**
  * CSS 변수 이름에서 접두사(`--gyeol-`)를 뺀 부분. Style Dictionary의 name/kebab처럼 경로를 `-`로 잇는다.

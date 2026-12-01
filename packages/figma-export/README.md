@@ -71,7 +71,7 @@ diffFigmaTokens({ before: mainFiles, after: exportedFiles });
 
 ## figma-sync 스크립트
 
-[`scripts/figma-sync.ts`](./scripts/figma-sync.ts)는 `figma-sync` workflow(`.github/workflows/figma-sync.yml`)가 의존성 설치 없이 Node로 바로 돌리는 스크립트입니다. 그래서 같은 패키지의 `src/`를 상대 경로로 읽고, Node 내장 모듈 말고는 import하지 않습니다. 검증과 PR 본문 계산은 [`scripts/prepare-figma-sync.ts`](./scripts/prepare-figma-sync.ts)의 `prepareFigmaSync`가 하고, 통과하면 `packages/tokens/tokens/` 아래 세 파일만 덮어씁니다.
+[`scripts/figma-sync.ts`](./scripts/figma-sync.ts)는 `figma-sync` workflow(`.github/workflows/figma-sync.yml`)가 의존성 설치 없이 Node로 바로 돌리는 스크립트입니다. 그래서 같은 패키지의 `src/`를 상대 경로로 읽고, Node 내장 모듈 말고는 import하지 않습니다. 검증과 PR 본문 계산은 [`scripts/figma-sync.helper/prepare-figma-sync.ts`](./scripts/figma-sync.helper/prepare-figma-sync.ts)의 `prepareFigmaSync`가 하고, 통과하면 `packages/tokens/tokens/` 아래 세 파일만 덮어씁니다.
 
 ## 개발
 

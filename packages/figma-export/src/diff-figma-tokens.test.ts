@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diffFigmaTokens, FIGMA_TOKEN_FILES } from "./index.ts";
-import { editTokenFile } from "./__test__/edit-token-file.ts";
-import { readFigmaExportFixture } from "./__test__/figma-export-fixture.ts";
+import { editTokenFile } from "../__test__/edit-token-file.ts";
+import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 
 describe(diffFigmaTokens.name, () => {
   it("같은 묶음 두 개를 넣으면 빈 결과를 돌려준다", async () => {

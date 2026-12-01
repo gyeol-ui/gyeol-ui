@@ -3,7 +3,11 @@ import {
   findComposedColor,
   hasComposedColor,
 } from "../read-figma-export.ts";
-import { type TokenFile, toViolation, type Violation } from "./rule.ts";
+import {
+  type TokenFile,
+  toViolation,
+  type Violation,
+} from "../@shared/rule.ts";
 
 /**
  * Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color다.

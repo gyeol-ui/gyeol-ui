@@ -1,5 +1,9 @@
 import { findReferences, joinTokenPath } from "../read-figma-export.ts";
-import { type TokenFile, toViolation, type Violation } from "./rule.ts";
+import {
+  type TokenFile,
+  toViolation,
+  type Violation,
+} from "../@shared/rule.ts";
 
 /**
  * 참조에 순환이 없어야 한다. 순환은 Semantic끼리만 생긴다(Primitive는 참조하지 않는다).

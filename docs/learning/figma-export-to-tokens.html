@@ -116,7 +116,9 @@
               <div class="stage-head">
                 <span class="stage-name">파일 읽기</span>
                 <code>readTokenFiles(tokensDir)</code>
-                <span class="stage-where">scripts/build-tokens.ts</span>
+                <span class="stage-where"
+                  >scripts/build.helper/build-tokens.ts</span
+                >
               </div>
               <div class="stage-io">
                 <div class="stage-in">
@@ -273,7 +275,9 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
               <div class="stage-head">
                 <span class="stage-name">정리</span>
                 <code>toStyleDictionaryTokens(collections)</code>
-                <span class="stage-where">scripts/build-tokens.helper.ts</span>
+                <span class="stage-where"
+                  >scripts/build.helper/build-tokens.helper.ts</span
+                >
               </div>
               <div class="stage-io">
                 <div class="stage-in">
@@ -381,7 +385,9 @@ dark: {
                   >buildPrimitive · buildSemantic(light) ·
                   buildSemantic(dark)</code
                 >
-                <span class="stage-where">scripts/build-tokens.ts</span>
+                <span class="stage-where"
+                  >scripts/build.helper/build-tokens.ts</span
+                >
               </div>
               <div class="stage-io">
                 <div class="stage-in">
@@ -1020,7 +1026,7 @@ values = {
           <h2>쓰인 곳</h2>
           <ul>
             <li>
-              <code>packages/tokens/scripts/build-tokens.ts</code>:
+              <code>packages/tokens/scripts/build.helper/build-tokens.ts</code>:
               <code>buildTokens</code>, ① <code>readTokenFiles</code>, ④
               <code>buildPrimitive</code>, <code>buildSemantic</code>,
               <code>applyColorMix</code>
@@ -1043,8 +1049,9 @@ values = {
               <code>read-figma-export.test.ts</code>에 있다
             </li>
             <li>
-              <code>packages/tokens/scripts/build-tokens.helper.ts</code>: ③
-              <code>toStyleDictionaryTokens</code>와
+              <code
+                >packages/tokens/scripts/build.helper/build-tokens.helper.ts</code
+              >: ③ <code>toStyleDictionaryTokens</code>와
               <code>toStyleDictionaryToken</code>(③의 네 줄), ④의
               <code>mergeTokenGroups</code>, <code>hasTokenAtPath</code>,
               <code>formatColorMix</code>

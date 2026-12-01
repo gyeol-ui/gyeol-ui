@@ -5,7 +5,7 @@ import {
   encodeFigmaTokenFiles,
 } from "./encode-figma-token-files.ts";
 import { TokenValidationError } from "./parse-figma-tokens.ts";
-import { readFigmaExportFixture } from "./__test__/figma-export-fixture.ts";
+import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 
 // 플러그인이 encode한 dispatch input을 workflow가 decode해 같은 파일 묶음을 얻는다
 describe(encodeFigmaTokenFiles.name, () => {
