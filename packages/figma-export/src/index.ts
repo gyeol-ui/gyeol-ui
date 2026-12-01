@@ -40,3 +40,16 @@ export {
   type ComposedColor,
   type Token,
 } from "./read-figma-export.ts";
+export {
+  IconValidationError,
+  parseFigmaIcons,
+  safeParseFigmaIcons,
+  type FigmaIcon,
+  type FigmaIconFiles,
+  type FigmaIconsParseResult,
+} from "./parse-figma-icons.ts";
+export {
+  diffFigmaIcons,
+  type FigmaIconDiff,
+  type IconChange,
+} from "./diff-figma-icons.ts";

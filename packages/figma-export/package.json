@@ -2,7 +2,7 @@
   "name": "@gyeol-ui/figma-export",
   "version": "0.0.0",
   "private": true,
-  "description": "Figma 기본 export 파일 묶음을 읽고, 검증하고, 비교하고, 인코딩하는 함수. 저장소 안(tokens 빌드, figma-plugin, figma-sync workflow)에서만 쓴다",
+  "description": "Figma에서 내보낸 토큰과 아이콘 파일 묶음을 읽고, 검증하고, 비교하고, 인코딩하는 함수. 저장소 안(tokens·icons 빌드, figma-plugin, 동기화 workflow)에서만 쓴다",
   "type": "module",
   "exports": {
     ".": {
@@ -22,5 +22,8 @@
     "tsdown": "0.23.7",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "svgo": "4.1.0"
   }
 }

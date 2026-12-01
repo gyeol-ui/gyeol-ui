@@ -1,6 +1,6 @@
 # @gyeol-ui/figma-export
 
-Figma 기본 export 파일 묶음(`Primitive/default`, `Semantic/light`, `Semantic/dark`)을 읽고, 검증하고, 비교하고, 인코딩하는 함수입니다. 배포하지 않는 private 패키지이고, 저장소 안의 tokens 빌드, 토큰 내보내기 플러그인(`packages/figma-plugin`), `figma-sync` workflow가 같은 함수를 씁니다. tokens에 두지 않고 따로 둔 이유는 [ADR-0008](../../docs/adr/0008-figma-export-private-package.md)에 있습니다.
+Figma에서 내보낸 파일 묶음(토큰 기본 export `Primitive/default`, `Semantic/light`, `Semantic/dark`와 아이콘 SVG)을 읽고, 검증하고, 비교하고, 인코딩하는 함수입니다. 배포하지 않는 private 패키지이고, 저장소 안의 tokens 빌드, icons 빌드, Figma 내보내기 플러그인(`packages/figma-plugin`), 동기화 workflow가 같은 함수를 씁니다. tokens에 두지 않고 따로 둔 이유는 [ADR-0008](../../docs/adr/0008-figma-export-private-package.md)에 있습니다.
 
 토큰 JSON이 지켜야 할 규칙(검사 규칙 이름과 뜻)과 `com.figma.*` 확장을 읽는 방법은 [tokens README](../tokens/README.md)의 "토큰 원본"에 있습니다.
 
@@ -46,8 +46,11 @@ try {
 | `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
 | `encodeFileBundle(files)` | 파일 묶음(`FileBundle`, 경로 → 파일 내용 문자열)을 JSON 객체 하나로 쓰고 gzip으로 압축해 base64 문자열로 바꿉니다(`Promise<string>`). 토큰에 묶이지 않은 형식이라 토큰과 아이콘 묶음이 함께 씁니다. 플러그인이 동기화 workflow의 dispatch input으로 보냅니다. |
 | `decodeFileBundle(input)` | `encodeFileBundle`이 만든 문자열을 파일 묶음으로 되돌립니다. 던지지 않고 결과로 돌려줍니다(`Promise<{ ok: true, files } \| { ok: false, violations }>`). input이 깨졌으면 `dispatch-input` 위반 하나가 담깁니다. 파일 구성과 내용은 검사하지 않으므로 돌려받은 묶음을 그 묶음의 검증 함수(토큰이면 `safeParseFigmaTokens`)로 검사합니다. 두 함수가 한 곳에 있어서 플러그인과 workflow가 같은 형식을 씁니다. |
+| `parseFigmaIcons(files)` | 아이콘 SVG 묶음(파일 이름 → SVG 문자열)의 아이콘 규칙을 모두 검사하고, Icon(`{ name, svg }`)을 이름 순으로 돌려줍니다. 위반이 있으면 `IconValidationError`를 던집니다. 아래 "아이콘 검사와 비교"를 참고하세요. |
+| `safeParseFigmaIcons(files)` | `parseFigmaIcons`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, icons }`, 위반이 있으면 `{ ok: false, violations }`입니다. |
+| `diffFigmaIcons({ before, after })` | 아이콘 SVG 묶음 두 개를 Icon 단위로 비교해 추가(`added`), 삭제(`removed`), 변경(`changed`)을 원본 SVG와 함께 돌려줍니다. 두 묶음 모두 `parseFigmaIcons`로 검사하므로 위반이 있으면 `IconValidationError`를 던집니다. |
 | `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
-| `TokenValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
+| `TokenValidationError`, `IconValidationError` | 위반을 모두 `violations`에 담은 오류입니다. |
 | `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 비어 있는 파일과 토큰 경로는 뺍니다. `TokenValidationError`의 메시지, 플러그인 화면, `figma-sync` workflow의 job 출력이 같은 모양을 씁니다. |
 | `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
 
@@ -80,6 +83,30 @@ diffFigmaTokens({ before: mainFiles, after: exportedFiles });
 | `other` | 위에 해당하지 않는 실제 값의 `$value` 그대로. |
 
 `kind`가 바뀌어도(예: alias에서 Composed Color로) 값 변경입니다. 결과는 파일 순서(Primitive, light, dark), 파일 안에서는 토큰이 나오는 순서입니다.
+
+### 아이콘 검사와 비교
+
+아이콘 내보내기 플러그인, `figma-sync-icons` workflow, icons 빌드가 같은 검사를 씁니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 Icon으로 보지 않고 검사하지 않습니다. 위반은 파일 이름 순이고, `path`는 빈 문자열입니다.
+
+| 규칙 | 뜻 |
+|---|---|
+| `icon-name` | 파일 이름은 폴더 없이 영문 소문자로 시작하는 kebab-case에 `.svg`를 붙인 것이다. 예: `chevron-down.svg` |
+| `icon-name-unique` | 파일 이름에서 만든 React 컴포넌트 이름이 겹치지 않는다. 예: `arrow-2.svg`와 `arrow2.svg`는 둘 다 `Arrow2Icon`이라 위반이다 |
+| `icon-svg` | XML로 읽을 수 있고, 최상위 요소가 `<svg>` 하나다. 어기면 그 파일의 다른 규칙은 보지 않는다 |
+| `icon-size` | 루트의 `width`, `height`는 `24`이고 `viewBox`는 `0 0 24 24`다 |
+| `icon-element` | 루트 아래의 요소는 `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `g`뿐이다 |
+| `icon-color` | 모든 요소의 `fill`, `stroke` 속성에 쓰인 색은 하나뿐이다. `none`은 세지 않고, 대소문자는 무시한다. `style` 속성은 보지 않는다(Figma는 색을 속성으로 내보낸다) |
+
+`diffFigmaIcons`는 Icon을 이름으로 구분하므로 이름을 바꾸면 삭제 하나와 추가 하나로 나옵니다. 변경 여부는 SVGO(`preset-default`와 `sortAttrs`)로 정리한 결과로 판단합니다. 속성 순서나 float 오차만 다르면 변경이 아니고, 색만 바뀌어도 변경입니다. 빌드 출력이 같더라도 저장소의 SVG가 Figma 원본과 어긋나지 않게 하려는 것입니다.
+
+```ts
+diffFigmaIcons({ before: mainFiles, after: exportedFiles });
+// {
+//   added: [{ name: "close", svg: "<svg …" }],
+//   removed: [{ name: "x", svg: "<svg …" }],
+//   changed: [{ name: "check", before: "<svg …", after: "<svg …" }],
+// }
+```
 
 ## figma-sync 스크립트
 
