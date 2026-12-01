@@ -228,7 +228,7 @@ tools/
   - 빌드 순서: (1) `@gyeol-ui/figma-export`의 검사 함수로 원본 SVG를 검증한다. (2) SVGO 4로 정리하고 색을 `currentColor`로 바꾼다. (3) 자체 생성 스크립트(템플릿 문자열)로 Icon마다 모듈을 만든다. (4) tsdown unbundle로 Icon 하나가 파일 하나가 되게 빌드한다.
   - 생성한 모듈은 저장소에 커밋하지 않는다(gitignore).
   - SVGR은 쓰지 않는다 ([ADR-0009](./adr/0009-no-svgr-for-icons.md)).
-  - `sideEffects: false`다. exports는 `.`(모든 Icon과 `createIcon`, `IconProps`의 named export)와 `./*`(Icon 하나, 예: `@gyeol-ui/icons/chevron-down`) 둘이다.
+  - `sideEffects: false`다. 공개 subpath는 `.`(모든 Icon과 `createIcon`, `IconProps`의 named export)와 `./*`(Icon 하나, 예: `@gyeol-ui/icons/chevron-down`) 둘이다. 다른 패키지와 같은 관례로 `./package.json`도 노출한다. `./*` 패턴이 `package.json` 요청을 가로채지 않도록 정확한 키로 둔다.
   - 패키지 `LICENSE`에 gyeol-ui MIT와 함께 Lucide ISC 고지와 Feather MIT 고지(Feather에서 온 Icon)를 넣는다.
   - Storybook 아이콘 갤러리 스토리를 패키지 안에 둔다. 모든 Icon을 이름과 함께 격자로 보여 주고, `size`, `label`, 색(`className`) controls를 둔다.
 - 아이콘 검사와 비교는 `@gyeol-ui/figma-export`의 순수 함수다. 입력은 "경로 → SVG 문자열" 묶음이고, 플러그인, workflow, icons 빌드가 함께 쓴다(ADR-0008과 같은 이유).
