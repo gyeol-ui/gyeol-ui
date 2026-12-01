@@ -125,7 +125,8 @@ merge한 뒤 지우는 방법은 "6. merge"에 있다.
     1. worktree에 커밋하지 않은 변경이 없는지 확인한다.
     2. 저장소 폴더로 나온다. Claude Code에서는 `ExitWorktree`의 `keep`을 쓴다. `remove`는 squash merge로 `main`에 들어가지 않는 브랜치 커밋을 버릴 작업으로 보고 확인을 요구한다.
     3. 저장소 폴더에서 `git worktree remove <worktree 경로>`로 지운다.
-    4. 위 CLI 절차대로 `gh pr merge`를 실행한다. 저장소 폴더가 다른 브랜치에 있으면 `gh`는 그 브랜치를 그대로 두고 PR 브랜치만 지운다.
+    4. 위 CLI 절차대로 `gh pr merge`를 실행한다. 이때 `gh`는 PR 브랜치를 지우기만 하고, 저장소 폴더의 브랜치를 바꾸거나 `main`을 받아 오지 않는다. PR 브랜치에서 `main`으로 옮길 때만 받아 오기 때문이다.
+    5. 저장소 폴더가 `main`에 있으면 `git pull`로 최신으로 맞춘다.
   - 원격에서 지워진 브랜치의 추적 ref(`origin/<브랜치>`)는 `git fetch --prune`이 정리한다. `git config fetch.prune true`를 켜 두면 `git pull`할 때마다 정리된다.
 - PR 제목은 Conventional Commit 형식으로 쓴다. release-please가 이 제목을 읽는다.
 - scope는 패키지나 앱 이름(`tokens`, `tailwind`, `react`, `icons`, `figma-plugin`, `figma-export`, `storybook`)이다. 저장소 전체 변경에는 scope를 쓰지 않는다.
