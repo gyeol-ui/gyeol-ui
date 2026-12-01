@@ -202,7 +202,7 @@ tools/
 
 - Text/Heading에는 State Attribute가 없다.
 - 폼 컨트롤은 Phase 1에서 `disabled`, `readonly`, `required`, `invalid`만 낸다. Base UI가 `Field`로 관리하는 `data-valid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`는 폼 검증을 다루는 단계에서 정한다.
-- `data-starting-style`/`data-ending-style`은 이름만 정했다. 퇴장 애니메이션이 끝날 때까지 `Popup`을 DOM에 남기는 구현은 Dialog 스펙에서 정한다.
+- 등장과 퇴장 애니메이션은 Base UI처럼 JS로 다룬다. `Popup`이 나타난 첫 순간에 `data-starting-style`을 붙이고, 닫힌 뒤에는 퇴장 애니메이션이 끝날 때까지 `Popup`을 DOM에 남기며 그동안 `data-ending-style`을 붙인다. CSS `@starting-style`과 `transition-behavior: allow-discrete`만으로 처리하는 방법도 있지만, 지원하지 않는 브라우저와 웹뷰에서도 같은 모양을 내려고 고르지 않았다. 퇴장이 끝났음을 감지하는 방법은 Dialog 스펙에서 정한다.
 
 확인한 사실(2026-12):
 
