@@ -216,7 +216,7 @@
   "spacing": {
     "1": {
       "$type": "number",
-      "$value": 4,
+      "$value": 6,
       "$extensions": {
         "com.figma.variableId": "VariableID:5:16",
         "com.figma.scopes": [
