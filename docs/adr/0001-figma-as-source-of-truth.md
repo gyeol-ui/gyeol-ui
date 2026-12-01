@@ -9,6 +9,6 @@
 
 ## 결과
 
-- 역방향 Drift 검사(Figma와 코드가 어긋나면 CI에서 경고)를 따로 만든다.
+- ~~역방향 Drift 검사(Figma와 코드가 어긋나면 CI에서 경고)를 따로 만든다.~~ 만들지 않는다(2026-12). [ADR-0006](./0006-figma-native-dtcg-as-token-source.md)으로 토큰 JSON이 곧 Figma 기본 export가 되어, 코드와 비교할 스냅샷이 따로 없다. 토큰 JSON을 손으로 고치는 것은 규칙(`AGENTS.md`, 아키텍처)으로 막는다. Figma만 바뀐 경우는 Professional에서 CI가 Figma 값을 읽을 수 없으므로 검사하지 않고, 내보낼 때 플러그인 미리보기의 diff와 `LIBRARY_PUBLISH` webhook 신호로 다룬다.
 - `LIBRARY_PUBLISH` webhook은 데이터를 가져오는 수단이 아니라 "동기화가 필요하다"는 신호로만 쓴다.
 - 플러그인은 PR을 직접 만들지 않고, PR을 여는 workflow를 실행시킨다([ADR-0007](./0007-plugin-dispatches-sync-workflow.md)).

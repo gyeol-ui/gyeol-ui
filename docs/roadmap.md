@@ -18,7 +18,7 @@
 
 | 단계 | 만드는 것 | 주로 배우는 것 |
 |---|---|---|
-| Phase 0 | 토큰 파이프라인, Tailwind 테마, 아이콘 파이프라인(Figma → SVG → React), Storybook, CI와 릴리스 기반 · Figma ① ② | DTCG, Style Dictionary, 토큰 계층 설계, Figma Plugin API, 모노레포, release-please |
+| Phase 0 | 토큰 파이프라인, Tailwind 테마, 아이콘 파이프라인(Figma → SVG → React), Storybook, CI와 릴리스 기반 · Figma ① | DTCG, Style Dictionary, 토큰 계층 설계, Figma Plugin API, 모노레포, release-please |
 | Phase 1 | Button, IconButton, Text/Heading, Checkbox, Radio, Switch, TextField, Tabs, Dialog, Menu, Tooltip (직접 구현) | WAI-ARIA APG, 포커스 관리, compound 구성과 `render` prop 구현, 접근성 CI |
 | Phase 1~2 | Figma ③ ④ | Figma 컴포넌트 property와 TS 타입 매핑 |
 | Phase 2 | Select, Combobox, Popover, Toast, NumberField, Slider (React Aria hooks) → **1.0** | React Aria hooks와 stately, 한국어 IME, 위치 계산 |
@@ -36,13 +36,13 @@
 4. **Storybook** (완료, spec: [#43](https://github.com/gyeol-ui/gyeol-ui/issues/43), 배포: [Storybook](https://gyeol-ui.github.io/gyeol-ui/)): `apps/storybook`, 토큰을 보여주는 스토리.
 5. **릴리스 기반** (완료, spec: [#55](https://github.com/gyeol-ui/gyeol-ui/issues/55)): release-please, `@gyeol-ui/tokens`와 `@gyeol-ui/tailwind`를 npm에 0.x로 실제 배포한다. `react`는 Phase 1에서 첫 컴포넌트와 함께 배포하고, `figma-plugin`은 private으로 둔다.
 6. **Figma ① 토큰 내보내기 플러그인** (완료, spec: [#68](https://github.com/gyeol-ui/gyeol-ui/issues/68), 첫 동기화 PR: [#97](https://github.com/gyeol-ui/gyeol-ui/pull/97)): 씨앗 토큰을 Figma에 한 번 옮겨 적고, Figma 기본 DTCG export 결과로 교체한다([ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md)). 그 뒤로 토큰 JSON을 손으로 편집하지 않는다([ADR-0001](./adr/0001-figma-as-source-of-truth.md)). 플러그인이 Figma에서 고친 토큰을 PR로 올려 merge되면 끝난다.
-7. **Figma ② Drift 검사**
+7. ~~**Figma ② Drift 검사**~~ (취소): [ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md) 이후 토큰 JSON이 곧 Figma 기본 export라서, 코드와 비교할 Figma 스냅샷이 따로 없다. Figma만 바뀐 경우는 Variables REST API가 Enterprise 전용이라 CI에서 잡을 수 없다. 손 편집은 규칙으로 막는다([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
 8. **아이콘 파이프라인**: Figma → SVG → React.
 
 ## Figma 연동 단계
 
 1. **토큰 내보내기 플러그인**: Variables를 DTCG JSON으로 바꾸고, PR을 여는 workflow를 실행한다([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)).
-2. **Drift 검사**: CI에서 Figma와 코드를 비교한다(플러그인이 내보낸 스냅샷 기준).
+2. ~~**Drift 검사**: CI에서 Figma와 코드를 비교한다(플러그인이 내보낸 스냅샷 기준).~~ 취소: 토큰 JSON이 곧 플러그인이 내보낸 스냅샷이라 비교할 대상이 따로 없다(Phase 0 스펙 7 참고).
 3. **컴포넌트 명세 일치 검사**: Figma 컴포넌트의 property/variant와 React props 타입을 비교한다.
 4. **Code Connect**: Dev Mode에서 gyeol-ui 컴포넌트 코드가 보이게 한다. Professional은 라이브러리 1개, 프레임워크 1개로 제한된다.
 5. **MCP + Claude Code 코드 생성**: Figma 화면을 gyeol-ui 컴포넌트로 조립한 코드로 만들고, 그 결과를 검증한다.
