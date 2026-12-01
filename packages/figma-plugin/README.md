@@ -40,7 +40,7 @@ pnpm turbo run build --filter @gyeol-ui/figma-plugin
 
 플러그인 개발과 실행은 Figma 데스크톱 앱에서만 할 수 있습니다.
 
-1. Figma 데스크톱 앱에서 gyeol-ui 라이브러리 파일을 엽니다.
+1. Figma 데스크톱 앱에서 [gyeol-ui 라이브러리 파일](https://www.figma.com/design/dXV2PHLnvNOd0h2pJwh2Db/gyeol-ui)을 엽니다.
 2. 메뉴에서 Plugins → Development → Import plugin from manifest…를 고르고 이 폴더의 `manifest.json`을 선택합니다. 한 번만 하면 됩니다.
 3. Plugins → Development → gyeol-ui token export로 실행합니다.
 

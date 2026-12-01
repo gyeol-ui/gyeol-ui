@@ -156,7 +156,7 @@ tools/
 
 - Professional Full seat를 기준으로 한다. Variables REST API는 Enterprise 전용이므로 동기화는 플러그인으로 한다.
 - Figma가 원본(Source of Truth)이다. 플러그인이 내보낸 결과를 PR로 반영하고, 반대 방향의 어긋남은 Drift 검사로 잡는다 ([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
-- Figma 라이브러리(Variables, 컴포넌트, variant)는 직접 만든다. 디자인 품질보다 구조에 집중한다.
+- Figma 라이브러리(Variables, 컴포넌트, variant)는 직접 만든다. 디자인 품질보다 구조에 집중한다. 라이브러리 파일은 [gyeol-ui](https://www.figma.com/design/dXV2PHLnvNOd0h2pJwh2Db/gyeol-ui)(file key `dXV2PHLnvNOd0h2pJwh2Db`)다.
 - 에이전트가 Figma 파일(Variables, 컴포넌트)을 만들거나 고칠 때는 Figma MCP `use_figma`를 쓴다. 일회성 스크립트는 저장소에 남기지 않는다.
 - 토큰 내보내기 플러그인(`packages/figma-plugin`)은 Community에 배포하지 않고 Figma 데스크톱 앱의 개발 플러그인으로만 쓴다.
   - Figma에서 GitHub 쪽으로 내보내기만 한다. Variables를 만들거나 고치는 기능은 두지 않는다.
