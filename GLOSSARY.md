@@ -56,6 +56,10 @@ _Avoid_: Subcomponent, Slot
 **Compound Component**:
 여러 Part를 조합해 쓰는 컴포넌트 (예: `Select.Root`, `Select.Trigger`, `Select.Popup`).
 
+**State Attribute**:
+Part가 그린 요소에 붙어 그 Part의 현재 상태나 배치를 스타일 쪽에 드러내는 `data-*` 속성 (예: `data-open`, `data-orientation="horizontal"`). 컴포넌트가 내보내는 것만 가리키고, 사용자가 넣는 `data-*`(예: `<html>`의 `data-color-scheme`)는 State Attribute가 아니다.
+_Avoid_: data attribute, `data-state`, 상태 속성
+
 ## 아이콘
 
 **Icon**:

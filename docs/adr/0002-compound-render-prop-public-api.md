@@ -1,6 +1,6 @@
 # 공개 컴포넌트 API는 Compound Component와 `render` prop으로 통일한다
 
-모든 컴포넌트의 공개 API는 Base UI 스타일로 통일한다. Part 단위의 Compound Component로 구성하고, 다른 요소로 바꿔 렌더링할 때는 `render` prop을 쓰며, 상태는 `data-*` 속성으로 노출한다. 내부를 직접 구현했는지 React Aria로 구현했는지 사용자가 구분할 수 없어야 한다.
+모든 컴포넌트의 공개 API는 Base UI 스타일로 통일한다. Part 단위의 Compound Component로 구성하고, 다른 요소로 바꿔 렌더링할 때는 `render` prop을 쓰며, 상태는 State Attribute(`data-*`)로 노출한다. 내부를 직접 구현했는지 React Aria로 구현했는지 사용자가 구분할 수 없어야 한다.
 
 ## 검토한 대안
 
