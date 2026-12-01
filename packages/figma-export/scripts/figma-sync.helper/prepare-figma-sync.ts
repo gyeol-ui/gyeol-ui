@@ -2,7 +2,6 @@ import {
   decodeFigmaTokenFiles,
   diffFigmaTokens,
   safeParseFigmaTokens,
-  TokenValidationError,
   type FigmaTokenFiles,
   type Violation,
 } from "../../src/index.ts";
@@ -33,11 +32,18 @@ export async function prepareFigmaSync({
   base: FigmaTokenFiles;
 }): Promise<FigmaSyncResult> {
   const errors = checkTitle(title);
-  const decoded = await decodeAndParse(input);
+  const decoded = await decodeFigmaTokenFiles(input);
   if (!decoded.ok) {
     return {
       ok: false,
       errors: [...errors, ...decoded.violations.map(formatViolation)],
+    };
+  }
+  const parsed = safeParseFigmaTokens(decoded.files);
+  if (!parsed.ok) {
+    return {
+      ok: false,
+      errors: [...errors, ...parsed.violations.map(formatViolation)],
     };
   }
   const { files } = decoded;
@@ -47,24 +53,6 @@ export async function prepareFigmaSync({
   }
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true, files, body: formatSyncPrBody(diff) };
-}
-
-/** input을 풀어 검증한다. 풀 수 없거나 규칙을 어기면 위반을 돌려준다 */
-async function decodeAndParse(
-  input: string,
-): Promise<
-  | { ok: true; files: FigmaTokenFiles }
-  | { ok: false; violations: readonly Violation[] }
-> {
-  let files: FigmaTokenFiles;
-  try {
-    files = await decodeFigmaTokenFiles(input);
-  } catch (error) {
-    if (!(error instanceof TokenValidationError)) throw error;
-    return { ok: false, violations: error.violations };
-  }
-  const parsed = safeParseFigmaTokens(files);
-  return parsed.ok ? { ok: true, files } : parsed;
 }
 
 /** PR 제목이 `(tokens)` scope의 Conventional Commit인지 검사해 위반 설명을 돌려준다 */

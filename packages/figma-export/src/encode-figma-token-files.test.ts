@@ -4,7 +4,6 @@ import {
   decodeFigmaTokenFiles,
   encodeFigmaTokenFiles,
 } from "./encode-figma-token-files.ts";
-import { TokenValidationError } from "./parse-figma-tokens.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 
 // 플러그인이 encode한 dispatch input을 workflow가 decode해 같은 파일 묶음을 얻는다
@@ -19,7 +18,7 @@ describe(encodeFigmaTokenFiles.name, () => {
     );
 
     // then
-    expect(decoded).toEqual(files);
+    expect(decoded).toEqual({ ok: true, files });
   });
 
   it("gzip으로 압축한 결과를 base64로 쓴다", async () => {
@@ -36,12 +35,15 @@ describe(encodeFigmaTokenFiles.name, () => {
 describe(decodeFigmaTokenFiles.name, () => {
   it("Node의 gzip으로 압축한 input도 decode한다", async () => {
     // given, when
-    const files = await decodeFigmaTokenFiles(
+    const result = await decodeFigmaTokenFiles(
       toInput(gzipSync('{"Primitive/default.tokens.json":"{}"}')),
     );
 
     // then
-    expect(files).toEqual({ "Primitive/default.tokens.json": "{}" });
+    expect(result).toEqual({
+      ok: true,
+      files: { "Primitive/default.tokens.json": "{}" },
+    });
   });
 
   it.each([
@@ -66,16 +68,19 @@ describe(decodeFigmaTokenFiles.name, () => {
       input: toInput(gzipSync('{"a.json":{}}')),
       detail: "압축을 푼 내용이 파일 경로 → 파일 내용(문자열) 객체가 아니다",
     },
-  ])("$name token-input 위반으로 실패한다", async ({ input, detail }) => {
-    // given, when
-    const decoding = decodeFigmaTokenFiles(input);
+  ])(
+    "$name 던지지 않고 token-input 위반을 돌려준다",
+    async ({ input, detail }) => {
+      // given, when
+      const result = await decodeFigmaTokenFiles(input);
 
-    // then
-    await expect(decoding).rejects.toBeInstanceOf(TokenValidationError);
-    await expect(decoding).rejects.toMatchObject({
-      violations: [{ file: "", path: "", rule: "token-input", detail }],
-    });
-  });
+      // then
+      expect(result).toEqual({
+        ok: false,
+        violations: [{ file: "", path: "", rule: "token-input", detail }],
+      });
+    },
+  );
 });
 
 function toInput(bytes: Buffer): string {

@@ -24,6 +24,7 @@ export {
 export {
   decodeFigmaTokenFiles,
   encodeFigmaTokenFiles,
+  type FigmaTokenFilesDecodeResult,
 } from "./encode-figma-token-files.ts";
 export {
   findAliasTarget,
