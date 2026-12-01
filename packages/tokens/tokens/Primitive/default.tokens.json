@@ -294,7 +294,7 @@
     },
     "md": {
       "$type": "number",
-      "$value": 6,
+      "$value": 8,
       "$extensions": {
         "com.figma.variableId": "VariableID:5:23",
         "com.figma.scopes": [
