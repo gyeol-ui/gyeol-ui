@@ -10,7 +10,7 @@ import {
   dispatchSyncWorkflow,
   verifyPat,
 } from "./SyncPanel.helper/github-sync.ts";
-import type { SyncTarget } from "../type/sync-target.type.ts";
+import type { SyncTarget } from "./SyncPanel.helper/sync-target.type.ts";
 
 /**
  * PAT를 저장하고, PR 제목을 정해 동기화 workflow를 실행시키는 영역. 실행하면 workflow 실행 링크를 보여 준다.

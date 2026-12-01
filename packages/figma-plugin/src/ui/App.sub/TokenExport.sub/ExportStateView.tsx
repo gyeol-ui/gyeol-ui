@@ -4,7 +4,7 @@ import type {
   TokenLocation,
   TokenValue,
 } from "@gyeol-ui/figma-export";
-import type { ExportState } from "../@shared/type/export-state.type.ts";
+import type { ExportState } from "../TokenExport.helper/export-state.type.ts";
 import { toHex } from "./ExportStateView.helper.ts";
 
 /** Variables를 읽고, 검증하고, `main`과 비교한 결과를 보여 주는 패널. 비교했으면 추가, 삭제, 값 변경 목록을 그린다 */

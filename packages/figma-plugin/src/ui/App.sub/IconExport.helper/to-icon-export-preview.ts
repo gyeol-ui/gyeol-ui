@@ -4,7 +4,7 @@ import {
   safeParseFigmaIcons,
   type FigmaIconFiles,
 } from "@gyeol-ui/figma-export";
-import type { IconExportPreview } from "../@shared/type/icon-export-state.type.ts";
+import type { IconExportPreview } from "./icon-export-state.type.ts";
 import type { MainFiles } from "../@shared/helper/read-main-files.ts";
 
 /**

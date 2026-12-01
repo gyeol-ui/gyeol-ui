@@ -161,11 +161,10 @@ src/
         │   ├── sub/         # 함께 그리는 컴포넌트
         │   │   ├── SyncPanel.tsx
         │   │   └── SyncPanel.helper/
-        │   │       └── format-pr-title.ts
-        │   ├── helper/      # 함께 쓰는 로직
-        │   │   └── read-main-files.ts
-        │   └── type/        # 함께 쓰는 타입
-        │       └── sync-target.type.ts
+        │   │       ├── format-pr-title.ts
+        │   │       └── sync-target.type.ts   # SyncPanel의 prop 타입
+        │   └── helper/      # 함께 쓰는 로직
+        │       └── read-main-files.ts
         ├── TokenExport.helper/   # TokenExport만 쓴다
         │   ├── to-figma-export.ts
         │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
@@ -191,7 +190,8 @@ src/
 
 - 쓰는 곳들의 가장 가까운 공통 조상 폴더 아래 `@shared/`에 둔다. 예: main과 UI가 함께 쓰는 메시지 타입은 `src/@shared/`, UI 안에서만 함께 쓰는 것은 `src/ui/@shared/`에 둔다.
 - 한 곳만 쓰게 되면 그곳의 `.helper`로 옮긴다.
-- 함께 쓰는 컴포넌트와 로직이 한 `@shared/`에 섞이면 컴포넌트는 `sub/`, 로직(함수, hook, 상수)은 `helper/`, 타입만 있는 파일(`.type`)은 `type/`으로 나눈다. 컴포넌트가 없는 `@shared/`는 나누지 않는다. 예: `App.sub/@shared/sub/SyncPanel.tsx`, `App.sub/@shared/helper/read-main-files.ts`, `App.sub/@shared/type/sync-target.type.ts`.
+- 함께 쓰는 컴포넌트와 로직이 한 `@shared/`에 섞이면 컴포넌트는 `sub/`, 로직(함수, hook, 상수)은 `helper/`로 나눈다. 컴포넌트가 없는 `@shared/`는 나누지 않는다. 예: `App.sub/@shared/sub/SyncPanel.tsx`, `App.sub/@shared/helper/read-main-files.ts`.
+- 타입만 있는 파일(`.type`)은 그 타입의 주인 모듈 옆에 둔다. 주인은 그 타입을 정의하는 쪽이다(컴포넌트의 prop 타입이면 그 컴포넌트, 화면 상태면 그 화면). 주인의 `.helper`에 두고, 다른 곳은 값을 만들거나 받기만 하면서 그 경로로 import한다. 예: `SyncPanel`의 prop 타입은 `@shared/sub/SyncPanel.helper/sync-target.type.ts`, `TokenExport` 화면 상태는 `TokenExport.helper/export-state.type.ts`. 주인을 정할 수 없을 때만(예: main과 UI가 주고받는 메시지 타입) `@shared/`에 두고, 그 `@shared/`가 `sub/`와 `helper/`로 나뉘어 있으면 `type/`에 둔다.
 - 상대 경로로 import한다(`./@shared/messages.type.ts`). 경로 별칭은 쓰지 않는다([아키텍처](./architecture.md)).
 
 ### `.type`: 타입만 있는 파일

@@ -1,5 +1,5 @@
 import type { FigmaIcon, FigmaIconDiff } from "@gyeol-ui/figma-export";
-import type { IconExportState } from "../@shared/type/icon-export-state.type.ts";
+import type { IconExportState } from "../IconExport.helper/icon-export-state.type.ts";
 
 /** Icons 페이지를 읽고, 검증하고, `main`과 비교한 결과를 보여 주는 패널. 비교했으면 추가, 삭제, 변경된 Icon을 그림으로 그린다 */
 export function IconStateView({ state }: { state: IconExportState }) {

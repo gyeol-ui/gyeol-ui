@@ -1,12 +1,12 @@
 import type { FigmaIconFiles } from "@gyeol-ui/figma-export";
 import { useEffect, useState } from "react";
 import type { MainMessage } from "../../@shared/messages.type.ts";
-import type { IconExportState } from "./@shared/type/icon-export-state.type.ts";
+import type { IconExportState } from "./IconExport.helper/icon-export-state.type.ts";
 import { postToMain } from "../@shared/post-to-main.ts";
 import { useMainPreview } from "./@shared/helper/use-main-preview.ts";
 import { useStoredPat } from "./@shared/helper/use-stored-pat.ts";
 import { readMainFiles } from "./@shared/helper/read-main-files.ts";
-import type { SyncTarget } from "./@shared/type/sync-target.type.ts";
+import type { SyncTarget } from "./@shared/sub/SyncPanel.helper/sync-target.type.ts";
 import { SyncPanel } from "./@shared/sub/SyncPanel.tsx";
 import { checkIconExport } from "./IconExport.helper/check-icon-export.ts";
 import { findIconSyncBlockReason } from "./IconExport.helper/find-icon-sync-block-reason.ts";

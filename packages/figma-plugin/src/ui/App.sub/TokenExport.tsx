@@ -6,7 +6,7 @@ import {
 import { useEffect, useState } from "react";
 import type { MainMessage } from "../../@shared/messages.type.ts";
 import { readMainFiles } from "./@shared/helper/read-main-files.ts";
-import type { SyncTarget } from "./@shared/type/sync-target.type.ts";
+import type { SyncTarget } from "./@shared/sub/SyncPanel.helper/sync-target.type.ts";
 import { SyncPanel } from "./@shared/sub/SyncPanel.tsx";
 import { findSyncBlockReason } from "./TokenExport.helper/find-sync-block-reason.ts";
 import {
@@ -14,7 +14,7 @@ import {
   UnsupportedVariablesError,
 } from "./TokenExport.helper/to-figma-export.ts";
 import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
-import type { ExportState } from "./@shared/type/export-state.type.ts";
+import type { ExportState } from "./TokenExport.helper/export-state.type.ts";
 import { postToMain } from "../@shared/post-to-main.ts";
 import { useMainPreview } from "./@shared/helper/use-main-preview.ts";
 import { useStoredPat } from "./@shared/helper/use-stored-pat.ts";
