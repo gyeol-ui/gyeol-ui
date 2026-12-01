@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { toMainReadFailureReason } from "./read-main-token-files.helper.ts";
+import {
+  toDirectoryFileNames,
+  toMainReadFailureReason,
+} from "./read-main-files.helper.ts";
 
 describe(toMainReadFailureReason.name, () => {
   it("요청 한도를 다 썼으면 한도가 풀릴 때까지 남은 시간을 분 단위로 올려 알려 준다", () => {
     // given, when
     const reason = toMainReadFailureReason({
-      path: "Primitive/default.tokens.json",
+      repoPath: "packages/tokens/tokens/Primitive/default.tokens.json",
       status: 403,
       headers: new Headers({
         "x-ratelimit-remaining": "0",
@@ -23,7 +26,7 @@ describe(toMainReadFailureReason.name, () => {
   it("2차 요청 한도에 걸리면 retry-after의 초를 분 단위로 올려 알려 준다", () => {
     // given, when
     const reason = toMainReadFailureReason({
-      path: "Primitive/default.tokens.json",
+      repoPath: "packages/tokens/tokens/Primitive/default.tokens.json",
       status: 429,
       headers: new Headers({ "retry-after": "90" }),
       now: new Date(1800000000_000),
@@ -35,10 +38,10 @@ describe(toMainReadFailureReason.name, () => {
     );
   });
 
-  it("404면 main에 그 토큰 파일이 없다고 알려 준다", () => {
+  it("404면 main에 그 파일이 없다고 알려 준다", () => {
     // given, when
     const reason = toMainReadFailureReason({
-      path: "Semantic/dark.tokens.json",
+      repoPath: "packages/tokens/tokens/Semantic/dark.tokens.json",
       status: 404,
       headers: new Headers(),
       now: new Date(1800000000_000),
@@ -53,7 +56,7 @@ describe(toMainReadFailureReason.name, () => {
   it("남은 한도가 있는 403이나 그 밖의 상태면 상태 코드를 알려 준다", () => {
     // given, when
     const reason = toMainReadFailureReason({
-      path: "Semantic/light.tokens.json",
+      repoPath: "packages/tokens/tokens/Semantic/light.tokens.json",
       status: 403,
       headers: new Headers({ "x-ratelimit-remaining": "42" }),
       now: new Date(1800000000_000),
@@ -68,7 +71,7 @@ describe(toMainReadFailureReason.name, () => {
   it("요청 한도에 걸렸는데 남은 시간을 알 수 없으면 시간 없이 알려 준다", () => {
     // given, when
     const reason = toMainReadFailureReason({
-      path: "Primitive/default.tokens.json",
+      repoPath: "packages/tokens/tokens/Primitive/default.tokens.json",
       status: 429,
       headers: new Headers({ "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT" }),
       now: new Date(1800000000_000),
@@ -78,5 +81,32 @@ describe(toMainReadFailureReason.name, () => {
     expect(reason).toBe(
       "GitHub API 요청 한도(인증 없이 시간당 60번)를 다 썼다. 잠시 뒤에 다시 읽는다.",
     );
+  });
+});
+
+describe(toDirectoryFileNames.name, () => {
+  it("디렉터리 목록 응답에서 파일의 이름만 꺼낸다", () => {
+    // given, when
+    const names = toDirectoryFileNames([
+      { name: ".gitkeep", path: "packages/icons/svg/.gitkeep", type: "file" },
+      { name: "check.svg", path: "packages/icons/svg/check.svg", type: "file" },
+      { name: "nested", path: "packages/icons/svg/nested", type: "dir" },
+      { name: "x.svg", path: "packages/icons/svg/x.svg", type: "file" },
+    ]);
+
+    // then
+    expect(names).toEqual([".gitkeep", "check.svg", "x.svg"]);
+  });
+
+  it("디렉터리 목록이 아니면(파일 하나의 응답 등) undefined다", () => {
+    // given, when
+    const names = toDirectoryFileNames({
+      name: "svg",
+      path: "packages/icons/svg",
+      type: "file",
+    });
+
+    // then
+    expect(names).toBeUndefined();
   });
 });

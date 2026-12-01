@@ -1,11 +1,15 @@
 {
-  "name": "gyeol-ui token export",
+  "name": "gyeol-ui export",
   "id": "1708748402106261840",
   "api": "1.0.0",
   "main": "dist/main.js",
   "ui": "dist/ui.html",
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
+  "menu": [
+    { "name": "토큰 내보내기", "command": "export-tokens" },
+    { "name": "아이콘 내보내기", "command": "export-icons" }
+  ],
   "networkAccess": {
     "allowedDomains": ["https://api.github.com"]
   }

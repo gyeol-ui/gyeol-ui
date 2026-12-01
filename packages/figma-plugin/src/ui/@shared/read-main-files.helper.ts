@@ -1,25 +1,21 @@
-/** 저장소 루트 기준 토큰 원본 디렉터리. 토큰 파일 경로(`Primitive/default.tokens.json`)는 이 디렉터리 기준이다 */
-export const MAIN_TOKENS_DIR = "packages/tokens/tokens";
-
 /**
- * `main`의 토큰 파일을 읽다 실패한 GitHub 응답을 사용자에게 보여 줄 이유로 바꾼다.
+ * `main`의 파일을 읽다 실패한 GitHub 응답을 사용자에게 보여 줄 이유로 바꾼다.
  * - 요청 한도(남은 한도 0인 403/429, 또는 `retry-after`가 있는 2차 한도)면 한도가 풀릴 때까지 남은 시간을 분 단위로 올려 알려 준다. 헤더로 알 수 없으면 시간 없이 알린다
  * - 404면 그 파일이 `main`에 없다고 알려 준다
  * - 그 밖에는 상태 코드를 알려 준다
  */
 export function toMainReadFailureReason({
-  path,
+  repoPath,
   status,
   headers,
   now,
 }: {
-  /** 토큰 폴더 기준 파일 경로 */
-  path: string;
+  /** 저장소 루트 기준 경로 */
+  repoPath: string;
   status: number;
   headers: Pick<Headers, "get">;
   now: Date;
 }): string {
-  const repoPath = `${MAIN_TOKENS_DIR}/${path}`;
   if (isRateLimited({ status, headers })) {
     const waitSeconds = findRateLimitWaitSeconds({ headers, now });
     const when =
@@ -30,6 +26,19 @@ export function toMainReadFailureReason({
   }
   if (status === 404) return `main에서 ${repoPath}을 찾지 못했다.`;
   return `GitHub에 ${repoPath}을 요청해 HTTP ${status} 응답을 받았다.`;
+}
+
+/**
+ * GitHub contents API의 디렉터리 응답(`[{ name, path, type }, …]`)에서 파일(`type: "file"`)의 이름만 꺼낸다. 하위 디렉터리는 뺀다.
+ * 배열이 아니면(경로가 파일이라 파일 하나의 응답이 온 경우 등) `undefined`다
+ */
+export function toDirectoryFileNames(body: unknown): string[] | undefined {
+  if (!Array.isArray(body)) return undefined;
+  return body.flatMap((entry: unknown) =>
+    isRecord(entry) && entry.type === "file" && typeof entry.name === "string"
+      ? [entry.name]
+      : [],
+  );
 }
 
 /** 요청 한도에 걸린 응답인지. 남은 한도가 0인 403/429(1차 한도)나 `retry-after`가 있는 403/429(2차 한도)다 */
@@ -59,3 +68,6 @@ function findRateLimitWaitSeconds({
       : Number(headers.get("x-ratelimit-reset") ?? NaN) - now.getTime() / 1000;
   return Number.isFinite(seconds) ? seconds : undefined;
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;

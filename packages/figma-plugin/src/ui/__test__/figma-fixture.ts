@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { FIGMA_TOKEN_FILES } from "@gyeol-ui/figma-export";
-import type { VariablesSnapshot } from "../../../@shared/variables-snapshot.type.ts";
+import type { ExportedIcon } from "../../@shared/exported-icon.type.ts";
+import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
 
 /**
  * 같은 Figma 상태에서 2026-11에 뜬 Plugin API 스냅샷(`@gyeol-ui/figma-export`의 fixtures/snapshot.json)을 읽는다.
@@ -34,10 +35,28 @@ export async function readFigmaExportFixture(): Promise<
   );
 }
 
+/**
+ * Figma `Icons` 페이지에서 뜬 SVG(`@gyeol-ui/figma-export`의 fixtures/icons/)를 main이 UI로 보내는 모양(컴포넌트 이름과 SVG 문자열 목록)으로 읽는다. 이름 순이다.
+ * @example
+ * await readIconExportFixture()
+ * // [{ name: "check", svg: "<svg width=\"24\" height=\"24\" …" }, { name: "chevron-down", svg: "…" }, …]
+ */
+export async function readIconExportFixture(): Promise<ExportedIcon[]> {
+  const files = (await readdir(fixturePath("icons")))
+    .filter((file) => file.endsWith(".svg"))
+    .toSorted();
+  return Promise.all(
+    files.map(async (file) => ({
+      name: file.replace(/\.svg$/, ""),
+      svg: await readFixtureFile(`icons/${file}`),
+    })),
+  );
+}
+
 const readFixtureFile = (path: string): Promise<string> =>
-  readFile(
-    fileURLToPath(
-      new URL(`../../../../../figma-export/fixtures/${path}`, import.meta.url),
-    ),
-    "utf8",
+  readFile(fixturePath(path), "utf8");
+
+const fixturePath = (path: string): string =>
+  fileURLToPath(
+    new URL(`../../../../figma-export/fixtures/${path}`, import.meta.url),
   );

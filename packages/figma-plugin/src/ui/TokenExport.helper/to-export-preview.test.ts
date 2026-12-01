@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFigmaExportFixture } from "./__test__/figma-fixture.ts";
+import { readFigmaExportFixture } from "../__test__/figma-fixture.ts";
 import { toExportPreview } from "./to-export-preview.ts";
 
 describe(toExportPreview.name, () => {

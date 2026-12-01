@@ -97,22 +97,29 @@ describe(toRunUrl.name, () => {
   it("dispatch 응답의 html_url이 workflow 실행 링크다", () => {
     // given, when
     const url = toRunUrl({
-      workflow_run_id: 1,
-      run_url: "https://api.github.com/repos/gyeol-ui/gyeol-ui/actions/runs/1",
-      html_url: "https://github.com/gyeol-ui/gyeol-ui/actions/runs/1",
+      body: {
+        workflow_run_id: 1,
+        run_url:
+          "https://api.github.com/repos/gyeol-ui/gyeol-ui/actions/runs/1",
+        html_url: "https://github.com/gyeol-ui/gyeol-ui/actions/runs/1",
+      },
+      workflowFile: "figma-sync-icons.yml",
     });
 
     // then
     expect(url).toBe("https://github.com/gyeol-ui/gyeol-ui/actions/runs/1");
   });
 
-  it("응답에 html_url이 없으면 figma-sync workflow의 실행 목록으로 간다", () => {
+  it("응답에 html_url이 없으면 그 workflow의 실행 목록으로 간다", () => {
     // given, when
-    const url = toRunUrl(undefined);
+    const url = toRunUrl({
+      body: undefined,
+      workflowFile: "figma-sync-icons.yml",
+    });
 
     // then
     expect(url).toBe(
-      "https://github.com/gyeol-ui/gyeol-ui/actions/workflows/figma-sync.yml",
+      "https://github.com/gyeol-ui/gyeol-ui/actions/workflows/figma-sync-icons.yml",
     );
   });
 });

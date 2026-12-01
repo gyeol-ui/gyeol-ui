@@ -151,16 +151,17 @@ src/
 ├── @shared/                 # main.ts와 ui/가 함께 쓴다
 │   └── messages.type.ts
 └── ui/
-    ├── App.tsx
-    ├── @shared/             # App과 그 하위 컴포넌트가 함께 쓴다
-    │   └── export-state.type.ts
-    ├── App.helper/          # App만 쓴다
+    ├── TokenExport.tsx
+    ├── IconExport.tsx
+    ├── @shared/             # TokenExport, IconExport와 그 하위가 함께 쓴다
+    │   ├── SyncPanel.tsx
+    │   └── SyncPanel.helper/
+    │       └── format-pr-title.ts
+    ├── TokenExport.helper/  # TokenExport만 쓴다
     │   ├── to-figma-export.ts
     │   └── to-figma-export.helper.ts   # to-figma-export만 쓴다
-    └── App.sub/             # App이 그린다
-        ├── SyncPanel.tsx
-        └── SyncPanel.helper/
-            └── format-pr-title.ts
+    └── TokenExport.sub/     # TokenExport가 그린다
+        └── ExportStateView.tsx
 ```
 
 ### `.helper`: 한 모듈의 로직을 쪼갠 파일
@@ -168,12 +169,12 @@ src/
 - 순수 함수만 두는 곳이 아니다. 그 모듈만 쓰는 로직이면 GitHub 호출처럼 바깥에 의존하는 코드도 둔다.
 - 기본은 `<모듈>.helper.ts` 파일 하나다. 한 파일에 담기 어려울 때만 `<모듈>.helper/` 폴더로 나눈다.
 - 폴더에서는 파일 하나에 함수 하나를 두고, 파일 이름은 그 함수 이름을 kebab-case로 짓는다(예: `formatPrTitle` → `format-pr-title.ts`). 그 함수만 쓰는 작은 함수는 같은 파일에 둔다. 함께 쓰는 내부 함수가 있어 함수마다 나누기 어려우면 파일 하나에 여러 함수를 둬도 된다.
-- helper의 로직을 다시 쪼갤 때는 `<모듈>.helper/` 폴더 안에서만 쪼갠다. `<모듈>.helper.ts` 파일 하나일 때 쪼갤 것이 생기면 먼저 폴더로 바꾸고, 폴더 안에 `<helper>.helper.ts`를 둔다. 예: `App.helper/to-figma-export.ts`만 쓰는 로직 → `App.helper/to-figma-export.helper.ts`.
+- helper의 로직을 다시 쪼갤 때는 `<모듈>.helper/` 폴더 안에서만 쪼갠다. `<모듈>.helper.ts` 파일 하나일 때 쪼갤 것이 생기면 먼저 폴더로 바꾸고, 폴더 안에 `<helper>.helper.ts`를 둔다. 예: `TokenExport.helper/to-figma-export.ts`만 쓰는 로직 → `TokenExport.helper/to-figma-export.helper.ts`.
 - 입력을 받아 값을 돌려주는 순수 함수는 테스트를 쓴다(아래 "helper와 입출력 문서").
 
 ### `.sub`: 하위 컴포넌트
 
-- 컴포넌트가 직접 그리는 하위 컴포넌트를 파일 하나에 하나씩 둔다. 파일 이름은 컴포넌트 이름 그대로 쓴다(예: `App.sub/SyncPanel.tsx`).
+- 컴포넌트가 직접 그리는 하위 컴포넌트를 파일 하나에 하나씩 둔다. 파일 이름은 컴포넌트 이름 그대로 쓴다(예: `TokenExport.sub/ExportStateView.tsx`).
 - 그 하위 컴포넌트 안에서만 쓰는 작은 컴포넌트는 같은 파일에 둔다.
 - 스토리 파일이 그리는 하위 컴포넌트는 `.stories`를 뺀 이름으로 `.sub/`를 만든다. 예: `Tokens.stories.tsx` → `Tokens.sub/TokenSection.tsx`.
 

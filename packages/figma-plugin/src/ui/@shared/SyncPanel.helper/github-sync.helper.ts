@@ -1,4 +1,4 @@
-import { REPOSITORY } from "../../@shared/github-repository.ts";
+import { REPOSITORY } from "../github-repository.ts";
 
 /** 실패한 GitHub 응답 */
 export interface GitHubFailure {
@@ -36,14 +36,20 @@ export function toDispatchFailureReason({
   return message === undefined ? reason : `${reason} GitHub: ${message}`;
 }
 
-/** dispatch 응답에서 workflow 실행 페이지 링크를 꺼낸다. 응답에 링크가 없으면 figma-sync workflow의 실행 목록 링크를 돌려준다 */
-export const toRunUrl = (body: unknown): string =>
+/** dispatch 응답에서 workflow 실행 페이지 링크를 꺼낸다. 응답에 링크가 없으면 그 workflow의 실행 목록 링크를 돌려준다 */
+export const toRunUrl = ({
+  body,
+  workflowFile,
+}: {
+  body: unknown;
+  workflowFile: string;
+}): string =>
   isRecord(body) && typeof body.html_url === "string"
     ? body.html_url
-    : `https://github.com/${REPOSITORY}/actions/workflows/${WORKFLOW_FILE}`;
+    : `https://github.com/${REPOSITORY}/actions/workflows/${workflowFile}`;
 
-/** 동기화 workflow 파일 이름. API 경로에서 workflow id 대신 쓴다 */
-export const WORKFLOW_FILE = "figma-sync.yml";
+/** PAT 확인에 쓰는 workflow 파일 이름. 같은 PAT가 두 동기화 workflow를 모두 실행하므로 토큰 쪽 하나만 읽는다 */
+export const PAT_CHECK_WORKFLOW_FILE = "figma-sync.yml";
 
 /** GitHub 오류 응답(`{ message, documentation_url }`)의 `message`를 꺼낸다 */
 const findGitHubMessage = (body: unknown): string | undefined =>

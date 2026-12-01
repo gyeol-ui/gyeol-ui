@@ -1,34 +1,49 @@
-import type { FigmaTokenFiles } from "@gyeol-ui/figma-export";
+import type { FileBundle } from "@gyeol-ui/figma-export";
 import { useEffect, useState } from "react";
-import {
-  verifyPat,
-  dispatchFigmaSync,
-} from "./SyncPanel.helper/github-sync.ts";
 import type { MainMessage } from "../../@shared/messages.type.ts";
-import type { ExportState } from "../@shared/export-state.type.ts";
-import { postToMain } from "../@shared/post-to-main.ts";
+import { postToMain } from "./post-to-main.ts";
 import { findBreakingHint } from "./SyncPanel.helper/find-breaking-hint.ts";
-import { findSyncBlockReason } from "./SyncPanel.helper/find-sync-block-reason.ts";
 import {
   formatPrTitle,
   type PrType,
 } from "./SyncPanel.helper/format-pr-title.ts";
+import {
+  dispatchSyncWorkflow,
+  verifyPat,
+} from "./SyncPanel.helper/github-sync.ts";
+import type { SyncTarget } from "./sync-target.type.ts";
 
-/** PAT를 저장하고, PR 제목을 정해 figma-sync workflow를 실행시키는 영역. 실행하면 workflow 실행 링크를 보여 준다 */
-export function SyncPanel({ state }: { state: ExportState }) {
+/**
+ * PAT를 저장하고, PR 제목을 정해 동기화 workflow를 실행시키는 영역. 실행하면 workflow 실행 링크를 보여 준다.
+ * 토큰 명령과 아이콘 명령이 함께 쓴다. PAT는 같은 플러그인의 clientStorage에 있어 두 명령이 같은 PAT를 쓴다.
+ * - `files`: 동기화할 파일 묶음. `main`과 비교해 바뀐 것이 없으면 `undefined`다
+ * - `removedCount`: `main`에서 삭제된 것의 개수. `!`를 권하는 데 쓴다
+ * - `blockReason`: 명령의 상태(읽는 중, 위반, 변경 없음 등)로 동기화를 막는 이유
+ */
+export function SyncPanel({
+  target,
+  files,
+  removedCount,
+  blockReason,
+}: {
+  target: SyncTarget;
+  files: FileBundle | undefined;
+  removedCount: number;
+  blockReason: string | undefined;
+}) {
   const pat = useStoredPat();
   const [type, setType] = useState<PrType>("feat");
   const [breaking, setBreaking] = useState(false);
-  const [description, setDescription] = useState(DEFAULT_DESCRIPTION);
+  const [description, setDescription] = useState(target.defaultDescription);
   const [dispatch, setDispatch] = useState<DispatchState>({ status: "idle" });
 
-  const files = state.status === "changed" ? state.files : undefined;
-  const breakingHint =
-    state.status === "changed"
-      ? findBreakingHint({ removedCount: state.diff.removed.length, breaking })
-      : undefined;
-  const blockReason =
-    findSyncBlockReason(state) ??
+  const breakingHint = findBreakingHint({
+    noun: target.noun,
+    removedCount,
+    breaking,
+  });
+  const syncBlockReason =
+    blockReason ??
     (pat === null ? "PAT를 먼저 저장한다." : undefined) ??
     (description.trim() === "" ? "PR 설명을 입력한다." : undefined);
   const dispatching = dispatch.status === "dispatching";
@@ -37,12 +52,22 @@ export function SyncPanel({ state }: { state: ExportState }) {
     dispatch.status !== "idle" && dispatch.files === files
       ? dispatch
       : undefined;
+  const title = formatPrTitle({
+    scope: target.scope,
+    type,
+    breaking,
+    description,
+  });
 
   const sync = () => {
     if (files === undefined || pat === null || pat === undefined) return;
     setDispatch({ status: "dispatching", files });
-    const title = formatPrTitle({ type, breaking, description });
-    void dispatchFigmaSync({ pat, files, title }).then((response) =>
+    void dispatchSyncWorkflow({
+      pat,
+      workflow: target.workflow,
+      files,
+      title,
+    }).then((response) =>
       setDispatch(
         response.ok
           ? { status: "dispatched", files, runUrl: response.runUrl }
@@ -84,12 +109,9 @@ export function SyncPanel({ state }: { state: ExportState }) {
           />
         </div>
         <p className="muted">
-          <code>{formatPrTitle({ type, breaking, description })}</code>
+          <code>{title}</code>
         </p>
-        <p className="muted">
-          feat는 토큰 추가나 값 변경, fix는 잘못된 값 바로잡기다. 토큰을
-          지우거나 이름을 바꾸면 !를 붙인다.
-        </p>
+        <p className="muted">{target.typeGuide}</p>
         {breakingHint !== undefined && (
           <p className="warning">{breakingHint}</p>
         )}
@@ -97,16 +119,18 @@ export function SyncPanel({ state }: { state: ExportState }) {
           <button
             type="button"
             className="primary"
-            disabled={blockReason !== undefined || dispatching}
+            disabled={syncBlockReason !== undefined || dispatching}
             onClick={sync}
           >
             {dispatching ? "실행하는 중…" : "동기화"}
           </button>
-          {blockReason !== undefined && <p className="muted">{blockReason}</p>}
+          {syncBlockReason !== undefined && (
+            <p className="muted">{syncBlockReason}</p>
+          )}
         </div>
         {result?.status === "dispatched" && (
           <p>
-            figma-sync workflow를 실행했다.{" "}
+            {target.workflow.name} workflow를 실행했다.{" "}
             <a href={result.runUrl} target="_blank" rel="noreferrer">
               실행 보기
             </a>
@@ -213,8 +237,6 @@ function PatSection({ pat }: { pat: string | null | undefined }) {
 /** 동기화 실행 상태. 결과는 실행한 파일(`files`)과 함께 둬서 다시 읽은 뒤에는 앞선 결과를 보여 주지 않는다 */
 type DispatchState =
   | { status: "idle" }
-  | { status: "dispatching"; files: FigmaTokenFiles }
-  | { status: "dispatched"; files: FigmaTokenFiles; runUrl: string }
-  | { status: "failed"; files: FigmaTokenFiles; reason: string };
-
-const DEFAULT_DESCRIPTION = "Figma 토큰을 동기화한다";
+  | { status: "dispatching"; files: FileBundle }
+  | { status: "dispatched"; files: FileBundle; runUrl: string }
+  | { status: "failed"; files: FileBundle; reason: string };

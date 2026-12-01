@@ -1,11 +1,12 @@
-import { encodeFileBundle, type FigmaTokenFiles } from "@gyeol-ui/figma-export";
-import { REPOSITORY } from "../../@shared/github-repository.ts";
+import { encodeFileBundle, type FileBundle } from "@gyeol-ui/figma-export";
+import { REPOSITORY } from "../github-repository.ts";
+import type { SyncWorkflow } from "../sync-target.type.ts";
 import {
   type GitHubFailure,
+  PAT_CHECK_WORKFLOW_FILE,
   toDispatchFailureReason,
   toPatCheckFailureReason,
   toRunUrl,
-  WORKFLOW_FILE,
 } from "./github-sync.helper.ts";
 
 /** GitHub 호출의 결과. 실패하면 사용자에게 보여 줄 이유를 담는다 */
@@ -14,12 +15,14 @@ export type GitHubResult<T = object> =
 
 /**
  * PAT로 figma-sync workflow를 읽어 PAT가 유효하고 이 저장소에 접근할 수 있는지 확인한다. 실패해도 던지지 않고 이유를 돌려준다.
+ * 같은 PAT가 두 동기화 workflow를 모두 실행하므로 토큰 명령과 아이콘 명령 모두 figma-sync workflow 하나로 확인한다.
  * 읽기는 Actions 읽기 권한만으로 되므로 쓰기 권한까지는 확인하지 못한다. 쓰기 권한이 없으면 dispatch할 때 GitHub의 거절 이유가 보인다
  */
 export async function verifyPat(pat: string): Promise<GitHubResult> {
   return requestGitHub({
     pat,
     method: "GET",
+    workflowFile: PAT_CHECK_WORKFLOW_FILE,
     path: "",
     toFailureReason: toPatCheckFailureReason,
     toSuccess: () => ({}),
@@ -27,40 +30,50 @@ export async function verifyPat(pat: string): Promise<GitHubResult> {
 }
 
 /**
- * 파일 묶음과 PR 제목으로 `main`의 figma-sync workflow를 실행시킨다. 실패해도 던지지 않고 이유를 돌려준다.
- * 파일은 `encodeFileBundle`로 바꿔 보낸다. workflow가 같은 패키지의 `decodeFileBundle`로 되돌린다
+ * 파일 묶음과 PR 제목으로 `main`의 동기화 workflow를 실행시킨다. 실패해도 던지지 않고 이유를 돌려준다.
+ * 파일은 `encodeFileBundle`로 바꿔 workflow의 `input` 이름으로 보낸다. workflow가 같은 패키지의 `decodeFileBundle`로 되돌린다
  */
-export async function dispatchFigmaSync({
+export async function dispatchSyncWorkflow({
   pat,
+  workflow,
   files,
   title,
 }: {
   pat: string;
-  files: FigmaTokenFiles;
+  workflow: SyncWorkflow;
+  files: FileBundle;
   title: string;
 }): Promise<GitHubResult<{ runUrl: string }>> {
-  let tokens: string;
+  let encoded: string;
   try {
-    tokens = await encodeFileBundle(files);
+    encoded = await encodeFileBundle(files);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { ok: false, reason: `토큰 파일을 압축하지 못했다(${message}).` };
+    return { ok: false, reason: `파일을 압축하지 못했다(${message}).` };
   }
   return requestGitHub({
     pat,
     method: "POST",
+    workflowFile: `${workflow.name}.yml`,
     path: "/dispatches",
     // return_run_details가 있으면 204 대신 200과 실행 링크(html_url)를 돌려준다
-    body: { ref: "main", inputs: { tokens, title }, return_run_details: true },
+    body: {
+      ref: "main",
+      inputs: { [workflow.input]: encoded, title },
+      return_run_details: true,
+    },
     toFailureReason: toDispatchFailureReason,
-    toSuccess: (body) => ({ runUrl: toRunUrl(body) }),
+    toSuccess: (body) => ({
+      runUrl: toRunUrl({ body, workflowFile: `${workflow.name}.yml` }),
+    }),
   });
 }
 
-/** figma-sync workflow API(`/repos/{저장소}/actions/workflows/figma-sync.yml{path}`)를 PAT로 부른다 */
+/** workflow API(`/repos/{저장소}/actions/workflows/{workflowFile}{path}`)를 PAT로 부른다 */
 async function requestGitHub<T extends object>({
   pat,
   method,
+  workflowFile,
   path,
   body,
   toFailureReason,
@@ -68,6 +81,7 @@ async function requestGitHub<T extends object>({
 }: {
   pat: string;
   method: "GET" | "POST";
+  workflowFile: string;
   path: string;
   body?: unknown;
   toFailureReason: (response: GitHubFailure) => string;
@@ -76,7 +90,7 @@ async function requestGitHub<T extends object>({
   let response: Response;
   try {
     response = await fetch(
-      `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${WORKFLOW_FILE}${path}`,
+      `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${workflowFile}${path}`,
       {
         method,
         headers: {

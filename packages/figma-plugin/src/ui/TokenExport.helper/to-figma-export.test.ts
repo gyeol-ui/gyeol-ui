@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   readFigmaExportFixture,
   readSnapshotFixture,
-} from "./__test__/figma-fixture.ts";
+} from "../__test__/figma-fixture.ts";
 import { toFigmaExport, UnsupportedVariablesError } from "./to-figma-export.ts";
 
 describe(toFigmaExport.name, () => {

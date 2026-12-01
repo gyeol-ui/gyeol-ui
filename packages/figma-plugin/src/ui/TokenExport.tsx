@@ -1,22 +1,26 @@
 import {
+  FIGMA_TOKEN_FILES,
   safeParseFigmaTokens,
   type FigmaTokenFiles,
 } from "@gyeol-ui/figma-export";
 import { useEffect, useRef, useState } from "react";
 import type { MainMessage } from "../@shared/messages.type.ts";
-import { readMainTokenFiles } from "./App.helper/read-main-token-files.ts";
+import { readMainFiles } from "./@shared/read-main-files.ts";
+import type { SyncTarget } from "./@shared/sync-target.type.ts";
+import { SyncPanel } from "./@shared/SyncPanel.tsx";
+import { findSyncBlockReason } from "./TokenExport.helper/find-sync-block-reason.ts";
 import {
   toFigmaExport,
   UnsupportedVariablesError,
-} from "./App.helper/to-figma-export.ts";
+} from "./TokenExport.helper/to-figma-export.ts";
 import type { VariablesSnapshot } from "../@shared/variables-snapshot.type.ts";
 import type { ExportState } from "./@shared/export-state.type.ts";
 import { postToMain } from "./@shared/post-to-main.ts";
-import { toExportPreview } from "./App.helper/to-export-preview.ts";
-import { ExportStateView } from "./App.sub/ExportStateView.tsx";
-import { SyncPanel } from "./App.sub/SyncPanel.tsx";
+import { toExportPreview } from "./TokenExport.helper/to-export-preview.ts";
+import { ExportStateView } from "./TokenExport.sub/ExportStateView.tsx";
 
-export function App() {
+/** "토큰 내보내기" 명령의 화면. Variables를 기본 export 파일로 바꿔 검증하고, `main`과 비교해 보여 준 뒤 figma-sync workflow로 동기화한다 */
+export function TokenExport() {
   const [state, setState] = useState<ExportState>({ status: "reading" });
   // 다시 읽기를 누르면 앞서 시작한 main 읽기의 결과는 버린다
   const readCount = useRef(0);
@@ -39,7 +43,7 @@ export function App() {
       }
       setState({ status: "comparing" });
       const current = readCount.current;
-      void readMainTokenFiles()
+      void readMainFiles(MAIN_TOKENS_DIR, { paths: TOKEN_FILE_PATHS })
         .then((main) => toExportPreview({ files: checked.files, main }))
         .catch((error: unknown): ExportState => ({
           status: "failed",
@@ -71,7 +75,14 @@ export function App() {
         </button>
       </header>
       <ExportStateView state={state} />
-      <SyncPanel state={state} />
+      <SyncPanel
+        target={TOKEN_SYNC}
+        files={state.status === "changed" ? state.files : undefined}
+        removedCount={
+          state.status === "changed" ? state.diff.removed.length : 0
+        }
+        blockReason={findSyncBlockReason(state)}
+      />
     </main>
   );
 }
@@ -97,3 +108,22 @@ function checkSnapshot(
     };
   }
 }
+
+/** 저장소 루트 기준 토큰 원본 디렉터리. 토큰 파일 경로(`Primitive/default.tokens.json`)는 이 디렉터리 기준이다 */
+const MAIN_TOKENS_DIR = "packages/tokens/tokens";
+
+/** `main`에서 읽는 토큰 파일 세 개. 한 번 읽을 때 인증 없는 요청을 세 번 쓴다 */
+const TOKEN_FILE_PATHS = [
+  FIGMA_TOKEN_FILES.primitive,
+  FIGMA_TOKEN_FILES.semantic.light,
+  FIGMA_TOKEN_FILES.semantic.dark,
+];
+
+const TOKEN_SYNC: SyncTarget = {
+  scope: "tokens",
+  workflow: { name: "figma-sync", input: "tokens" },
+  noun: "토큰",
+  defaultDescription: "Figma 토큰을 동기화한다",
+  typeGuide:
+    "feat는 토큰 추가나 값 변경, fix는 잘못된 값 바로잡기다. 토큰을 지우거나 이름을 바꾸면 !를 붙인다.",
+};
