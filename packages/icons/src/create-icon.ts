@@ -7,10 +7,22 @@ import {
   type SVGProps,
 } from "react";
 
-/** Icon 컴포넌트(React)의 props. 나머지 SVG 속성은 루트 `<svg>`에 그대로 넘긴다 */
+/**
+ * Icon 컴포넌트(React)의 props. 나머지 SVG 속성은 루트 `<svg>`에 그대로 넘긴다.
+ * 크기는 `size`로만, 접근성 속성은 `label`로만 정하므로 `width`, `height`, `role`, `aria-hidden`, `aria-label`, `focusable`은 받지 않는다
+ */
 export interface IconProps extends Omit<
   SVGProps<SVGSVGElement>,
-  "ref" | "children" | "color" | "strokeWidth"
+  | "ref"
+  | "children"
+  | "color"
+  | "strokeWidth"
+  | "width"
+  | "height"
+  | "role"
+  | "aria-hidden"
+  | "aria-label"
+  | "focusable"
 > {
   /** `width`와 `height`. 기본값 `1em`이라 주변 글자 크기를 따른다. 예: `16`, `"1.5rem"` */
   size?: number | string;
@@ -38,7 +50,7 @@ export type IconElement = readonly [
  * Icon 하나의 모양(정리한 SVG의 요소 목록)을 받아 Icon 컴포넌트(React)를 만든다. 공통 동작은 모두 여기에 있다.
  * - 크기는 `size`(기본 `1em`)로 정한다. `className`으로 정해도 된다
  * - `label`이 없으면 `aria-hidden="true"`, `focusable="false"`를 붙이고, 있으면 `role="img"`, `aria-label`을 붙인다
- * - `className`, 나머지 SVG 속성, ref는 루트 `<svg>`에 넘긴다
+ * - `className`, 나머지 SVG 속성, ref는 루트 `<svg>`에 넘긴다. 나머지 속성은 크기와 접근성 속성보다 먼저 펼쳐서 이 둘을 덮지 못한다
  * @example
  * const ChevronDownIcon = createIcon({
  *   name: "ChevronDownIcon",
@@ -64,12 +76,12 @@ export function createIcon({
         {
           xmlns: "http://www.w3.org/2000/svg",
           ...attributes,
+          ...rest,
           width: size,
           height: size,
           ...(label
             ? { role: "img", "aria-label": label }
             : { "aria-hidden": "true", focusable: "false" }),
-          ...rest,
           ref,
         },
         ...children.map((element) => renderElement(element)),
