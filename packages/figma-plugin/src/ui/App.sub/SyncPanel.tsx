@@ -1,9 +1,9 @@
 import type { FigmaTokenFiles } from "@gyeol-ui/tokens/figma";
 import { useEffect, useState } from "react";
-import { verifyPat, dispatchFigmaSync } from "../github-sync.ts";
-import type { MainMessage } from "../messages.ts";
-import { findSyncBlockReason, type ExportState } from "./App.helper.ts";
-import { postToMain } from "./post-to-main.ts";
+import { verifyPat, dispatchFigmaSync } from "../../github-sync.ts";
+import type { MainMessage } from "../../messages.ts";
+import { findSyncBlockReason, type ExportState } from "../App.helper.ts";
+import { postToMain } from "../post-to-main.ts";
 import {
   findBreakingHint,
   formatPrTitle,
