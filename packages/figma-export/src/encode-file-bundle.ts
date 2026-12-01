@@ -1,9 +1,7 @@
 import { fromBase64, toBase64 } from "./encode-file-bundle.helper.ts";
 import { isObject } from "./read-figma-export.ts";
+import type { FileBundle } from "./@shared/file-bundle.type.ts";
 import type { Violation } from "./@shared/violation.ts";
-
-/** 파일 묶음. 폴더 기준 파일 경로 → 파일 내용(문자열). 토큰 파일과 아이콘 SVG가 같은 모양을 쓴다 */
-export type FileBundle = Readonly<Record<string, string>>;
 
 /**
  * 파일 묶음을 동기화 workflow의 dispatch input 문자열로 바꾼다.

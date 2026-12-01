@@ -29,7 +29,7 @@ import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-c
 import { checkSemanticNamesMatch } from "./parse-figma-tokens.helper/check-semantic-names-match.ts";
 import { checkSemanticRole } from "./parse-figma-tokens.helper/check-semantic-role.ts";
 import { checkTokenFiles } from "./parse-figma-tokens.helper/check-token-files.ts";
-import type { FileBundle } from "./encode-file-bundle.ts";
+import type { FileBundle } from "./@shared/file-bundle.type.ts";
 
 /** 토큰 폴더 기준 파일 경로(`/`로 잇는다) → 파일 내용(JSON 텍스트) */
 export type FigmaTokenFiles = FileBundle;

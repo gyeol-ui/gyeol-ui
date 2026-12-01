@@ -28,9 +28,9 @@ export {
 export {
   decodeFileBundle,
   encodeFileBundle,
-  type FileBundle,
   type FileBundleDecodeResult,
 } from "./encode-file-bundle.ts";
+export type { FileBundle } from "./@shared/file-bundle.type.ts";
 export {
   findAliasTarget,
   findComposedColor,
