@@ -9,10 +9,11 @@
 // 통과하면 토큰 폴더(packages/tokens/tokens/)의 세 파일을 input의 내용으로 덮어쓰고 PR 본문을 쓴다.
 // 쓰는 경로는 FIGMA_TOKEN_FILES로 정해져 있고, input의 파일 경로로 정하지 않는다.
 // 실패하면 이유를 job 로그의 오류 annotation과 job summary에 남기고 exit code 1로 끝난다.
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COLOR_SCHEMES, FIGMA_TOKEN_FILES } from "../src/index.ts";
+import { readEnv, reportSyncFailure } from "./@shared/workflow-io.ts";
 import { prepareFigmaSync } from "./figma-sync.helper/prepare-figma-sync.ts";
 
 const tokensDir = fileURLToPath(
@@ -39,25 +40,7 @@ const result = await prepareFigmaSync({
 });
 
 if (!result.ok) {
-  for (const error of result.errors) {
-    console.log(
-      `::error title=figma-sync 검증 실패::${escapeAnnotation(error)}`,
-    );
-  }
-  const summaryFile = process.env.GITHUB_STEP_SUMMARY;
-  if (summaryFile) {
-    await appendFile(
-      summaryFile,
-      [
-        "## figma-sync 검증 실패",
-        "",
-        "PR을 만들지 않았다.",
-        "",
-        ...result.errors.map((error) => `- ${error}`),
-        "",
-      ].join("\n"),
-    );
-  }
+  await reportSyncFailure({ workflow: "figma-sync", errors: result.errors });
   process.exit(1);
 }
 
@@ -69,17 +52,3 @@ for (const path of paths) {
 }
 await writeFile(readEnv("FIGMA_SYNC_BODY_FILE"), result.body);
 console.log(`토큰 파일 ${paths.length}개와 PR 본문을 썼다`);
-
-function readEnv(name: string): string {
-  const value = process.env[name];
-  if (value === undefined) throw new Error(`환경 변수 ${name}이 없다`);
-  return value;
-}
-
-/** workflow command의 값에서 줄바꿈과 %를 이스케이프한다. 오류 한 줄이 annotation 하나에 그대로 나오게 한다 */
-function escapeAnnotation(text: string): string {
-  return text
-    .replaceAll("%", "%25")
-    .replaceAll("\r", "%0D")
-    .replaceAll("\n", "%0A");
-}
