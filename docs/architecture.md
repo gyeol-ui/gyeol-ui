@@ -180,12 +180,13 @@ tools/
   - `workflow_dispatch`로만 돌고 `main` ref가 아니면 실패한다. input은 `env`로 넘기고 셸에 `${{ }}`로 직접 넣지 않는다.
   - 검사가 하나라도 실패하면 PR을 만들지 않고 이유를 job 출력에 남긴다.
   - 통과하면 `gyeol-ui-bot` App 토큰으로 고정 브랜치에 `main` 기준 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(변경 목록)은 workflow가 비교 함수로 직접 계산한다.
-  - 검증과 PR 본문 계산은 `packages/figma-export/scripts/` 아래의 진입 함수(input 문자열과 PR 제목 → 검증 결과, 파일, PR 본문) 하나로 묶는다. YAML에는 그 함수를 부르는 일과 git/GitHub 호출만 둔다. workflow는 의존성을 설치하지 않고 스크립트를 Node로 바로 돌리므로, 스크립트는 같은 패키지의 `src`를 상대 경로로 읽는다.
+  - 검증과 PR 본문 계산은 `packages/figma-export/scripts/` 아래의 진입 함수(input 문자열과 PR 제목 → 검증 결과, 파일, PR 본문) 하나로 묶는다. YAML에는 그 함수를 부르는 일과 git/GitHub 호출만 둔다. 스크립트는 Node로 바로 돌리고(빌드하지 않는다), 같은 패키지의 `src`를 상대 경로로 읽는다.
 - `figma-sync`는 `packages/tokens/tokens/` 아래만 쓰고, 고정 브랜치는 `figma/sync-tokens`다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사한다.
   - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/figma-export`의 `encodeFileBundle`과 `decodeFileBundle`을 쓴다. 진입 함수는 `packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts`다.
 - `figma-sync-icons`는 `packages/icons/svg/` 아래만 쓰고, 고정 브랜치는 `figma/sync-icons`다. 묶음에 없는 SVG는 지운다(Figma에서 삭제한 Icon). 아이콘 형식 검증을 통과하는지, PR 제목이 `(icons)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 Icon이 있는지 검사한다.
-  - input은 압축한 SVG 묶음(경로 → SVG 문자열, gzip과 base64)과 PR 제목 두 개다.
-  - 비교가 SVGO에 의존하므로, 의존성 없이 Node로 바로 도는지 구현할 때 확인한다. 안 되면 이 workflow만 의존성을 설치하고 그 이유를 여기에 적는다.
+  - input은 `icons`와 `title` 두 개다. `icons`는 파일 이름 → SVG 문자열 JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 진입 함수는 `packages/figma-export/scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts`다.
+  - 쓰는 파일 이름은 input의 경로가 아니라 검증을 통과한 Icon 이름(폴더 없는 kebab-case)에 `.svg`를 붙인 것이라 폴더 밖을 쓸 수 없다. `.`으로 시작하는 파일은 쓰지도 지우지도 않는다.
+  - `figma-sync`와 달리 의존성을 설치한다. 아이콘 검증과 비교가 SVGO를 쓰는데, 의존성 없이 Node로 돌리면 `svgo`를 찾지 못한다(2026-12에 확인). 설치는 `pnpm install --frozen-lockfile --filter @gyeol-ui/figma-export --prod --ignore-scripts`로 `figma-export`의 `dependencies`(SVGO와 그 의존성)만 lockfile 그대로 받고, 설치 스크립트는 돌리지 않는다. 이 job은 뒤에서 App 토큰을 만들므로 받는 코드를 줄이려는 것이다. `figma-sync`는 지금처럼 설치하지 않는다.
 
 확인한 사실(2026-11):
 
