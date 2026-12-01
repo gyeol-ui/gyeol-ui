@@ -16,13 +16,19 @@ export type RuleName =
   | "color-srgb"
   | "number-category"
   | "reference-exists"
-  | "reference-no-cycle";
+  | "reference-no-cycle"
+  | "icon-name"
+  | "icon-name-unique"
+  | "icon-svg"
+  | "icon-size"
+  | "icon-element"
+  | "icon-color";
 
 /** 규칙 하나를 어긴 토큰(또는 파일) 하나 */
 export interface Violation {
   /** 묶음 폴더 기준 파일 경로. 예: `Semantic/light.tokens.json`. dispatch input 전체의 위반(`dispatch-input`)이면 빈 문자열이다 */
   file: string;
-  /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900`. 토큰이 아니라 파일이나 input의 위반(`dispatch-input`, `token-files`, `token-json`)이면 빈 문자열이다 */
+  /** 토큰 경로를 `.`로 이은 것. 예: `color.gray.900`. 토큰이 아니라 파일이나 input의 위반(`dispatch-input`, `token-files`, `token-json`, `icon-*`)이면 빈 문자열이다 */
   path: string;
   rule: RuleName;
   /** 무엇이 잘못됐는지 사람이 읽는 설명 */
