@@ -112,19 +112,20 @@
             Figma의 Export(SVG)는 화면에 보이는 그대로를 옮기는 데 집중한다.
             코드에서 쓰기 좋게 다듬지는 않는다. 아래는 Figma가 내보내는 모양을
             따라 쓴 예시다(<code>id</code> 속성 포함 옵션을 켜고, 프레임의 Clip
-            content가 켜진 경우). 이 541바이트짜리 파일을 이 노트의 모든 실행에
-            입력으로 썼다.
+            content가 켜진 경우). 이 파일을 이 노트의 모든 실행에 입력으로 썼다.
+            실제 파일은 들여쓰기 없이 541바이트이고, 아래는 읽기 쉽게 들여쓰기를
+            더했다.
           </p>
           <pre><code class="language-xml">&lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"&gt;
-&lt;g id="icon/search" clip-path="url(#clip0_12_345)"&gt;
-&lt;circle id="Ellipse 1" cx="11.0000" cy="11.0000" r="8.0000" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/&gt;
-&lt;path id="Vector" d="M21.0000 21.0000L16.6600 16.6600" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/&gt;
-&lt;/g&gt;
-&lt;defs&gt;
-&lt;clipPath id="clip0_12_345"&gt;
-&lt;rect width="24" height="24" fill="white"/&gt;
-&lt;/clipPath&gt;
-&lt;/defs&gt;
+  &lt;g id="icon/search" clip-path="url(#clip0_12_345)"&gt;
+    &lt;circle id="Ellipse 1" cx="11.0000" cy="11.0000" r="8.0000" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/&gt;
+    &lt;path id="Vector" d="M21.0000 21.0000L16.6600 16.6600" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;
+    &lt;clipPath id="clip0_12_345"&gt;
+      &lt;rect width="24" height="24" fill="white"/&gt;
+    &lt;/clipPath&gt;
+  &lt;/defs&gt;
 &lt;/svg&gt;</code></pre>
           <div class="table-wrap">
             <table>
@@ -210,11 +211,11 @@
                 <span class="trace-where">search.svg<small>입력</small></span>
                 <pre class="trace-val">
 &lt;svg width="24" height="24" …&gt;
-&lt;g id="icon/search" clip-path="url(#clip0_12_345)"&gt;
-&lt;circle id="Ellipse 1" cx="11.0000" … stroke="#1E1E1E" …/&gt;
-&lt;path id="Vector" d="M21.0000 21.0000L16.6600 16.6600" stroke="#1E1E1E" …/&gt;
-&lt;/g&gt;
-&lt;defs&gt;&lt;clipPath id="clip0_12_345"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
+  &lt;g id="icon/search" clip-path="url(#clip0_12_345)"&gt;
+    &lt;circle id="Ellipse 1" cx="11.0000" … stroke="#1E1E1E" …/&gt;
+    &lt;path id="Vector" d="M21.0000 21.0000L16.6600 16.6600" stroke="#1E1E1E" …/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;clipPath id="clip0_12_345"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
 &lt;/svg&gt;</pre>
               </div>
             </li>
@@ -231,11 +232,11 @@
                 <pre
                   class="trace-val"
                 >&lt;svg width="24" height="24" fill="none" viewBox="0 0 24 24"&gt;
-&lt;g stroke="<b>#1e1e1e</b>" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" clip-path="url(<b>#a</b>)"&gt;
-&lt;circle cx="11" cy="11" r="8"/&gt;
-&lt;path d="<b>m21 21-4.34-4.34</b>"/&gt;
-&lt;/g&gt;
-&lt;defs&gt;&lt;clipPath id="<b>a</b>"&gt;&lt;path fill="#fff" d="M0 0h24v24H0z"/&gt;&lt;/clipPath&gt;&lt;/defs&gt;
+  &lt;g stroke="<b>#1e1e1e</b>" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" clip-path="url(<b>#a</b>)"&gt;
+    &lt;circle cx="11" cy="11" r="8"/&gt;
+    &lt;path d="<b>m21 21-4.34-4.34</b>"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;clipPath id="<b>a</b>"&gt;&lt;path fill="#fff" d="M0 0h24v24H0z"/&gt;&lt;/clipPath&gt;&lt;/defs&gt;
 &lt;/svg&gt;</pre>
               </div>
             </li>
@@ -252,17 +253,17 @@
                 >
                 <pre class="trace-val">
 &lt;svg fill="none" viewBox="0 0 24 24"&gt;
-&lt;g stroke="<b>currentColor</b>" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"&gt;
-&lt;circle cx="11" cy="11" r="8"/&gt;
-&lt;path d="m21 21-4.34-4.34"/&gt;
-&lt;/g&gt;
+  &lt;g stroke="<b>currentColor</b>" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"&gt;
+    &lt;circle cx="11" cy="11" r="8"/&gt;
+    &lt;path d="m21 21-4.34-4.34"/&gt;
+  &lt;/g&gt;
 &lt;/svg&gt;</pre>
               </div>
             </li>
           </ol>
           <p>
-            위 결과는 보기 쉽게 줄을 바꿨고 <code>xmlns</code>를 생략했다. 실제
-            출력은 한 줄이다. 바이트 수는 실제 출력 기준이다.
+            위 결과는 보기 쉽게 줄을 바꿔 들여쓰고 <code>xmlns</code>를
+            생략했다. 실제 출력은 한 줄이다. 바이트 수는 실제 출력 기준이다.
           </p>
           <div class="callout warn">
             <p>
@@ -603,11 +604,11 @@
                   <span class="stage-label">출력<small>SVG 문자열</small></span>
                   <pre class="stage-val">
 &lt;svg width="24" height="24" fill="none" viewBox="0 0 24 24"&gt;
-&lt;g stroke="#1E1E1E" … clip-path="url(<b>#prefix__a</b>)"&gt;
-&lt;circle cx="11" cy="11" r="8"/&gt;
-&lt;path d="m21 21-4.34-4.34"/&gt;
-&lt;/g&gt;
-&lt;defs&gt;&lt;clipPath id="<b>prefix__a</b>"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
+  &lt;g stroke="#1E1E1E" … clip-path="url(<b>#prefix__a</b>)"&gt;
+    &lt;circle cx="11" cy="11" r="8"/&gt;
+    &lt;path d="m21 21-4.34-4.34"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;clipPath id="<b>prefix__a</b>"&gt;…&lt;/clipPath&gt;&lt;/defs&gt;
 &lt;/svg&gt;</pre>
                 </div>
               </div>
@@ -653,7 +654,7 @@ export default ForwardRef;</pre>
               <p class="stage-note">
                 속성 이름이 JSX식으로 바뀌고, props와 ref가 연결되고, 크기와
                 색이 옵션대로 바뀌었다. 실제 출력은 한 줄이고, 보기 쉽게 줄을
-                바꿨다.
+                바꿔 들여썼다.
               </p>
             </li>
           </ol>
