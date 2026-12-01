@@ -18,8 +18,30 @@ import { ExportStateView } from "./App.sub/ExportStateView.tsx";
 import { SyncPanel } from "./App.sub/SyncPanel.tsx";
 
 export function App() {
+  const { state, reread } = useExportState();
+  const busy = state.status === "reading" || state.status === "comparing";
+
+  return (
+    <main className="app">
+      <header className="app-header">
+        <h1>토큰 내보내기</h1>
+        <button type="button" onClick={reread} disabled={busy}>
+          다시 읽기
+        </button>
+      </header>
+      <ExportStateView state={state} />
+      <SyncPanel state={state} />
+    </main>
+  );
+}
+
+/**
+ * main에 Variables를 요청해 기본 export로 바꾸고, 검증하고, `main`의 토큰 파일과 비교한 상태.
+ * `reread`로 다시 시작하면 앞서 시작한 비교의 결과는 버린다
+ */
+function useExportState(): { state: ExportState; reread: () => void } {
   const [state, setState] = useState<ExportState>({ status: "reading" });
-  // 다시 읽기를 누르면 앞서 시작한 main 읽기의 결과는 버린다
+  // 다시 읽기를 누를 때마다 올린다. 비교가 끝났을 때 값이 바뀌었으면 그 결과는 버린다
   const readCount = useRef(0);
 
   useEffect(() => {
@@ -61,20 +83,7 @@ export function App() {
     postToMain({ type: "read-variables" });
   };
 
-  const busy = state.status === "reading" || state.status === "comparing";
-
-  return (
-    <main className="app">
-      <header className="app-header">
-        <h1>토큰 내보내기</h1>
-        <button type="button" onClick={reread} disabled={busy}>
-          다시 읽기
-        </button>
-      </header>
-      <ExportStateView state={state} />
-      <SyncPanel state={state} />
-    </main>
-  );
+  return { state, reread };
 }
 
 /** 스냅샷을 기본 export 파일로 바꾸고 `@gyeol-ui/tokens/figma`의 규칙으로 검증한다. 통과해야 `main`과 비교한다 */
