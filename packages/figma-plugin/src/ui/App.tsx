@@ -27,9 +27,7 @@ export function App() {
       event: MessageEvent<{ pluginMessage?: MainMessage }>,
     ) => {
       const message = event.data.pluginMessage;
-      // 플러그인 main이 보낸 메시지가 아니다
       if (message === undefined) return;
-      // Variables 읽기 결과(read-failed, variables)만 받는다
       if (message.type === "read-failed") {
         setState({ status: "failed", problems: [message.message] });
         return;
