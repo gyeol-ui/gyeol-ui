@@ -1,6 +1,6 @@
 {
   "name": "@gyeol-ui/tailwind",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gyeol-ui Design Token을 Tailwind CSS v4 클래스로 쓰는 테마",
   "keywords": [
     "design-system",

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tailwind@0.1.0...@gyeol-ui/tailwind@0.1.1) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @gyeol-ui/tokens bumped to 0.2.0
+
 ## 0.1.0 (2026-11-29)
 
 
