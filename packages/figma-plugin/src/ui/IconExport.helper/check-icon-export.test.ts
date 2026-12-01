@@ -3,7 +3,21 @@ import { readIconExportFixture } from "../__test__/figma-fixture.ts";
 import { checkIconExport } from "./check-icon-export.ts";
 
 describe(checkIconExport.name, () => {
-  it("규칙을 지킨 Icon은 컴포넌트 이름에 .svg를 붙인 파일 이름 → SVG 묶음이 된다", async () => {
+  it("규칙을 지킨 Icon은 컴포넌트 이름에 .svg를 붙인 파일 이름 → SVG 묶음이 된다", () => {
+    // given, when
+    const result = checkIconExport([
+      { name: "check", svg: CHECK_SVG },
+      { name: "minus", svg: MINUS_SVG },
+    ]);
+
+    // then
+    expect(result).toEqual({
+      status: "valid",
+      files: { "check.svg": CHECK_SVG, "minus.svg": MINUS_SVG },
+    });
+  });
+
+  it("Figma Icons 페이지에서 뜬 Icon 12개는 규칙을 지킨다", async () => {
     // given
     const icons = await readIconExportFixture();
 
@@ -12,11 +26,6 @@ describe(checkIconExport.name, () => {
 
     // then
     expect(result.status).toBe("valid");
-    if (result.status !== "valid") return;
-    expect(Object.keys(result.files)).toHaveLength(12);
-    expect(result.files["chevron-down.svg"]).toBe(
-      icons.find(({ name }) => name === "chevron-down")?.svg,
-    );
   });
 
   it("이름이 같은 컴포넌트가 둘 이상이면 하나로 덮어쓰지 않고 icon-name-unique 위반을 낸다", async () => {
@@ -86,3 +95,13 @@ describe(checkIconExport.name, () => {
     });
   });
 });
+
+const CHECK_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 6L9 17L4 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</svg>
+`;
+
+const MINUS_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 12H19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</svg>
+`;

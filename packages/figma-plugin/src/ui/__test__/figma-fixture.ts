@@ -53,6 +53,17 @@ export async function readIconExportFixture(): Promise<ExportedIcon[]> {
   );
 }
 
+/**
+ * {@link readIconExportFixture}의 Icon을 내보낸 뒤 검증하는 아이콘 SVG 묶음(`<컴포넌트 이름>.svg` → SVG)으로 읽는다. `main`의 `packages/icons/svg/`를 읽은 묶음과 같은 모양이다.
+ * @example
+ * await readIconFilesFixture()
+ * // { "check.svg": "<svg width=\"24\" height=\"24\" …", "chevron-down.svg": "…", … }
+ */
+export async function readIconFilesFixture(): Promise<Record<string, string>> {
+  const icons = await readIconExportFixture();
+  return Object.fromEntries(icons.map(({ name, svg }) => [`${name}.svg`, svg]));
+}
+
 const readFixtureFile = (path: string): Promise<string> =>
   readFile(fixturePath(path), "utf8");
 

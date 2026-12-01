@@ -103,7 +103,7 @@ describe(toRunUrl.name, () => {
           "https://api.github.com/repos/gyeol-ui/gyeol-ui/actions/runs/1",
         html_url: "https://github.com/gyeol-ui/gyeol-ui/actions/runs/1",
       },
-      workflowFile: "figma-sync-icons.yml",
+      workflow: "figma-sync-icons",
     });
 
     // then
@@ -114,7 +114,7 @@ describe(toRunUrl.name, () => {
     // given, when
     const url = toRunUrl({
       body: undefined,
-      workflowFile: "figma-sync-icons.yml",
+      workflow: "figma-sync-icons",
     });
 
     // then

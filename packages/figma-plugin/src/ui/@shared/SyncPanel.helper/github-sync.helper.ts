@@ -39,17 +39,18 @@ export function toDispatchFailureReason({
 /** dispatch 응답에서 workflow 실행 페이지 링크를 꺼낸다. 응답에 링크가 없으면 그 workflow의 실행 목록 링크를 돌려준다 */
 export const toRunUrl = ({
   body,
-  workflowFile,
+  workflow,
 }: {
   body: unknown;
-  workflowFile: string;
+  /** workflow 이름. 예: `figma-sync-icons` */
+  workflow: string;
 }): string =>
   isRecord(body) && typeof body.html_url === "string"
     ? body.html_url
-    : `https://github.com/${REPOSITORY}/actions/workflows/${workflowFile}`;
+    : `https://github.com/${REPOSITORY}/actions/workflows/${workflow}.yml`;
 
-/** PAT 확인에 쓰는 workflow 파일 이름. 같은 PAT가 두 동기화 workflow를 모두 실행하므로 토큰 쪽 하나만 읽는다 */
-export const PAT_CHECK_WORKFLOW_FILE = "figma-sync.yml";
+/** PAT 확인에 쓰는 workflow 이름. 같은 PAT가 두 동기화 workflow를 모두 실행하므로 토큰 쪽 하나만 읽는다 */
+export const PAT_CHECK_WORKFLOW = "figma-sync";
 
 /** GitHub 오류 응답(`{ message, documentation_url }`)의 `message`를 꺼낸다 */
 const findGitHubMessage = (body: unknown): string | undefined =>

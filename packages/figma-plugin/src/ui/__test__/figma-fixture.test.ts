@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   readFigmaExportFixture,
   readIconExportFixture,
+  readIconFilesFixture,
   readSnapshotFixture,
 } from "./figma-fixture.ts";
 
@@ -58,5 +59,21 @@ describe(readIconExportFixture.name, () => {
       "x",
     ]);
     expect(icons[0]?.svg).toMatch(/^<svg width="24" height="24"/);
+  });
+});
+
+describe(readIconFilesFixture.name, () => {
+  it("Icon마다 컴포넌트 이름에 .svg를 붙인 파일 이름으로 SVG를 묶는다", async () => {
+    // given, when
+    const files = await readIconFilesFixture();
+
+    // then
+    expect(Object.keys(files)).toHaveLength(12);
+    expect(files["minus.svg"]).toBe(
+      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 12H19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</svg>
+`,
+    );
   });
 });

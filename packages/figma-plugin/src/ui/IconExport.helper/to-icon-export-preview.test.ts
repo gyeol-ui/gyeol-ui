@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readIconExportFixture } from "../__test__/figma-fixture.ts";
+import { readIconFilesFixture } from "../__test__/figma-fixture.ts";
 import { toIconExportPreview } from "./to-icon-export-preview.ts";
 
 describe(toIconExportPreview.name, () => {
   it("내보낸 Icon이 main과 같으면 변경 없음이다", async () => {
     // given
-    const files = await readIconFiles();
+    const files = await readIconFilesFixture();
 
     // when
     const preview = toIconExportPreview({ files, main: { ok: true, files } });
@@ -16,7 +16,11 @@ describe(toIconExportPreview.name, () => {
 
   it("main을 전, 내보낸 Icon을 후로 둔 추가, 삭제, 변경을 바뀌기 전과 후의 SVG와 함께 담는다", async () => {
     // given: 내보낸 쪽에만 plus가 있고, main에만 x가 있고, check의 path가 다르다
-    const { "plus.svg": plus, "x.svg": x, ...rest } = await readIconFiles();
+    const {
+      "plus.svg": plus,
+      "x.svg": x,
+      ...rest
+    } = await readIconFilesFixture();
     const check = rest["check.svg"] ?? "";
     const editedCheck = check.replace(
       'd="M20 6L9 17L4 12"',
@@ -49,7 +53,7 @@ describe(toIconExportPreview.name, () => {
 
   it("main에 아이콘 SVG가 아직 없으면(첫 동기화) 모든 Icon이 추가다", async () => {
     // given
-    const files = await readIconFiles();
+    const files = await readIconFilesFixture();
 
     // when
     const preview = toIconExportPreview({
@@ -67,7 +71,7 @@ describe(toIconExportPreview.name, () => {
 
   it("main을 읽지 못했으면 비교하지 않고 이유를 담는다", async () => {
     // given
-    const files = await readIconFiles();
+    const files = await readIconFilesFixture();
 
     // when
     const preview = toIconExportPreview({
@@ -84,7 +88,7 @@ describe(toIconExportPreview.name, () => {
 
   it("main의 아이콘 SVG가 규칙을 어기면 비교하지 않고 첫 위반을 알려 준다", async () => {
     // given
-    const files = await readIconFiles();
+    const files = await readIconFilesFixture();
 
     // when
     const preview = toIconExportPreview({
@@ -100,9 +104,3 @@ describe(toIconExportPreview.name, () => {
     });
   });
 });
-
-/** fixture의 Icon을 아이콘 SVG 묶음(`<이름>.svg` → SVG)으로 읽는다 */
-async function readIconFiles(): Promise<Record<string, string>> {
-  const icons = await readIconExportFixture();
-  return Object.fromEntries(icons.map(({ name, svg }) => [`${name}.svg`, svg]));
-}

@@ -3,7 +3,7 @@ import { REPOSITORY } from "../github-repository.ts";
 import type { SyncWorkflow } from "../sync-target.type.ts";
 import {
   type GitHubFailure,
-  PAT_CHECK_WORKFLOW_FILE,
+  PAT_CHECK_WORKFLOW,
   toDispatchFailureReason,
   toPatCheckFailureReason,
   toRunUrl,
@@ -22,7 +22,7 @@ export async function verifyPat(pat: string): Promise<GitHubResult> {
   return requestGitHub({
     pat,
     method: "GET",
-    workflowFile: PAT_CHECK_WORKFLOW_FILE,
+    workflow: PAT_CHECK_WORKFLOW,
     path: "",
     toFailureReason: toPatCheckFailureReason,
     toSuccess: () => ({}),
@@ -54,7 +54,7 @@ export async function dispatchSyncWorkflow({
   return requestGitHub({
     pat,
     method: "POST",
-    workflowFile: `${workflow.name}.yml`,
+    workflow: workflow.name,
     path: "/dispatches",
     // return_run_details가 있으면 204 대신 200과 실행 링크(html_url)를 돌려준다
     body: {
@@ -64,16 +64,16 @@ export async function dispatchSyncWorkflow({
     },
     toFailureReason: toDispatchFailureReason,
     toSuccess: (body) => ({
-      runUrl: toRunUrl({ body, workflowFile: `${workflow.name}.yml` }),
+      runUrl: toRunUrl({ body, workflow: workflow.name }),
     }),
   });
 }
 
-/** workflow API(`/repos/{저장소}/actions/workflows/{workflowFile}{path}`)를 PAT로 부른다 */
+/** workflow API(`/repos/{저장소}/actions/workflows/{workflow}.yml{path}`)를 PAT로 부른다 */
 async function requestGitHub<T extends object>({
   pat,
   method,
-  workflowFile,
+  workflow,
   path,
   body,
   toFailureReason,
@@ -81,7 +81,8 @@ async function requestGitHub<T extends object>({
 }: {
   pat: string;
   method: "GET" | "POST";
-  workflowFile: string;
+  /** workflow 이름. `.github/workflows/<workflow>.yml` */
+  workflow: string;
   path: string;
   body?: unknown;
   toFailureReason: (response: GitHubFailure) => string;
@@ -90,7 +91,7 @@ async function requestGitHub<T extends object>({
   let response: Response;
   try {
     response = await fetch(
-      `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${workflowFile}${path}`,
+      `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${workflow}.yml${path}`,
       {
         method,
         headers: {
