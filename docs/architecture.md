@@ -27,7 +27,7 @@ tools/
 
 - 모노레포는 pnpm과 Turborepo로 구성한다.
 - `react`와 `icons` 빌드에서는 `*.stories.tsx`를 제외한다.
-- 패키지 의존 방향은 `tokens` → `tailwind` → `react` 한쪽이다. `icons`는 다른 gyeol-ui 배포 패키지에 의존하지 않는다. Icon만 바뀌어도 `tokens`나 `react`의 버전이 오르지 않게 하려는 것이다. `figma-export`는 다른 패키지에 의존하지 않고, `tokens`와 `icons`(둘 다 빌드할 때만, `devDependencies`), `figma-plugin`이 `figma-export`에 의존한다. 내부 의존은 `workspace:*`로 선언하고, 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
+- 패키지 의존 방향은 `tokens` → `tailwind` → `react`와 `icons` → `react`다. `icons`는 다른 gyeol-ui 배포 패키지에 의존하지 않는다. Icon만 바뀌어도 `tokens`나 `tailwind`의 버전이 오르지 않게 하려는 것이다. `react`는 컴포넌트 안에서 쓰는 Icon을 `icons`에서 가져와(`dependencies`) Figma 컴포넌트와 같은 원본을 쓴다. `figma-export`는 다른 패키지에 의존하지 않고, `tokens`와 `icons`(둘 다 빌드할 때만, `devDependencies`), `figma-plugin`이 `figma-export`에 의존한다. 내부 의존은 `workspace:*`로 선언한다. `react`의 `icons` 의존만 `workspace:^`로 둔다. Icon 컴포넌트의 API만 맞으면 되고, 사용자가 `icons`를 함께 쓸 때 한 벌을 공유하게 하려는 것이다. 내부 의존은 소스가 아니라 빌드 결과(`dist`)를 참조한다. 순서는 turbo의 `dependsOn: ["^build"]`로 보장하고 TS `paths` 별칭은 쓰지 않는다.
 - 공용 설정은 루트 파일(`tsconfig.base.json`, 루트 oxlint 설정)로 두고, 설정 전용 내부 패키지는 만들지 않는다.
 - `eslint-plugin`은 gyeol-ui 사용자를 위한 패키지다. 이 저장소는 oxlint를 쓰므로 규칙 단위 테스트와 `apps/example`에서 검증한다.
 
@@ -280,7 +280,7 @@ tools/
   - 배포 패키지(`tokens`, `tailwind`, `icons`)를 릴리스 PR 하나로 묶는다. 커밋은 패키지 경로로 걸러져 그 패키지의 CHANGELOG에만 실린다.
   - 첫 버전은 `initial-version`으로 `0.1.0`이다. manifest의 시작 버전 `0.0.0`은 릴리스 태그가 없어서 쓰이지 않는다.
   - 0.x에서 breaking과 feat은 minor를, fix는 patch를 올린다(`bump-minor-pre-major`). 1.0은 `release-as`로 직접 정한다.
-  - `node-workspace` 플러그인을 쓴다. tokens가 릴리스되면 tailwind도 patch로 올라간다. tailwind는 tokens에 `workspace:*`로 의존하고, pnpm이 배포할 때 정확한 버전으로 바꾼다. tailwind 클래스가 토큰 이름을 그대로 쓰기 때문이다(ADR-0005). icons는 tokens에 의존하지 않으므로 함께 오르지 않는다.
+  - `node-workspace` 플러그인을 쓴다. tokens가 릴리스되면 tailwind도 patch로 올라간다. tailwind는 tokens에 `workspace:*`로 의존하고, pnpm이 배포할 때 정확한 버전으로 바꾼다. tailwind 클래스가 토큰 이름을 그대로 쓰기 때문이다(ADR-0005). icons는 tokens에 의존하지 않으므로 함께 오르지 않는다. icons가 릴리스되면 react도 patch로 올라간다(`dependencies`로 의존하므로).
   - 태그는 npm 관례대로 `@gyeol-ui/<패키지>@<버전>`이다.
   - squash 커밋에는 PR 제목만 담는다([workflow](./workflow.md) "6. merge"). release-please가 커밋 본문을 읽지 않게 해서, 본문 때문에 커밋이 CHANGELOG에서 빠지거나 버전이 잘못 오르지 않게 하려는 것이다. PR 본문은 커밋 제목의 `(#번호)`로 찾는다.
   - 이미 `main`에 들어간 커밋의 CHANGELOG 항목은 merge된 PR 본문에 `BEGIN_COMMIT_OVERRIDE` 블록을 넣어 고친다.

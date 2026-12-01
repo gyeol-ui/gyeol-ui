@@ -198,6 +198,11 @@ src/
 
 값(함수, 상수, 클래스) 없이 타입만 export하는 파일은 이름에 `.type`을 붙인다(예: `messages.type.ts`, `token-export-state.type.ts`). 파일 이름만 보고도 런타임 코드가 없다는 것을 알 수 있게 하려는 것이다. 값을 하나라도 export하게 되면 `.type`을 뗀다.
 
+## 다른 패키지 import
+
+- `react` 안에서 Icon은 subpath로 하나씩 import한다(`import { CheckIcon } from "@gyeol-ui/icons/check"`). root(`@gyeol-ui/icons`)에서 가져오면 Vite dev 서버처럼 번들하지 않는 환경에서 사용자가 모든 Icon 모듈을 불러오게 된다.
+- `react`는 Icon을 다시 export하지 않는다. 사용자는 `@gyeol-ui/icons`에서 직접 가져온다. 가져오는 길을 하나로 두고, `react`의 공개 API가 Icon 목록 때문에 바뀌지 않게 하려는 것이다.
+
 ## 파일 안의 배치
 
 ### 핵심을 먼저, 세부를 아래에
