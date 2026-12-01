@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { diffFigmaTokens, FIGMA_TOKEN_FILES } from "./index.ts";
+import {
+  diffFigmaTokens,
+  FIGMA_TOKEN_FILES,
+  parseFigmaTokens,
+} from "./index.ts";
 import { editTokenFile } from "../__test__/edit-token-file.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 
@@ -9,7 +13,10 @@ describe(diffFigmaTokens.name, () => {
     const files = await readFigmaExportFixture();
 
     // when
-    const diff = diffFigmaTokens({ before: files, after: files });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(files),
+      after: parseFigmaTokens(files),
+    });
 
     // then
     expect(diff).toEqual({ added: [], removed: [], changed: [] });
@@ -29,7 +36,10 @@ describe(diffFigmaTokens.name, () => {
     });
 
     // when
-    const diff = diffFigmaTokens({ before, after });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(before),
+      after: parseFigmaTokens(after),
+    });
 
     // then
     expect(diff).toEqual({ added: [], removed: [], changed: [] });
@@ -54,7 +64,10 @@ describe(diffFigmaTokens.name, () => {
     });
 
     // when
-    const diff = diffFigmaTokens({ before, after });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(before),
+      after: parseFigmaTokens(after),
+    });
 
     // then
     expect(diff).toEqual({
@@ -92,7 +105,10 @@ describe(diffFigmaTokens.name, () => {
     });
 
     // when
-    const diff = diffFigmaTokens({ before, after });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(before),
+      after: parseFigmaTokens(after),
+    });
 
     // then
     expect(diff.changed).toEqual([
@@ -126,7 +142,10 @@ describe(diffFigmaTokens.name, () => {
     });
 
     // when
-    const diff = diffFigmaTokens({ before, after });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(before),
+      after: parseFigmaTokens(after),
+    });
 
     // then
     expect(diff).toEqual({
@@ -158,7 +177,10 @@ describe(diffFigmaTokens.name, () => {
     });
 
     // when
-    const diff = diffFigmaTokens({ before, after });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(before),
+      after: parseFigmaTokens(after),
+    });
 
     // then
     expect(diff.changed).toEqual([
@@ -185,7 +207,10 @@ describe(diffFigmaTokens.name, () => {
     });
 
     // when
-    const diff = diffFigmaTokens({ before, after });
+    const diff = diffFigmaTokens({
+      before: parseFigmaTokens(before),
+      after: parseFigmaTokens(after),
+    });
 
     // then
     expect(diff).toEqual({

@@ -1,6 +1,7 @@
 import {
   safeParseFigmaTokens,
   type FigmaTokenFiles,
+  type TokenCollections,
 } from "@gyeol-ui/figma-export";
 import { useEffect, useRef, useState } from "react";
 import type { MainMessage } from "../@shared/messages.type.ts";
@@ -40,7 +41,13 @@ export function App() {
       setState({ status: "comparing" });
       const current = readCount.current;
       void readMainTokenFiles()
-        .then((main) => toExportPreview({ files: checked.files, main }))
+        .then((main) =>
+          toExportPreview({
+            files: checked.files,
+            collections: checked.collections,
+            main,
+          }),
+        )
         .catch((error: unknown): ExportState => ({
           status: "failed",
           problems: [error instanceof Error ? error.message : String(error)],
@@ -80,13 +87,13 @@ export function App() {
 function checkSnapshot(
   snapshot: VariablesSnapshot,
 ):
-  | { status: "valid"; files: FigmaTokenFiles }
+  | { status: "valid"; files: FigmaTokenFiles; collections: TokenCollections }
   | Extract<ExportState, { status: "invalid" | "failed" }> {
   try {
     const files = toFigmaExport(snapshot);
     const parsed = safeParseFigmaTokens(files);
     if (!parsed.ok) return { status: "invalid", violations: parsed.violations };
-    return { status: "valid", files };
+    return { status: "valid", files, collections: parsed.collections };
   } catch (error) {
     if (error instanceof UnsupportedVariablesError) {
       return { status: "failed", problems: error.problems };
