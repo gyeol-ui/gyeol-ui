@@ -1,6 +1,6 @@
 # Tailwind 유틸리티는 Role별 namespace에 토큰 이름을 그대로 넣는다
 
-Tailwind 테마는 Semantic Token을 `--color-*`가 아니라 Role별 namespace(`--background-color-*`, `--text-color-*`, `--border-color-*`, `--ring-offset-color-*`)에 넣는다. 이름은 토큰 이름 그대로 쓴다. 그래서 클래스는 `bg-bg-surface`, `text-fg-default`, `border-border-default`가 되고, `text-bg-surface`처럼 Role에 맞지 않는 조합은 만들어지지 않는다. Figma 변수 이름이 클래스 안에 그대로 들어가면 Dev Mode에서 본 이름으로 바로 코드를 찾을 수 있고, Drift 검사와 MCP 코드 생성 결과를 이름 변환 규칙 없이 1:1로 맞춰 볼 수 있다. 클래스가 길고 접두어가 겹쳐 보이는 비용은 받아들인다.
+Tailwind 테마는 Semantic Token을 `--color-*`가 아니라 Role별 namespace(`--background-color-*`, `--text-color-*`, `--border-color-*`, `--ring-offset-color-*`)에 넣는다. 이름은 토큰 이름 그대로 쓴다. 그래서 클래스는 `bg-bg-surface`, `text-fg-default`, `border-border-default`가 되고, `text-bg-surface`처럼 Role에 맞지 않는 조합은 만들어지지 않는다. Figma 변수 이름이 클래스 안에 그대로 들어가면 Dev Mode에서 본 이름으로 바로 코드를 찾을 수 있고, MCP 코드 생성 결과를 이름 변환 규칙 없이 1:1로 맞춰 볼 수 있다. 클래스가 길고 접두어가 겹쳐 보이는 비용은 받아들인다.
 
 ## 검토한 대안
 
