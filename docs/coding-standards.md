@@ -212,9 +212,8 @@ packages/react/src/
 └── dialog/                  # 폴더 이름 = subpath 이름(kebab-case)
     ├── index.ts             # subpath 진입점: export * as Dialog from "./index.parts" + 평평한 타입
     ├── index.parts.ts       # export { DialogRoot as Root } from "./DialogRoot"; …
+    ├── Dialog.stories.tsx   # 스토리는 컴포넌트마다 하나. Part를 조합해 그린다
     ├── DialogRoot.tsx       # Part 하나 = 파일 하나, 이름은 <컴포넌트><Part>
-    ├── DialogRoot.test.tsx  # 테스트와 스토리는 Part 옆에 둔다
-    ├── DialogRoot.stories.tsx
     ├── DialogTrigger.tsx
     ├── DialogTrigger.helper.ts  # DialogTrigger만 쓴다
     └── @shared/
@@ -222,6 +221,7 @@ packages/react/src/
 ```
 
 - Part는 컴포넌트 폴더에 평평하게 둔다. Base UI처럼 Part마다 하위 폴더(`root/DialogRoot.tsx`)를 두지 않는다. Part 하나만 쓰는 코드는 `.helper`로 옆에 둘 수 있어서다.
+- 스토리는 Part마다 두지 않고 컴포넌트마다 `<컴포넌트>.stories.tsx` 하나를 컴포넌트 폴더에 둔다. Part는 다른 Part와 조합해야 동작하기 때문이다.
 - Part의 타입은 Part 파일 안에서 컴포넌트와 같은 이름의 타입 전용 `namespace`로 붙인다(`export namespace DialogRoot { export type Props = DialogRootProps }`).
 
 ## 다른 패키지 import
