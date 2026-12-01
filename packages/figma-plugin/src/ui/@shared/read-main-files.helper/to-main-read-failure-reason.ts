@@ -28,19 +28,6 @@ export function toMainReadFailureReason({
   return `GitHub에 ${repoPath}을 요청해 HTTP ${status} 응답을 받았다.`;
 }
 
-/**
- * GitHub contents API의 디렉터리 응답(`[{ name, path, type }, …]`)에서 파일(`type: "file"`)의 이름만 꺼낸다. 하위 디렉터리는 뺀다.
- * 배열이 아니면(경로가 파일이라 파일 하나의 응답이 온 경우 등) `undefined`다
- */
-export function toDirectoryFileNames(body: unknown): string[] | undefined {
-  if (!Array.isArray(body)) return undefined;
-  return body.flatMap((entry: unknown) =>
-    isRecord(entry) && entry.type === "file" && typeof entry.name === "string"
-      ? [entry.name]
-      : [],
-  );
-}
-
 /** 요청 한도에 걸린 응답인지. 남은 한도가 0인 403/429(1차 한도)나 `retry-after`가 있는 403/429(2차 한도)다 */
 const isRateLimited = ({
   status,
@@ -68,6 +55,3 @@ function findRateLimitWaitSeconds({
       : Number(headers.get("x-ratelimit-reset") ?? NaN) - now.getTime() / 1000;
   return Number.isFinite(seconds) ? seconds : undefined;
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;

@@ -34,7 +34,7 @@ export function IconExport() {
       }
       setState({ status: "comparing" });
       const current = readCount.current;
-      void readMainFiles(MAIN_ICONS_DIR)
+      void readMainFiles(MAIN_ICONS_DIR, { knownFiles: checked.files })
         .then((main) => toIconExportPreview({ files: checked.files, main }))
         .catch((error: unknown): IconExportState => ({
           status: "failed",

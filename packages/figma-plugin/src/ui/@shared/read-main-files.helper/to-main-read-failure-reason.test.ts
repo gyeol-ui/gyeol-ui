@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  toDirectoryFileNames,
-  toMainReadFailureReason,
-} from "./read-main-files.helper.ts";
+import { toMainReadFailureReason } from "./to-main-read-failure-reason.ts";
 
 describe(toMainReadFailureReason.name, () => {
   it("요청 한도를 다 썼으면 한도가 풀릴 때까지 남은 시간을 분 단위로 올려 알려 준다", () => {
@@ -81,32 +78,5 @@ describe(toMainReadFailureReason.name, () => {
     expect(reason).toBe(
       "GitHub API 요청 한도(인증 없이 시간당 60번)를 다 썼다. 잠시 뒤에 다시 읽는다.",
     );
-  });
-});
-
-describe(toDirectoryFileNames.name, () => {
-  it("디렉터리 목록 응답에서 파일의 이름만 꺼낸다", () => {
-    // given, when
-    const names = toDirectoryFileNames([
-      { name: ".gitkeep", path: "packages/icons/svg/.gitkeep", type: "file" },
-      { name: "check.svg", path: "packages/icons/svg/check.svg", type: "file" },
-      { name: "nested", path: "packages/icons/svg/nested", type: "dir" },
-      { name: "x.svg", path: "packages/icons/svg/x.svg", type: "file" },
-    ]);
-
-    // then
-    expect(names).toEqual([".gitkeep", "check.svg", "x.svg"]);
-  });
-
-  it("디렉터리 목록이 아니면(파일 하나의 응답 등) undefined다", () => {
-    // given, when
-    const names = toDirectoryFileNames({
-      name: "svg",
-      path: "packages/icons/svg",
-      type: "file",
-    });
-
-    // then
-    expect(names).toBeUndefined();
   });
 });
