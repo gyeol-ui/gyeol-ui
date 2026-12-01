@@ -1,21 +1,16 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import {
-  decodeFigmaTokenFiles,
-  encodeFigmaTokenFiles,
-} from "./encode-figma-token-files.ts";
+import { decodeFileBundle, encodeFileBundle } from "./encode-file-bundle.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 
 // 플러그인이 encode한 dispatch input을 workflow가 decode해 같은 파일 묶음을 얻는다
-describe(encodeFigmaTokenFiles.name, () => {
+describe(encodeFileBundle.name, () => {
   it("encode한 input을 decode하면 원래 파일 묶음이 나온다", async () => {
     // given: Figma 기본 export 세 파일
     const files = await readFigmaExportFixture();
 
     // when
-    const decoded = await decodeFigmaTokenFiles(
-      await encodeFigmaTokenFiles(files),
-    );
+    const decoded = await decodeFileBundle(await encodeFileBundle(files));
 
     // then
     expect(decoded).toEqual({ ok: true, files });
@@ -23,7 +18,7 @@ describe(encodeFigmaTokenFiles.name, () => {
 
   it("gzip으로 압축한 결과를 base64로 쓴다", async () => {
     // given, when
-    const input = await encodeFigmaTokenFiles({ "a.json": "{}" });
+    const input = await encodeFileBundle({ "a.json": "{}" });
 
     // then: gzip 헤더(1f 8b)로 시작한다
     expect(Buffer.from(input, "base64").subarray(0, 2)).toEqual(
@@ -32,10 +27,10 @@ describe(encodeFigmaTokenFiles.name, () => {
   });
 });
 
-describe(decodeFigmaTokenFiles.name, () => {
+describe(decodeFileBundle.name, () => {
   it("Node의 gzip으로 압축한 input도 decode한다", async () => {
     // given, when
-    const result = await decodeFigmaTokenFiles(
+    const result = await decodeFileBundle(
       toInput(gzipSync('{"Primitive/default.tokens.json":"{}"}')),
     );
 
@@ -69,15 +64,15 @@ describe(decodeFigmaTokenFiles.name, () => {
       detail: "압축을 푼 내용이 파일 경로 → 파일 내용(문자열) 객체가 아니다",
     },
   ])(
-    "$name 던지지 않고 token-input 위반을 돌려준다",
+    "$name 던지지 않고 dispatch-input 위반을 돌려준다",
     async ({ input, detail }) => {
       // given, when
-      const result = await decodeFigmaTokenFiles(input);
+      const result = await decodeFileBundle(input);
 
       // then
       expect(result).toEqual({
         ok: false,
-        violations: [{ file: "", path: "", rule: "token-input", detail }],
+        violations: [{ file: "", path: "", rule: "dispatch-input", detail }],
       });
     },
   );

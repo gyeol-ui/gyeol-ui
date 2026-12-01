@@ -26,10 +26,11 @@ export {
   type TokenValue,
 } from "./diff-figma-tokens.ts";
 export {
-  decodeFigmaTokenFiles,
-  encodeFigmaTokenFiles,
-  type FigmaTokenFilesDecodeResult,
-} from "./encode-figma-token-files.ts";
+  decodeFileBundle,
+  encodeFileBundle,
+  type FileBundle,
+  type FileBundleDecodeResult,
+} from "./encode-file-bundle.ts";
 export {
   findAliasTarget,
   findComposedColor,
