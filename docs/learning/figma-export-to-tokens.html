@@ -93,8 +93,8 @@
           </div>
           <div class="callout">
             <p>
-              ②는 Node API를 쓰지 않는 순수 함수라 <code>src/</code>에 두고
-              <code>@gyeol-ui/tokens/figma</code>로 공개한다. 앞으로 만들 Figma
+              ②는 Node API를 쓰지 않는 순수 함수라 배포하지 않는 private 패키지
+              <code>@gyeol-ui/figma-export</code>에 둔다. 앞으로 만들 Figma
               플러그인과 <code>figma-sync</code> workflow가 같은 검사를 쓴다.
               나머지는 빌드만 쓰므로 빌드 스크립트(<code>scripts/</code>)에
               있다. ①은 파일을 읽어야 하고, ③은 Style Dictionary 입력을 만드는
@@ -533,7 +533,9 @@ values = {
               <div class="stage-head">
                 <span class="stage-name">펼치기</span>
                 <code>flattenTokenGroup({ group, path: [] })</code>
-                <span class="stage-where">src/figma-export.ts</span>
+                <span class="stage-where"
+                  >figma-export/src/read-figma-export.ts</span
+                >
               </div>
               <div class="stage-io">
                 <div class="stage-in">
@@ -1024,18 +1026,18 @@ values = {
               <code>applyColorMix</code>
             </li>
             <li>
-              <code>packages/tokens/src/parse-figma-tokens.ts</code>: ②
+              <code>packages/figma-export/src/parse-figma-tokens.ts</code>: ②
               <code>parseFigmaTokens</code>와 세 관문,
               <code>TokenValidationError</code>
             </li>
             <li>
-              <code>packages/tokens/src/parse-figma-tokens.helper/</code>: 세
-              번째 관문의 규칙. 검사 함수 이름과 같은 파일에 하나씩 있다(예:
+              <code>packages/figma-export/src/parse-figma-tokens.helper/</code>:
+              세 번째 관문의 규칙. 검사 함수 이름과 같은 파일에 하나씩 있다(예:
               <code>semantic-alias</code> 규칙은
               <code>check-semantic-alias.ts</code>)
             </li>
             <li>
-              <code>packages/tokens/src/figma-export.ts</code>:
+              <code>packages/figma-export/src/read-figma-export.ts</code>:
               <code>flattenTokenGroup</code>, <code>findAliasTarget</code>,
               <code>findComposedColor</code>. 입력과 출력은 옆의
               <code>read-figma-export.test.ts</code>에 있다
@@ -1068,8 +1070,7 @@ values = {
             직접 실행해 얻었다(Node 26, Style Dictionary 5.8.0).
             <code>com.figma.aliasData</code>,
             <code>com.figma.composedColor</code>의 모양은 Figma에서 받은 export
-            파일(<code>packages/tokens/fixtures/figma-export/</code>)에서
-            확인했다.
+            파일(<code>packages/figma-export/fixtures/</code>)에서 확인했다.
           </p>
           <ul>
             <li>
