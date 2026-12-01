@@ -110,7 +110,7 @@ diffFigmaTokens({ before: mainFiles, after: exportedFiles });
    const page = figma.root.children.find((p) => p.name === "Icons");
    await figma.setCurrentPageAsync(page);
    const out = {};
-   for (const c of page.findAllWithCriteria({ types: ["COMPONENT"] })) {
+   for (const c of page.children.filter((n) => n.type === "COMPONENT")) {
      out[c.name] = await c.exportAsync({ format: "SVG_STRING" });
    }
    return out;
