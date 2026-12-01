@@ -1,6 +1,5 @@
 import {
-  parseFigmaTokens,
-  TokenValidationError,
+  safeParseFigmaTokens,
   type FigmaTokenFiles,
 } from "@gyeol-ui/figma-export";
 import { useEffect, useRef, useState } from "react";
@@ -85,12 +84,10 @@ function checkSnapshot(
   | Extract<ExportState, { status: "invalid" | "failed" }> {
   try {
     const files = toFigmaExport(snapshot);
-    parseFigmaTokens(files);
+    const parsed = safeParseFigmaTokens(files);
+    if (!parsed.ok) return { status: "invalid", violations: parsed.violations };
     return { status: "valid", files };
   } catch (error) {
-    if (error instanceof TokenValidationError) {
-      return { status: "invalid", violations: error.violations };
-    }
     if (error instanceof UnsupportedVariablesError) {
       return { status: "failed", problems: error.problems };
     }

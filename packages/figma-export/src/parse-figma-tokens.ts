@@ -54,13 +54,32 @@ export class TokenValidationError extends Error {
   }
 }
 
+/** {@link safeParseFigmaTokens}의 결과 */
+export type FigmaTokensParseResult =
+  | { ok: true; collections: TokenCollections }
+  | { ok: false; violations: Violation[] };
+
 /**
  * Figma 기본 export 파일 세 개를 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
- * - 파일이 정확히 {@link FIGMA_TOKEN_FILES}의 세 개가 아니면 다른 규칙을 보기 전에 `TokenValidationError`를 던진다
- * - JSON이 아니거나 최상위가 객체가 아닌 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 `TokenValidationError`를 던진다
- * - 나머지 규칙은 첫 위반에서 멈추지 않고 모두 모아 `TokenValidationError`로 던진다
+ * 검사는 {@link safeParseFigmaTokens}와 같다. 위반이 있으면 모두 담은 `TokenValidationError`를 던진다.
+ * 검증 실패가 곧 멈춰야 할 상황인 곳(빌드, 저장소의 파일 비교)에서 쓴다.
  */
 export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
+  const result = safeParseFigmaTokens(files);
+  if (!result.ok) throw new TokenValidationError(result.violations);
+  return result.collections;
+}
+
+/**
+ * {@link parseFigmaTokens}와 같은 검사를 하고, 위반을 던지지 않고 결과로 돌려준다.
+ * 실패를 사용자에게 보여 주는 경계(플러그인 화면, workflow 진입)에서 쓴다.
+ * - 파일이 정확히 {@link FIGMA_TOKEN_FILES}의 세 개가 아니면 다른 규칙을 보기 전에 그 위반만 돌려준다
+ * - JSON이 아니거나 최상위가 객체가 아닌 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 돌려준다
+ * - 나머지 규칙은 첫 위반에서 멈추지 않고 모두 모아 돌려준다
+ */
+export function safeParseFigmaTokens(
+  files: FigmaTokenFiles,
+): FigmaTokensParseResult {
   const fileViolations = checkTokenFiles({
     files: Object.keys(files),
     expected: [
@@ -69,7 +88,7 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
     ],
   });
   if (fileViolations.length > 0) {
-    throw new TokenValidationError(fileViolations);
+    return { ok: false, violations: fileViolations };
   }
 
   const primitive = parseTokenJson({
@@ -82,11 +101,12 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
   });
   const dark = parseTokenJson({ files, file: FIGMA_TOKEN_FILES.semantic.dark });
   if (!primitive.ok || !light.ok || !dark.ok) {
-    throw new TokenValidationError(
-      [primitive, light, dark].flatMap((parsed) =>
+    return {
+      ok: false,
+      violations: [primitive, light, dark].flatMap((parsed) =>
         parsed.ok ? [] : [parsed.violation],
       ),
-    );
+    };
   }
 
   const collections: TokenCollections = {
@@ -94,8 +114,8 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
     semantic: { light: light.json, dark: dark.json },
   };
   const violations = checkCollections(collections);
-  if (violations.length > 0) throw new TokenValidationError(violations);
-  return collections;
+  if (violations.length > 0) return { ok: false, violations };
+  return { ok: true, collections };
 }
 
 /**
