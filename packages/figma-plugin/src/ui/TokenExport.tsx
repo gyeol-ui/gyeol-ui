@@ -143,7 +143,6 @@ const TOKEN_FILE_PATHS = [
 const TOKEN_SYNC: SyncTarget = {
   scope: "tokens",
   workflow: { name: "figma-sync", input: "tokens" },
-  noun: "토큰",
   defaultDescription: "Figma 토큰을 동기화한다",
   typeGuide:
     "feat는 토큰 추가나 값 변경, fix는 잘못된 값 바로잡기다. 토큰을 지우거나 이름을 바꾸면 !를 붙인다.",

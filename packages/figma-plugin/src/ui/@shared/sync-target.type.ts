@@ -4,8 +4,6 @@ export interface SyncTarget {
   scope: "tokens" | "icons";
   /** 실행할 동기화 workflow */
   workflow: SyncWorkflow;
-  /** 문구에 쓰는 동기화 단위의 이름. 예: `토큰`, `Icon` */
-  noun: string;
   /** PR 제목 설명의 기본값 */
   defaultDescription: string;
   /** PR 타입(`feat`/`fix`)과 `!`를 고르는 안내 */

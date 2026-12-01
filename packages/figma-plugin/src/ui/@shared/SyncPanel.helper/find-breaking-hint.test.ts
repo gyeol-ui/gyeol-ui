@@ -5,7 +5,7 @@ describe(findBreakingHint.name, () => {
   it("삭제된 토큰이 있는데 !가 없으면 !를 붙이라고 안내한다", () => {
     // given, when
     const hint = findBreakingHint({
-      noun: "토큰",
+      scope: "tokens",
       removedCount: 2,
       breaking: false,
     });
@@ -16,10 +16,10 @@ describe(findBreakingHint.name, () => {
     );
   });
 
-  it("안내 문구는 동기화 단위의 이름을 쓴다", () => {
+  it("안내 문구는 scope에 맞는 단위 이름(icons → Icon)을 쓴다", () => {
     // given, when
     const hint = findBreakingHint({
-      noun: "Icon",
+      scope: "icons",
       removedCount: 1,
       breaking: false,
     });
@@ -33,7 +33,7 @@ describe(findBreakingHint.name, () => {
   it("!를 이미 붙였으면 안내하지 않는다", () => {
     // given, when
     const hint = findBreakingHint({
-      noun: "토큰",
+      scope: "tokens",
       removedCount: 2,
       breaking: true,
     });
@@ -45,7 +45,7 @@ describe(findBreakingHint.name, () => {
   it("삭제된 토큰이 없으면 안내하지 않는다", () => {
     // given, when
     const hint = findBreakingHint({
-      noun: "토큰",
+      scope: "tokens",
       removedCount: 0,
       breaking: false,
     });

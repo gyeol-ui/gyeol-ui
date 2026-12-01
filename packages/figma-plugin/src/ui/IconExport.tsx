@@ -100,7 +100,6 @@ const MAIN_ICONS_DIR = "packages/icons/svg";
 const ICON_SYNC: SyncTarget = {
   scope: "icons",
   workflow: { name: "figma-sync-icons", input: "icons" },
-  noun: "Icon",
   defaultDescription: "Figma 아이콘을 동기화한다",
   typeGuide:
     "feat는 Icon 추가나 모양 변경, fix는 잘못 그린 Icon 바로잡기다. Icon을 지우거나 이름을 바꾸면 !를 붙인다.",

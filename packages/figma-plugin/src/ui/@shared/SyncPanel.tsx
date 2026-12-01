@@ -39,7 +39,7 @@ export function SyncPanel({
   const [dispatch, setDispatch] = useState<DispatchState>({ status: "idle" });
 
   const breakingHint = findBreakingHint({
-    noun: target.noun,
+    scope: target.scope,
     removedCount,
     breaking,
   });
