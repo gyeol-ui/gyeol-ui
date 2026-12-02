@@ -36,7 +36,7 @@ tools/
 - Node 26(Active LTS), pnpm 12, Turborepo 2, TypeScript 7을 쓴다. Node는 `.node-version`, pnpm은 `packageManager` 필드로 고정한다.
 - lint는 oxlint, format은 Prettier를 쓴다.
   - oxlint는 `correctness`와 `suspicious` 범주를 error로 두고 타입 인식 lint를 켠다. 나머지 범주는 끄고, 필요한 규칙만 골라 error로 켠다. warn 단계는 두지 않는다.
-  - `react`와 `jsx-a11y` 플러그인은 Phase 1 첫 스펙에서 켠다.
+  - `react`와 `jsx-a11y` 플러그인은 Phase 1 컴포넌트 기반 스펙에서 켠다.
 - TypeScript는 `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `isolatedDeclarations`를 켠다.
 - TS 패키지 빌드는 tsdown으로 통일한다. `tokens`의 주 빌드는 Style Dictionary 스크립트다.
 - 배포 패키지는 ESM만 내보낸다.
@@ -221,7 +221,7 @@ tools/
 
 확인한 사실(2026-12, Tailwind 4.3.5):
 
-- Tailwind의 자동 source 감지는 `node_modules`를 스캔하지 않는다. 패키지가 낸 CSS 안의 `@source`는 그 CSS 파일 위치(symlink면 실제 경로) 기준으로 풀리고, 일반 설치, pnpm symlink 설치, 앱 밖 symlink에서 모두 컴포넌트 클래스가 생성됐다(CLI, `@tailwindcss/node`). Vite와 `@tailwindcss/postcss`에서는 Button 스펙에서 확인한다.
+- Tailwind의 자동 source 감지는 `node_modules`를 스캔하지 않는다. 패키지가 낸 CSS 안의 `@source`는 그 CSS 파일 위치(symlink면 실제 경로) 기준으로 풀리고, 일반 설치, pnpm symlink 설치, 앱 밖 symlink에서 모두 컴포넌트 클래스가 생성됐다(CLI, `@tailwindcss/node`). Vite와 `@tailwindcss/postcss`에서는 Phase 1 컴포넌트 기반 스펙에서 확인한다.
 - 미리 빌드한 CSS를 사용자 Tailwind와 함께 쓰면 토큰 블록과 유틸리티가 두 벌 들어갔다. Vite, webpack(css-loader), `@tailwindcss/postcss` 모두 같은 `@import`의 중복을 합치지 않았다.
 - HeroUI 3.2, daisyUI 5, shadcn/ui는 사용자의 Tailwind가 컴포넌트 CSS를 생성하게 하고, Tailwind를 쓰지 않는 사용자는 지원하지 않는다.
 - 커스텀 variant로 컴포넌트 클래스를 `utilities` 안의 하위 레이어에 넣으면(`@custom-variant gy (@layer gyeol);`) `tailwind-merge` 없이 사용자 유틸리티가 이긴다(Chromium에서 확인). 선례를 찾지 못해 쓰지 않는다(ADR-0010).
@@ -233,7 +233,7 @@ tools/
 - Part가 둘 이상인 컴포넌트는 네임스페이스로만 공개한다(`Dialog.Root`, `Dialog.Trigger`). `DialogRoot` 같은 평평한 이름의 값은 공개하지 않는다. import하는 방법을 하나로 두려는 것이다.
 - Part가 하나뿐인 컴포넌트는 네임스페이스 없이 평평하게 공개한다(`Button`). 나중에 Part가 늘어 `Button.Root`로 바꾸면 깨지는 변경이다. Part가 몇 개인지는 각 컴포넌트 스펙에서 정한다.
 - 타입은 `Dialog.Root.Props`, `Dialog.Root.State`처럼 네임스페이스 아래에 붙이고, 문서와 예제는 이 이름만 쓴다. `DialogRootProps` 같은 평평한 타입은 공개하지 않는다. 평평한 타입이 필요한 것은 gyeol-ui를 감싼 컴포넌트를 `declaration: true`로 빌드해 배포하는 경우뿐인데(네임스페이스로만 닿는 타입은 TS2742 "cannot be named without a reference to …"로 실패한다), 이 사용 방식은 지금 지원하지 않는다. 지원하게 되면 각 진입점에 Part마다 `export type *`를 더하고, 감싼 컴포넌트를 `declaration: true`로 검사하는 공개 타입 테스트(Base UI의 `test/public-types`)를 함께 만든다. export를 더하는 것이라 깨지는 변경이 아니다.
-- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과에 표시가 남는지는 Button 스펙에서 확인한다.
+- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과에 표시가 남는지는 Phase 1 컴포넌트 기반 스펙에서 확인한다.
 - 폴더와 파일 배치는 [코딩 규칙](./coding-standards.md)의 "`react`의 Part 파일"을 따른다.
 
 확인한 사실(2026-12):
@@ -436,7 +436,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - `.test.tsx`는 Vitest 브라우저 모드(Playwright chromium) 하나에서 돌린다. focus 이동, pointer, 위치 계산을 jsdom의 흉내가 아니라 실제 브라우저에서 보려는 것이다. 순수 함수 테스트(`*.test.ts`)는 node에서 돌리므로 `react`의 Vitest project는 node와 chromium 둘이다.
 - Storybook Vitest addon으로 모든 스토리를 chromium에서 그리고 axe를 돌린다. `apps/storybook`의 `test` 스크립트로 돌기 때문에 `pnpm check`에 들어간다. CI의 check job은 `pnpm install` 다음에 `playwright install --with-deps chromium`을 실행하고, 브라우저는 캐시하지 않는다(Playwright 문서가 권하지 않는다). 로컬에서는 처음 한 번 직접 설치한다.
 - React 18은 `ci.yml`의 별도 job `react-18`에서 모든 PR마다 검사한다. `pnpm-workspace.yaml`의 `overrides`로 `react`, `react-dom`, `@types/react`, `@types/react-dom`을 18로 바꿔 lockfile 없이 설치한 뒤, `@gyeol-ui/react`의 `test`와 `typecheck`만 돌린다. 스토리(axe)는 React 19에서만 돈다. 접근성 트리는 React 버전과 상관없고, 버전마다 달라질 수 있는 것은 동작이기 때문이다. 로컬의 `pnpm check`는 React 19만 돌린다.
-- Vitest addon, 브라우저 모드 테스트, axe 검사, `react-18` job은 Phase 1 첫 컴포넌트 스펙에서 추가한다.
+- Vitest addon, 브라우저 모드 테스트, axe 검사, `react-18` job은 Phase 1 컴포넌트 기반 스펙에서 추가한다.
 - 시각 회귀 테스트는 외부 SaaS 없이 Playwright 스크린샷을 GitHub Actions에서 직접 돌린다.
 - 접근성은 두 겹으로 자동 검증한다:
   - 개발 중에는 Storybook a11y addon으로 확인한다.
@@ -460,6 +460,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
   - 새 배포 패키지는 첫 릴리스 직전에 release-please 대상에 더한다. 릴리스 PR이 하나로 묶여 있어서, 일찍 더하면 다른 패키지가 릴리스될 때 미완성 패키지가 함께 배포되기 때문이다. 그 전까지 `private`는 붙이지 않는다. publish job은 릴리스된 경로만 배포한다.
   - 첫 배포는 사람 티켓 하나로 이어서 한다. release-please에 더하는 PR이 merge되어 릴리스 PR이 열리면, placeholder `0.0.0`을 직접 배포하고, trusted publisher를 등록하고, 2일 안에 릴리스 PR을 merge한다(아래 "확인한 사실"). icons가 이 순서로 배포됐다(#120, #110).
   - `react`는 첫 컴포넌트(Button) 스펙의 마지막에 `0.1.0`으로 처음 배포한다.
+  - `react`는 `tailwind`에 peer(`workspace:^`)로 의존한다. 플러그인을 `{ "type": "node-workspace", "updatePeerDependencies": true }`로 두어 tailwind가 릴리스되면 react도 patch로 함께 릴리스되게 한다. 기본값(`false`)에서는 peer가 의존 그래프에 들어가지 않아, tailwind가 0.x minor로 올라도 배포된 react의 peer 범위(`^0.<이전>`)가 그대로 남아 사용자에게 peer 경고가 난다. 범위가 좁아지는데 patch로 표시되는 것은 받아들인다. 이 설정은 react를 release-please에 더하는 `ci:` PR에서 함께 바꾼다.
   - squash 커밋에는 PR 제목만 담는다([workflow](./workflow.md) "6. merge"). release-please가 커밋 본문을 읽지 않게 해서, 본문 때문에 커밋이 CHANGELOG에서 빠지거나 버전이 잘못 오르지 않게 하려는 것이다. PR 본문은 커밋 제목의 `(#번호)`로 찾는다.
   - 이미 `main`에 들어간 커밋의 CHANGELOG 항목은 merge된 PR 본문에 `BEGIN_COMMIT_OVERRIDE` 블록을 넣어 고친다.
 - `.github/workflows/release.yml`이 `main` push마다 돈다.
@@ -480,3 +481,10 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - release-please는 squash 커밋 본문 전체를 Conventional Commit으로 파싱한다. 본문 파싱이 실패하면 커밋 전체를 버려 CHANGELOG에서 빠진다. #41은 본문의 `compile(entry.css + formatTheme(FIXTURE), …)` 줄에서 `unexpected token '('`로 실패했다. PR #41 본문에 `BEGIN_COMMIT_OVERRIDE`로 제목만 넣자 CHANGELOG에 실렸다(둘 다 직접 `--dry-run`으로 확인). 이 실패는 release-please #2936(2026-10-16 merge)에서 고쳐졌지만 아직 릴리스되지 않았다.
 - release-please(17.11)는 커밋 메시지와 별개로 merge된 PR의 현재 본문에서 `BEGIN_COMMIT_OVERRIDE`를 찾고, 있으면 그 뒤의 글(`END_COMMIT_OVERRIDE`까지)을 커밋 메시지 대신 쓴다(`src/commit.ts`의 `preprocessCommitMessage`). 설명하려고 이 단어를 쓴 본문도 해당한다. #60 본문에서 이 경우를 발견해 고쳤다.
 - release-please `node-workspace` 플러그인이 `workspace:` 프로토콜을 지우던 버그는 고쳐졌다(release-please PR #2281).
+
+확인한 사실(2026-12, release-please `main`, [조사](https://github.com/gyeol-ui/gyeol-ui/issues/145)):
+
+- `node-workspace`는 `dependencies`, `devDependencies`, `optionalDependencies`만 의존 그래프에 넣고, `peerDependencies`는 `updatePeerDependencies: true`일 때만 넣는다(v16.4.1에 추가).
+- 의존 대상이 올라서 함께 오르는 패키지는 의존 대상의 변경 종류와 상관없이 patch로 오른다. 자기 커밋으로 이미 릴리스 후보면 그 버전을 쓴다.
+- `workspace:` 같은 프로토콜 버전은 고쳐 쓰지 않는다(v16.12.0부터). pnpm이 publish할 때 `peerDependencies`의 `workspace:^`도 `^<그 시점 버전>`으로 바꾼다.
+- `updatePeerDependencies`가 `false`여도 peer가 CHANGELOG의 "workspace dependencies were updated"에 찍히는 열린 이슈가 있다(googleapis/release-please#2610).
