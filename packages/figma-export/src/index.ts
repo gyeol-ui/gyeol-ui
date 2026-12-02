@@ -37,11 +37,14 @@ export type { FileBundle } from "./@shared/file-bundle.type.ts";
 export {
   findAliasTarget,
   findComposedColor,
+  findTypographyReferences,
   isObject,
   isReference,
   roundToFourDigits,
+  TYPOGRAPHY_FIELDS,
   type ComposedColor,
   type Token,
+  type TypographyField,
 } from "./read-figma-export.ts";
 export {
   IconValidationError,

@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { checkTypographyLineHeight } from "./check-typography-line-height.ts";
+import { toToken } from "../__test__/token-fixture.ts";
+
+/** `lineHeight` 칸만 가진 Text Style */
+const toStyle = (path: string, lineHeight: string) =>
+  toToken({ path, type: "typography", value: { lineHeight } });
+
+describe(checkTypographyLineHeight.name, () => {
+  it("px Primitive를 가리키면 통과하고, font.weight와 number가 아닌 토큰을 가리키면 알린다. 없는 대상은 건너뛴다", () => {
+    // given
+    const referable = [
+      toToken({ path: "font.line-height.md", type: "number", value: 24 }),
+      toToken({ path: "font.weight.regular", type: "number", value: 400 }),
+      toToken({
+        path: "font.family.sans",
+        type: "string",
+        value: "Pretendard",
+      }),
+    ];
+
+    // when
+    const violations = checkTypographyLineHeight({
+      tokenFile: {
+        file: "Style/default.tokens.json",
+        tokens: [
+          toStyle("typography.body.md", "{font.line-height.md}"),
+          toStyle("typography.body.sm", "{font.weight.regular}"),
+          toStyle("typography.body.lg", "{font.family.sans}"),
+          toStyle("typography.body.xl", "{font.line-height.xl}"),
+        ],
+      },
+      referable,
+    });
+
+    // then
+    expect(violations).toEqual([
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.sm",
+        rule: "typography-line-height",
+        detail:
+          "lineHeight는 px Primitive(font.weight 밖의 number)를 가리켜야 한다. 지금은 font.weight.regular다",
+      },
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.lg",
+        rule: "typography-line-height",
+        detail:
+          "lineHeight는 px Primitive(font.weight 밖의 number)를 가리켜야 한다. 지금은 font.family.sans다",
+      },
+    ]);
+  });
+});

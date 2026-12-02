@@ -7,10 +7,13 @@ export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 export const FIGMA_TOKEN_FILES: {
   readonly primitive: string;
   readonly semantic: Readonly<Record<ColorScheme, string>>;
+  /** Text Style을 DTCG 복합 토큰으로 담는 파일. 기본 export가 아니라 플러그인이 만든다(ADR-0012) */
+  readonly style: string;
 } = {
   primitive: "Primitive/default.tokens.json",
   semantic: {
     light: "Semantic/light.tokens.json",
     dark: "Semantic/dark.tokens.json",
   },
+  style: "Style/default.tokens.json",
 };

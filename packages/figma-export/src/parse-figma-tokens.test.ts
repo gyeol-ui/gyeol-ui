@@ -44,7 +44,7 @@ describe(parseFigmaTokens.name, () => {
       [
         "토큰 JSON이 규칙을 2곳에서 어겼다.",
         "  Semantic/dark.tokens.json [token-files] 파일이 없다",
-        "  Semantic/high-contrast.tokens.json [token-files] 토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json, Semantic/dark.tokens.json만 둔다",
+        "  Semantic/high-contrast.tokens.json [token-files] 토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json, Semantic/dark.tokens.json, Style/default.tokens.json만 둔다",
       ].join("\n"),
     );
   });
@@ -123,6 +123,169 @@ describe(parseFigmaTokens.name, () => {
   });
 });
 
+describe(`${parseFigmaTokens.name}의 Text Style`, () => {
+  /** Figma 기본 export가 글자 변수를 내는 모양의 Primitive `font` 범주 */
+  const FONT = {
+    family: { sans: { $type: "string", $value: "Pretendard" } },
+    size: { md: { $type: "number", $value: 16 } },
+    "line-height": { md: { $type: "number", $value: 24 } },
+    weight: { regular: { $type: "number", $value: 400 } },
+    "letter-spacing": { normal: { $type: "number", $value: 0 } },
+  };
+
+  /** `body/md` Text Style. 칸은 모두 Primitive `font`를 가리킨다 */
+  const BODY_MD = {
+    $type: "typography",
+    $value: {
+      fontFamily: "{font.family.sans}",
+      fontSize: "{font.size.md}",
+      fontWeight: "{font.weight.regular}",
+      lineHeight: "{font.line-height.md}",
+      letterSpacing: "{font.letter-spacing.normal}",
+    },
+  };
+
+  /** 기본 export fixture에 `font` Primitive와, `style`을 내용으로 하는 Style 파일을 더한다 */
+  async function addTextStyle(
+    style: Record<string, unknown>,
+  ): Promise<FigmaTokenFiles> {
+    const files = editTokenFile({
+      files: await readFigmaExportFixture(),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.font = FONT;
+      },
+    });
+    return { ...files, [FIGMA_TOKEN_FILES.style]: JSON.stringify(style) };
+  }
+
+  it("Style 파일이 있으면 Style을 typography 복합 토큰 그대로 돌려준다", async () => {
+    // given
+    const files = await addTextStyle({ typography: { body: { md: BODY_MD } } });
+
+    // when
+    const collections = parseFigmaTokens(files);
+
+    // then
+    expect(collections.style).toEqual({
+      typography: { body: { md: BODY_MD } },
+    });
+  });
+
+  it("Style 파일이 없으면 빈 Style을 돌려준다", async () => {
+    // given, when
+    const collections = parseFigmaTokens(await readFigmaExportFixture());
+
+    // then
+    expect(collections.style).toEqual({});
+  });
+
+  it("참조가 아닌 칸, 빠진 칸, 다른 글꼴을 가리키는 fontFamily, px가 아닌 lineHeight, 없는 변수 참조를 알린다", async () => {
+    // given
+    const files = await addTextStyle({
+      typography: {
+        body: {
+          literal: { ...BODY_MD, $value: { ...BODY_MD.$value, fontSize: 16 } },
+          missing: {
+            ...BODY_MD,
+            $value: { ...BODY_MD.$value, letterSpacing: undefined },
+          },
+          serif: {
+            ...BODY_MD,
+            $value: { ...BODY_MD.$value, fontFamily: "{font.size.md}" },
+          },
+          ratio: {
+            ...BODY_MD,
+            $value: { ...BODY_MD.$value, lineHeight: "{font.weight.regular}" },
+          },
+          ghost: {
+            ...BODY_MD,
+            $value: { ...BODY_MD.$value, fontSize: "{font.size.xl}" },
+          },
+        },
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(
+      result.violations.map(({ file, path, rule }) => ({ file, path, rule })),
+    ).toEqual([
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.literal",
+        rule: "style-reference",
+      },
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.missing",
+        rule: "style-reference",
+      },
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.serif",
+        rule: "typography-font-family",
+      },
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.ratio",
+        rule: "typography-line-height",
+      },
+      {
+        file: "Style/default.tokens.json",
+        path: "typography.body.ghost",
+        rule: "reference-exists",
+      },
+    ]);
+  });
+
+  it("typography가 아닌 Style과 typography.<그룹>.<크기>가 아닌 경로를 알린다", async () => {
+    // given
+    const files = await addTextStyle({
+      typography: { body: BODY_MD, label: { md: { sm: BODY_MD } } },
+      font: { body: { md: BODY_MD } },
+      border: { $type: "border", $value: "1px solid" },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(result.violations.map(({ path, rule }) => ({ path, rule }))).toEqual(
+      [
+        { path: "border", rule: "style-type" },
+        { path: "typography.body", rule: "style-path" },
+        { path: "typography.label.md.sm", rule: "style-path" },
+        { path: "font.body.md", rule: "style-path" },
+      ],
+    );
+  });
+
+  it("Primitive의 string은 font 범주에서만 받는다", async () => {
+    // given
+    const files = editTokenFile({
+      files: await addTextStyle({}),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.radius.label = { $type: "string", $value: "md" };
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(result.violations.map(({ path, rule }) => ({ path, rule }))).toEqual(
+      [{ path: "radius.label", rule: "primitive-type" }],
+    );
+  });
+});
+
 describe(safeParseFigmaTokens.name, () => {
   it("위반이 없으면 parseFigmaTokens와 같은 collections를 돌려준다", async () => {
     // given
@@ -160,7 +323,7 @@ describe(safeParseFigmaTokens.name, () => {
           file: "Semantic/high-contrast.tokens.json",
           rule: "token-files",
           detail:
-            "토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json, Semantic/dark.tokens.json만 둔다",
+            "토큰 폴더에는 Primitive/default.tokens.json, Semantic/light.tokens.json, Semantic/dark.tokens.json, Style/default.tokens.json만 둔다",
         },
       ],
     });
