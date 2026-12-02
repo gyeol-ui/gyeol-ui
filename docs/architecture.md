@@ -184,6 +184,9 @@ tools/
 - 공개 API는 Compound Component, `render` prop, State Attribute(`data-*`)로 통일한다 ([ADR-0002](./adr/0002-compound-render-prop-public-api.md)).
 - 동작이 있는 컴포넌트는 `@base-ui/react`의 컴포넌트를 감싸서 만든다. Phase 1에서는 Button(IconButton도 이 위에), Checkbox, Radio, Switch, TextField, Tabs, Dialog, Menu, Tooltip이고, 직접 만드는 것은 Base UI에 대응이 없는 Text/Heading뿐이다 ([ADR-0013](./adr/0013-base-ui-as-component-foundation.md)).
   - `@base-ui/react`는 `react`의 `dependencies`(`^1.9.0`)이고, 컴포넌트마다 subpath(`@base-ui/react/tabs`)로 import한다. Base UI의 값과 타입은 다시 export하지 않는다.
+  - Base UI Part의 props는 전부 통과시킨다. 고른 props만 받으면 Base UI가 prop을 더할 때마다 따라 열어야 하고, Base UI 문서의 예제가 gyeol-ui에서 동작하지 않을 수 있기 때문이다. 그래서 Base UI의 prop 추가와 삭제가 그대로 gyeol-ui 공개 API의 변화가 된다.
+  - 공개 타입(`Tabs.List.Props`, `Tabs.List.State`)은 Base UI의 `Props`/`State`에서 만든다. 다시 export하지는 않지만 공개 타입 안에 Base UI 타입이 드러나고, 선언 파일은 `@base-ui/react`와 `class-variance-authority`의 타입을 import한다. 둘 다 `dependencies`라 사용자 쪽에서 풀린다. 쓰는 방법은 [코딩 규칙](./coding-standards.md)의 "Base UI 위의 컴포넌트"를 따른다.
+  - 직접 만드는 Part(Text/Heading)도 `render`와 State Attribute를 Base UI와 같은 방식으로 처리하려고 `@base-ui/react/use-render`의 `useRender`와 `@base-ui/react/merge-props`의 `mergeProps`를 쓴다.
   - Menu와 Tooltip의 위치 계산은 Base UI에 내장된 Floating UI를 쓰고, `data-side`/`data-align`도 Base UI가 붙이는 값을 따른다.
   - Phase 2 이후에도 기본은 Base UI다. Base UI에 없거나 막히는 컴포넌트(날짜, 가상화, IME가 걸리는 Combobox)만 그 Phase를 시작할 때 컴포넌트마다 `react-aria` hooks 예외로 정하고 이유를 기록한다.
 - `react`의 peer는 `react >=18`이다. 개발과 Storybook은 React 19로 하고, React 18 검사는 CI의 별도 job에서 한다("품질"). 18을 지원하므로 Part는 `forwardRef`로 감싸고 19 전용 API는 쓰지 않는다.
@@ -192,6 +195,9 @@ tools/
 
 - Base UI(1.9)에는 날짜 컴포넌트와 내장 가상화가 없고, Combobox의 IME 이슈가 아직 열려 있다. React Aria(RAC 1.22)는 ko-KR 문구와 CJK IME 수정 사항을 갖추고 있다.
 - `@base-ui/react`(1.9.0)의 peer는 `react ^17 || ^18 || ^19`이고 `date-fns`는 optional peer다. `use-render`와 `merge-props`도 공개 export에 있다.
+- Base UI(1.9)의 Part는 `React.forwardRef(function TabsRoot(…))`이고 `displayName`은 dev에서만 붙인다. Part의 `className`과 `style`은 문자열(객체)이나 `(state) => …` 함수를 받는다. 래퍼를 만들 때 쓰라고 안내하는 타입은 `Tooltip.Root.Props`이고, 이 타입들이 확장하는 `BaseUIComponentProps`는 `internals/` 경로에만 있다. `cn` 같은 클래스 병합 유틸은 없다(`mergeClassNames`는 문자열을 이어 붙이기만 한다).
+- `useRender`는 `state`의 참인 값을 `data-*`로 바꾸고(`true`는 빈 문자열, 거짓은 뺌), `ref`에 배열을 받아 React 18의 `forwardRef` ref를 합친다. `useRender.ComponentProps`의 `className`은 문자열만 받는다.
+- shadcn/ui(Base UI 버전)와 Coss UI는 Base UI props를 전부 통과시키고, 사용자 `className`을 `cn(…, className)`에 그대로 넣는다. 함수형 `className`은 타입 검사를 통과하고 런타임에 사라진다(`clsx("a", () => "b")`는 `"a"`, [shadcn-ui/ui#11751](https://github.com/shadcn-ui/ui/issues/11751)). 둘 다 `forwardRef` 없는 함수 컴포넌트라 React 19를 전제한다.
 - 크기(esbuild minify + gzip, react 제외): Tabs 13.8KB, Menu 62.6KB, Dialog 24.2KB, Tooltip 34.5KB, Checkbox 8.6KB, RadioGroup 7.6KB, Switch 6.5KB, Button 3.3KB, Field 10.1KB, 10개 합계 85.7KB. 같은 10개를 `react-aria` hooks로 쟀을 때는 53.4KB였다([조사](https://github.com/gyeol-ui/gyeol-ui/issues/151)).
 
 ### 컴포넌트 스타일
@@ -206,7 +212,8 @@ tools/
 - 미리 빌드한 CSS는 내보내지 않는다. 사용자 Tailwind와 함께 쓰면 같은 규칙이 두 벌 생기고, 나중에 선언된 레이어가 사용자의 `utilities`를 이기기 때문이다.
 - `@gyeol-ui/tailwind`(`workspace:^`)와 `tailwindcss`(`^4`)는 `react`의 peer다. 테마는 사용자 앱 전체가 함께 쓰는 설정이라 앱에 한 벌만 있어야 하므로, `react`의 `tailwind.css`가 테마를 `@import`하지 않는다. 지원하는 Tailwind 최소 버전은 `@gyeol-ui/tailwind`의 `tailwindcss` peer 범위로 표현한다. 컴포넌트가 4.x 중간에 생긴 유틸리티나 지시어를 쓰기 시작하면 그 하한을 올린다.
 - 사용자의 `className`은 `tailwind-merge`로 컴포넌트 클래스와 병합해, 겹치는 컴포넌트 클래스를 지운다. Tailwind는 클래스를 HTML에 적힌 순서가 아니라 자기 기준으로 정렬하므로, 병합하지 않으면 `className="p-2"`가 컴포넌트의 `p-4`를 이기지 못할 수 있다.
-  - variant는 `cva`로, 병합은 `clsx`와 `tailwind-merge`를 합친 `cn`으로 한다. 셋 다 `react`의 `dependencies`다. `cn`의 위치는 [코딩 규칙](./coding-standards.md)의 "`@shared`"를 따른다.
+  - variant는 `cva`로, 병합은 `clsx`와 `tailwind-merge`를 합친 `cn`으로 한다. 셋 다 `react`의 `dependencies`다. `cn`은 `packages/react/src/@shared/cn.ts`에 둔다.
+  - `cn`은 공개하지 않는다. 공개하면 `cn`의 시그니처와 `tailwind-merge` 버전이 공개 API에 묶이고, 나중에 내보내는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이다. 사용자가 자기 `cn`을 만드는 방법(`@gyeol-ui/tailwind`의 설정 객체를 `extendTailwindMerge`에 넘기기)은 README에 적는다.
   - `tailwind-merge`는 `@gyeol-ui/tailwind`가 생성한 설정 객체를 `extendTailwindMerge`에 넘겨 쓴다(위 "Tailwind 테마"). 기본 설정은 숫자나 크기 이름(`sm`, `md`)이 아닌 토큰 이름을 모른다. 그래서 `text-body-md`를 색으로 오인해 `text-fg-*`를 지우고, `shadow-raised`를 그림자 색으로 오인한다. 사용자도 자기 `cn`에서 같은 설정을 쓸 수 있다.
   - `prettier-plugin-tailwindcss`에는 `tailwindFunctions: ["cva", "cn"]`을 준다.
 - 사용자 Tailwind의 `prefix()`는 지원하지 않는다. dist 안의 클래스 문자열이 prefix와 맞지 않기 때문이다.

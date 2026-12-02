@@ -205,7 +205,7 @@ src/
 ```text
 packages/react/src/
 ├── index.ts                 # export * as Dialog from "./dialog/index.parts"; export { Button } from "./button"; …
-├── @shared/                 # 여러 컴포넌트가 함께 쓴다(render 유틸 등)
+├── @shared/                 # 여러 컴포넌트가 함께 쓴다(cn, mergeClassName 등)
 ├── button/                  # Part가 하나뿐: index.parts.ts 없이
 │   ├── index.ts
 │   └── Button.tsx
@@ -229,6 +229,21 @@ packages/react/src/
 ## Base UI 위의 컴포넌트
 
 - 동작과 DOM은 Base UI를 그대로 따른다(예: Checkbox는 `span role="checkbox"`와 숨긴 input, Dialog를 열 때 처음 포커스 위치). 바꾸면 그 컴포넌트 스펙에 이유를 적는다. 바꾸는 수단은 Base UI의 prop, 감싸는 Part의 기본값이고, 바꾼 동작은 테스트로 고정한다.
+- Part는 Base UI Part 하나를 감싼다. variant prop(`cva` key)만 구조 분해로 빼서 `cva`에 넘기고, `render`, `style`을 포함한 나머지 props는 Base UI Part에 그대로 넘긴다.
+- Part의 타입은 Base UI의 `Props`/`State`에서 만든다. `BaseUIComponentProps` 같은 `internals/` 경로의 타입은 쓰지 않는다.
+  ```tsx
+  export namespace TabsList {
+    export interface Props extends BaseTabs.List.Props, VariantProps<typeof tabsListVariants> {}
+    export type State = BaseTabs.List.State;
+  }
+  ```
+- `className`은 `@shared/merge-class-name.ts`의 `mergeClassName(base, className)`으로 만든 함수를 Base UI에 넘긴다. 이 함수는 state를 받아 사용자의 `className`이 함수면 먼저 부르고, `cn(base, 사용자 클래스)`를 돌려준다. `cn(…, className)`에 그대로 넣으면 함수형 `className`이 타입 검사를 통과한 채 런타임에 사라지기 때문이다.
+  ```tsx
+  className={mergeClassName(tabsListVariants({ size }), className)}
+  ```
+- ref는 이름 있는 함수를 `forwardRef`로 감싸 넘긴다(`forwardRef<React.ComponentRef<typeof BaseTabs.List>, TabsList.Props>(function TabsList(…))`). ref 타입은 손으로 쓰지 않고 Base UI Part에서 가져온다(Button은 `HTMLButtonElement`가 아니라 `HTMLElement`다). 함수 이름이 DevTools에 보이므로 `displayName`은 두지 않는다.
+- 직접 만드는 Part(Text/Heading)는 `useRender`와 `mergeProps`로 그린다. 타입은 `useRender.ComponentProps<'p', State>`에서 `className`만 Base UI Part와 같은 `string | ((state) => string | undefined)`로 바꾸고, 함수형 `className`은 `useRender`에 넘기기 전에 풀어 둔다. ref는 `forwardRef`로 받아 `useRender`의 `ref`에 넘긴다.
+- variant 값은 State Attribute로 내지 않는다(`data-variant` 없음). 자식 Part가 부모의 variant를 알아야 하면 context로 넘긴다. 사용자에게 스타일 훅으로 내보내야 하면 그 컴포넌트 스펙에서 정한다.
 
 ## 컴포넌트 props
 
@@ -262,7 +277,7 @@ packages/react/src/
   ```
 - variant와 size처럼 prop에 따라 바뀌는 클래스는 `cva`로 쓴다. 함수 밖의 객체 맵은 `prettier-plugin-tailwindcss`가 정렬하지 않는다.
 - 상태에 따른 스타일은 prop으로 분기하지 않고 State Attribute variant(`data-checked:`, `data-disabled:`)로 쓴다.
-- 사용자의 `className`은 `cn`의 마지막 인자로 넘긴다(`cn(buttonVariants({ variant, size }), className)`). 뒤에 오는 클래스가 겹치는 앞 클래스를 지운다.
+- 사용자의 `className`은 `cn`의 마지막 인자로 넘긴다. 뒤에 오는 클래스가 겹치는 앞 클래스를 지운다. Part에서는 `mergeClassName`이 이 순서로 합친다("Base UI 위의 컴포넌트").
 - 포커스 표시는 `focus-visible:` variant에서 `outline`과 포커스 링 토큰으로 그린다(`focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus`). `ring`(box-shadow)은 Windows 고대비 모드(forced-colors)에서 사라지므로 쓰지 않는다.
 - 글자, 그림자, 전환 시간과 easing은 토큰 클래스(`text-body-md`, `shadow-raised`, `duration-fast`, `ease-standard`)로만 쓴다. 필요한 값이 없으면 임의값을 쓰지 않고 Figma에 토큰을 더한다.
 
@@ -343,7 +358,7 @@ describe(formatTheme.name, () => {});
 
 - 동작은 `<컴포넌트>.test.tsx`에서 Testing Library와 `user-event`로 테스트한다. 스토리를 `composeStories`로 가져오지 않고 테스트 안에서 직접 그린다. 스토리를 고쳐도 테스트가 깨지지 않고, 테스트에만 필요한 준비(rtl 감싸기, controlled 연결, 언마운트) 때문에 스토리가 늘지 않게 하려는 것이다.
 - 해당 WAI-ARIA APG 패턴의 Keyboard Interaction 표에 있는 키를 빠짐없이 테스트하고, 표의 ARIA 속성과 State Attribute도 함께 확인한다. 방향이 있는 컴포넌트(Tabs, Menu)는 가로 ltr, 가로 rtl, 세로를 `describe.each`로 돌린다. 구현이 무엇 위에 있든(Base UI든 직접 구현이든) 사용자에게 약속하는 것은 gyeol-ui 컴포넌트의 동작이므로 같은 범위로 테스트한다. 표에 없는 동작은 컴포넌트 스펙에서 정한다.
-- 모든 Part에 공용 conformance 검사를 붙인다. `packages/react/src/__test__/`의 함수를 각 `.test.tsx`에서 Part마다 부르고, ref 전달, 나머지 props를 DOM으로 넘기기, `className` 병합, `render` prop을 확인한다.
+- 모든 Part에 공용 conformance 검사를 붙인다. `packages/react/src/__test__/`의 함수를 각 `.test.tsx`에서 Part마다 부르고, ref 전달, 나머지 props를 DOM으로 넘기기, `className` 병합(문자열과 함수), `render` prop을 확인한다.
 - 스토리는 사람이 보는 것만 둔다. `Default`(controls로 props를 바꿔 본다), `Variants`(Figma VARIANT 조합을 격자로 보여 준다), 상태나 사용 예를 하나씩 보여 주는 스토리(`Disabled`, `WithIcon` 등)이고, 이름은 PascalCase다. 어떤 상태와 사용 예를 둘지는 컴포넌트 스펙에서 정한다.
 - 스토리 `play`는 상호작용을 거쳐야 보이는 상태(열린 Dialog, Menu, Tooltip)를 만들어 axe가 검사하게 할 때만 쓴다. `play` 안에서 `expect`로 검증하지 않는다.
 - axe 규칙은 스토리마다 `parameters.a11y.config.rules`에 규칙 하나씩 `enabled: false`로 끄고, 끄는 이유를 주석으로 남긴다. `a11y.test: 'off'`로 스토리 전체를 검사에서 빼지 않는다.
