@@ -73,6 +73,11 @@ const learnFolders = [
         title: "CSS cascade layer와 사용자 스타일 덮어쓰기",
         tags: ["css"],
       },
+      {
+        file: "ts2742-flat-types.html",
+        title: "TS2742와 평평한 타입 내보내기",
+        tags: ["typescript"],
+      },
     ],
   },
 ];
@@ -218,13 +223,62 @@ function renderDocumentIndex() {
 }
 
 // `language-*` 클래스가 있는 코드 블록만 강조한다. 클래스가 없는 블록은 그대로 둔다.
+// 추적(trace-val)처럼 바뀐 부분을 <b>로 칠한 블록은, 칠한 자리를 기억해 두고 강조한 뒤 다시 칠한다.
 function highlightCode() {
   document
     .querySelectorAll('pre code[class*="language-"]')
     .forEach((codeElement) => {
+      const marks = takeMarks(codeElement);
       hljs.highlightElement(codeElement);
+      marks.forEach((mark) => restoreMark(codeElement, mark));
     });
   document.querySelectorAll("pre code[data-lines]").forEach(markLines);
+}
+
+// code 안의 <b>가 덮는 글자 범위(글자 위치 기준)를 모으고, code를 글자만 남긴다.
+// highlight.js는 HTML이 섞인 블록을 강조하지 않으므로 강조 전에 <b>를 걷어 낸다.
+function takeMarks(codeElement) {
+  const marks = [];
+  let offset = 0;
+  const walk = (node) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        offset += child.textContent.length;
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const start = offset;
+        walk(child);
+        if (child.tagName === "B") marks.push({ start, end: offset });
+      }
+    }
+  };
+  walk(codeElement);
+  if (marks.length > 0) {
+    const text = codeElement.textContent;
+    codeElement.textContent = text;
+  }
+  return marks;
+}
+
+// 강조가 만든 span 사이를 지나는 글자 범위를 <b>로 다시 감싼다.
+// 범위가 span 여러 개에 걸치면 글자 조각마다 <b>를 따로 둔다.
+function restoreMark(codeElement, { start, end }) {
+  const walker = document.createTreeWalker(codeElement, NodeFilter.SHOW_TEXT);
+  const pieces = [];
+  let offset = 0;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const length = node.textContent.length;
+    const from = Math.max(start, offset);
+    const to = Math.min(end, offset + length);
+    if (from < to) pieces.push({ node, from: from - offset, to: to - offset });
+    offset += length;
+  }
+  for (const { node, from, to } of pieces) {
+    const target = node.splitText(from);
+    target.splitText(to - from);
+    const mark = document.createElement("b");
+    target.replaceWith(mark);
+    mark.append(target);
+  }
 }
 
 // code의 data-lines="3-8 10"이 가리키는 줄(1부터)에 배경색을 칠한다. 범위는 공백으로 나눈다.
@@ -662,7 +716,29 @@ function renderModGrids() {
 renderTags();
 renderDocumentNav();
 renderDocumentIndex();
+// .compare(비교 카드)의 카드들이 같은 항목을 같은 높이에 두도록, 가장 긴 카드의 행 수를 --compare-rows에 적는다.
+// 카드는 이 행 수만큼 바깥 격자의 행을 차지하고, CSS subgrid로 제목, 항목 이름, 값, 결과를 그 행에 하나씩 놓는다.
+function renderCompares() {
+  document.querySelectorAll(".compare").forEach((compare) => {
+    const rows = Math.max(
+      ...[...compare.querySelectorAll(":scope > .compare-card")].map((card) =>
+        // 카드의 자식마다 한 행, compare-facts는 안의 dt와 dd마다 한 행이다.
+        [...card.children].reduce(
+          (sum, child) =>
+            sum +
+            (child.classList.contains("compare-facts")
+              ? child.children.length
+              : 1),
+          0,
+        ),
+      ),
+    );
+    compare.style.setProperty("--compare-rows", rows);
+  });
+}
+
 highlightCode();
+renderCompares();
 renderErds();
 renderSequences();
 renderTimelines();

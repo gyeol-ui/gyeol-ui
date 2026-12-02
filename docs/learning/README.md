@@ -41,6 +41,7 @@ pnpm learning
 | `tailwind` | Tailwind CSS의 테마, 유틸리티, 컴파일 동작 |
 | `icon` | 아이콘 SVG의 정리와 React 컴포넌트 생성 |
 | `css` | CSS 언어 자체의 규칙(cascade, 레이어, 선택자) |
+| `typescript` | TypeScript 타입 시스템과 컴파일러 동작(선언 파일 생성, 타입 이름) |
 
 ## 모듈
 
@@ -142,6 +143,7 @@ pnpm learning
 
 - 단계나 실행 주체가 바뀌는 곳에 `li.trace-phase`(이름, 보충 설명은 `small`)를 둔다. 색은 기본 파랑, `green`이 있다. 단계가 하나뿐이면 생략해도 된다.
 - 값이 놓인 자리는 `li.trace-stop`이다. 안에 자리마다 `div.trace-at`을 두고, `span.trace-where`(파일이나 장소, 역할은 `small`)와 `pre.trace-val`(그 자리의 실제 내용)을 넣는다. 앞 단계에서 바뀐 부분은 `b`로 칠한다. 여러 줄이면 줄바꿈과 들여쓰기를 그대로 적는다. `code`로 쓰면 Prettier가 줄을 합치므로 `pre`를 쓴다.
+- 값이 코드면 `pre.trace-val` 안에 `<code class="language-tsx">`처럼 언어를 붙인 `code`를 두어 구문을 강조한다. 안의 `b`는 강조 뒤에도 칠해진다. 오류 메시지처럼 코드가 아닌 값은 `code` 없이 `pre`에 바로 적는다.
 - 길이 갈라지거나 두 경우를 견주면 한 `trace-stop`에 `trace-at`을 여러 개 둔다. 나란히 놓이고 좁으면 아래로 쌓인다. 최종 결과는 `ok`(초록), 의도와 다른 결과는 `bad`(빨강), 따라가지 않는 갈래는 `dim`(흐리게)을 붙인다.
 - 자리 사이의 `li.trace-step`에 무엇이 바꾸는지(`strong`)와 어떻게 바뀌는지를 적는다. 색은 그 단계의 `trace-phase`와 맞춘다.
 
@@ -168,7 +170,7 @@ pnpm learning
 비교 카드(`compare`)는 선택지마다 `div.compare-card`를 하나씩 둔다. 카드는 본문 폭에 맞춰 나란히 놓이고, 좁으면 아래로 쌓인다.
 
 - 카드 맨 위 `div.compare-title`에 선택지 이름을, 그 안 `small`에 코드 이름을 적는다. 카드 색은 `blue`, `green`이다.
-- `dl.compare-facts`에 항목을 `dt`(항목 이름, 코드 이름은 `code`)와 `dd`(값과 짧은 설명, 핵심 값은 `strong`)로 적는다. 카드끼리 항목 순서를 맞춘다.
+- `dl.compare-facts`에 항목을 `dt`(항목 이름, 코드 이름은 `code`)와 `dd`(값과 짧은 설명, 핵심 값은 `strong`)로 적는다. 카드끼리 항목 순서를 맞춘다. 같은 순서의 항목은 `learn.js`가 카드 사이에서 같은 높이에 놓는다. 항목마다 위에 구분선이 그어진다.
 - 맨 아래 `p.compare-result`에 그 선택지를 고르면 사용자에게 무슨 일이 생기는지 한 문장으로 적는다. 카드 높이가 달라도 결과는 바닥에 맞춰진다.
 
 파일 묶음(`filesets`)은 방식마다 `figure.fileset`을 하나씩 둔다. 나란히 놓이고 좁으면 아래로 쌓인다. 그리는 일은 CSS만 한다.
