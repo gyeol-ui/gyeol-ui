@@ -20,7 +20,7 @@
 |---|---|---|
 | Phase 0 | 토큰 파이프라인, Tailwind 테마, 아이콘 파이프라인(Figma → SVG → React), Storybook, CI와 릴리스 기반 · Figma ① | DTCG, Style Dictionary, 토큰 계층 설계, Figma Plugin API, 모노레포, release-please |
 | Phase 1 | Button, IconButton, Text/Heading, Checkbox, Radio, Switch, TextField, Tabs, Dialog, Menu, Tooltip (직접 구현) | WAI-ARIA APG, 포커스 관리, compound 구성과 `render` prop 구현, 접근성 CI |
-| Phase 1~2 | Figma ③ ④ | Figma 컴포넌트 property와 TS 타입 매핑 |
+| Phase 1~2 | Figma ④ | Figma 컴포넌트 property와 TS 타입 매핑 |
 | Phase 2 | Select, Combobox, Popover, Toast, NumberField, Slider (React Aria hooks) → **1.0** | React Aria hooks와 stately, 한국어 IME, 위치 계산 |
 | Phase 3 | BottomSheet, safe-area, 키보드 대응, 뒤로가기 연동 | 웹뷰 경험을 디자인 시스템 관점으로 정리 |
 | Phase 4 | DatePicker, Table, 가상화 List, Pagination | i18n, 가상화, 성능 |
@@ -43,7 +43,7 @@
 
 1. **토큰 내보내기 플러그인**: Variables를 DTCG JSON으로 바꾸고, PR을 여는 workflow를 실행한다([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)).
 2. ~~**Drift 검사**: CI에서 Figma와 코드를 비교한다(플러그인이 내보낸 스냅샷 기준).~~ 취소: 토큰 JSON이 곧 플러그인이 내보낸 스냅샷이라 비교할 대상이 따로 없다(Phase 0 스펙 7 참고).
-3. **컴포넌트 명세 일치 검사**: Figma 컴포넌트의 property/variant와 React props 타입을 비교한다.
+3. ~~**컴포넌트 명세 일치 검사**: Figma 컴포넌트의 property/variant와 React props 타입을 비교한다.~~ 보류: 필요해지면 다시 본다. prop은 자주 바뀌지 않고, Figma property 이름을 코드와 글자 그대로 맞추므로 이름이 어긋나면 ④의 template에서 드러난다. Figma 컴포넌트의 property를 고칠 때 그 컴포넌트의 template도 함께 고친다([아키텍처](./architecture.md)의 "Figma 컴포넌트 이름").
 4. **Code Connect**: Dev Mode에서 gyeol-ui 컴포넌트 코드가 보이게 한다. Professional은 라이브러리 1개, 프레임워크 1개로 제한된다.
 5. **MCP + Claude Code 코드 생성**: Figma 화면을 gyeol-ui 컴포넌트로 조립한 코드로 만들고, 그 결과를 검증한다.
 6. **`LIBRARY_PUBLISH` webhook**: Figma에서 라이브러리를 배포하면 동기화 작업이 자동으로 시작된다.

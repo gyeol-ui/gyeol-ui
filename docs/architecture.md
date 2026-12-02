@@ -235,6 +235,31 @@ tools/
 - Base UI(1.9)는 두 값 상태를 불리언 속성 쌍(`data-open`/`data-closed`)으로, 방향·위치만 값(`data-orientation`, `data-side`)으로 낸다. Radix와 Ark는 `data-state="open|closed"`에 값을 담고, RAC는 `data-selected`, `data-hovered` 같은 불리언을 낸다.
 - Tab 선택은 Base UI가 `data-active`, RAC와 Ark가 `data-selected`, Radix가 `data-state="active"`다. Base UI는 `data-selected`를 Select 같은 목록 항목이 골라진 상태에 쓴다.
 
+### Figma 컴포넌트 이름
+
+Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 이름을 글자 그대로 쓴다. Code Connect template이 변환표 없이 이름으로 짝을 찾게 하려는 것이다([ADR-0011](./adr/0011-figma-names-match-code.md)). Icon의 이름 규칙은 "아이콘"을 따른다.
+
+- component set 이름은 React 값 이름이다(`Button`, `IconButton`, `Tabs`).
+- Part
+  - 자기 property가 있는 Part는 Figma 컴포넌트로 따로 만들고 코드 경로로 이름 붙인다(`Tabs.Tab`). 디자이너가 직접 끼워 넣으므로 publish한다.
+  - property가 없는 Part는 컴포넌트로 만들지 않고 레이어로 두며, 레이어 이름을 코드 경로로 쓴다(`Tabs.List`). 부모 안에 놓인 Part instance의 레이어 이름도 코드 경로로 쓴다. Code Connect가 자식을 레이어 이름으로 찾기 때문이다.
+  - Part도 아니고 디자이너가 직접 쓰지도 않는 조립용 부품은 이름을 `.`으로 시작해 publish에서 숨긴다(`.button-base`).
+  - 이름에 `/`는 쓰지 않는다. Figma에서 `/`는 계층과 variant 값을 나누는 문자다.
+- VARIANT property
+  - 이름은 React prop 이름 그대로(camelCase), 값은 `cva` key 그대로(소문자 kebab-case) 쓴다(`variant=primary, size=md`).
+  - Figma의 기본 variant는 `cva`의 `defaultVariants`와 같게 둔다. 이름에 `(default)`를 붙이지 않는다.
+  - 모양을 바꾸는 boolean prop은 값이 `true`/`false`인 VARIANT 하나로 둔다(`disabled=true|false`). Figma가 토글로 보여 준다. 상태를 `state` 하나에 몰아넣지 않는다. `checked`와 `disabled`를 함께 켠 조합을 그리기 위해서다.
+  - hover, 눌림, 포커스처럼 코드에서 CSS 의사 클래스가 잡는 상태는 Figma 전용 VARIANT `interaction`에 둔다. 값은 `default`, `hover`, `active`, `focus-visible`이다. Code Connect template은 `interaction`을 읽지 않는다.
+- 내용 property(BOOLEAN, TEXT, INSTANCE_SWAP, SLOT)는 용도를 camelCase로 이름 붙인다(`label`, `icon`, `showIcon`). 코드의 prop이 될지 children이 될지는 컴포넌트마다 다르므로 그 컴포넌트의 Code Connect template에서 정한다. BOOLEAN은 레이어를 보이거나 숨길 때만 쓴다.
+- Figma 컴포넌트의 property를 고치는 PR은 그 컴포넌트의 Code Connect template도 함께 고친다. Figma property와 React props를 비교하는 검사는 두지 않는다. prop은 자주 바뀌지 않고, 이름이 어긋나면 template에서 드러나기 때문이다.
+
+확인한 사실(2026-12):
+
+- Figma 도움말은 이름의 대소문자 규칙을 두지 않고 팀이 정하라고 한다. `/`로 이은 컴포넌트를 variant로 합치면 첫 조각이 component set 이름, 나머지가 property 값이 된다. 컴포넌트 이름을 `.`으로 시작하면 publish에서 숨겨진다.
+- BOOLEAN property는 레이어 보이기/숨기기만 한다. BOOLEAN, TEXT, INSTANCE_SWAP 이름에는 `#<id>` 접미사가 붙고, 이름을 바꾸면 id도 바뀐다. VARIANT는 접미사가 없다.
+- Code Connect template의 `getEnum`은 Figma 값과 key를 정확히 비교하고 정규화하지 않는다. 자식 instance는 레이어 이름으로 찾는다(`findInstance`).
+- GitHub Primer는 Figma property를 코드에 적힌 그대로(camelCase, 값 소문자) 쓰고, Code Connect에서 Part를 `ActionList.GroupHeading` 같은 이름으로 찾는다. GitLab Pajamas는 property 이름 첫 글자를 대문자로, 값을 소문자로 쓴다. Material 3, Untitled UI, shadcn 커뮤니티 키트의 실제 이름은 확인하지 못했다.
+
 ## Figma
 
 - Professional Full seat를 기준으로 한다. Variables REST API는 Enterprise 전용이므로 동기화는 플러그인으로 한다.

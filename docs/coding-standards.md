@@ -226,6 +226,12 @@ packages/react/src/
 - 스토리와 테스트는 Part마다 두지 않고 컴포넌트마다 `<컴포넌트>.stories.tsx`, `<컴포넌트>.test.tsx` 하나씩을 컴포넌트 폴더에 둔다. Part는 다른 Part와 조합해야 동작하고, APG 동작(Esc로 닫기, focus 돌려주기)도 여러 Part에 걸치기 때문이다. `.helper`와 `@shared`의 순수 함수는 이 예외가 아니며, "helper와 입출력 문서"대로 그 파일 옆에서 테스트한다.
 - Part의 타입은 Part 파일 안에서 컴포넌트와 같은 이름의 타입 전용 `namespace`로 붙인다(`export namespace DialogRoot { export type Props = DialogRootProps }`).
 
+## 컴포넌트 props
+
+- prop 이름은 Base UI의 어휘를 따른다(`disabled`, `checked`, `open`, `orientation`). boolean prop에 `is` 접두어를 붙이지 않는다(React Aria의 `isDisabled`가 아니라 `disabled`). prop, State Attribute(`data-disabled`), Figma property(`disabled`)가 한 단어로 이어지게 하려는 것이다.
+- 제어할 수 있는 값은 `x`, `defaultX`, `onXChange` 세 개로 둔다(`checked`/`defaultChecked`/`onCheckedChange`, `value`/`defaultValue`/`onValueChange`).
+- prop의 문자열 값은 소문자 kebab-case로 쓴다(`side="inline-start"`). `cva` variant의 key도 같다. Figma variant 값을 글자 그대로 맞추는 규칙은 [아키텍처](./architecture.md)의 "Figma 컴포넌트 이름"에 있다.
+
 ## State Attribute
 
 [State Attribute](../GLOSSARY.md)의 이름과 값은 아래 규칙을 따른다. Phase 1의 이름 목록은 [아키텍처](./architecture.md)의 "State Attribute"에 있다.
