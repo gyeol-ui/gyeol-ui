@@ -39,7 +39,7 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
 - 크기에는 숫자 기준을 두지 않는다. 구현 중에 diff가 커지면 목적이 정말 하나인지, 한 번에 리뷰할 수 있는지 다시 보고, 나눌 수 있으면 사람에게 제안한다.
 - 같은 문서를 고치는 PR이 있으면, 그 문서의 작은 정정은 함께 넣어도 된다.
 - `docs/learning/`(학습 노트와 노트 모듈)의 변경은 목적 하나 규칙의 예외다. 티켓을 진행하는 중에 노트를 요청받으면 별도 브랜치나 PR을 만들지 않고, 그 티켓 브랜치에 커밋해 같은 PR로 낸다. 노트가 다루는 코드와 함께 merge되게 하려는 것이다.
-- 티켓 하나가 PR 하나다. 저장소 밖의 일만 하는 사람 작업 티켓(`ready-for-human`, 예: 저장소 설정 변경)만 예외로, PR 없이 무엇을 했는지 댓글로 남기고 닫는다.
+- 티켓 하나가 PR 하나다. 저장소 밖의 일만 하는 티켓 두 가지만 예외로, PR 없이 무엇을 했는지 댓글로 남기고 닫는다. 사람 작업 티켓(`ready-for-human`, 예: 저장소 설정 변경)과 Figma 티켓("Figma 티켓")이다.
 - 코드를 바꾸는 PR에는 반드시 티켓이 있다. 문서만 바꾸는 PR은 티켓 없이 열 수 있다.
 
 ## 스펙 반복
@@ -67,6 +67,19 @@ Phase를 시작할 때는 Phase 전체에 걸친 규칙(예: 컴포넌트 폴더
   - User Stories는 행위자(사용자 개발자, 디자이너, 기여자)별로 핵심만 짧게 쓴다. 템플릿의 영어 형식(`As a <행위자>, I want <원하는 것>, so that <얻는 것>`)과 같은 세 칸을 "<행위자>로서, <원하는 것>을 원한다. <얻는 것>을 위해서다." 형식의 한국어 문장으로 쓴다(예: "디자이너로서, 배포된 Storybook 링크로 토큰을 보기를 원한다. 저장소 없이 Figma 값과 비교하기 위해서다").
   - 중심은 Implementation Decisions다. 인터뷰에서 정했지만 ADR로 남기지 않는 결정을 빠짐없이 적는다.
 - `/to-tickets`로 티켓을 spec 이슈의 sub-issue로 만든다. 티켓 본문에는 그 티켓의 What to build, 수용 기준, blocker만 적는다. 여러 티켓에 공통인 결정은 spec 이슈에만 둔다.
+
+#### Figma 티켓
+
+Figma 컴포넌트가 있는 컴포넌트 스펙(Text/Heading 제외)은 Figma 컴포넌트를 만드는 티켓을 코드 티켓보다 먼저 둔다. Figma가 원본이기 때문이다([ADR-0001](./adr/0001-figma-as-source-of-truth.md)). 만드는 규칙은 [`architecture.md`](./architecture.md)의 "Figma 컴포넌트 만들기"를 따른다.
+
+- 순서는 스펙의 API 결정 → Figma 티켓 → 코드 티켓이다. 코드 티켓은 Figma 티켓에 막힌다.
+- 라벨은 `ready-for-agent`다. 에이전트가 `use_figma`로 만들고, PR 없이 닫는다. Figma 변경은 PR diff로 리뷰할 수 없기 때문이다.
+- 수용 기준
+  - `use_figma`로 읽은 `componentPropertyDefinitions`가 spec 이슈의 props와 글자 그대로 같다.
+  - 바인딩되지 않은 값이 0개다.
+  - 사람이 Figma에서 확인하고 라이브러리를 publish했다. publish는 Plugin API로 할 수 없어 사람이 한다.
+- 닫는 댓글에는 property 목록과 spec 대조, 스크린샷, Figma 노드 링크, variant 행렬에서 뺀 조합과 그 이유를 남긴다.
+- 코드 티켓에서 `interaction` 상태의 모양이나 토큰이 바뀌면 같은 티켓에서 Figma도 고친다.
 
 ### 4. 구현
 
