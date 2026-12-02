@@ -13,5 +13,5 @@ ADR-0003을 대체한다. 동작이 있는 컴포넌트는 `@base-ui/react`의 �
 
 - 동작과 DOM은 Base UI를 따른다(예: Checkbox는 `span role="checkbox"`와 숨긴 input). 바꾸면 그 컴포넌트 스펙에 이유를 적는다.
 - `@base-ui/react`는 `@gyeol-ui/react`의 `dependencies`이고 다시 export하지 않는다. Base UI의 major 변경은 우리의 breaking 변경이 될 수 있다.
-- Phase 2 이후에도 기본은 Base UI다. Base UI에 없거나 막히는 컴포넌트만 그 Phase를 시작할 때 컴포넌트마다 `react-aria` 예외로 정한다. 그때 오버레이가 섞일 위험이 있다. `react-aria`의 `FocusScope`와 Base UI의 portal·FloatingTree는 오버레이 스택을 따로 관리하므로, 한쪽 Dialog 안에서 다른 쪽 Menu를 열면 포커스나 바깥 클릭 판정이 엇갈릴 수 있다(구조에서 나온 추정이고 확인하지 않았다).
+- Phase 2 이후에도 기본은 Base UI다. Base UI에 없거나 막히는 컴포넌트만 그 Phase를 시작할 때 컴포넌트마다 `react-aria` 예외로 정한다. 그때 오버레이가 섞일 위험이 있다. `react-aria`의 `FocusScope`와 Base UI의 portal·FloatingTree는 오버레이 스택을 따로 관리하므로, 한쪽 Dialog 안에서 다른 쪽 Menu를 열면 포커스나 바깥 클릭 판정이 엇갈릴 수 있다(구조에서 나온 추정이고 확인하지 않았다). `react-aria` 예외를 처음 정할 때 실제로 렌더해서 확인한다.
 - 번들이 `react-aria` hooks보다 크다(Phase 1 10개 기준 85.7KB 대 53.4KB, min+gzip). Base UI 쪽에는 위치 계산(Floating UI)이 들어 있다.
