@@ -56,22 +56,28 @@ tools/
 - Theme(브랜드별 토큰 세트)은 지원하지 않는다. Color Scheme(light/dark)만 지원한다 ([ADR-0004](./adr/0004-no-theme-two-token-collections.md)).
 - Token은 Primitive → Semantic → Component 계층이다. Component Token은 Semantic만으로 표현할 수 없을 때만 만든다.
 - Figma Variables collection 구성:
-  - `Primitive`: mode 1개. 실제 값만 둔다 (색 이름, 간격, 모서리 등)
+  - `Primitive`: mode 1개. 실제 값만 둔다 (색 이름, 간격, 모서리, 글자, 그림자 칸, 포커스 링, 모션)
   - `Semantic`: mode = Color Scheme. 칸은 Primitive나 같은 collection의 다른 Semantic Token을 가리킨다. Color Scheme에 따라 바뀌는 것만 둔다
   - `Component`: 필요할 때만 만든다
+- 여러 값을 묶는 타이포그래피와 그림자는 Figma Text Style과 Effect Style로 만든다. Figma 변수에는 복합 타입이 없기 때문이다. Style의 칸은 모두 변수에 바인딩한다. 글자 칸은 Primitive를, 그림자 색은 Semantic `shadow` Role을 가리킨다 ([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
+- Phase 1의 토큰 범주는 색, 간격, 모서리, 타이포그래피, 그림자, 포커스 링, 모션이다. 다른 범주(z-index, opacity, breakpoint 등)는 필요해질 때 아래 "토큰 범주를 더하는 절차"로 더한다. control 높이 같은 크기는 새 범주 없이 `spacing`에 더한다.
 - 토큰 파일은 Figma 기본 DTCG export가 내는 형식 그대로 두고 Style Dictionary로 빌드한다 ([ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md)). collection의 mode 하나를 파일 하나로 두고(`packages/tokens/tokens/Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`), Color Scheme마다 따로 빌드한다.
+  - 예외로 Text Style과 Effect Style은 기본 export가 내보내지 않으므로, 플러그인이 DTCG 표준 복합 토큰(`typography`, `shadow`)으로 `Style/default.tokens.json`에 내보낸다. 칸은 변수를 가리키는 DTCG 참조(`{font.size.md}`)다. 이 파일은 플러그인으로만 바꿀 수 있다 ([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
   - 토큰 JSON은 손으로 편집하지 않는다. 플러그인이 연 PR이나 Figma 기본 export로만 바꾼다.
-  - 빌드는 먼저 `com.figma.*` 확장을 읽어 원본을 Style Dictionary 입력으로 바꾼다. `com.figma.aliasData`는 참조로, `com.figma.composedColor`는 Composed Color로 바꾸고, `number`는 경로의 범주(`spacing`, `radius`)를 보고 px dimension으로 바꾼다.
+  - 빌드는 먼저 `com.figma.*` 확장을 읽어 원본을 Style Dictionary 입력으로 바꾼다. `com.figma.aliasData`는 참조로, `com.figma.composedColor`는 Composed Color로 바꾸고, `number`는 px dimension으로 바꾼다. 경로의 범주를 보고 `font.weight`만 단위 없는 숫자로 둔다. `duration`(TIMING)은 ms로, `easing`(EASING)은 CSS 문자열 그대로, `string`(글꼴 이름)은 `fontFamily`로 출력한다.
   - Figma 형식을 읽고 검사하는 함수는 Node API에 의존하지 않는 순수 함수로 두고, 배포하지 않는 private 패키지 `@gyeol-ui/figma-export`에 둔다. 빌드, 플러그인, 동기화 workflow가 이 함수를 함께 쓴다. tokens의 공개 API로 두면 토큰 값과 상관없이 tokens의 버전이 오르기 때문이다([ADR-0008](./adr/0008-figma-export-private-package.md)). 이 패키지는 release-please 대상이 아니다.
 - 토큰 빌드는 아래 규칙을 검사하고, 어기면 실패한다.
-  - 디렉터리와 파일은 정확히 `Primitive/default`, `Semantic/light`, `Semantic/dark` 세 개다. 다른 collection이나 mode가 있으면 실패한다.
-  - Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 `alpha`는 실제 값이므로 허용한다.
+  - 디렉터리와 파일은 정확히 `Primitive/default`, `Semantic/light`, `Semantic/dark`, `Style/default` 네 개다. 다른 collection이나 mode가 있으면 실패한다.
+  - Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 `alpha`는 실제 값이므로 허용한다. 타입은 `color`, `number`, `string`, `duration`, `easing`이다. `string`은 범주가 `font`(글꼴 이름)일 때만 허용한다.
   - Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color다. 타입은 색만 허용한다.
-  - 경로는 최대 3단계, 이름은 kebab-case다. 모든 토큰의 CSS 변수 이름이 서로 다르다. 색은 `srgb`다. `number`는 범주가 `spacing`이나 `radius`일 때만 허용한다. 참조 대상이 존재한다.
+  - Style은 `typography`와 `shadow` 복합 토큰만 둔다. 모든 칸이 변수를 가리키는 참조다. 플러그인도 변수에 바인딩되지 않은 칸이 있는 Style은 오류를 낸다.
+  - 경로는 최대 3단계, 이름은 kebab-case다. 모든 토큰의 CSS 변수 이름이 서로 다르다. 색은 `srgb`다. `number`는 범주가 `spacing`, `radius`, `font`, `shadow`, `outline`일 때만 허용한다. `easing`은 CSS에서 쓸 수 있는 값(cubic-bezier와 키워드)만 허용하고 `spring(...)`은 막는다. 참조 대상이 존재한다.
 - 토큰 원본은 플랫폼 중립으로 설계한다. 이름, 구조, 타입은 Figma와 DTCG 기준으로 정하고, 플랫폼 관례(CSS 변수 이름, Tailwind 네임스페이스 등)는 출력 변환에서만 다룬다.
   - 경로 규칙. Figma 변수 이름은 같은 경로를 `/`로 잇는다.
     - Primitive: 범주 / (그룹) / 이름 (예: `color.gray.900`, `spacing.4`, `radius.md`)
     - Semantic: (그룹) / 이름 (예: `bg-surface`, `alpha.90`). 색만 담으므로 범주를 쓰지 않는다
+    - Style: 범주 / Style 이름 (예: `typography.body.md`, `shadow.raised`). 범주는 `typography`(Text Style)와 `shadow`(Effect Style)이고 플러그인이 붙인다. Figma의 Style 이름에는 범주를 쓰지 않는다(`body/md`, `raised`)
+    - 범주별 Primitive 예: `font.size.md`, `font.line-height.md`, `font.weight.semibold`, `font.family.sans`, `shadow.offset-y.md`, `outline.width.focus`, `outline.offset.focus`, `motion.duration.fast`, `motion.easing.standard`
     - 이름은 kebab-case다. 그룹은 한 단계까지만 둔다.
     - 모든 토큰의 CSS 변수 이름은 서로 달라야 한다.
   - Semantic 이름의 첫 조각은 Role이고, 아래 표에 있는 값이어야 한다. `alpha` 그룹은 예외로 표에 따로 둔다. 토큰 빌드가 검사한다. Tailwind namespace는 Tailwind 테마에서만 쓴다.
@@ -81,14 +87,18 @@ tools/
     | `bg` | 배경 | `--background-color-*` |
     | `fg` | 글자 | `--text-color-*` |
     | `border` | 테두리 | `--border-color-*` |
-    | `ring-offset` | 포커스 링과 요소 사이 | `--ring-offset-color-*` |
+    | `outline` | 포커스 링 | `--outline-color-*` |
+    | `shadow` | 그림자(Effect Style의 색 칸) | 없음(Style 안에서만 쓴다) |
     | `alpha` 그룹 | 배경(`bg-surface`의 투명도 단계) | `--background-color-*` |
+
+    지금 코드에 있는 `ring-offset` Role(포커스 링과 요소 사이, `--ring-offset-color-*`)은 토큰 스펙에서 지운다. 포커스 링을 `outline`으로 그리면 `outline-offset`의 틈이 투명해서 틈의 색이 필요 없다.
   - 색은 `srgb`로 쓰고 Figma 파일의 color profile도 sRGB로 둔다. 간격과 모서리는 원본에서 단위 없는 `number`이고, 출력에서 `px`가 된다.
   - 간격의 단계 이름은 4px의 배수로 한다 (예: `spacing.4` = 16px). 모서리는 크기 단계로 이름 짓는다 (예: `radius.sm`, `radius.md`, `radius.full`).
   - Semantic의 `alpha` 그룹은 `bg-surface`의 투명도 단계이고, 숫자는 불투명도다 (예: `alpha.90` = `bg-surface` 90%). 다른 색에 투명도를 건 토큰은 용도 이름을 붙인다.
   - Composed Color는 허용한다. 원본은 Figma 기본 export대로 `$value`에 계산한 색을, `com.figma.composedColor`에 참조 대상과 투명도(0–100)를 적는다. CSS에는 `color-mix(in srgb, var(--…) N%, transparent)`로 출력한다. 투명도 자리에 변수를 건 Composed Color는 지원하지 않는다.
 - CSS 변수는 `--gyeol-` 접두사를 붙인다 (예: `--gyeol-bg-surface`). Primitive는 `:root`에, Semantic은 Primitive를 `var()`로 가리키는 Color Scheme 블록에 출력한다.
-  - 공개 API는 Semantic 변수와, 색이 아닌 Primitive 변수(`--gyeol-spacing-*`, `--gyeol-radius-*`)다. Primitive 색 변수는 출력되지만 공개 API가 아니다. 컴포넌트는 색에 Semantic만 쓴다.
+  - Style은 칸이 가리키는 변수를 `var()`로 참조하는 값으로 `:root`에 출력한다. 그래서 그림자 색은 Color Scheme을 따른다.
+  - 공개 API는 Semantic 변수, Style 변수, 색이 아닌 Primitive 변수(`--gyeol-spacing-*`, `--gyeol-radius-*`, `--gyeol-font-*` 등)다. Primitive 색 변수는 출력되지만 공개 API가 아니다. 컴포넌트는 색에 Semantic만 쓴다.
 - Color Scheme은 기본으로 `prefers-color-scheme`을 따르고, `<html>`에 `data-color-scheme` 속성이 있으면 그 값을 따른다. 속성은 `<html>`에서만 지원하고, 페이지 일부의 Color Scheme을 따로 바꾸는 것은 지원하지 않는다. 웹뷰에서는 네이티브 앱의 light/dark 설정이 `prefers-color-scheme`에 반영된다. Color Scheme 블록마다 CSS `color-scheme` 속성도 출력한다.
 - 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다.
 
@@ -122,6 +132,25 @@ tools/
 - shadcn/ui Figma kit(2026-10)은 collection 세 개로 나눈다. `Tailwind`(mode 1개, 팔레트), `Style`(mode = 스타일, `color/light/*`와 `color/dark/*`를 모두 가짐, radius·shadow·font 포함), `Mode`(Light/Dark, 같은 이름의 `color/light/*` 또는 `color/dark/*`를 가리킴)다. Composed Color를 여러 곳에 쓰고, `Style` 안의 토큰끼리도 가리킨다(예: `color/dark/alpha/5` → `color/dark/background` 95%).
 - DTCG 2025.10에는 "참조하면서 투명도만 바꾸기"를 적는 표준 방법이 없다. Style Dictionary(5.8)는 JSON Pointer `$ref`와 `color-mix()` 출력을 지원하지 않는다. `color-mix()`는 iOS Safari 16.2, Android WebView 111부터 쓸 수 있다.
 
+### 토큰 범주를 더하는 절차
+
+범주 하나를 더하려면 아래를 모두 바꾼다. 하나라도 빠지면 Tailwind 기본값(`text-sm`)이 계속 남거나 사용자 `className`이 컴포넌트 클래스를 조용히 지운다.
+
+1. Figma: 변수(필요하면 Style)를 만든다. 경로는 위 경로 규칙을 따른다.
+2. 플러그인: 새 변수 타입이나 Style을 내보내게 한다.
+3. 검증(`@gyeol-ui/figma-export`): 범주와 타입을 허용한다(`number` 범주 목록, Primitive 타입, Semantic Role).
+4. 빌드(`@gyeol-ui/tokens`): 범주의 단위와 CSS 값 변환, 공개 토큰 목록의 타입을 더한다.
+5. Tailwind 테마(`@gyeol-ui/tailwind`): namespace를 정하고, 그 namespace의 Tailwind 기본값을 비우고, `tailwind-merge` 설정 생성에 넣는다.
+6. Storybook 토큰 페이지: 범주를 보여 준다.
+7. 이 문서의 규칙과 Role 표를 고친다.
+
+확인한 사실(2026-12):
+
+- Figma 변수 타입은 `COLOR`, `FLOAT`, `STRING`, `BOOLEAN`, `TIMING`, `EASING`이다(`TIMING`/`EASING`은 Plugin API Update 133, Motion API는 Beta). 여러 값을 묶는 타입은 없고 Text Style과 Effect Style이 그 일을 한다. Text Style의 글꼴, 크기, 굵기, 줄 높이, 자간과 그림자의 색, offset, blur, spread에 변수를 바인딩할 수 있다.
+- Figma 기본 export는 `STRING`을 `"$type": "string"`으로, `TIMING`을 `"$type": "duration"`(`{ value, unit: "ms" }`, Plugin API 값의 1000배)으로, `EASING`을 `"$type": "easing"`의 CSS 문자열(`cubic-bezier(0.2, 0, 0, 1)`, `ease-out`, `spring(100, 16, 1)`)로 낸다. DTCG 표준의 `fontFamily`, `cubicBezier`가 아니다. Text Style과 Effect Style은 내보내지 않고, 바인딩한 변수만 따로 나온다. Figma `FONT_WEIGHT` scope는 export에서 `FONT_STYLE`로 나온다.
+- Style Dictionary(5.8.0)의 `css` transformGroup은 `typography`, `shadow`를 CSS shorthand 문자열 하나로 바꾼다. `typography` shorthand에서는 `letterSpacing`이 경고와 함께 빠지고, `expand`로 펼치면 칸마다 CSS 변수가 생긴다.
+- Primer, Material, Carbon은 duration과 easing 토큰을 두고, Primer는 포커스 링 색과 `outline-width`/`outline-offset`, Spectrum은 `focus-indicator-thickness`/`-color`를 둔다.
+
 ## Tailwind 테마
 
 - 이 절의 Tailwind 테마는 Tailwind의 `@theme` 설정이며 Theme과 무관하다(GLOSSARY).
@@ -129,6 +158,13 @@ tools/
   - `@gyeol-ui/tokens/tokens.css`를 맨 앞에서 `@import`하고, `@theme inline`을 쓴다. 공개 CSS 변수는 `--gyeol-*` 한 벌이다.
   - 공개 토큰만 넣는다. Semantic은 Role별 namespace에 토큰 이름 그대로 넣고(예: `bg-bg-surface`, `text-fg-default`), `--color-*`에는 아무것도 넣지 않는다 ([ADR-0005](./adr/0005-tailwind-utilities-keep-token-names.md)).
   - 토큰이 있는 범주(`--color-*`, `--spacing`, `--radius-*`)의 Tailwind 기본값은 비운다. 간격은 토큰 이름으로만 쓰고(`p-4` = `var(--gyeol-spacing-4)`), `--spacing-0: 0px`만 직접 둔다. 토큰이 없는 범주(글자 크기, 그림자, breakpoint, 폰트)는 해당 토큰이 생길 때 비운다.
+  - 새 범주의 namespace는 아래와 같다. 범주의 토큰이 생기면 그 namespace의 Tailwind 기본값도 비운다.
+    - Text Style → `--text-*`. 줄 높이, 자간, 굵기는 보조 변수(`--text-body-md--line-height`, `--letter-spacing`, `--font-weight`)로 넣는다(`text-body-md`). Tailwind의 `--text-*` 보조 변수에는 글꼴이 없으므로 글꼴은 `--font-*`로 따로 낸다(`font-sans`). 컴포넌트가 글꼴을 어떻게 적용할지는 토큰 스펙에서 정한다.
+    - Effect Style → `--shadow-*`(`shadow-raised`)
+    - `motion.duration` → `--transition-duration-*`(`duration-fast`). `--duration-*`로는 클래스가 생기지 않는다. `motion.easing` → `--ease-*`(`ease-standard`)
+    - `outline.width` → `--outline-width-*`, `outline.offset` → `--outline-offset-*`. 색은 `outline` Role → `--outline-color-*`(`outline-focus outline-offset-focus outline-outline-focus`)
+    - Style의 칸이 되는 Primitive(`font.size`, `font.line-height`, `shadow.offset-y` 등)를 Tailwind namespace에도 넣을지는 토큰 스펙에서 정한다.
+  - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. 사용법은 "컴포넌트 스타일"에 있다.
   - `dark:` variant는 "스타일과 토큰"의 Color Scheme 규칙과 같게 다시 정의한다.
   - CSS export에는 `style`이나 `default` 조건을 둔다. `tailwindcss`는 peer(`^4`)다.
 
@@ -140,6 +176,7 @@ tools/
 - 투명도 수식어(`/50`)는 `color-mix(in oklab, …)`로 나오고, 지원하지 않는 브라우저에서는 불투명한 원래 색으로 폴백한다.
 - `@tailwindcss/node`, `@tailwindcss/postcss`, `@tailwindcss/vite` 모두 패키지 CSS 안의 다른 패키지 CSS `@import`를 푼다. resolver는 `style` 조건을 보고, `import` 조건만 있으면 실패한다.
 - compile API의 `build()`는 앞서 넣은 후보를 계속 쌓는다.
+- `--text-body-md`(보조 변수 `--text-body-md--line-height`), `--font-*`, `--font-weight-*`, `--leading-*`, `--tracking-*`, `--shadow-*`, `--ease-*`, `--animate-*`, `--transition-duration-*`, `--outline-width-*`, `--outline-offset-*`, `--outline-color-*`는 모두 클래스를 만든다. `--duration-*`와 `--shadow-color-*`는 클래스를 만들지 않는다. `--shadow-*`와 color namespace가 함께 있으면 `shadow-<색 토큰>`은 `--tw-shadow-color`가 된다.
 - `prettier-plugin-tailwindcss`(0.8)는 v4에서 `tailwindStylesheet`가 필수다. 패키지 이름이 아니라 파일 경로만 받고, 그 CSS에 `@import "tailwindcss"`가 있어야 한다.
 
 ## 컴포넌트
@@ -166,7 +203,7 @@ tools/
 - `@gyeol-ui/tailwind`(`workspace:^`)와 `tailwindcss`(`^4`)는 `react`의 peer다. 테마는 사용자 앱 전체가 함께 쓰는 설정이라 앱에 한 벌만 있어야 하므로, `react`의 `tailwind.css`가 테마를 `@import`하지 않는다. 지원하는 Tailwind 최소 버전은 `@gyeol-ui/tailwind`의 `tailwindcss` peer 범위로 표현한다. 컴포넌트가 4.x 중간에 생긴 유틸리티나 지시어를 쓰기 시작하면 그 하한을 올린다.
 - 사용자의 `className`은 `tailwind-merge`로 컴포넌트 클래스와 병합해, 겹치는 컴포넌트 클래스를 지운다. Tailwind는 클래스를 HTML에 적힌 순서가 아니라 자기 기준으로 정렬하므로, 병합하지 않으면 `className="p-2"`가 컴포넌트의 `p-4`를 이기지 못할 수 있다.
   - variant는 `cva`로, 병합은 `clsx`와 `tailwind-merge`를 합친 `cn`으로 한다. 셋 다 `react`의 `dependencies`다. `cn`의 위치는 [코딩 규칙](./coding-standards.md)의 "`@shared`"를 따른다.
-  - `tailwind-merge`는 기본 설정(`twMerge`)으로 쓴다. 토큰 클래스를 잘못 병합하는 경우가 생기면 `extendTailwindMerge`로 넓힌다. 토큰 범주를 더할 때(예: 글자 크기 토큰이 `text-*`로 생겨 색 토큰 `text-fg-*`와 접두사가 겹칠 때) 병합 결과를 확인한다.
+  - `tailwind-merge`는 `@gyeol-ui/tailwind`가 생성한 설정 객체를 `extendTailwindMerge`에 넘겨 쓴다(위 "Tailwind 테마"). 기본 설정은 숫자나 크기 이름(`sm`, `md`)이 아닌 토큰 이름을 모른다. 그래서 `text-body-md`를 색으로 오인해 `text-fg-*`를 지우고, `shadow-raised`를 그림자 색으로 오인한다. 사용자도 자기 `cn`에서 같은 설정을 쓸 수 있다.
   - `prettier-plugin-tailwindcss`에는 `tailwindFunctions: ["cva", "cn"]`을 준다.
 - 사용자 Tailwind의 `prefix()`는 지원하지 않는다. dist 안의 클래스 문자열이 prefix와 맞지 않기 때문이다.
 - 컴포넌트 클래스를 쓰는 규칙은 [코딩 규칙](./coding-standards.md)의 "컴포넌트 스타일"을 따른다.
@@ -177,7 +214,7 @@ tools/
 - 미리 빌드한 CSS를 사용자 Tailwind와 함께 쓰면 토큰 블록과 유틸리티가 두 벌 들어갔다. Vite, webpack(css-loader), `@tailwindcss/postcss` 모두 같은 `@import`의 중복을 합치지 않았다.
 - HeroUI 3.2, daisyUI 5, shadcn/ui는 사용자의 Tailwind가 컴포넌트 CSS를 생성하게 하고, Tailwind를 쓰지 않는 사용자는 지원하지 않는다.
 - 커스텀 variant로 컴포넌트 클래스를 `utilities` 안의 하위 레이어에 넣으면(`@custom-variant gy (@layer gyeol);`) `tailwind-merge` 없이 사용자 유틸리티가 이긴다(Chromium에서 확인). 선례를 찾지 못해 쓰지 않는다(ADR-0010).
-- `tailwind-merge`(3.7)의 기본 설정은 `text-fg-default`와 `text-sm`, `bg-bg-*`, `p-4` 같은 지금의 토큰 클래스를 올바르게 병합한다. `tailwind-variants` 4는 기본 진입점에 자체 병합 엔진을 넣고 다른 병합기와 함께 쓰지 말라고 적는다. 크기(min+gzip)는 `cva` 0.55 kB, `tailwind-variants/lite` 5.7 kB, `tailwind-merge` 8.8 kB다.
+- `tailwind-merge`(3.7)의 기본 설정은 `text-fg-default`와 `text-sm`, `bg-bg-*`, `p-4` 같은 지금의 토큰 클래스를 올바르게 병합한다. 새 범주의 토큰 이름에서는 깨진다(3.7.3, 49개 사례 중 27개). `text`, `shadow`, `radius` theme은 크기 이름(`/^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/`)만, `spacing`은 숫자만 알아서 `text-body-md`, `shadow-raised`는 색 그룹으로 떨어진다. `font-weight`, `leading`, `tracking`, `ease`, `animate`는 고정 목록이고, `duration`, `outline-w`, `outline-offset`은 숫자만 받는다. `extendTailwindMerge`의 `extend.theme`(`text`, `shadow`, `font-weight`, `leading`, `tracking`, `ease`)와 `extend.classGroups`(`duration`, `outline-w`, `outline-offset`)에 토큰 이름을 넣으면 49개 모두 맞게 병합한다. 색 토큰은 `color` theme이 아무 값이나 받으므로 넣지 않아도 된다. `tailwind-variants` 4는 기본 진입점에 자체 병합 엔진을 넣고 다른 병합기와 함께 쓰지 말라고 적는다. 크기(min+gzip)는 `cva` 0.55 kB, `tailwind-variants/lite` 5.7 kB, `tailwind-merge` 8.8 kB다.
 
 ### `react`의 export
 
@@ -279,6 +316,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
   - 토큰 내보내기
     - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
     - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
+    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 칸이 변수에 바인딩되지 않은 Style이 있으면 오류를 낸다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
     - 미리보기는 토큰 단위로 비교한다. PR 제목 기본값은 `feat(tokens): Figma 토큰을 동기화한다`다.
   - 아이콘 내보내기
     - `Icons` 페이지의 컴포넌트를 `exportAsync({ format: 'SVG_STRING' })`(기본 옵션)로 내보낸다. `Icons` 페이지 밖의 컴포넌트는 무시한다.
@@ -290,7 +328,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
   - 검사가 하나라도 실패하면 PR을 만들지 않고 이유를 job 출력에 남긴다.
   - 통과하면 `gyeol-ui-bot` App 토큰으로 고정 브랜치에 `main` 기준 커밋 하나를 강제로 올리고 PR을 열거나 갱신한다. PR 본문(변경 목록)은 workflow가 비교 함수로 직접 계산한다.
   - 검증과 PR 본문 계산은 `packages/figma-export/scripts/` 아래의 진입 함수(input 문자열과 PR 제목 → 검증 결과, 파일, PR 본문) 하나로 묶는다. YAML에는 그 함수를 부르는 일과 git/GitHub 호출만 둔다. 스크립트는 Node로 바로 돌리고(빌드하지 않는다), 같은 패키지의 `src`를 상대 경로로 읽는다.
-- `figma-sync`는 `packages/tokens/tokens/` 아래만 쓰고, 고정 브랜치는 `figma/sync-tokens`다. 입력이 파일 세 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사한다.
+- `figma-sync`는 `packages/tokens/tokens/` 아래만 쓰고, 고정 브랜치는 `figma/sync-tokens`다. 입력이 파일 네 개인지, Figma 형식 검증을 통과하는지, PR 제목이 `(tokens)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 토큰이 있는지 검사한다.
   - input은 `tokens`와 `title` 두 개다. `tokens`는 토큰 폴더 기준 파일 경로 → 파일 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 플러그인과 workflow는 `@gyeol-ui/figma-export`의 `encodeFileBundle`과 `decodeFileBundle`을 쓴다. 진입 함수는 `packages/figma-export/scripts/figma-sync.helper/prepare-figma-sync.ts`다.
 - `figma-sync-icons`는 `packages/icons/svg/` 아래만 쓰고, 고정 브랜치는 `figma/sync-icons`다. 묶음에 없는 SVG는 지운다(Figma에서 삭제한 Icon). 아이콘 형식 검증을 통과하는지, 묶음에 Icon이 하나라도 있는지(빈 묶음은 `main`의 Icon을 모두 지우므로 막는다), PR 제목이 `(icons)` scope의 Conventional Commit인지, `main`과 비교해 바뀐 Icon이 있는지 검사한다.
   - input은 `icons`와 `title` 두 개다. `icons`는 파일 이름 → SVG 문자열 JSON 객체를 gzip으로 압축하고 base64로 바꾼 것이다. 진입 함수는 `packages/figma-export/scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts`다.

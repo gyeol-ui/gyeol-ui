@@ -259,6 +259,8 @@ packages/react/src/
 - variant와 size처럼 prop에 따라 바뀌는 클래스는 `cva`로 쓴다. 함수 밖의 객체 맵은 `prettier-plugin-tailwindcss`가 정렬하지 않는다.
 - 상태에 따른 스타일은 prop으로 분기하지 않고 State Attribute variant(`data-checked:`, `data-disabled:`)로 쓴다.
 - 사용자의 `className`은 `cn`의 마지막 인자로 넘긴다(`cn(buttonVariants({ variant, size }), className)`). 뒤에 오는 클래스가 겹치는 앞 클래스를 지운다.
+- 포커스 표시는 `focus-visible:` variant에서 `outline`과 포커스 링 토큰으로 그린다(`focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus`). `ring`(box-shadow)은 Windows 고대비 모드(forced-colors)에서 사라지므로 쓰지 않는다.
+- 글자, 그림자, 전환 시간과 easing은 토큰 클래스(`text-body-md`, `shadow-raised`, `duration-fast`, `ease-standard`)로만 쓴다. 필요한 값이 없으면 임의값을 쓰지 않고 Figma에 토큰을 더한다.
 
 ## 다른 패키지 import
 
