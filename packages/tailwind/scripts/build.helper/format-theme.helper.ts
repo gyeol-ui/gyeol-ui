@@ -10,6 +10,7 @@ export const ROLE_NAMESPACES: Readonly<Record<string, string>> = {
   bg: "--background-color",
   fg: "--text-color",
   border: "--border-color",
+  outline: "--outline-color",
   "ring-offset": "--ring-offset-color",
 };
 
@@ -18,11 +19,13 @@ const ALPHA_GROUP_NAMESPACE = "--background-color";
 
 /**
  * 색이 아닌 Primitive의 범주(경로 앞부분)마다 토큰을 넣을 Tailwind namespace. 이름에서 범주를 뗀다.
- * 범주는 경로 한 칸(`spacing`)이거나 두 칸(`motion.duration`)이다.
+ * 범주는 경로 한 칸(`spacing`)이거나 두 칸(`motion.duration`, `outline.width`)이다.
  */
 export const CATEGORY_NAMESPACES: Readonly<Record<string, string>> = {
   spacing: "--spacing",
   radius: "--radius",
+  "outline.width": "--outline-width",
+  "outline.offset": "--outline-offset",
   // --duration-*로는 클래스가 생기지 않는다
   "motion.duration": "--transition-duration",
   "motion.easing": "--ease",

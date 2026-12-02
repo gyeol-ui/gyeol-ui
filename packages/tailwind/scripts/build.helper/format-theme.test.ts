@@ -13,6 +13,11 @@ const FIXTURE: PublicToken[] = [
     cssVariable: "--gyeol-border-default",
   },
   { path: "ring-offset", type: "color", cssVariable: "--gyeol-ring-offset" },
+  {
+    path: "outline-focus",
+    type: "color",
+    cssVariable: "--gyeol-outline-focus",
+  },
   { path: "alpha.90", type: "color", cssVariable: "--gyeol-alpha-90" },
   { path: "spacing.4", type: "dimension", cssVariable: "--gyeol-spacing-4" },
   { path: "radius.md", type: "dimension", cssVariable: "--gyeol-radius-md" },
@@ -20,6 +25,16 @@ const FIXTURE: PublicToken[] = [
     path: "radius.full",
     type: "dimension",
     cssVariable: "--gyeol-radius-full",
+  },
+  {
+    path: "outline.width.focus",
+    type: "dimension",
+    cssVariable: "--gyeol-outline-width-focus",
+  },
+  {
+    path: "outline.offset.focus",
+    type: "dimension",
+    cssVariable: "--gyeol-outline-offset-focus",
   },
   {
     path: "motion.duration.fast",
@@ -46,12 +61,14 @@ const FIXTURE_WITHOUT_MOTION = FIXTURE.filter(
 /**
  * 실제 공개 토큰이 나와야 할 클래스. docs/architecture.md의 Role 표, "Tailwind 테마"와 ADR-0005를 손으로 옮겼다.
  * 토큰 경로 패턴 → (유틸리티 접두어, 토큰 값을 받는 CSS 속성들) 목록.
- * dropSegments만큼 클래스 이름에서 경로 앞부분(범주)을 뗀다(`spacing.4` → `p-4`, `motion.duration.fast` → `duration-fast`)
+ * dropSegments만큼 클래스 이름에서 경로 앞부분(범주)을 뗀다(`spacing.4` → `p-4`, `outline.width.focus` → `outline-focus`).
+ * otherDeclarations는 토큰과 상관없이 그 유틸리티가 함께 내는 선언이다
  */
 const EXPECTED_UTILITIES: {
   pattern: RegExp;
   utilities: [prefix: string, ...properties: string[]][];
   dropSegments?: number;
+  otherDeclarations?: Record<string, string>;
 }[] = [
   { pattern: /^bg-/, utilities: [["bg", "background-color"]] },
   { pattern: /^fg-/, utilities: [["text", "color"]] },
@@ -66,6 +83,10 @@ const EXPECTED_UTILITIES: {
     pattern: /^ring-offset$/,
     utilities: [["ring-offset", "--tw-ring-offset-color"]],
   },
+  {
+    pattern: /^outline-/,
+    utilities: [["outline", "outline-color"]],
+  },
   { pattern: /^alpha\./, utilities: [["bg", "background-color"]] },
   {
     pattern: /^spacing\./,
@@ -79,6 +100,17 @@ const EXPECTED_UTILITIES: {
     pattern: /^radius\./,
     utilities: [["rounded", "border-radius"]],
     dropSegments: 1,
+  },
+  {
+    pattern: /^outline\.width\./,
+    utilities: [["outline", "outline-width"]],
+    dropSegments: 2,
+    otherDeclarations: { "outline-style": "var(--tw-outline-style)" },
+  },
+  {
+    pattern: /^outline\.offset\./,
+    utilities: [["outline-offset", "outline-offset"]],
+    dropSegments: 2,
   },
   {
     pattern: /^motion\.duration\./,
@@ -162,6 +194,46 @@ describe(formatTheme.name, () => {
     expect(
       findDeclarations({ css, className: "ring-offset-ring-offset" }),
     ).toEqual({ "--tw-ring-offset-color": "var(--gyeol-ring-offset)" });
+  });
+
+  it("outline.width, outline.offset, outline Role 토큰은 포커스 링 클래스가 된다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: [
+        "outline-focus",
+        "outline-offset-focus",
+        "outline-outline-focus",
+      ],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "outline-focus" })).toEqual({
+      "outline-style": "var(--tw-outline-style)",
+      "outline-width": "var(--gyeol-outline-width-focus)",
+    });
+    expect(
+      findDeclarations({ css, className: "outline-offset-focus" }),
+    ).toEqual({ "outline-offset": "var(--gyeol-outline-offset-focus)" });
+    expect(
+      findDeclarations({ css, className: "outline-outline-focus" }),
+    ).toEqual({ "outline-color": "var(--gyeol-outline-focus)" });
+  });
+
+  it("outline Role 토큰은 다른 색 유틸리티의 클래스가 되지 않는다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["bg-outline-focus", "ring-outline-focus"],
+    });
+
+    // then
+    expect(
+      findDeclarations({ css, className: "bg-outline-focus" }),
+    ).toBeUndefined();
+    expect(
+      findDeclarations({ css, className: "ring-outline-focus" }),
+    ).toBeUndefined();
   });
 
   it("alpha 그룹 토큰은 bg- 클래스의 배경색이 된다", async () => {
@@ -379,9 +451,15 @@ describe(formatTheme.name, () => {
       return entry.utilities.map(([prefix, ...properties]) => ({
         path: token.path,
         className: `${prefix}-${name}`,
-        declarations: Object.fromEntries(
-          properties.map((property) => [property, `var(${token.cssVariable})`]),
-        ),
+        declarations: {
+          ...entry.otherDeclarations,
+          ...Object.fromEntries(
+            properties.map((property) => [
+              property,
+              `var(${token.cssVariable})`,
+            ]),
+          ),
+        },
       }));
     });
 

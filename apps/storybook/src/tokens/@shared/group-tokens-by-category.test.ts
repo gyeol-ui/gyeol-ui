@@ -38,6 +38,7 @@ describe(groupTokensByCategory.name, () => {
       ],
       radius: [{ path: "radius.lg", cssVariable: "--gyeol-radius-lg" }],
       motion: [],
+      focusRing: [],
     });
   });
 
@@ -71,6 +72,48 @@ describe(groupTokensByCategory.name, () => {
           cssVariable: "--gyeol-motion-easing-standard",
         },
       ],
+      focusRing: [],
+    });
+  });
+
+  it("outline.width, outline.offset과 outline Role 색은 포커스 링 범주에 함께 들어간다", () => {
+    // given, when
+    // outline Role 색은 width, offset과 함께 써야 포커스 링이 되므로 색 범주가 아니라 포커스 링 범주에서 보여 준다
+    const groups = groupTokensByCategory([
+      {
+        path: "outline-focus",
+        type: "color",
+        cssVariable: "--gyeol-outline-focus",
+      },
+      {
+        path: "outline.width.focus",
+        type: "dimension",
+        cssVariable: "--gyeol-outline-width-focus",
+      },
+      {
+        path: "outline.offset.focus",
+        type: "dimension",
+        cssVariable: "--gyeol-outline-offset-focus",
+      },
+    ]);
+
+    // then
+    expect(groups).toEqual({
+      color: [],
+      spacing: [],
+      radius: [],
+      motion: [],
+      focusRing: [
+        { path: "outline-focus", cssVariable: "--gyeol-outline-focus" },
+        {
+          path: "outline.width.focus",
+          cssVariable: "--gyeol-outline-width-focus",
+        },
+        {
+          path: "outline.offset.focus",
+          cssVariable: "--gyeol-outline-offset-focus",
+        },
+      ],
     });
   });
 
@@ -88,6 +131,7 @@ describe(groupTokensByCategory.name, () => {
       spacing: [],
       radius: [],
       motion: [],
+      focusRing: [],
     });
   });
 
@@ -99,6 +143,8 @@ describe(groupTokensByCategory.name, () => {
     ["size.4", "dimension"],
     // motion 밖의 duration
     ["delay.short", "duration"],
+    // outline 범주의 모르는 그룹
+    ["outline.style.focus", "dimension"],
   ])("%s(%s)가 있으면 그 경로를 담아 실패한다", (path, type) => {
     // given, when, then
     expect(() =>

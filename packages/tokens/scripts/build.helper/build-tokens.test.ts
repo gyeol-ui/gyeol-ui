@@ -62,6 +62,19 @@ async function createTokensDir(
   return tokensDir;
 }
 
+/** MINIMAL에 포커스 링 토큰을 더한 파일들. outline Role 색은 Color Scheme마다 다른 Primitive를 가리킨다 */
+const FOCUS_RING = {
+  primitive: {
+    ...MINIMAL.primitive,
+    outline: {
+      width: { focus: { $type: "number", $value: 2 } },
+      offset: { focus: { $type: "number", $value: 3 } },
+    },
+  },
+  light: { ...MINIMAL.light, "outline-focus": toCrossAlias("color/black") },
+  dark: { ...MINIMAL.dark, "outline-focus": toCrossAlias("color/white") },
+};
+
 /** 생성된 TS 모듈의 모양. 테스트에서 값을 꺼내 보려고 느슨하게 적는다 */
 interface TsModule {
   tokens: Record<string, any>;
@@ -344,6 +357,69 @@ describe(buildTokens.name, () => {
           path: "motion.easing.out",
           type: "easing",
           cssVariable: "--gyeol-motion-easing-out",
+        },
+      ]);
+    });
+  });
+
+  describe("포커스 링", () => {
+    it("outline.width와 outline.offset을 :root에 px로 출력한다", async () => {
+      // given
+      const tokensDir = await createTokensDir(FOCUS_RING);
+
+      // when
+      const { css } = await buildTokens(tokensDir);
+
+      // then
+      expect(css).toContain("--gyeol-outline-width-focus: 2px;");
+      expect(css).toContain("--gyeol-outline-offset-focus: 3px;");
+    });
+
+    it("outline Role 색을 Color Scheme 블록에 var() 참조로 출력한다", async () => {
+      // given
+      const tokensDir = await createTokensDir(FOCUS_RING);
+
+      // when
+      const { css } = await buildTokens(tokensDir);
+
+      // then
+      expect(css).toContain("--gyeol-outline-focus: var(--gyeol-color-black);");
+      expect(css).toContain("--gyeol-outline-focus: var(--gyeol-color-white);");
+    });
+
+    it("공개 토큰 목록에 outline Role 색과 outline Primitive를 담는다", async () => {
+      // given
+      const tokensDir = await createTokensDir(FOCUS_RING);
+
+      // when
+      const { json } = await buildTokens(tokensDir);
+
+      // then
+      expect(JSON.parse(json)).toEqual([
+        {
+          path: "bg-surface",
+          type: "color",
+          cssVariable: "--gyeol-bg-surface",
+        },
+        {
+          path: "outline-focus",
+          type: "color",
+          cssVariable: "--gyeol-outline-focus",
+        },
+        {
+          path: "spacing.4",
+          type: "dimension",
+          cssVariable: "--gyeol-spacing-4",
+        },
+        {
+          path: "outline.width.focus",
+          type: "dimension",
+          cssVariable: "--gyeol-outline-width-focus",
+        },
+        {
+          path: "outline.offset.focus",
+          type: "dimension",
+          cssVariable: "--gyeol-outline-offset-focus",
         },
       ]);
     });
@@ -1096,7 +1172,7 @@ describe(buildTokens.name, () => {
       });
     });
 
-    it("number가 spacing, radius 밖에 있으면 실패한다", async () => {
+    it("number가 spacing, radius, outline 밖에 있으면 실패한다", async () => {
       // given
       const tokensDir = await createTokensDir({
         primitive: {
@@ -1253,7 +1329,7 @@ describe(buildTokens.name, () => {
          * Do not edit directly, this file was auto-generated.
          */
 
-        /** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, motion)를 담는다 */
+        /** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, outline, motion)를 담는다 */
         export const tokens = {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",

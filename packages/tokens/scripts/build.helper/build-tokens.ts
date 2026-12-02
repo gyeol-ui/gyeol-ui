@@ -42,7 +42,7 @@ export interface BuildResult {
 }
 
 /**
- * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부와 색이 아닌 Primitive(`spacing`, `radius`, `motion`).
+ * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부와 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`).
  * 다른 패키지(예: `@gyeol-ui/tailwind`)는 이 목록으로만 토큰을 안다.
  */
 export interface PublicToken {
@@ -284,7 +284,7 @@ async function formatListOutputs<T>(
   });
 }
 
-/** 공개 API인 Primitive만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, motion)이다 */
+/** 공개 API인 Primitive만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, outline, motion)이다 */
 const isPublicPrimitive = (token: TransformedToken): boolean =>
   token.$type !== "color";
 

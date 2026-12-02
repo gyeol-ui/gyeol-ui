@@ -16,7 +16,10 @@ export default meta;
 
 type Story = StoryObj<typeof TokenSection>;
 
-/** Semantic 색 전부(`alpha` 그룹 포함). Primitive 색은 공개 API가 아니라 보여주지 않는다 */
+/**
+ * Semantic 색(`alpha` 그룹 포함). Primitive 색은 공개 API가 아니라 보여주지 않는다.
+ * `outline` Role 색은 포커스 링 스토리에서 width, offset과 함께 보여준다
+ */
 export const Color: Story = {
   args: { category: "color", tokens: groups.color },
 };
@@ -37,4 +40,13 @@ export const Radius: Story = {
  */
 export const Motion: Story = {
   args: { category: "motion", tokens: groups.motion },
+};
+
+/**
+ * 포커스 링(`outline.width.*`, `outline.offset.*`, `outline` Role 색).
+ * 이름이 같은 세 Token을 함께 쓴다(`outline-focus outline-offset-focus outline-outline-focus`).
+ * Tab으로 버튼에 포커스를 옮기면 그 링이 보인다
+ */
+export const FocusRing: Story = {
+  args: { category: "focusRing", tokens: groups.focusRing },
 };

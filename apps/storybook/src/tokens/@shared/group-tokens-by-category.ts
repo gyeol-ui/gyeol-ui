@@ -12,25 +12,43 @@ export interface CategoryToken {
 }
 
 /** 토큰 스토리의 범주. 스토리 하나가 범주 하나다 */
-export type TokenCategory = "color" | "spacing" | "radius" | "motion";
+export type TokenCategory =
+  "color" | "spacing" | "radius" | "motion" | "focusRing";
 
 export type TokensByCategory = Record<TokenCategory, CategoryToken[]>;
 
-/** 색이 아닌 토큰의 `type`마다 들어갈 수 있는 범주. 경로의 첫 조각이 범주다 */
-const TYPE_CATEGORIES: Readonly<Record<string, readonly TokenCategory[]>> = {
-  dimension: ["spacing", "radius"],
-  duration: ["motion"],
-  easing: ["motion"],
+/** 색이 아닌 토큰의 `type`마다, 경로 앞부분(범주나 범주.그룹) → 범주 */
+const TYPE_CATEGORIES: Readonly<
+  Record<string, Readonly<Record<string, TokenCategory>>>
+> = {
+  dimension: {
+    spacing: "spacing",
+    radius: "radius",
+    "outline.width": "focusRing",
+    "outline.offset": "focusRing",
+  },
+  duration: { motion: "motion" },
+  easing: { motion: "motion" },
 };
+
+/** 포커스 링 색의 Role. width, offset과 함께 써야 포커스 링이 되므로 색 범주가 아니라 포커스 링 범주에 넣는다 */
+const FOCUS_RING_ROLE = "outline";
 
 /**
  * 토큰 하나가 들어갈 범주를 찾는다.
- * `color`는 모두 색이고, 나머지는 경로의 첫 조각(`spacing.4` → `spacing`, `motion.duration.fast` → `motion`)으로 나눈다.
+ * `color`는 `outline` Role만 포커스 링이고 나머지는 색이다.
+ * 나머지는 경로의 앞부분(`spacing.4` → `spacing`, `motion.duration.fast` → `motion`, `outline.width.focus` → 포커스 링)으로 나눈다.
  */
 function findCategory(token: PublicToken): TokenCategory | undefined {
-  if (token.type === "color") return "color";
-  const [first] = token.path.split(".");
-  return TYPE_CATEGORIES[token.type]?.find((category) => category === first);
+  if (token.type === "color") {
+    return token.path.startsWith(`${FOCUS_RING_ROLE}-`) ? "focusRing" : "color";
+  }
+  const categories = TYPE_CATEGORIES[token.type];
+  if (categories === undefined) return undefined;
+  const prefix = Object.keys(categories).find((candidate) =>
+    token.path.startsWith(`${candidate}.`),
+  );
+  return prefix === undefined ? undefined : categories[prefix];
 }
 
 /**
@@ -45,6 +63,7 @@ export function groupTokensByCategory(
     spacing: [],
     radius: [],
     motion: [],
+    focusRing: [],
   };
   const unknownTokens: string[] = [];
   for (const token of tokens) {
@@ -65,7 +84,9 @@ export function groupTokensByCategory(
       )
         .map(
           ([type, categories]) =>
-            `${type}이면서 경로가 ${categories.map((category) => `${category}.*`).join(", ")}`,
+            `${type}이면서 경로가 ${Object.keys(categories)
+              .map((prefix) => `${prefix}.*`)
+              .join(", ")}`,
         )
         .join(", ")} 중 하나여야 한다: ${unknownTokens.join(", ")}`,
     );
