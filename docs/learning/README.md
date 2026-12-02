@@ -42,6 +42,7 @@ pnpm learning
 | `icon` | 아이콘 SVG의 정리와 React 컴포넌트 생성 |
 | `css` | CSS 언어 자체의 규칙(cascade, 레이어, 선택자) |
 | `typescript` | TypeScript 타입 시스템과 컴파일러 동작(선언 파일 생성, 타입 이름) |
+| `react` | React 컴포넌트의 렌더링과 합성 방식, React 위 라이브러리(Base UI, React Aria)의 내부 동작 |
 
 ## 모듈
 
@@ -70,6 +71,7 @@ pnpm learning
 | 상속 상자 | `inherit-pair`, `inherit`, `inh-el`, `inh-tag`, `inh-vars`, `set`, `inh-name`, `inh-val`, `inh-paint`, `inherit-note` | DOM 요소를 겹친 상자로 그리고, 요소마다 CSS 변수가 선언됐는지 물려받았는지와 계산된 값을 적기. 아래 "상속 상자" 참고 |
 | 해부도 | `anatomy`, `part`, `anatomy-caption` | URL, 쿠키 값, 토큰처럼 한 값을 부분으로 나눠 이름 달기. 아래 "해부도" 참고 |
 | 비교 카드 | `compare`, `compare-card`, `compare-title`, `compare-facts`, `compare-result` | 같은 항목을 가진 선택지 두세 개(정책, 설정값)를 나란히 놓고 견주기. 아래 "비교 카드" 참고 |
+| 단계 격자 | `phasegrid`, `pg-phases`, `pg-row`, `pg-name`, `pg-cell`, `build`, `skip`, `pg-facts`, `yes`, `no`, `warn`, `pg-note`, `green` | 방법 두세 개가 같은 처리 단계(렌더링 전, 렌더링, 커밋)를 지날 때, 단계마다 무슨 일이 일어나고 핵심 일이 어느 단계에서 일어나는지 열을 맞춰 견주기. 아래 "단계 격자" 참고 |
 | 파일 묶음 | `filesets`, `fileset`, `fs-file`, `hand`, `fs-name`, `fs-parts`, `shape`, `behavior`, `dup`, `fs-more`, `fileset-result`, `filesets-note` | 방식마다 파일을 상자로 그리고, 파일 안의 코드가 모양(데이터)인지 동작인지, 다른 파일에 반복되는지 견주기(코드 생성기가 만드는 파일과 손으로 쓴 공통 코드). 아래 "파일 묶음" 참고 |
 | 아이콘 견본 | `table.glyphs`, `glyph-sample`, `ok`, `bad`, `glyphs-note` | 같은 아이콘을 글자 색과 크기가 다른 자리에 실제로 그려, SVG 변형마다 아이콘이 글자를 따라가는지 견주기. 아래 "아이콘 견본" 참고 |
 | 유출 표 | `table.breach`, `has`, `lacks`, `pass`, `fail`, `bad`, `safe`, `group-start` | 상황마다 공격자가 가진 것, 그것으로 통과할 수 있는 확인, 결과를 한 줄로 비교하기(서명과 해시가 각각 무엇을 막는지). 아래 "유출 표" 참고 |
@@ -172,6 +174,16 @@ pnpm learning
 - 카드 맨 위 `div.compare-title`에 선택지 이름을, 그 안 `small`에 코드 이름을 적는다. 카드 색은 `blue`, `green`이다.
 - `dl.compare-facts`에 항목을 `dt`(항목 이름, 코드 이름은 `code`)와 `dd`(값과 짧은 설명, 핵심 값은 `strong`)로 적는다. 카드끼리 항목 순서를 맞춘다. 같은 순서의 항목은 `learn.js`가 카드 사이에서 같은 높이에 놓는다. 항목마다 위에 구분선이 그어진다.
 - 맨 아래 `p.compare-result`에 그 선택지를 고르면 사용자에게 무슨 일이 생기는지 한 문장으로 적는다. 카드 높이가 달라도 결과는 바닥에 맞춰진다.
+
+단계 격자(`phasegrid`)는 단계를 열로, 방법을 행으로 둔다. 그리는 일은 CSS만 한다.
+
+- `.phasegrid`에 `style="--pg-cols: 4"`로 단계 수를 정한다. 방법 이름이 길면 `--pg-label: 11rem`으로 첫 열을 넓힌다.
+- 맨 위 `ol.pg-phases`에 단계마다 `li`(이름, 보충 설명은 `small`)를 왼쪽부터 적는다. 단계 사이 화살표는 CSS가 그린다.
+- 방법마다 `div.pg-row`를 두고, 안에 `div.pg-name`(이름, 라이브러리나 코드 이름은 `small`)과 단계 수만큼 `div.pg-cell`을 차례로 둔다. 행 색은 기본 파랑, `green`이 있다.
+- 견주는 핵심 일(예: 목록이 완성되는 곳)이 일어나는 칸은 `build`를 붙인다. 행 색 테두리와 "★ 목록 완성" 표시가 붙는다. 표시 글자를 다른 일에 쓰려면 `learn.css`의 `.pg-cell.build::before`를 고치지 말고 새 클래스를 더한다. 그 방법에 없는 단계는 빈 `div.pg-cell.skip`(점선, "없음")으로 둔다. 칸의 보충 설명은 `small`이다.
+- 행 끝 `ul.pg-facts`에 그 방법의 결과를 짧은 칩으로 적는다. `yes`(✓ 초록), `no`(✕ 빨강), `warn`(! 주황), 클래스 없음(중립)이다. 행끼리 칩 순서를 맞춘다.
+- 마지막에 `p.pg-note`로 칸과 표시를 읽는 법을 적는다.
+- 본문 폭보다 넓어지면 가로로 스크롤된다.
 
 파일 묶음(`filesets`)은 방식마다 `figure.fileset`을 하나씩 둔다. 나란히 놓이고 좁으면 아래로 쌓인다. 그리는 일은 CSS만 한다.
 

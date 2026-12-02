@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>컬렉션: 형제 항목 목록을 누가 만드나</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#what">컬렉션이란</a></li>
+          <li><a href="#why-hard">부모가 목록을 바로 모르는 이유</a></li>
+          <li><a href="#overview">세 가지 방법</a></li>
+          <li><a href="#methods">방법별로 보기</a></li>
+          <li><a href="#check">확인 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>컬렉션: 형제 항목 목록을 누가 만드나</h1>
+        <p class="lead">
+          Tabs와 Menu처럼 화살표 키로 항목 사이를 오가는 컴포넌트는 형제 항목의
+          목록이 있어야 동작한다. 이 노트는 React에서 그 목록을 만드는 세 가지
+          방법(react-stately의 정적 읽기, react-aria의 숨긴 트리, Base UI의
+          마운트 등록)이 있다는 것과 각각의 장단점을 정리한다. 내부 구현은
+          다루지 않는다.
+        </p>
+
+        <section id="what">
+          <h2>컬렉션이란</h2>
+          <p>Tabs를 이렇게 쓴다고 하자.</p>
+          <pre><code class="language-tsx">&lt;Tabs.List&gt;
+  &lt;Tabs.Tab value="account"&gt;계정&lt;/Tabs.Tab&gt;
+  &lt;Tabs.Tab value="billing" disabled&gt;결제&lt;/Tabs.Tab&gt;
+  &lt;Tabs.Tab value="alerts"&gt;알림&lt;/Tabs.Tab&gt;
+&lt;/Tabs.List&gt;</code></pre>
+          <p>
+            "계정"에 포커스가 있을 때 <kbd>→</kbd>를 누르면 "결제"는 비활성이니
+            건너뛰고 "알림"으로 가야 한다. "계정" 탭 혼자서는 이 판단을 할 수
+            없다. 누군가 아래 목록을 들고 있어야 한다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>순서</th>
+                  <th>key</th>
+                  <th>비활성</th>
+                  <th>글자</th>
+                  <th>DOM 요소</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>0</td>
+                  <td><code>account</code></td>
+                  <td><span class="badge muted">아니오</span></td>
+                  <td>계정</td>
+                  <td><code>&lt;button&gt;</code></td>
+                </tr>
+                <tr>
+                  <td>1</td>
+                  <td><code>billing</code></td>
+                  <td><span class="badge warn">예</span></td>
+                  <td>결제</td>
+                  <td><code>&lt;button&gt;</code></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><code>alerts</code></td>
+                  <td><span class="badge muted">아니오</span></td>
+                  <td>알림</td>
+                  <td><code>&lt;button&gt;</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <p>
+              <strong>컬렉션</strong>은 한 컴포넌트 안에 있는 항목들의 목록이다.
+              항목마다 순서, key, 비활성 여부, 글자를 가진다. Tabs의 탭, Menu의
+              메뉴 항목, Listbox의 옵션이 컬렉션의 항목이다.
+            </p>
+          </div>
+          <p>이 목록이 있어야 할 수 있는 일은 다음과 같다.</p>
+          <ul>
+            <li>
+              <strong>화살표 키 이동</strong>: 다음 항목, 이전 항목을 찾는다.
+              비활성 항목은 건너뛴다.
+            </li>
+            <li><strong>Home/End</strong>: 처음과 마지막 항목을 찾는다.</li>
+            <li>
+              <strong>typeahead</strong>: Menu에서 <kbd>p</kbd>를 치면 "Paste"로
+              간다. 항목마다 글자를 알아야 한다.
+            </li>
+            <li>
+              <strong>선택 상태</strong>: 선택된 key가 몇 번째 항목인지, 선택된
+              항목이 지워졌는지 안다.
+            </li>
+          </ul>
+          <p>
+            Button이나 Checkbox에는 이런 목록이 필요 없다. 자기 하나만 알면 되기
+            때문이다.
+          </p>
+        </section>
+
+        <section id="why-hard">
+          <h2>부모가 목록을 바로 모르는 이유</h2>
+          <p>
+            <code>Tabs.List</code>가 받는 <code>children</code>은 React
+            element라는 작은 객체다. 이 객체에는 "어떤 컴포넌트를 어떤 props로
+            부를지"만 적혀 있고, 그 컴포넌트가 무엇을 그릴지는 아직 모른다.
+            컴포넌트 함수는 React가 렌더링할 때 비로소 실행된다.
+          </p>
+          <ol class="trace">
+            <li class="trace-phase">사용자가 쓴 JSX</li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where">직접 쓴 경우</span>
+                <pre
+                  class="trace-val"
+                ><code class="language-tsx">&lt;Tabs.List&gt;
+  &lt;Tabs.Tab value="account"&gt;계정&lt;/Tabs.Tab&gt;
+&lt;/Tabs.List&gt;</code></pre>
+              </div>
+              <div class="trace-at">
+                <span class="trace-where"
+                  >감싼 경우<small>사용자가 만든 컴포넌트</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-tsx">function AccountTab() {
+  return &lt;Tabs.Tab value="account"&gt;계정&lt;/Tabs.Tab&gt;;
+}
+
+&lt;Tabs.List&gt;
+  &lt;AccountTab /&gt;
+&lt;/Tabs.List&gt;</code></pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>JSX 변환</strong>JSX가 element 객체로 바뀐다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  ><code>Tabs.List</code>가 받는 children</span
+                >
+                <pre class="trace-val">
+{ type: <b>Tabs.Tab</b>,
+  props: { value: "account",
+           children: "계정" } }</pre>
+              </div>
+              <div class="trace-at bad">
+                <span class="trace-where"
+                  ><code>Tabs.List</code>가 받는 children</span
+                >
+                <pre class="trace-val">
+{ type: <b>AccountTab</b>,
+  props: {} }</pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            왼쪽은 children 객체만 봐도 "account 탭이 있다"를 알 수 있다.
+            오른쪽은 <code>AccountTab</code>을 실행해 보기 전에는 안에 탭이
+            있는지조차 모른다. 컬렉션을 만드는 방법은 결국 이 문제를 어떻게
+            푸느냐의 차이다.
+          </p>
+        </section>
+
+        <section id="overview">
+          <h2>세 가지 방법</h2>
+          <p>
+            세 방법은 모두 같은 단계를 지난다. children이 element 객체로만 있는
+            렌더링 전, 컴포넌트 함수가 실행되는 렌더링, 요소가 DOM에 붙은 뒤다.
+            방법 2에는 그 사이에 숨긴 트리 렌더링이 하나 더 있다. 차이는
+            <strong>목록이 어느 단계에서 완성되느냐</strong>이고, 나머지 차이는
+            모두 여기서 나온다.
+          </p>
+          <div class="phasegrid" style="--pg-cols: 4">
+            <ol class="pg-phases">
+              <li>렌더링 전<small>children은 element 객체</small></li>
+              <li>숨긴 트리 렌더링<small>화면에 안 보임</small></li>
+              <li>진짜 화면 렌더링<small>컴포넌트 함수 실행</small></li>
+              <li>DOM에 붙은 뒤<small>화면에 나타난 직후</small></li>
+            </ol>
+            <div class="pg-row">
+              <div class="pg-name">
+                1. JSX를 훑어 읽기<small
+                  >react-stately <code>&lt;Item&gt;</code></small
+                >
+              </div>
+              <div class="pg-cell build">
+                children 객체를 훑어 목록을 만든다
+              </div>
+              <div class="pg-cell skip"></div>
+              <div class="pg-cell">목록대로 항목을 그린다</div>
+              <div class="pg-cell skip"></div>
+              <ul class="pg-facts">
+                <li class="no">항목을 감싸면 에러</li>
+                <li>순서: JSX에 적힌 순서</li>
+              </ul>
+            </div>
+            <div class="pg-row">
+              <div class="pg-name">
+                2. 숨긴 트리에 한 번 더 그리기<small
+                  >react-aria <code>CollectionBuilder</code></small
+                >
+              </div>
+              <div class="pg-cell skip"></div>
+              <div class="pg-cell build">
+                children을 숨긴 곳에 한 번 그려 목록을 만든다
+                <small>감싼 컴포넌트가 여기서 실행된다</small>
+              </div>
+              <div class="pg-cell">목록대로 탭을 그린다</div>
+              <div class="pg-cell skip"></div>
+              <ul class="pg-facts">
+                <li class="yes">항목을 감쌀 수 있음</li>
+                <li class="warn">감싼 컴포넌트는 숨긴 트리에서도 실행</li>
+                <li>순서: 숨긴 곳에 그려진 순서</li>
+              </ul>
+            </div>
+            <div class="pg-row green">
+              <div class="pg-name">
+                3. 마운트될 때 등록하기<small
+                  >Base UI <code>CompositeList</code></small
+                >
+              </div>
+              <div class="pg-cell skip"></div>
+              <div class="pg-cell skip"></div>
+              <div class="pg-cell">항목을 그린다</div>
+              <div class="pg-cell build">
+                각 항목이 등록하고 DOM 순서로 정렬해 목록을 만든다
+              </div>
+              <ul class="pg-facts">
+                <li class="yes">항목을 감쌀 수 있음</li>
+                <li>순서: 실제 DOM 순서</li>
+              </ul>
+            </div>
+            <p class="pg-note">
+              ★ 칸이 목록이 완성되는 단계다. 점선 칸은 그 방법에 없는 단계다.
+              목록이 일찍 완성될수록 쓸 수 있는 정보가 적다. 방법 1은 객체만,
+              방법 2는 숨겨 그린 결과를, 방법 3은 실제 DOM을 보고 목록을 만든다.
+            </p>
+          </div>
+        </section>
+
+        <section id="methods">
+          <h2>방법별로 보기</h2>
+
+          <h3>방법 1: JSX를 훑어 읽기</h3>
+          <p>
+            react-stately의 오래된 방식이다. 쓰는 사람은 항목을
+            <code>&lt;Item&gt;</code>으로 적는다.
+          </p>
+          <pre><code class="language-tsx">&lt;MyTabs&gt;
+  &lt;Item key="account"&gt;계정&lt;/Item&gt;
+  &lt;Item key="alerts"&gt;알림&lt;/Item&gt;
+&lt;/MyTabs&gt;</code></pre>
+          <p>
+            <code>MyTabs</code> 안에서는 children을 렌더링하지 않고 element
+            객체를 하나씩 꺼내 <code>type</code>이 <code>Item</code>인지 본다.
+            구조만 보이려고 줄인 코드다(실제 소스가 아니다).
+          </p>
+          <pre><code class="language-tsx">function MyTabs({children}) {
+  const list = [];
+  React.Children.forEach(children, (child) =&gt; {
+    // child는 { type: Item, key: "account", props: { children: "계정" } } 같은 객체다
+    if (child.type !== Item) {
+      throw new Error("Item이 아닌 요소는 쓸 수 없다");
+    }
+    list.push({key: child.key, textValue: child.props.children});
+  });
+  // list = [{key: "account", textValue: "계정"}, {key: "alerts", textValue: "알림"}]
+
+  // 이 list로 키보드 이동을 처리하고 탭을 그린다
+  return &lt;TabList list={list} /&gt;;
+}</code></pre>
+          <p>
+            객체의 <code>type</code>과 <code>props</code>만 보므로, 앞 절
+            왼쪽처럼 객체만 봐도 항목을 알 수 있을 때만 된다. 실제
+            react-stately는 <code>type === Item</code> 대신 <code>type</code>에
+            <code>getCollectionNode</code>라는 정적 함수가 있는지로 판단한다.
+          </p>
+          <ul>
+            <li>
+              <strong>장점</strong>: 렌더링 전에 목록이 완성된다. 단순하다.
+            </li>
+            <li>
+              <strong>단점</strong>: 항목을 사용자 컴포넌트나
+              <code>&lt;div&gt;</code>로 감싸면 안을 들여다볼 수 없어 에러가
+              난다. <code>&lt;Tabs.Tab&gt;</code> 같은 compound 컴포넌트,
+              <code>render</code> prop과 맞지 않는다.
+            </li>
+          </ul>
+
+          <h3>방법 2: 숨긴 트리에 한 번 더 그리기</h3>
+          <p>
+            React Aria Components(RAC)의 방식이다. 감싼 컴포넌트는 실행해 보기
+            전에는 안을 모르니, children을 화면에 안 보이는 곳에 한 번 실제로
+            렌더링해서 항목을 모은다. 그 목록으로 상태를 만든 뒤 진짜 화면을
+            그린다.
+          </p>
+          <pre><code class="language-tsx">function AccountTab() {
+  return &lt;Tab id="account"&gt;계정&lt;/Tab&gt;;
+}
+
+&lt;Tabs&gt;
+  &lt;TabList&gt;
+    &lt;AccountTab /&gt; {/* 감싸도 된다 */}
+    &lt;Tab id="alerts"&gt;알림&lt;/Tab&gt;
+  &lt;/TabList&gt;
+&lt;/Tabs&gt;</code></pre>
+          <p>
+            <code>Tabs</code>는 children을 두 곳에 그린다. 같은
+            <code>TabList</code>가 두 곳에서 한 번씩 실행되고, 하는 일이 다르다.
+            숨긴 곳에서는 안의 탭들이 목록에 이름을 올리게 두고, 진짜 화면에서는
+            children 대신 완성된 목록으로 탭을 그린다. 구조만 보이려고 줄인
+            코드다(실제 소스가 아니다).
+          </p>
+          <pre><code class="language-tsx">function Tabs({children}) {
+  const store = useListStore(); // 탭이 이름을 올릴 곳. 목록이 바뀌면 Tabs가 다시 렌더링된다
+  const state = useTabsState(store.list); // 목록으로 선택 상태와 키보드 이동을 만든다
+
+  return (
+    &lt;&gt;
+      {/* ① 숨긴 곳: 화면에도 스크린 리더에도 안 보인다 */}
+      &lt;Hidden&gt;
+        &lt;StoreContext.Provider value={store}&gt;{children}&lt;/StoreContext.Provider&gt;
+      &lt;/Hidden&gt;
+      {/* ② 진짜 화면: 같은 children을 한 번 더 그린다 */}
+      &lt;StateContext.Provider value={state}&gt;{children}&lt;/StateContext.Provider&gt;
+    &lt;/&gt;
+  );
+}
+
+function TabList({children}) {
+  const store = useContext(StoreContext);
+  const state = useContext(StateContext);
+  if (store) {
+    // ① 숨긴 곳: children을 그대로 실행시켜 안의 Tab들이 이름을 올리게 한다
+    return children;
+  }
+  // ② 진짜 화면: children은 쓰지 않고, 완성된 목록으로 탭을 그린다
+  return (
+    &lt;div role="tablist" onKeyDown={state.onKeyDown}&gt;
+      {state.list.map((item) =&gt; (
+        &lt;TabButton key={item.key} item={item} /&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+
+function Tab({id, children}) {
+  // 숨긴 곳에서만 실행된다. 진짜 화면의 TabList는 children을 그리지 않기 때문이다
+  const store = useContext(StoreContext);
+  store.add({key: id, textValue: children});
+  return null;
+}
+// store.list = [{key: "account", ...}, {key: "alerts", ...}]
+// AccountTab은 ①에서 실제로 실행되므로, 그 안의 Tab도 이름을 올린다</code></pre>
+          <p>
+            실제 react-aria는 숨긴 곳을 진짜 DOM이 아닌 JS 객체(가짜 DOM)로
+            만들고, 탭은 그 가짜 DOM에 노드로 붙으면서 정보를 남긴다. 탭 버튼을
+            그리는 함수도 그 노드에 맡겨 두었다가 진짜 화면의
+            <code>TabList</code>가 부른다.
+          </p>
+          <ul>
+            <li>
+              <strong>장점</strong>: 항목을 자유롭게 감쌀 수 있다. 진짜 화면을
+              그리기 전에 목록이 완성된다.
+            </li>
+            <li>
+              <strong>단점</strong>: 사용자가 항목을 감싼 컴포넌트(위의
+              <code>AccountTab</code>)가 숨긴 곳에서도 실행된다. 그 안에 로그나
+              데이터 요청이 있으면 사용자가 모르는 사이에 돈다. 이 방식으로
+              컴포넌트를 만들면 항목이 아닌 Part(패널 등)는 숨긴 곳에서 아무것도
+              그리지 않게 직접 챙겨야 한다.
+            </li>
+          </ul>
+
+          <h3>방법 3: 마운트될 때 등록하기</h3>
+          <p>
+            Base UI의 방식이다. 미리 목록을 만들지 않는다. 각 항목이 진짜 화면에
+            그려지면 부모에게 "나 여기 있어"라고 등록하고, 사라지면 등록을
+            지운다. 부모는 등록된 요소를 화면(DOM)에 놓인 순서로 정렬해 목록으로
+            쓴다.
+          </p>
+          <pre><code class="language-tsx">&lt;Tabs.List&gt;
+  &lt;Tabs.Tab value="account"&gt;계정&lt;/Tabs.Tab&gt;
+  &lt;div className="group"&gt;
+    &lt;Tabs.Tab value="alerts"&gt;알림&lt;/Tabs.Tab&gt; {/* 감싸도 된다 */}
+  &lt;/div&gt;
+&lt;/Tabs.List&gt;</code></pre>
+          <p>
+            부모는 등록 함수를 context로 내려 주고, 각 탭은 화면에 나타나면 자기
+            DOM 요소를 등록한다. 부모는 목록이 필요할 때 등록된 요소를 DOM
+            순서로 정렬해 쓴다. 구조만 보이려고 줄인 코드다(실제 소스가 아니다).
+          </p>
+          <pre><code class="language-tsx">function TabsList({children}) {
+  const elements = useRef(new Set());
+  const register = (el) =&gt; elements.current.add(el);
+  const unregister = (el) =&gt; elements.current.delete(el);
+
+  // 키보드 이동을 처리할 때 이 목록을 쓴다
+  const getList = () =&gt; [...elements.current].sort(byDomOrder);
+
+  return (
+    &lt;RegisterContext.Provider value={{register, unregister}}&gt;
+      &lt;div role="tablist"&gt;{children}&lt;/div&gt;
+    &lt;/RegisterContext.Provider&gt;
+  );
+}
+
+function Tab({value, children}) {
+  const {register, unregister} = useContext(RegisterContext);
+  const ref = useRef(null);
+  useLayoutEffect(() =&gt; {
+    const el = ref.current;
+    register(el); // 화면에 나타나면 등록
+    return () =&gt; unregister(el); // 사라지면 지운다
+  }, []);
+  return &lt;button ref={ref} role="tab"&gt;{children}&lt;/button&gt;;
+}
+// getList() = [계정 버튼, 알림 버튼]  (div로 감쌌어도 DOM 순서대로)</code></pre>
+          <p>
+            실제 Base UI는 ref 콜백으로 등록하고, 등록할 때 typeahead에 쓸 글자
+            같은 정보도 함께 넘긴다.
+          </p>
+          <ul>
+            <li>
+              <strong>장점</strong>: 항목을 자유롭게 감싸거나 조건부로 그릴 수
+              있고, 한 번만 렌더링한다. 순서가 실제 화면 순서와 늘 같다.
+            </li>
+            <li>
+              <strong>단점</strong>: 목록이 화면에 그려진 뒤에야 완성된다. 등록,
+              정렬, 그 목록을 쓰는 키보드 이동과 typeahead를 누군가 만들고
+              테스트해야 한다. Base UI 위에 만들면 이 일을 Base UI가 한다.
+            </li>
+          </ul>
+        </section>
+
+        <section id="check">
+          <h2>확인 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. 방법 1(react-stately <code>&lt;Item&gt;</code>)로 만든 Tabs에
+              아래 코드를 넣으면 어떻게 되나?
+            </p>
+            <p class="quiz-context">"방법별로 보기"의 방법 1 단점을 본다.</p>
+            <pre><code class="language-tsx">&lt;MyTabs&gt;
+  {isAdmin &amp;&amp; &lt;Item key="admin"&gt;관리&lt;/Item&gt;}
+  &lt;div&gt;&lt;Item key="alerts"&gt;알림&lt;/Item&gt;&lt;/div&gt;
+&lt;/MyTabs&gt;</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  <code>&lt;div&gt;</code>에서 에러가 난다. 방법 1은 children
+                  객체만 훑으므로 <code>div</code> 안의
+                  <code>&lt;Item&gt;</code>을 찾지 못하고,
+                  <code>&lt;Item&gt;</code>이 아닌 요소를 만나면 에러를 던진다.
+                  조건부로 쓴 첫 줄은 문제없다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. 방법 2로 만든 Tabs에서 아래 <code>AccountTab</code>의
+              <code>console.log</code>는 몇 번 찍히나?
+            </p>
+            <p class="quiz-context">"방법별로 보기"의 방법 2 단점을 본다.</p>
+            <pre><code class="language-tsx">function AccountTab() {
+  console.log("AccountTab");
+  return &lt;Tab id="account"&gt;계정&lt;/Tab&gt;;
+}</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  숨긴 곳에서 목록을 모을 때 <code>AccountTab</code>이
+                  실행되므로 그때 찍힌다. 사용자는 화면에 탭이 한 번 보이니 한
+                  번만 실행된다고 생각하기 쉽다. 이것이 방법 2의 단점이다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. 방법 3에서 탭 세 개 중 가운데 탭이 조건부로 사라졌다가 다시
+              나타나면, 다시 나타난 탭은 목록의 몇 번째가 되나?
+            </p>
+            <p class="quiz-context">"방법별로 보기"의 방법 3 설명을 본다.</p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  다시 가운데(두 번째)가 된다. 등록한 순서가 아니라 화면(DOM)에
+                  놓인 순서로 정렬하기 때문이다. 사라질 때 등록이 지워지고,
+                  나타나면 다시 등록된다.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <p>
+            <code>packages/react</code>는 아직 없다. 아래는 이 개념이 걸린 문서
+            위치다.
+          </p>
+          <ul>
+            <li>
+              <code>docs/adr/0013-base-ui-as-component-foundation.md</code>
+              "검토한 대안": <code>react-aria</code> hooks를 고르지 않은 이유 중
+              하나로 "compound 자식에 맞는 <code>CollectionBuilder</code>는
+              항목을 숨긴 트리에서 한 번 더 렌더하고
+              <code>react-aria/private/...</code> 경로를 쓴다"를 든다. 이 노트의
+              방법 2가 그 내용이다
+            </li>
+            <li>
+              <code>docs/architecture.md</code> "컴포넌트": Tabs와 Menu를 포함한
+              동작 컴포넌트를 <code>@base-ui/react</code>로 감싸서 만든다.
+              그래서 컬렉션은 방법 3(Base UI의 <code>CompositeList</code>)이
+              맡는다
+            </li>
+            <li>
+              <code
+                >docs/adr/0003-react-aria-hooks-for-complex-components.md</code
+              >: Tabs와 Menu를 직접 구현하려던 이전 결정. ADR-0013으로 대체됐다
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            2026-12-02에 두 저장소의 기본 브랜치 소스를 읽고 확인했다.
+            react-aria는 커밋 <code>0621b6d</code>(<code>react-aria</code>
+            3.54.0, <code>react-stately</code> 3.52.0), Base UI는 커밋
+            <code>ecd391a</code>다. 이 저장소가 쓰는 <code>@base-ui/react</code>
+            1.9.0 배포본과 같은지는 확인하지 않았다. 방법 2에서 감싼 컴포넌트가
+            숨긴 곳에서 실행된다는 것은 코드 구조에서 나온 결론이고, 직접 실행해
+            보지는 않았다.
+          </p>
+          <ul>
+            <li>
+              react-spectrum,
+              <a
+                href="https://github.com/adobe/react-spectrum/blob/main/packages/react-stately/src/collections/CollectionBuilder.ts"
+                ><code
+                  >react-stately/src/collections/CollectionBuilder.ts</code
+                ></a
+              >: 방법 1이 children 객체를 훑고, <code>&lt;Item&gt;</code>이 아닌
+              요소에서 에러를 던지는 것
+            </li>
+            <li>
+              react-spectrum,
+              <a
+                href="https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/collections/CollectionBuilder.tsx"
+                ><code
+                  >react-aria/src/collections/CollectionBuilder.tsx</code
+                ></a
+              >,
+              <a
+                href="https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/collections/Hidden.tsx"
+                ><code>Hidden.tsx</code></a
+              >: 방법 2의 숨긴 트리와, 항목이 아닌 Part가 숨긴 트리에서 아무것도
+              그리지 않는 것
+            </li>
+            <li>
+              react-spectrum,
+              <a
+                href="https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/Tabs.tsx"
+                ><code>react-aria-components/src/Tabs.tsx</code></a
+              >: RAC Tabs가 방법 2를 쓰는 것
+            </li>
+            <li>
+              Base UI,
+              <a
+                href="https://github.com/mui/base-ui/blob/master/packages/react/src/internals/composite/list/useCompositeListItem.ts"
+                ><code
+                  >internals/composite/list/useCompositeListItem.ts</code
+                ></a
+              >,
+              <a
+                href="https://github.com/mui/base-ui/blob/master/packages/react/src/internals/composite/list/CompositeListModel.ts"
+                ><code>CompositeListModel.ts</code></a
+              >: 방법 3의 등록과 DOM 순서 정렬
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
