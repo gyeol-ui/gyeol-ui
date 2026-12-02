@@ -438,10 +438,15 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - React 18은 `ci.yml`의 별도 job `react-18`에서 모든 PR마다 검사한다. `pnpm-workspace.yaml`의 `overrides`로 `react`, `react-dom`, `@types/react`, `@types/react-dom`을 18로 바꿔 lockfile 없이 설치한 뒤, `@gyeol-ui/react`의 `test`와 `typecheck`만 돌린다. 스토리(axe)는 React 19에서만 돈다. 접근성 트리는 React 버전과 상관없고, 버전마다 달라질 수 있는 것은 동작이기 때문이다. 로컬의 `pnpm check`는 React 19만 돌린다.
 - Vitest addon, 브라우저 모드 테스트, axe 검사, `react-18` job은 Phase 1 첫 컴포넌트 스펙에서 추가한다.
 - 시각 회귀 테스트는 외부 SaaS 없이 Playwright 스크린샷을 GitHub Actions에서 직접 돌린다.
-- 접근성은 세 겹으로 검증한다:
+- 접근성은 두 겹으로 자동 검증한다:
   - 개발 중에는 Storybook a11y addon으로 확인한다.
-  - CI에서 모든 스토리에 axe를 돌리고, 위반이 있으면 실패 처리한다. `preview.ts`에 `a11y.test: 'error'`를 전역으로 둔다. 기본값 `'todo'`로는 실패하지 않는다.
-  - 컴포넌트마다 VoiceOver(macOS/iOS)와 TalkBack 수동 체크리스트를 만든다.
+  - CI에서 모든 스토리에 axe를 돌리고, 위반이 있으면 실패 처리한다. `preview.ts`에 `a11y.test: 'error'`를 전역으로 둔다. 기본값 `'todo'`로는 실패하지 않는다. 키보드 동작과 ARIA는 `.test.tsx`에서 검사한다.
+- 스크린 리더 수동 체크리스트는 두지 않는다. 동작과 DOM은 실제 스크린 리더로 확인하는 Base UI를 따르고(ADR-0013), 컴포넌트마다 수동으로 확인하기에는 범위가 넓기 때문이다. 나중에 필요해지면 그때 더한다.
+- 스크린 리더는 Phase 1을 마칠 때 한 번 체험한다. 검증이 아니라 학습이므로 어떤 스펙도 이것에 막히지 않는다.
+  - `ready-for-human` 티켓 하나로, 배포된 Storybook에서 Button, Switch, Dialog를 VoiceOver(macOS, Safari)와 TalkBack(Android 기기, Chrome)으로 들어 본다. 티켓 본문에 기기에서 스토리를 여는 방법과 조작법을 적는다.
+  - VoiceOver iOS는 기기가 없어 뺀다. NVDA와 JAWS도 넣지 않는다.
+  - 체험한 것은 사람이 들은 것을 바탕으로 에이전트가 학습 노트(`docs/learning/`)로 남기고, 이상하다고 느낀 것은 이슈로 만든다.
+  - 스크린 리더 출력 자동화(Guidepup, `@guidepup/virtual-screen-reader`)는 넣지 않는다. VoiceOver는 GitHub Actions macOS runner에서 불안정해 Base UI도 CI에서 돌리지 않고, 가상 스크린 리더는 `.test.tsx`의 ARIA 검사와 겹친다.
 
 ## 릴리스
 
