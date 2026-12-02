@@ -1,4 +1,10 @@
-import type { PublicToken } from "./format-theme.helper.ts";
+import {
+  CATEGORY_NAMESPACES,
+  type PublicToken,
+  ROLE_NAMESPACES,
+  toThemeDeclarations,
+  TYPOGRAPHY_NAMESPACE,
+} from "./format-theme.helper.ts";
 
 /**
  * `tailwind-merge`의 `extendTailwindMerge`에 넘기는 설정 객체. 이 패키지가 `tailwind-merge`에 의존하지 않도록 평범한 객체로 둔다.
@@ -16,7 +22,8 @@ export interface TailwindMergeConfig {
 }
 
 /**
- * 공개 토큰 목록으로 `tailwind-merge` 설정 객체를 만든다. Tailwind 테마(`formatTheme`)와 같은 토큰 → 클래스 매핑을 쓴다.
+ * 공개 토큰 목록으로 `tailwind-merge` 설정 객체를 만든다. Tailwind 테마(`formatTheme`)가 쓰는 {@link toThemeDeclarations}의 결과에서
+ * namespace별 토큰 이름을 꺼내므로 테마와 같은 토큰 → 클래스 매핑을 쓴다.
  * 기본 설정은 크기 이름(`sm`, `md`)이 아닌 토큰 이름을 몰라서 `text-body-md`를 색으로 오인하고 `text-fg-*`를 지운다.
  * 색 토큰은 `color` theme이 아무 값이나 받으므로 넣지 않는다.
  *
@@ -27,30 +34,41 @@ export interface TailwindMergeConfig {
 export function toTailwindMergeConfig(
   tokens: readonly PublicToken[],
 ): TailwindMergeConfig {
+  const variables = tokens.flatMap((token) =>
+    (toThemeDeclarations(token) ?? []).map((line) => line.split(":")[0] ?? ""),
+  );
   return {
     extend: {
       theme: {
-        text: findNames({ tokens, category: ["typography"] }),
-        font: findNames({ tokens, category: ["font", "family"] }),
+        text: findNames({ variables, namespace: TYPOGRAPHY_NAMESPACE }),
+        font: findNames({
+          variables,
+          namespace: CATEGORY_NAMESPACES["font.family"] ?? "",
+        }),
       },
     },
   };
 }
 
-/** 경로가 `category`로 시작하는 토큰의 나머지 경로를 `-`로 이은 이름을 찾는다. 예: `typography.body.md` → `body-md` */
+/**
+ * `@theme` 변수 이름 중 `namespace`에 든 것의 이름(접두어를 뗀 것)을 찾는다. 예: `--text-body-md` → `body-md`
+ * 보조 변수(`--text-body-md--line-height`)와, 접두어가 겹치는 Role namespace(`--text-color-*`)의 변수는 뺀다.
+ */
 function findNames({
-  tokens,
-  category,
+  variables,
+  namespace,
 }: {
-  tokens: readonly PublicToken[];
-  category: readonly string[];
+  variables: readonly string[];
+  namespace: string;
 }): string[] {
-  return tokens.flatMap((token) => {
-    const segments = token.path.split(".");
-    const rest = segments.slice(category.length);
-    return category.every((name, index) => segments[index] === name) &&
-      rest.length > 0
-      ? [rest.join("-")]
+  const prefix = `${namespace}-`;
+  const rolePrefixes = Object.values(ROLE_NAMESPACES).map((role) => `${role}-`);
+  return variables.flatMap((variable) => {
+    const name = variable.slice(prefix.length);
+    return variable.startsWith(prefix) &&
+      !name.includes("--") &&
+      !rolePrefixes.some((rolePrefix) => variable.startsWith(rolePrefix))
+      ? [name]
       : [];
   });
 }

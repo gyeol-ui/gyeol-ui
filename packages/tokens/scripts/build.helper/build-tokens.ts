@@ -365,14 +365,14 @@ async function formatListOutputs<T>(
 }
 
 /** 공개 API인 Primitive와 Style만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, outline, motion, font)이다 */
-const isPublicPrimitive = (token: TransformedToken): boolean =>
+const isPublicRootToken = (token: TransformedToken): boolean =>
   token.$type !== "color";
 
 /**
  * Primitive를 실제 값으로, Style을 칸마다 Primitive를 가리키는 `var()` 참조로 `:root`에 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
  * TS `tokens`와 공개 토큰 목록에는 공개 API인 Primitive와 Style만 넣는다.
  */
-async function buildPrimitive({
+async function buildRoot({
   primitive,
   style,
 }: {
@@ -396,10 +396,10 @@ async function buildPrimitive({
         { format: "css/variables", options: { outputReferences: true } },
       ]),
       ts: configurePlatform([
-        { format: TS_FORMAT.references, filter: isPublicPrimitive },
+        { format: TS_FORMAT.references, filter: isPublicRootToken },
       ]),
       json: configurePlatform([
-        { format: JSON_FORMAT, filter: isPublicPrimitive },
+        { format: JSON_FORMAT, filter: isPublicRootToken },
       ]),
     },
   });
@@ -505,7 +505,7 @@ export async function buildTokens(tokensDir: string): Promise<BuildResult> {
     parseFigmaTokens(await readTokenFiles(tokensDir)),
   );
 
-  const primitive = await buildPrimitive({
+  const primitive = await buildRoot({
     primitive: tokens.primitive,
     style: tokens.style,
   });

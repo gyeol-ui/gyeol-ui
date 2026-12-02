@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toTypographyToken } from "./__test__/typography-token.ts";
 import { compileClasses } from "./__test__/compile-classes.ts";
 import { findRules, findDeclarations } from "./__test__/css-rules.ts";
 import { formatTheme, type PublicToken } from "./format-theme.ts";
@@ -76,30 +77,14 @@ const FIXTURE: PublicToken[] = [
     type: "dimension",
     cssVariable: "--gyeol-font-letter-spacing-normal",
   },
-  toTypography("body.md"),
-  toTypography("body.sm"),
+  toTypographyToken("body.md"),
+  toTypographyToken("body.sm"),
 ];
 
 /** 모션 토큰을 뺀 FIXTURE. 토큰이 없을 때의 기본값을 볼 때 쓴다 */
 const FIXTURE_WITHOUT_MOTION = FIXTURE.filter(
   ({ path }) => !path.startsWith("motion."),
 );
-
-/** Text Style 공개 토큰. 칸마다 `@gyeol-ui/tokens`가 내는 CSS 변수 이름을 쓴다 */
-function toTypography(name: string): PublicToken {
-  const prefix = `--gyeol-typography-${name.replace(".", "-")}`;
-  return {
-    path: `typography.${name}`,
-    type: "typography",
-    cssVariables: {
-      fontFamily: `${prefix}-font-family`,
-      fontSize: `${prefix}-font-size`,
-      fontWeight: `${prefix}-font-weight`,
-      lineHeight: `${prefix}-line-height`,
-      letterSpacing: `${prefix}-letter-spacing`,
-    },
-  };
-}
 
 /**
  * 실제 공개 토큰이 나와야 할 클래스. docs/architecture.md의 Role 표, "Tailwind 테마"와 ADR-0005를 손으로 옮겼다.

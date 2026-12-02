@@ -3,7 +3,7 @@ import {
   toViolation,
   type TokenViolation,
 } from "../@shared/violation.ts";
-import { STYLE_TYPES } from "./check-style-type.ts";
+import { STYLE_TYPES } from "./@shared/style-types.ts";
 
 /**
  * Style 경로는 `<범주>.<그룹>.<크기>`이고 범주는 토큰의 `$type`과 같다(`typography.body.md`).

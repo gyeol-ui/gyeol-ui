@@ -1,5 +1,6 @@
 import { extendTailwindMerge } from "tailwind-merge";
 import { describe, expect, it } from "vitest";
+import { toTypographyToken } from "./__test__/typography-token.ts";
 import type { PublicToken } from "./format-theme.ts";
 import { toTailwindMergeConfig } from "./to-tailwind-merge-config.ts";
 
@@ -15,25 +16,9 @@ const FIXTURE: PublicToken[] = [
     type: "fontWeight",
     cssVariable: "--gyeol-font-weight-regular",
   },
-  toTypography("body.md"),
-  toTypography("body.sm"),
+  toTypographyToken("body.md"),
+  toTypographyToken("body.sm"),
 ];
-
-/** Text Style 공개 토큰 */
-function toTypography(name: string): PublicToken {
-  const prefix = `--gyeol-typography-${name.replace(".", "-")}`;
-  return {
-    path: `typography.${name}`,
-    type: "typography",
-    cssVariables: {
-      fontFamily: `${prefix}-font-family`,
-      fontSize: `${prefix}-font-size`,
-      fontWeight: `${prefix}-font-weight`,
-      lineHeight: `${prefix}-line-height`,
-      letterSpacing: `${prefix}-letter-spacing`,
-    },
-  };
-}
 
 describe(toTailwindMergeConfig.name, () => {
   it("Text Style을 text theme에, 글꼴을 font theme에 넣는다", () => {

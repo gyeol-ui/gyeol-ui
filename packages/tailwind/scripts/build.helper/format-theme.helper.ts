@@ -59,7 +59,7 @@ export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
   };
 
 /** Text Style → `--text-*`. 줄 높이, 자간, 굵기는 Tailwind `--text-*`의 보조 변수로 넣는다. 글꼴은 `--font-*`가 따로 낸다 */
-const TYPOGRAPHY_NAMESPACE = "--text";
+export const TYPOGRAPHY_NAMESPACE = "--text";
 
 /**
  * 토큰 하나를 `@theme`의 선언(`--text-body-md: var(…)`) 목록으로 바꾼다.
