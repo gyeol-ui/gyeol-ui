@@ -39,6 +39,7 @@ describe(groupTokensByCategory.name, () => {
       radius: [{ path: "radius.lg", cssVariable: "--gyeol-radius-lg" }],
       motion: [],
       focusRing: [],
+      typography: [],
     });
   });
 
@@ -73,6 +74,7 @@ describe(groupTokensByCategory.name, () => {
         },
       ],
       focusRing: [],
+      typography: [],
     });
   });
 
@@ -114,6 +116,48 @@ describe(groupTokensByCategory.name, () => {
           cssVariable: "--gyeol-outline-offset-focus",
         },
       ],
+      typography: [],
+    });
+  });
+
+  it("typography는 Text Style 범주에 칸 CSS 변수와 함께 넣고, Style의 칸이 되는 글자 Primitive는 따로 보여주지 않는다", () => {
+    // given
+    const cssVariables = {
+      fontFamily: "--gyeol-typography-body-md-font-family",
+      fontSize: "--gyeol-typography-body-md-font-size",
+      fontWeight: "--gyeol-typography-body-md-font-weight",
+      lineHeight: "--gyeol-typography-body-md-line-height",
+      letterSpacing: "--gyeol-typography-body-md-letter-spacing",
+    };
+
+    // when
+    const groups = groupTokensByCategory([
+      {
+        path: "font.family.sans",
+        type: "fontFamily",
+        cssVariable: "--gyeol-font-family-sans",
+      },
+      {
+        path: "font.size.md",
+        type: "dimension",
+        cssVariable: "--gyeol-font-size-md",
+      },
+      {
+        path: "font.weight.regular",
+        type: "fontWeight",
+        cssVariable: "--gyeol-font-weight-regular",
+      },
+      { path: "typography.body.md", type: "typography", cssVariables },
+    ]);
+
+    // then
+    expect(groups).toEqual({
+      color: [],
+      spacing: [],
+      radius: [],
+      motion: [],
+      focusRing: [],
+      typography: [{ path: "typography.body.md", cssVariables }],
     });
   });
 
@@ -132,6 +176,7 @@ describe(groupTokensByCategory.name, () => {
       radius: [],
       motion: [],
       focusRing: [],
+      typography: [],
     });
   });
 

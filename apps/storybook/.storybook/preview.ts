@@ -1,5 +1,8 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import "@gyeol-ui/tokens/tokens.css";
+// font.family.sans(Pretendard)를 불러온다. gyeol-ui는 글꼴 파일을 배포하지 않으므로 사용자처럼 pretendard 패키지에서 가져온다.
+// 토큰의 글꼴 이름과 같은 'Pretendard'를 정의하는 static 판을 쓴다(variable 판은 'Pretendard Variable'이다)
+import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
 
 /**
  * 툴바에서 고른 Color Scheme을 preview iframe의 `<html>`에 적용한다.

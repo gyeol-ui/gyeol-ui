@@ -1,8 +1,12 @@
-/** `@gyeol-ui/tokens/tokens.json`의 항목 하나. 모르는 `type`을 걸러 내려고 `type`을 문자열로 받는다 */
+/**
+ * `@gyeol-ui/tokens/tokens.json`의 항목 하나. 모르는 `type`을 걸러 내려고 `type`을 문자열로 받는다.
+ * Text Style(`typography`)은 `cssVariable` 대신 칸마다 CSS 변수를 담은 `cssVariables`가 있다.
+ */
 export interface PublicToken {
   path: string;
   type: string;
-  cssVariable: string;
+  cssVariable?: string;
+  cssVariables?: Readonly<Record<string, string>>;
 }
 
 /** 범주별 스토리에 보여줄 Token 하나 */
@@ -11,11 +15,19 @@ export interface CategoryToken {
   cssVariable: string;
 }
 
-/** 토큰 스토리의 범주. 스토리 하나가 범주 하나다 */
+/** Text Style 스토리에 보여줄 Style 하나. 칸 이름(`fontSize` 등) → CSS 변수 */
+export interface TypographyToken {
+  path: string;
+  cssVariables: Readonly<Record<string, string>>;
+}
+
+/** CSS 변수 하나짜리 Token을 표로 보여주는 범주. 스토리 하나가 범주 하나다 */
 export type TokenCategory =
   "color" | "spacing" | "radius" | "motion" | "focusRing";
 
-export type TokensByCategory = Record<TokenCategory, CategoryToken[]>;
+export type TokensByCategory = Record<TokenCategory, CategoryToken[]> & {
+  typography: TypographyToken[];
+};
 
 /**
  * 색이 아닌 토큰이 어느 범주로 가는지 정한 표.
@@ -63,6 +75,7 @@ function findCategory(token: PublicToken): TokenCategory | undefined {
 
 /**
  * 공개 토큰 목록을 범주별로 나눈다. 범주 안의 순서는 공개 토큰 목록의 순서를 따른다.
+ * 글자 Primitive(`font.*`)는 Text Style의 칸 값으로 보여주므로 따로 넣지 않는다.
  * 범주를 정할 수 없는 토큰(모르는 `type`이나 범주)이 있으면, 그런 토큰을 모두 담아 실패한다.
  */
 export function groupTokensByCategory(
@@ -74,22 +87,26 @@ export function groupTokensByCategory(
     radius: [],
     motion: [],
     focusRing: [],
+    typography: [],
   };
   const unknownTokens: string[] = [];
   for (const token of tokens) {
+    const { path, type, cssVariable, cssVariables } = token;
+    if (type === "typography" && cssVariables !== undefined) {
+      groups.typography.push({ path, cssVariables });
+      continue;
+    }
+    if (isFontPrimitive(token)) continue;
     const category = findCategory(token);
-    if (category === undefined) {
-      unknownTokens.push(`${token.path}(${token.type})`);
+    if (category === undefined || cssVariable === undefined) {
+      unknownTokens.push(`${path}(${type})`);
     } else {
-      groups[category].push({
-        path: token.path,
-        cssVariable: token.cssVariable,
-      });
+      groups[category].push({ path, cssVariable });
     }
   }
   if (unknownTokens.length > 0) {
     throw new Error(
-      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color이거나, ${Object.entries(
+      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color나 typography이거나, ${Object.entries(
         TYPE_CATEGORIES,
       )
         .map(
@@ -98,8 +115,16 @@ export function groupTokensByCategory(
               .map((prefix) => `${prefix}.*`)
               .join(", ")}`,
         )
-        .join(", ")} 중 하나여야 한다: ${unknownTokens.join(", ")}`,
+        .join(
+          ", ",
+        )}이거나, 글자 Primitive(font.*)여야 한다: ${unknownTokens.join(", ")}`,
     );
   }
   return groups;
 }
+
+/** 글자 Primitive(`font.family`, `font.size` 등)인지 판단한다 */
+const isFontPrimitive = ({ path, type }: PublicToken) =>
+  path.startsWith("font.") && FONT_PRIMITIVE_TYPES.includes(type);
+
+const FONT_PRIMITIVE_TYPES = ["fontFamily", "dimension", "fontWeight"];
