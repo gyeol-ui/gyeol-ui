@@ -25,6 +25,15 @@ export function TokenSection({
   );
   const [hovered, setHovered] = useState(false);
 
+  // 범주를 먼저 만들고 토큰은 Figma 동기화로 나중에 들어올 수 있다. 빈 표가 깨진 화면으로 보이지 않게 알린다
+  if (tokens.length === 0) {
+    return (
+      <p style={EMPTY_STYLE}>
+        아직 이 범주의 토큰이 없습니다. Figma에서 동기화하면 나타납니다.
+      </p>
+    );
+  }
+
   return (
     <table
       onPointerEnter={() => setHovered(true)}
@@ -196,6 +205,14 @@ function formatMotionTiming(token: CategoryToken): string {
     ? `${variable} linear`
     : `1000ms ${variable}`;
 }
+
+const EMPTY_STYLE: CSSProperties = {
+  margin: 0,
+  padding: "12px 16px",
+  fontFamily: "system-ui, sans-serif",
+  fontSize: 14,
+  color: "var(--gyeol-fg-muted)",
+};
 
 const CELL_STYLE: CSSProperties = {
   padding: "12px 16px",
