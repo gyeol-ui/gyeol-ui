@@ -12,6 +12,7 @@ import type {
 import { transformGroups, transforms } from "style-dictionary/enums";
 import { formattedVariables } from "style-dictionary/utils";
 import {
+  findTypographyField,
   formatColorMix,
   formatTsModule,
   hasTokenAtPath,
@@ -30,6 +31,7 @@ import {
   type ComposedColor,
   type FigmaTokenFiles,
   type TokenCollections,
+  type TypographyField,
 } from "@gyeol-ui/figma-export";
 
 export interface BuildResult {
@@ -42,15 +44,27 @@ export interface BuildResult {
 }
 
 /**
- * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부와 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`).
+ * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부, 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`), Text Style.
  * 다른 패키지(예: `@gyeol-ui/tailwind`)는 이 목록으로만 토큰을 안다.
  */
-export interface PublicToken {
-  /** DTCG 경로. 예: `bg-surface`, `alpha.90`, `spacing.4`, `motion.duration.fast` */
+export type PublicToken = PublicValueToken | PublicTypographyToken;
+
+/** CSS 변수 하나에 값이 담긴 토큰 */
+export interface PublicValueToken {
+  /** DTCG 경로. 예: `bg-surface`, `alpha.90`, `spacing.4`, `motion.duration.fast`, `font.family.sans` */
   path: string;
   type: (typeof PUBLIC_TOKEN_TYPES)[number];
   /** 예: `--gyeol-bg-surface` */
   cssVariable: string;
+}
+
+/** Text Style. 칸마다 CSS 변수가 따로 있다 */
+export interface PublicTypographyToken {
+  /** DTCG 경로. 예: `typography.body.md` */
+  path: string;
+  type: "typography";
+  /** 칸 이름 → CSS 변수 이름. 예: `{ fontSize: "--gyeol-typography-body-md-font-size", … }` */
+  cssVariables: Record<TypographyField, string>;
 }
 
 const PREFIX = "gyeol";
@@ -199,29 +213,95 @@ const toTsValues: FormatFn = ({ dictionary }): TsEntry[] =>
     value: getSemanticValue(token),
   }));
 
-/** 공개 토큰 목록의 `type`으로 쓸 수 있는 값인지 판단한다 */
-const isPublicTokenType = (type: unknown): type is PublicToken["type"] =>
+/** CSS 변수 하나짜리 공개 토큰의 `type`으로 쓸 수 있는 값인지 판단한다 */
+const isPublicValueType = (type: unknown): type is PublicValueToken["type"] =>
   PUBLIC_TOKEN_TYPES.some((candidate) => candidate === type);
 
-/** 토큰마다 공개 토큰 목록의 항목을 만든다 */
-const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
-  dictionary.allTokens.map((token) => {
+/**
+ * 토큰마다 공개 토큰 목록의 항목을 만든다.
+ * Text Style을 펼친 칸 토큰(`typography.body.md.font-size` 등)은 Style 하나(`typography.body.md`)로 다시 묶어, 첫 칸의 자리에 둔다.
+ */
+const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] => {
+  // Text Style 경로 → 칸 이름 → CSS 변수. 목록에는 경로만 자리로 넣고, 칸을 다 모은 뒤 항목으로 바꾼다
+  const typographyFields = new Map<
+    string,
+    Partial<Record<TypographyField, string>>
+  >();
+  const slots: (PublicValueToken | { typographyPath: string })[] = [];
+  for (const token of dictionary.allTokens) {
+    const field = findTypographyField(token.$extensions);
+    if (field !== undefined) {
+      const typographyPath = token.path.slice(0, -1).join(".");
+      const fields = typographyFields.get(typographyPath) ?? {};
+      if (!typographyFields.has(typographyPath)) {
+        typographyFields.set(typographyPath, fields);
+        slots.push({ typographyPath });
+      }
+      fields[field] = `--${token.name}`;
+      continue;
+    }
     const path = token.path.join(".");
-    // 검증 규칙(semantic-color, primitive-type)으로 PUBLIC_TOKEN_TYPES만 들어온다. 타입을 좁히는 가드다
-    if (!isPublicTokenType(token.$type)) {
+    // 검증 규칙(primitive-type, semantic-color, number-category)과 빌드 변환으로 PUBLIC_TOKEN_TYPES만 들어온다. 타입을 좁히는 가드다
+    if (!isPublicValueType(token.$type)) {
       throw new Error(
         `${path}: 공개 토큰 목록에 넣을 수 없는 $type ${String(token.$type)}`,
       );
     }
-    return { path, type: token.$type, cssVariable: `--${token.name}` };
-  });
+    slots.push({ path, type: token.$type, cssVariable: `--${token.name}` });
+  }
+  return slots.map((slot) =>
+    "typographyPath" in slot
+      ? toPublicTypographyToken({
+          path: slot.typographyPath,
+          fields: typographyFields.get(slot.typographyPath) ?? {},
+        })
+      : slot,
+  );
+};
 
-/** 공개 토큰 목록의 `type`. `dimension`은 원본의 `number`를 바꾼 것이다 */
+/**
+ * Text Style 하나의 칸 CSS 변수를 공개 토큰 항목으로 만든다.
+ * 검증 규칙(style-reference)으로 다섯 칸이 모두 펼쳐지므로 빠진 칸은 없다. 타입을 좁히는 가드다
+ */
+function toPublicTypographyToken({
+  path,
+  fields,
+}: {
+  path: string;
+  fields: Partial<Record<TypographyField, string>>;
+}): PublicTypographyToken {
+  const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } =
+    fields;
+  if (
+    fontFamily === undefined ||
+    fontSize === undefined ||
+    fontWeight === undefined ||
+    lineHeight === undefined ||
+    letterSpacing === undefined
+  ) {
+    throw new Error(`${path}: Text Style의 칸이 빠졌다`);
+  }
+  return {
+    path,
+    type: "typography",
+    cssVariables: {
+      fontFamily,
+      fontSize,
+      fontWeight,
+      lineHeight,
+      letterSpacing,
+    },
+  };
+}
+
+/** CSS 변수 하나짜리 공개 토큰의 `type`. `dimension`은 원본의 `number`를, `fontFamily`는 `string`을, `fontWeight`는 `font.weight`의 `number`를 바꾼 것이다 */
 const PUBLIC_TOKEN_TYPES = [
   "color",
   "dimension",
   "duration",
   "easing",
+  "fontFamily",
+  "fontWeight",
 ] as const;
 
 /** TS 토큰 목록을 만드는 format의 등록 이름 */
@@ -284,25 +364,37 @@ async function formatListOutputs<T>(
   });
 }
 
-/** 공개 API인 Primitive만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, outline, motion)이다 */
+/** 공개 API인 Primitive와 Style만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, outline, motion, font)이다 */
 const isPublicPrimitive = (token: TransformedToken): boolean =>
   token.$type !== "color";
 
 /**
- * Primitive를 `:root`에 실제 값으로 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
- * TS `tokens`와 공개 토큰 목록에는 공개 API인 Primitive만 넣는다.
+ * Primitive를 실제 값으로, Style을 칸마다 Primitive를 가리키는 `var()` 참조로 `:root`에 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
+ * TS `tokens`와 공개 토큰 목록에는 공개 API인 Primitive와 Style만 넣는다.
  */
-async function buildPrimitive(primitive: Record<string, unknown>): Promise<{
+async function buildPrimitive({
+  primitive,
+  style,
+}: {
+  primitive: Record<string, unknown>;
+  style: Record<string, unknown>;
+}): Promise<{
   css: string;
   tsReferences: TsEntry[];
   publicTokens: PublicToken[];
 }> {
   const sd = new StyleDictionary({
-    tokens: toDesignTokens(primitive),
+    // 검증 규칙(css-name-unique)으로 Primitive와 Style의 토큰 경로는 겹치지 않는다
+    tokens: toDesignTokens(
+      mergeTokenGroups({ base: primitive, override: style }),
+    ),
     log: { verbosity: "silent" },
     hooks: { formats: LIST_FORMATS },
     platforms: {
-      css: configurePlatform([{ format: "css/variables" }]),
+      css: configurePlatform([
+        // Primitive는 참조가 없어 실제 값이, Style 칸은 var() 참조가 나온다
+        { format: "css/variables", options: { outputReferences: true } },
+      ]),
       ts: configurePlatform([
         { format: TS_FORMAT.references, filter: isPublicPrimitive },
       ]),
@@ -403,8 +495,8 @@ async function buildSemantic({
 }
 
 /**
- * 토큰 폴더(Figma 기본 export 파일 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`이
- * 들어 있는 폴더)를 읽어 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려준다. 파일을 쓰지 않는다. 쓰는 일은 `build.ts`가 한다.
+ * 토큰 폴더(Figma 기본 export 파일 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`과
+ * 플러그인이 만드는 `Style/default.tokens.json`(없어도 된다)이 들어 있는 폴더)를 읽어 CSS 텍스트, TS 소스, 공개 토큰 목록 JSON을 돌려준다. 파일을 쓰지 않는다. 쓰는 일은 `build.ts`가 한다.
  */
 export async function buildTokens(tokensDir: string): Promise<BuildResult> {
   // Style Dictionary에 넘기기 전에 검증 규칙을 검사한다. 위반이 있으면 모두 모아 TokenValidationError를 던진다.
@@ -413,7 +505,10 @@ export async function buildTokens(tokensDir: string): Promise<BuildResult> {
     parseFigmaTokens(await readTokenFiles(tokensDir)),
   );
 
-  const primitive = await buildPrimitive(tokens.primitive);
+  const primitive = await buildPrimitive({
+    primitive: tokens.primitive,
+    style: tokens.style,
+  });
   const semantic = {
     light: await buildSemantic({ tokens, colorScheme: "light" }),
     dark: await buildSemantic({ tokens, colorScheme: "dark" }),

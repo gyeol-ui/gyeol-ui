@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  expandTypography,
+  findTypographyField,
   formatColorMix,
+  formatFontFamily,
   formatTsModule,
   hasTokenAtPath,
   mergeTokenGroups,
@@ -134,7 +137,7 @@ describe(formatTsModule.name, () => {
         " * Do not edit directly, this file was auto-generated.",
         " */",
         "",
-        "/** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, outline, motion)를 담는다 */",
+        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 칸을 담는다 */",
         "export const tokens = {",
         '  bgSurface: "var(--gyeol-bg-surface)",',
         "  alpha: {",
@@ -419,6 +422,186 @@ describe(toStyleDictionaryGroup.name, () => {
       },
       radius: {
         md: { $type: "dimension", $value: { value: 6, unit: "px" } },
+      },
+    });
+  });
+});
+
+// 글꼴 이름을 font-family 값으로 쓴다
+describe(formatFontFamily.name, () => {
+  it("글꼴 이름 뒤에 폴백 스택을 붙인다", () => {
+    // given, when
+    const family = formatFontFamily("Pretendard");
+
+    // then
+    expect(family).toBe(
+      'Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+    );
+  });
+
+  it("공백이 있는 글꼴 이름은 큰따옴표로 감싼다", () => {
+    // given, when
+    const family = formatFontFamily("Noto Sans");
+
+    // then
+    expect(family).toMatch(/^"Noto Sans", system-ui, /);
+  });
+});
+
+// 글자 Primitive를 범주에 맞는 타입으로 바꾼다
+describe(`${toStyleDictionaryToken.name}의 글자 Primitive`, () => {
+  it("font.weight의 number는 단위 없는 fontWeight로 둔다", () => {
+    // given, when
+    const token = toStyleDictionaryToken(
+      { $type: "number", $value: 600 },
+      { path: ["font", "weight", "semibold"] },
+    );
+
+    // then
+    expect(token).toEqual({ $type: "fontWeight", $value: 600 });
+  });
+
+  it("다른 font 범주의 number는 px dimension으로 바꾼다", () => {
+    // given, when
+    const token = toStyleDictionaryToken(
+      { $type: "number", $value: -0.2 },
+      { path: ["font", "letter-spacing", "tight"] },
+    );
+
+    // then
+    expect(token).toEqual({
+      $type: "dimension",
+      $value: { value: -0.2, unit: "px" },
+    });
+  });
+
+  it("string(글꼴 이름)은 폴백 스택을 붙인 fontFamily로 바꾼다", () => {
+    // given, when
+    const token = toStyleDictionaryToken(
+      { $type: "string", $value: "Pretendard" },
+      { path: ["font", "family", "sans"] },
+    );
+
+    // then
+    expect(token).toEqual({
+      $type: "fontFamily",
+      $value:
+        'Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+    });
+  });
+});
+
+// Text Style을 칸마다 토큰 하나로 펼친다
+describe(expandTypography.name, () => {
+  it("칸마다 kebab-case 이름의 참조 토큰을 만들고 $extensions에 칸 이름을 적는다", () => {
+    // given, when
+    const group = expandTypography({
+      $type: "typography",
+      $value: {
+        fontFamily: "{font.family.sans}",
+        fontSize: "{font.size.md}",
+        fontWeight: "{font.weight.regular}",
+        lineHeight: "{font.line-height.md}",
+        letterSpacing: "{font.letter-spacing.normal}",
+      },
+    });
+
+    // then
+    expect(group).toEqual({
+      "font-family": {
+        $type: "fontFamily",
+        $value: "{font.family.sans}",
+        $extensions: { "gyeol.typographyField": "fontFamily" },
+      },
+      "font-size": {
+        $type: "dimension",
+        $value: "{font.size.md}",
+        $extensions: { "gyeol.typographyField": "fontSize" },
+      },
+      "font-weight": {
+        $type: "fontWeight",
+        $value: "{font.weight.regular}",
+        $extensions: { "gyeol.typographyField": "fontWeight" },
+      },
+      "line-height": {
+        $type: "dimension",
+        $value: "{font.line-height.md}",
+        $extensions: { "gyeol.typographyField": "lineHeight" },
+      },
+      "letter-spacing": {
+        $type: "dimension",
+        $value: "{font.letter-spacing.normal}",
+        $extensions: { "gyeol.typographyField": "letterSpacing" },
+      },
+    });
+  });
+});
+
+// 펼친 칸 토큰에서 칸 이름을 찾는다
+describe(findTypographyField.name, () => {
+  it("칸 토큰의 $extensions에서 칸 이름을 돌려준다", () => {
+    // given, when
+    const field = findTypographyField({
+      "gyeol.typographyField": "lineHeight",
+    });
+
+    // then
+    expect(field).toBe("lineHeight");
+  });
+
+  it("칸 토큰이 아니면 undefined다", () => {
+    // given, when
+    const fields = [
+      findTypographyField(undefined),
+      findTypographyField({ "com.figma.variableId": "VariableID:1:1" }),
+      findTypographyField({ "gyeol.typographyField": "paragraphSpacing" }),
+    ];
+
+    // then
+    expect(fields).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe(`${toStyleDictionaryGroup.name}의 Text Style`, () => {
+  it("typography 토큰을 칸 그룹으로 펼친다", () => {
+    // given, when
+    const group = toStyleDictionaryGroup({
+      typography: {
+        body: {
+          md: {
+            $type: "typography",
+            $value: {
+              fontFamily: "{font.family.sans}",
+              fontSize: "{font.size.md}",
+              fontWeight: "{font.weight.regular}",
+              lineHeight: "{font.line-height.md}",
+              letterSpacing: "{font.letter-spacing.normal}",
+            },
+          },
+        },
+      },
+    });
+
+    // then
+    expect(group).toEqual({
+      typography: {
+        body: {
+          md: {
+            "font-family": expect.objectContaining({
+              $value: "{font.family.sans}",
+            }),
+            "font-size": expect.objectContaining({ $value: "{font.size.md}" }),
+            "font-weight": expect.objectContaining({
+              $value: "{font.weight.regular}",
+            }),
+            "line-height": expect.objectContaining({
+              $value: "{font.line-height.md}",
+            }),
+            "letter-spacing": expect.objectContaining({
+              $value: "{font.letter-spacing.normal}",
+            }),
+          },
+        },
       },
     });
   });

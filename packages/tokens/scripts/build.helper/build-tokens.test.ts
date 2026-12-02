@@ -126,6 +126,60 @@ describe(buildTokens.name, () => {
     });
   });
 
+  describe("글자 Primitive", () => {
+    it("font.family 뒤에 폴백 스택을 붙인다", async () => {
+      // given, when
+      const { css } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      expect(css).toContain(
+        '--gyeol-font-family-sans: Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;',
+      );
+    });
+
+    it("크기, 줄 높이, 자간은 px로, 굵기는 단위 없는 숫자로 출력한다", async () => {
+      // given, when
+      const { css } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      expect(css).toContain("--gyeol-font-size-md: 16px;");
+      expect(css).toContain("--gyeol-font-line-height-md: 24px;");
+      expect(css).toContain("--gyeol-font-letter-spacing-tight: -0.2px;");
+      expect(css).toContain("--gyeol-font-weight-bold: 700;");
+    });
+  });
+
+  describe("Text Style", () => {
+    it("칸마다 :root에 Primitive를 가리키는 var() 참조로 펼쳐 출력한다", async () => {
+      // given, when
+      const { css } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      const root = css.slice(0, css.indexOf("}"));
+      for (const line of [
+        "--gyeol-typography-body-md-font-family: var(--gyeol-font-family-sans);",
+        "--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md);",
+        "--gyeol-typography-body-md-font-weight: var(--gyeol-font-weight-regular);",
+        "--gyeol-typography-body-md-line-height: var(--gyeol-font-line-height-md);",
+        "--gyeol-typography-body-md-letter-spacing: var(--gyeol-font-letter-spacing-normal);",
+        "--gyeol-typography-heading-md-font-weight: var(--gyeol-font-weight-bold);",
+      ]) {
+        expect(root).toContain(line);
+      }
+    });
+
+    it("Style 파일이 없으면 Text Style 없이 빌드한다", async () => {
+      // given
+      const tokensDir = await createTokensDir({});
+
+      // when
+      const { css } = await buildTokens(tokensDir);
+
+      // then
+      expect(css).not.toContain("--gyeol-typography-");
+    });
+  });
+
   describe("Semantic 블록", () => {
     it("light Semantic을 :root 블록에 color-scheme: light와 var() 참조로 출력한다", async () => {
       // given, when
@@ -248,6 +302,10 @@ describe(buildTokens.name, () => {
       expect(tokens.motion.easing.standard).toBe(
         "var(--gyeol-motion-easing-standard)",
       );
+      expect(tokens.font.size.md).toBe("var(--gyeol-font-size-md)");
+      expect(tokens.typography.body.md.lineHeight).toBe(
+        "var(--gyeol-typography-body-md-line-height)",
+      );
     });
 
     it("Primitive 색은 담지 않는다", async () => {
@@ -297,7 +355,7 @@ describe(buildTokens.name, () => {
   });
 
   describe("공개 토큰 목록", () => {
-    it("Semantic 전부와 색이 아닌 Primitive를 담고 Primitive 색은 담지 않는다", async () => {
+    it("Semantic 전부와 색이 아닌 Primitive, Text Style을 담고 Primitive 색은 담지 않는다", async () => {
       // given, when
       const { json } = await buildTokens(resolveFixturePath("valid"));
 
@@ -357,6 +415,84 @@ describe(buildTokens.name, () => {
           path: "motion.easing.out",
           type: "easing",
           cssVariable: "--gyeol-motion-easing-out",
+        },
+        {
+          path: "font.family.sans",
+          type: "fontFamily",
+          cssVariable: "--gyeol-font-family-sans",
+        },
+        {
+          path: "font.size.sm",
+          type: "dimension",
+          cssVariable: "--gyeol-font-size-sm",
+        },
+        {
+          path: "font.size.md",
+          type: "dimension",
+          cssVariable: "--gyeol-font-size-md",
+        },
+        {
+          path: "font.line-height.sm",
+          type: "dimension",
+          cssVariable: "--gyeol-font-line-height-sm",
+        },
+        {
+          path: "font.line-height.md",
+          type: "dimension",
+          cssVariable: "--gyeol-font-line-height-md",
+        },
+        {
+          path: "font.weight.regular",
+          type: "fontWeight",
+          cssVariable: "--gyeol-font-weight-regular",
+        },
+        {
+          path: "font.weight.bold",
+          type: "fontWeight",
+          cssVariable: "--gyeol-font-weight-bold",
+        },
+        {
+          path: "font.letter-spacing.tight",
+          type: "dimension",
+          cssVariable: "--gyeol-font-letter-spacing-tight",
+        },
+        {
+          path: "font.letter-spacing.normal",
+          type: "dimension",
+          cssVariable: "--gyeol-font-letter-spacing-normal",
+        },
+        {
+          path: "typography.body.md",
+          type: "typography",
+          cssVariables: {
+            fontFamily: "--gyeol-typography-body-md-font-family",
+            fontSize: "--gyeol-typography-body-md-font-size",
+            fontWeight: "--gyeol-typography-body-md-font-weight",
+            lineHeight: "--gyeol-typography-body-md-line-height",
+            letterSpacing: "--gyeol-typography-body-md-letter-spacing",
+          },
+        },
+        {
+          path: "typography.body.sm",
+          type: "typography",
+          cssVariables: {
+            fontFamily: "--gyeol-typography-body-sm-font-family",
+            fontSize: "--gyeol-typography-body-sm-font-size",
+            fontWeight: "--gyeol-typography-body-sm-font-weight",
+            lineHeight: "--gyeol-typography-body-sm-line-height",
+            letterSpacing: "--gyeol-typography-body-sm-letter-spacing",
+          },
+        },
+        {
+          path: "typography.heading.md",
+          type: "typography",
+          cssVariables: {
+            fontFamily: "--gyeol-typography-heading-md-font-family",
+            fontSize: "--gyeol-typography-heading-md-font-size",
+            fontWeight: "--gyeol-typography-heading-md-font-weight",
+            lineHeight: "--gyeol-typography-heading-md-line-height",
+            letterSpacing: "--gyeol-typography-heading-md-letter-spacing",
+          },
         },
       ]);
     });
@@ -1329,7 +1465,7 @@ describe(buildTokens.name, () => {
          * Do not edit directly, this file was auto-generated.
          */
 
-        /** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, outline, motion)를 담는다 */
+        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 칸을 담는다 */
         export const tokens = {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",
@@ -1352,6 +1488,54 @@ describe(buildTokens.name, () => {
             easing: {
               standard: "var(--gyeol-motion-easing-standard)",
               out: "var(--gyeol-motion-easing-out)",
+            },
+          },
+          font: {
+            family: {
+              sans: "var(--gyeol-font-family-sans)",
+            },
+            size: {
+              sm: "var(--gyeol-font-size-sm)",
+              md: "var(--gyeol-font-size-md)",
+            },
+            lineHeight: {
+              sm: "var(--gyeol-font-line-height-sm)",
+              md: "var(--gyeol-font-line-height-md)",
+            },
+            weight: {
+              regular: "var(--gyeol-font-weight-regular)",
+              bold: "var(--gyeol-font-weight-bold)",
+            },
+            letterSpacing: {
+              tight: "var(--gyeol-font-letter-spacing-tight)",
+              normal: "var(--gyeol-font-letter-spacing-normal)",
+            },
+          },
+          typography: {
+            body: {
+              md: {
+                fontFamily: "var(--gyeol-typography-body-md-font-family)",
+                fontSize: "var(--gyeol-typography-body-md-font-size)",
+                fontWeight: "var(--gyeol-typography-body-md-font-weight)",
+                lineHeight: "var(--gyeol-typography-body-md-line-height)",
+                letterSpacing: "var(--gyeol-typography-body-md-letter-spacing)",
+              },
+              sm: {
+                fontFamily: "var(--gyeol-typography-body-sm-font-family)",
+                fontSize: "var(--gyeol-typography-body-sm-font-size)",
+                fontWeight: "var(--gyeol-typography-body-sm-font-weight)",
+                lineHeight: "var(--gyeol-typography-body-sm-line-height)",
+                letterSpacing: "var(--gyeol-typography-body-sm-letter-spacing)",
+              },
+            },
+            heading: {
+              md: {
+                fontFamily: "var(--gyeol-typography-heading-md-font-family)",
+                fontSize: "var(--gyeol-typography-heading-md-font-size)",
+                fontWeight: "var(--gyeol-typography-heading-md-font-weight)",
+                lineHeight: "var(--gyeol-typography-heading-md-line-height)",
+                letterSpacing: "var(--gyeol-typography-heading-md-letter-spacing)",
+              },
             },
           },
         } as const;
@@ -1401,6 +1585,30 @@ describe(buildTokens.name, () => {
           --gyeol-motion-duration-normal: 200ms;
           --gyeol-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
           --gyeol-motion-easing-out: ease-out;
+          --gyeol-font-family-sans: Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+          --gyeol-font-size-sm: 14px;
+          --gyeol-font-size-md: 16px;
+          --gyeol-font-line-height-sm: 20px;
+          --gyeol-font-line-height-md: 24px;
+          --gyeol-font-weight-regular: 400;
+          --gyeol-font-weight-bold: 700;
+          --gyeol-font-letter-spacing-tight: -0.2px;
+          --gyeol-font-letter-spacing-normal: 0px;
+          --gyeol-typography-body-md-font-family: var(--gyeol-font-family-sans);
+          --gyeol-typography-body-md-font-size: var(--gyeol-font-size-md);
+          --gyeol-typography-body-md-font-weight: var(--gyeol-font-weight-regular);
+          --gyeol-typography-body-md-line-height: var(--gyeol-font-line-height-md);
+          --gyeol-typography-body-md-letter-spacing: var(--gyeol-font-letter-spacing-normal);
+          --gyeol-typography-body-sm-font-family: var(--gyeol-font-family-sans);
+          --gyeol-typography-body-sm-font-size: var(--gyeol-font-size-sm);
+          --gyeol-typography-body-sm-font-weight: var(--gyeol-font-weight-regular);
+          --gyeol-typography-body-sm-line-height: var(--gyeol-font-line-height-sm);
+          --gyeol-typography-body-sm-letter-spacing: var(--gyeol-font-letter-spacing-normal);
+          --gyeol-typography-heading-md-font-family: var(--gyeol-font-family-sans);
+          --gyeol-typography-heading-md-font-size: var(--gyeol-font-size-md);
+          --gyeol-typography-heading-md-font-weight: var(--gyeol-font-weight-bold);
+          --gyeol-typography-heading-md-line-height: var(--gyeol-font-line-height-md);
+          --gyeol-typography-heading-md-letter-spacing: var(--gyeol-font-letter-spacing-tight);
         }
 
         :root {
