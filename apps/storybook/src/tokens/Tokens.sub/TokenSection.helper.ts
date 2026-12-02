@@ -7,13 +7,6 @@ export interface FocusRingVariables {
   color?: string;
 }
 
-/** 포커스 링 칸마다 토큰 경로의 앞부분. 뒤에 링 이름(`focus`)이 붙는다 */
-const FOCUS_RING_PREFIXES = {
-  width: "outline.width.",
-  offset: "outline.offset.",
-  color: "outline-",
-} as const;
-
 /**
  * 포커스 링 범주의 토큰 `path`와 이름이 같은 width, offset, 색 토큰을 `tokens`에서 찾아 CSS 변수 이름을 돌려준다.
  * 이름은 경로에서 칸의 앞부분을 뗀 것이다(`outline.width.focus`, `outline-focus` → `focus`).
@@ -43,3 +36,10 @@ export function findFocusRingVariables({
     }),
   );
 }
+
+/** 포커스 링 칸마다 토큰 경로의 앞부분. 뒤에 링 이름(`focus`)이 붙는다 */
+const FOCUS_RING_PREFIXES = {
+  width: "outline.width.",
+  offset: "outline.offset.",
+  color: "outline-",
+} as const;

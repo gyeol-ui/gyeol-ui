@@ -133,44 +133,6 @@ function readComputedValue(cssVariable: string): string {
     .trim();
 }
 
-/** 포커스 링 미리보기 버튼의 class. `:focus-visible`은 inline style로 쓸 수 없어 아래 CSS로 그린다 */
-const FOCUS_RING_PREVIEW_CLASS = "gyeol-token-focus-ring-preview";
-
-/**
- * 키보드로 포커스했을 때(`:focus-visible`)만 포커스 링을 그린다. 링의 칸은 버튼의 inline style에 둔 CSS 변수로 받는다.
- * 이름이 같은 토큰이 없는 칸은 브라우저 기본값(굵기 medium, 틈 0, 글자색)으로 둔다.
- */
-const FOCUS_RING_PREVIEW_CSS = `
-.${FOCUS_RING_PREVIEW_CLASS}:focus {
-  outline: none;
-}
-.${FOCUS_RING_PREVIEW_CLASS}:focus-visible {
-  outline-style: solid;
-  outline-width: var(--preview-outline-width, medium);
-  outline-offset: var(--preview-outline-offset, 0);
-  outline-color: var(--preview-outline-color, currentColor);
-}
-`;
-
-/** 이름이 같은 포커스 링 토큰을 미리보기 버튼의 CSS 변수로 넘긴다. 키가 CSS 사용자 정의 속성이라 CSSProperties가 아니다 */
-function toFocusRingPreviewStyle({
-  token,
-  tokens,
-}: {
-  token: CategoryToken;
-  tokens: readonly CategoryToken[];
-}): Record<`--${string}`, string> {
-  const { width, offset, color } = findFocusRingVariables({
-    tokens,
-    path: token.path,
-  });
-  return {
-    ...(width && { "--preview-outline-width": `var(${width})` }),
-    ...(offset && { "--preview-outline-offset": `var(${offset})` }),
-    ...(color && { "--preview-outline-color": `var(${color})` }),
-  };
-}
-
 /**
  * 범주마다 Token 값을 칠해 보이는 시각화. 모두 `var(--gyeol-…)`를 inline style로 칠한다.
  * `tokens`는 같은 범주의 Token 전부다. 포커스 링처럼 여러 Token을 함께 써야 보이는 범주가 쓴다.
@@ -277,6 +239,44 @@ function formatMotionTiming(token: CategoryToken): string {
     ? `${variable} linear`
     : `1000ms ${variable}`;
 }
+
+/** 이름이 같은 포커스 링 토큰을 미리보기 버튼의 CSS 변수로 넘긴다. 키가 CSS 사용자 정의 속성이라 CSSProperties가 아니다 */
+function toFocusRingPreviewStyle({
+  token,
+  tokens,
+}: {
+  token: CategoryToken;
+  tokens: readonly CategoryToken[];
+}): Record<`--${string}`, string> {
+  const { width, offset, color } = findFocusRingVariables({
+    tokens,
+    path: token.path,
+  });
+  return {
+    ...(width && { "--preview-outline-width": `var(${width})` }),
+    ...(offset && { "--preview-outline-offset": `var(${offset})` }),
+    ...(color && { "--preview-outline-color": `var(${color})` }),
+  };
+}
+
+/** 포커스 링 미리보기 버튼의 class. `:focus-visible`은 inline style로 쓸 수 없어 아래 CSS로 그린다 */
+const FOCUS_RING_PREVIEW_CLASS = "gyeol-token-focus-ring-preview";
+
+/**
+ * 키보드로 포커스했을 때(`:focus-visible`)만 포커스 링을 그린다. 링의 칸은 버튼의 inline style에 둔 CSS 변수로 받는다.
+ * 이름이 같은 토큰이 없는 칸은 브라우저 기본값(굵기 medium, 틈 0, 글자색)으로 둔다.
+ */
+const FOCUS_RING_PREVIEW_CSS = `
+.${FOCUS_RING_PREVIEW_CLASS}:focus {
+  outline: none;
+}
+.${FOCUS_RING_PREVIEW_CLASS}:focus-visible {
+  outline-style: solid;
+  outline-width: var(--preview-outline-width, medium);
+  outline-offset: var(--preview-outline-offset, 0);
+  outline-color: var(--preview-outline-color, currentColor);
+}
+`;
 
 const EMPTY_STYLE: CSSProperties = {
   margin: 0,
