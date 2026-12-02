@@ -363,6 +363,19 @@ describe(formatTheme.name, () => {});
 - 스토리 `play`는 상호작용을 거쳐야 보이는 상태(열린 Dialog, Menu, Tooltip)를 만들어 axe가 검사하게 할 때만 쓴다. `play` 안에서 `expect`로 검증하지 않는다.
 - axe 규칙은 스토리마다 `parameters.a11y.config.rules`에 규칙 하나씩 `enabled: false`로 끄고, 끄는 이유를 주석으로 남긴다. `a11y.test: 'off'`로 스토리 전체를 검사에서 빼지 않는다.
 
+### 컴포넌트 문서
+
+`react`의 컴포넌트는 컴포넌트 폴더에 `<컴포넌트>.mdx`를 하나 둔다(예: `packages/react/src/button/Button.mdx`). 무엇을 어디에 적는지는 [아키텍처](./architecture.md)의 "컴포넌트 문서의 위치"를 따른다.
+
+- 섹션은 이 순서로 쓴다. 컴포넌트마다 같은 모양이어서, 리뷰할 때 빠진 섹션이 바로 보이게 하려는 것이다.
+  1. 한두 줄 소개
+  2. import
+  3. Part 구성: Part를 모두 조합한 코드 한 덩이
+  4. 사용 예: 스토리마다 `<Canvas of={Stories.X} />`. 예제 코드는 MDX에 따로 쓰지 않고 스토리를 끼워 넣는다.
+  5. API: Part마다 Base UI API 문서 링크, variant props 표(gyeol-ui가 더한 것만), State Attribute 표. Text/Heading처럼 Base UI를 감싸지 않는 Part는 props 표를 직접 쓴다.
+  6. 접근성: 사용자가 직접 챙겨야 할 것(접근 가능한 이름 등)과 WAI-ARIA APG 패턴 링크. 키보드 표는 다시 적지 않는다. `.test.tsx`가 APG 표 전부를 검증한다.
+- MDX와 README 컴포넌트 목록의 한 줄은 그 컴포넌트의 코드 티켓 PR에 함께 넣는다. 문서가 코드와 함께 merge되고, 리뷰어가 API와 문서를 한 번에 보게 하려는 것이다.
+
 ### 테스트 전용 함수
 
 여러 테스트가 쓰는 준비·검사 함수(컴파일해 보기, 결과에서 규칙 찾기 등)는 테스트 파일 안에 두지 않고, 테스트하는 코드 옆의 `__test__/` 폴더에 파일로 뺀다. 테스트를 읽는 사람이 그 함수가 무엇을 받아 무엇을 돌려주는지 따로 확인할 수 있게 하려는 것이다.

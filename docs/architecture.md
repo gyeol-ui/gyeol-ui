@@ -418,10 +418,20 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 ## Storybook
 
 - `apps/storybook`(private `@gyeol-ui/storybook`)에서 `@storybook/react-vite`로 구성한다. 스토리는 CSF 3으로 쓴다.
-- autodocs의 docgen은 기본값 `react-docgen`을 둔다. `react-docgen-typescript`는 TypeScript 7.0에서 쓸 수 없다.
+- docgen은 기본값 `react-docgen`을 둔다(controls가 쓴다). `react-docgen-typescript`는 TypeScript 7.0에서 쓸 수 없다.
+- 컴포넌트 사용법 문서는 배포된 Storybook에 둔다. 컴포넌트마다 MDX 한 장(`<컴포넌트>.mdx`)을 쓰고, 쓰는 규칙은 [코딩 규칙](./coding-standards.md)의 "컴포넌트 문서"를 따른다. 패키지 README는 설치와 설정만 맡는다("컴포넌트 문서의 위치").
+- autodocs는 켜지 않는다. 공개 props 타입이 `extends Base.Part.Props, VariantProps`라서, 다른 패키지의 타입과 유틸리티 타입을 풀지 못하는 `react-docgen`으로는 props 표가 거의 비거나 틀리게 나오고(컴포넌트가 생기기 전이라 직접 확인하지는 않았다), 페이지 순서도 고정되기 때문이다.
 - 토큰 스토리는 컴포넌트가 아니므로 `apps/storybook/src/tokens/`에 둔다. 공개 토큰 목록에서 생성하고, 공개 API가 아닌 Primitive 색은 보여주지 않는다.
 - 툴바에서 Color Scheme을 `system` / `light` / `dark`로 바꾼다. `system`은 `<html>`의 `data-color-scheme`을 지우고, 나머지는 그 값을 설정한다.
 - `main`에 push될 때마다 GitHub Pages로 배포한다.
+
+### 컴포넌트 문서의 위치
+
+- 문서 사이트는 Phase 1에서 만들지 않는다(로드맵 "전 단계에 걸쳐"). 만들게 되면 Storybook MDX의 내용을 옮긴다.
+- `@gyeol-ui/react` README: 설치, peer, Tailwind 설정 세 줄(`@source` 대안 경로 포함), 자기 `cn` 만드는 법, 컴포넌트 목록(이름과 Storybook 문서 링크). 컴포넌트별 사용법은 적지 않는다.
+- Storybook MDX: 컴포넌트별 사용법, 예제, Part별 variant props와 State Attribute 목록.
+- Base UI에서 그대로 통과시키는 props는 다시 설명하지 않고 Part마다 Base UI API 문서로 링크한다. Base UI가 prop을 더하거나 뺄 때마다 우리 문서를 고치지 않게 하려는 것이다. 직접 적는 것은 gyeol-ui가 더한 것(variant props), Part별 State Attribute 목록(Base UI에서 받은 것 포함), 동작이 Base UI와 다른 점뿐이다.
+- 참고 구현(Base UI, Radix, React Aria, Ark UI)은 모두 문서 사이트(MDX)에 사용법을 두고 패키지 README에는 설치와 링크만 둔다.
 
 확인한 사실(2026-11):
 

@@ -50,6 +50,7 @@
    - `prettier-plugin-tailwindcss`([#36](https://github.com/gyeol-ui/gyeol-ui/issues/36)), oxlint `react`/`jsx-a11y`
    - Storybook Vitest addon, 브라우저 모드 테스트, a11y `test: 'error'`, 공용 conformance 테스트
    - CI `react-18` job
+   - `@gyeol-ui/react` README의 설치·설정 부분, Storybook `main.ts`에 `packages/*/src/**/*.mdx` 추가
 3. **Button**: 첫 컴포넌트. 스펙 마지막에 `@gyeol-ui/react`를 `0.1.0`으로 처음 배포한다([아키텍처](./architecture.md)의 "릴리스").
 4. **Figma ④ Code Connect**: Button template을 첫 예로 만든다(아래 "Figma 연동 단계").
 5. **IconButton**: Base UI `Button` 위에 만든다. Icon만 있는 컨트롤의 접근 가능한 이름.

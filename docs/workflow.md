@@ -172,6 +172,7 @@ PR마다:
 - 변환 로직(토큰 변환, 아이콘 변환)에는 Vitest 단위 테스트가 있다. 테스트 파일은 소스 옆에 `*.test.ts`로 둔다.
 - 빌드 산출물(`dist`, 생성된 CSS)은 git에 넣지 않는다. 토큰 JSON(Figma 기본 export 그대로)은 넣는다.
 - 새로 만들거나 사용법이 바뀐 패키지는 README에 사용법이 있다.
+- 새로 만들거나 사용법이 바뀐 `react` 컴포넌트는 Storybook MDX에 사용법이 있고, `@gyeol-ui/react` README 컴포넌트 목록에 있다([코딩 규칙](./coding-standards.md)의 "컴포넌트 문서").
 
 스펙마다:
 
