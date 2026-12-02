@@ -13,7 +13,7 @@ _Avoid_: Mode, Theme, Dark theme, Light theme
 _Avoid_: Variable, Style
 
 **Primitive Token**:
-의미 없이 원재료만 담은 Token (예: `color.gray.900`, `spacing.4`). 이름에 용도나 브랜드 같은 의미를 담지 않는다. 색은 컴포넌트가 직접 참조하지 않고 Semantic Token을 거친다. 간격, 모서리처럼 Color Scheme과 무관한 범주는 컴포넌트가 직접 참조한다.
+의미 없이 원재료만 담은 Token (예: `color.gray.900`, `spacing.4`). 이름에 용도나 브랜드 같은 의미를 담지 않는다. 색은 컴포넌트가 직접 참조하지 않고 Semantic Token을 거친다. 간격, 모서리, 모션처럼 Color Scheme과 무관한 범주는 컴포넌트가 직접 참조한다.
 _Avoid_: Global token, Base token, Palette token
 
 **Semantic Token**:
@@ -30,6 +30,14 @@ _Avoid_: alias + 투명도
 
 **Component Token**:
 특정 컴포넌트의 특정 부위에 한정된 Token (예: 기본 버튼의 배경). Semantic Token을 가리킨다.
+
+**Text Style**:
+글꼴, 크기, 굵기, 줄 높이, 자간을 묶은 타이포그래피 Token (예: `body/md`). 이름은 Figma의 Text Style에서 왔고, 칸마다 Primitive Token을 가리킨다.
+_Avoid_: Typography token, 글자 스타일
+
+**Effect Style**:
+offset, blur, spread, 색을 묶은 그림자 Token (예: `raised`). 이름은 Figma의 Effect Style에서 왔고, 색 칸은 Semantic Token을 가리킨다.
+_Avoid_: Shadow token, Elevation
 
 **공개 토큰 목록**:
 공개 API인 Design Token(Semantic Token 전부와 간격, 모서리 같은 색 아닌 Primitive Token)을 나열한 목록. 토큰 패키지 밖에서는 이 목록으로만 어떤 Token이 있는지 안다.
