@@ -308,6 +308,16 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - Code Connect template의 `getEnum`은 Figma 값과 key를 정확히 비교하고 정규화하지 않는다. 자식 instance는 레이어 이름으로 찾는다(`findInstance`).
 - GitHub Primer는 Figma property를 코드에 적힌 그대로(camelCase, 값 소문자) 쓰고, Code Connect에서 Part를 `ActionList.GroupHeading` 같은 이름으로 찾는다. GitLab Pajamas는 property 이름 첫 글자를 대문자로, 값을 소문자로 쓴다. Material 3, Untitled UI, shadcn 커뮤니티 키트의 실제 이름은 확인하지 못했다.
 
+### Figma 컴포넌트 만들기
+
+- 에이전트가 `use_figma`로 만들고, 사람은 Figma에서 결과를 보고 고칠 점을 말한다. 사람이 직접 다듬어도 된다. 이름 규칙이 기계적이라 에이전트가 빠짐없이 지키기 좋고, 사람은 판단에 집중하게 하려는 것이다.
+- 스펙 안에서 Figma 컴포넌트는 코드보다 먼저 만든다(ADR-0001). 순서와 티켓은 [`workflow.md`](./workflow.md)의 "Figma 티켓"을 따른다.
+- 값은 모두 Variables와 Style에 바인딩한다. 색, 간격, 모서리, 테두리 두께는 Variables에, 글자는 Text Style에, 그림자는 Effect Style에 묶는다. raw 값은 쓰지 않는다. 코드가 토큰 유틸리티만 쓰는 것과 짝을 맞추려는 것이다. 바인딩할 토큰이 없으면 raw 값으로 메우지 않는다. Figma에서 토큰을 먼저 더하고 동기화한다. 새 범주이면 "토큰 범주를 더하는 절차"를 따른다.
+- 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
+- variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
+- Text/Heading은 Figma 컴포넌트로 만들지 않는다. 디자이너는 Text Style을 텍스트 레이어에 그대로 쓴다. 컴포넌트로 감싸면 글자를 고칠 때마다 instance 안으로 들어가야 하기 때문이다. 그래서 Text/Heading에는 Code Connect template도 없다.
+- Code Connect는 Button 스펙 다음의 Figma ④ 스펙에서 도입하고 Button template을 첫 예로 만든다. 그 뒤 스펙부터는 코드 티켓이 컴포넌트의 template(`.figma.ts`)을 함께 더한다.
+
 ## Figma
 
 - Professional Full seat를 기준으로 한다. Variables REST API는 Enterprise 전용이므로 동기화는 플러그인으로 한다.
