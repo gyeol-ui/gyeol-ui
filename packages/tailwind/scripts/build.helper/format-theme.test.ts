@@ -21,16 +21,37 @@ const FIXTURE: PublicToken[] = [
     type: "dimension",
     cssVariable: "--gyeol-radius-full",
   },
+  {
+    path: "motion.duration.fast",
+    type: "duration",
+    cssVariable: "--gyeol-motion-duration-fast",
+  },
+  {
+    path: "motion.duration.normal",
+    type: "duration",
+    cssVariable: "--gyeol-motion-duration-normal",
+  },
+  {
+    path: "motion.easing.standard",
+    type: "easing",
+    cssVariable: "--gyeol-motion-easing-standard",
+  },
 ];
 
+/** 모션 토큰을 뺀 FIXTURE. 토큰이 없을 때의 기본값을 볼 때 쓴다 */
+const FIXTURE_WITHOUT_MOTION = FIXTURE.filter(
+  ({ path }) => !path.startsWith("motion."),
+);
+
 /**
- * 실제 공개 토큰이 나와야 할 클래스. docs/architecture.md의 Role 표와 ADR-0005를 손으로 옮겼다.
- * 토큰 경로 패턴 → (유틸리티 접두어, CSS 속성) 목록. dropCategory면 클래스 이름에서 범주를 뗀다(`spacing.4` → `p-4`)
+ * 실제 공개 토큰이 나와야 할 클래스. docs/architecture.md의 Role 표, "Tailwind 테마"와 ADR-0005를 손으로 옮겼다.
+ * 토큰 경로 패턴 → (유틸리티 접두어, 토큰 값을 받는 CSS 속성들) 목록.
+ * dropSegments만큼 클래스 이름에서 경로 앞부분(범주)을 뗀다(`spacing.4` → `p-4`, `motion.duration.fast` → `duration-fast`)
  */
 const EXPECTED_UTILITIES: {
   pattern: RegExp;
-  utilities: [prefix: string, property: string][];
-  dropCategory?: boolean;
+  utilities: [prefix: string, ...properties: string[]][];
+  dropSegments?: number;
 }[] = [
   { pattern: /^bg-/, utilities: [["bg", "background-color"]] },
   { pattern: /^fg-/, utilities: [["text", "color"]] },
@@ -52,12 +73,22 @@ const EXPECTED_UTILITIES: {
       ["p", "padding"],
       ["gap", "gap"],
     ],
-    dropCategory: true,
+    dropSegments: 1,
   },
   {
     pattern: /^radius\./,
     utilities: [["rounded", "border-radius"]],
-    dropCategory: true,
+    dropSegments: 1,
+  },
+  {
+    pattern: /^motion\.duration\./,
+    utilities: [["duration", "--tw-duration", "transition-duration"]],
+    dropSegments: 2,
+  },
+  {
+    pattern: /^motion\.easing\./,
+    utilities: [["ease", "--tw-ease", "transition-timing-function"]],
+    dropSegments: 2,
   },
 ];
 
@@ -209,6 +240,69 @@ describe(formatTheme.name, () => {
     expect(findDeclarations({ css, className: "rounded-lg" })).toBeUndefined();
   });
 
+  it("motion.duration 토큰은 duration- 클래스, motion.easing 토큰은 ease- 클래스가 된다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["duration-fast", "ease-standard"],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "duration-fast" })).toEqual({
+      "--tw-duration": "var(--gyeol-motion-duration-fast)",
+      "transition-duration": "var(--gyeol-motion-duration-fast)",
+    });
+    expect(findDeclarations({ css, className: "ease-standard" })).toEqual({
+      "--tw-ease": "var(--gyeol-motion-easing-standard)",
+      "transition-timing-function": "var(--gyeol-motion-easing-standard)",
+    });
+  });
+
+  it("Tailwind 기본 easing과 애니메이션은 클래스가 없다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["ease-in", "ease-out", "ease-in-out", "animate-spin"],
+    });
+
+    // then
+    for (const className of [
+      "ease-in",
+      "ease-out",
+      "ease-in-out",
+      "animate-spin",
+    ]) {
+      expect(findDeclarations({ css, className }), className).toBeUndefined();
+    }
+  });
+
+  it("transition 클래스는 기본 시간과 easing으로 motion.duration.normal과 motion.easing.standard를 쓴다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["transition-colors"],
+    });
+
+    // then
+    expect(
+      findDeclarations({ css, className: "transition-colors" }),
+    ).toMatchObject({
+      "transition-timing-function":
+        "var(--tw-ease, var(--gyeol-motion-easing-standard))",
+      "transition-duration":
+        "var(--tw-duration, var(--gyeol-motion-duration-normal))",
+    });
+  });
+
+  it("모션 토큰이 없으면 transition의 기본 시간과 easing을 바꾸지 않는다", () => {
+    // given, when
+    const theme = formatTheme(FIXTURE_WITHOUT_MOTION);
+
+    // then
+    expect(theme).not.toContain("--default-transition-duration");
+    expect(theme).not.toContain("--default-transition-timing-function");
+  });
+
   it('dark:는 OS가 dark이고 <html>에 data-color-scheme="light"가 없을 때 켜진다', async () => {
     // given, when
     const css = await compileClasses({
@@ -278,15 +372,16 @@ describe(formatTheme.name, () => {
       if (entry === undefined) {
         throw new Error(`${token.path}: 기대할 클래스를 표에 적지 않은 토큰`);
       }
-      const name = (
-        entry.dropCategory ? token.path.split(".").slice(1) : [token.path]
-      )
-        .join("-")
-        .replaceAll(".", "-");
-      return entry.utilities.map(([prefix, property]) => ({
+      const name = token.path
+        .split(".")
+        .slice(entry.dropSegments ?? 0)
+        .join("-");
+      return entry.utilities.map(([prefix, ...properties]) => ({
         path: token.path,
         className: `${prefix}-${name}`,
-        declarations: { [property]: `var(${token.cssVariable})` },
+        declarations: Object.fromEntries(
+          properties.map((property) => [property, `var(${token.cssVariable})`]),
+        ),
       }));
     });
 

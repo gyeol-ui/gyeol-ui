@@ -7,6 +7,7 @@ import {
   type FigmaTokenFiles,
 } from "./index.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
+import { editTokenFile } from "../__test__/edit-token-file.ts";
 
 describe(parseFigmaTokens.name, () => {
   it("Figma 기본 export 세 파일을 그대로 넣으면 검증을 통과하고 파일마다 JSON을 돌려준다", async () => {
@@ -64,6 +65,56 @@ describe(parseFigmaTokens.name, () => {
     expect(parse).toThrow(
       /^토큰 JSON이 규칙을 2곳에서 어겼다\.\n {2}Primitive\/default\.tokens\.json \[token-json\] 최상위가 객체가 아니다\n {2}Semantic\/dark\.tokens\.json \[token-json\] JSON을 읽지 못했다: /,
     );
+  });
+
+  it("Primitive의 motion 범주 duration과 easing을 받고, spring easing과 다른 범주의 duration은 알린다", async () => {
+    // given: Figma 기본 export가 TIMING, EASING 변수를 내는 모양이다
+    const files = await readFigmaExportFixture();
+    const addMotion = (extra: Record<string, unknown>) =>
+      editTokenFile({
+        files,
+        file: FIGMA_TOKEN_FILES.primitive,
+        edit: (json) => {
+          json.motion = {
+            duration: {
+              fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
+            },
+            easing: {
+              standard: {
+                $type: "easing",
+                $value: "cubic-bezier(0.2, 0, 0, 1)",
+              },
+            },
+          };
+          Object.assign(json, extra);
+        },
+      });
+
+    // when
+    const valid = safeParseFigmaTokens(addMotion({}));
+    const invalid = safeParseFigmaTokens(
+      addMotion({
+        spacing: {
+          ...JSON.parse(files[FIGMA_TOKEN_FILES.primitive] ?? "").spacing,
+          fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
+        },
+        motion: {
+          easing: {
+            bouncy: { $type: "easing", $value: "spring(100, 16, 1)" },
+          },
+        },
+      }),
+    );
+
+    // then
+    expect(valid.ok).toBe(true);
+    if (invalid.ok) expect.fail("위반이 있어야 한다");
+    expect(
+      invalid.violations.map(({ path, rule }) => ({ path, rule })),
+    ).toEqual([
+      { path: "spacing.fast", rule: "primitive-type" },
+      { path: "motion.easing.bouncy", rule: "easing-css" },
+    ]);
   });
 });
 

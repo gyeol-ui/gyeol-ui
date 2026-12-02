@@ -98,6 +98,19 @@ describe(buildTokens.name, () => {
       // then
       expect(css).toContain("--gyeol-color-overlay: rgba(0, 0, 0, 0.5);");
     });
+
+    it("duration은 ms로, easing은 CSS 문자열 그대로 출력한다", async () => {
+      // given, when
+      const { css } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      expect(css).toContain("--gyeol-motion-duration-fast: 100ms;");
+      expect(css).toContain("--gyeol-motion-duration-normal: 200ms;");
+      expect(css).toContain(
+        "--gyeol-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);",
+      );
+      expect(css).toContain("--gyeol-motion-easing-out: ease-out;");
+    });
   });
 
   describe("Semantic 블록", () => {
@@ -216,6 +229,12 @@ describe(buildTokens.name, () => {
       expect(tokens.alpha[90]).toBe("var(--gyeol-alpha-90)");
       expect(tokens.spacing[4]).toBe("var(--gyeol-spacing-4)");
       expect(tokens.radius.md).toBe("var(--gyeol-radius-md)");
+      expect(tokens.motion.duration.fast).toBe(
+        "var(--gyeol-motion-duration-fast)",
+      );
+      expect(tokens.motion.easing.standard).toBe(
+        "var(--gyeol-motion-easing-standard)",
+      );
     });
 
     it("Primitive 색은 담지 않는다", async () => {
@@ -265,7 +284,7 @@ describe(buildTokens.name, () => {
   });
 
   describe("공개 토큰 목록", () => {
-    it("Semantic 전부와 spacing, radius를 담고 Primitive 색은 담지 않는다", async () => {
+    it("Semantic 전부와 색이 아닌 Primitive를 담고 Primitive 색은 담지 않는다", async () => {
       // given, when
       const { json } = await buildTokens(resolveFixturePath("valid"));
 
@@ -305,6 +324,26 @@ describe(buildTokens.name, () => {
           path: "radius.md",
           type: "dimension",
           cssVariable: "--gyeol-radius-md",
+        },
+        {
+          path: "motion.duration.fast",
+          type: "duration",
+          cssVariable: "--gyeol-motion-duration-fast",
+        },
+        {
+          path: "motion.duration.normal",
+          type: "duration",
+          cssVariable: "--gyeol-motion-duration-normal",
+        },
+        {
+          path: "motion.easing.standard",
+          type: "easing",
+          cssVariable: "--gyeol-motion-easing-standard",
+        },
+        {
+          path: "motion.easing.out",
+          type: "easing",
+          cssVariable: "--gyeol-motion-easing-out",
         },
       ]);
     });
@@ -1214,7 +1253,7 @@ describe(buildTokens.name, () => {
          * Do not edit directly, this file was auto-generated.
          */
 
-        /** CSS 변수 참조. Semantic 색과 spacing, radius를 담는다 */
+        /** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, motion)를 담는다 */
         export const tokens = {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",
@@ -1228,6 +1267,16 @@ describe(buildTokens.name, () => {
           },
           radius: {
             md: "var(--gyeol-radius-md)",
+          },
+          motion: {
+            duration: {
+              fast: "var(--gyeol-motion-duration-fast)",
+              normal: "var(--gyeol-motion-duration-normal)",
+            },
+            easing: {
+              standard: "var(--gyeol-motion-easing-standard)",
+              out: "var(--gyeol-motion-easing-out)",
+            },
           },
         } as const;
 
@@ -1272,6 +1321,10 @@ describe(buildTokens.name, () => {
           --gyeol-color-overlay: rgba(0, 0, 0, 0.5);
           --gyeol-spacing-4: 16px;
           --gyeol-radius-md: 6px;
+          --gyeol-motion-duration-fast: 100ms;
+          --gyeol-motion-duration-normal: 200ms;
+          --gyeol-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+          --gyeol-motion-easing-out: ease-out;
         }
 
         :root {

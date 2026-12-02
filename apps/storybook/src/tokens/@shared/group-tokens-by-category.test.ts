@@ -37,6 +37,40 @@ describe(groupTokensByCategory.name, () => {
         { path: "spacing.12", cssVariable: "--gyeol-spacing-12" },
       ],
       radius: [{ path: "radius.lg", cssVariable: "--gyeol-radius-lg" }],
+      motion: [],
+    });
+  });
+
+  it("motion 범주의 duration과 easing은 모션에 들어간다", () => {
+    // given, when
+    const groups = groupTokensByCategory([
+      {
+        path: "motion.duration.fast",
+        type: "duration",
+        cssVariable: "--gyeol-motion-duration-fast",
+      },
+      {
+        path: "motion.easing.standard",
+        type: "easing",
+        cssVariable: "--gyeol-motion-easing-standard",
+      },
+    ]);
+
+    // then
+    expect(groups).toEqual({
+      color: [],
+      spacing: [],
+      radius: [],
+      motion: [
+        {
+          path: "motion.duration.fast",
+          cssVariable: "--gyeol-motion-duration-fast",
+        },
+        {
+          path: "motion.easing.standard",
+          cssVariable: "--gyeol-motion-easing-standard",
+        },
+      ],
     });
   });
 
@@ -53,6 +87,7 @@ describe(groupTokensByCategory.name, () => {
       color: [{ path: "alpha.90", cssVariable: "--gyeol-alpha-90" }],
       spacing: [],
       radius: [],
+      motion: [],
     });
   });
 
@@ -62,6 +97,8 @@ describe(groupTokensByCategory.name, () => {
     ["shadow.md", "shadow"],
     // 모르는 범주
     ["size.4", "dimension"],
+    // motion 밖의 duration
+    ["delay.short", "duration"],
   ])("%s(%s)가 있으면 그 경로를 담아 실패한다", (path, type) => {
     // given, when, then
     expect(() =>

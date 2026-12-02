@@ -12,22 +12,25 @@ export interface CategoryToken {
 }
 
 /** 토큰 스토리의 범주. 스토리 하나가 범주 하나다 */
-export type TokenCategory = "color" | "spacing" | "radius";
+export type TokenCategory = "color" | "spacing" | "radius" | "motion";
 
 export type TokensByCategory = Record<TokenCategory, CategoryToken[]>;
 
-/** `dimension` 토큰은 경로의 첫 조각이 범주다 */
-const DIMENSION_CATEGORIES: readonly TokenCategory[] = ["spacing", "radius"];
+/** 색이 아닌 토큰의 `type`마다 들어갈 수 있는 범주. 경로의 첫 조각이 범주다 */
+const TYPE_CATEGORIES: Readonly<Record<string, readonly TokenCategory[]>> = {
+  dimension: ["spacing", "radius"],
+  duration: ["motion"],
+  easing: ["motion"],
+};
 
 /**
  * 토큰 하나가 들어갈 범주를 찾는다.
- * `color`는 모두 색이고, `dimension`은 경로의 첫 조각(`spacing.4` → `spacing`)으로 나눈다.
+ * `color`는 모두 색이고, 나머지는 경로의 첫 조각(`spacing.4` → `spacing`, `motion.duration.fast` → `motion`)으로 나눈다.
  */
 function findCategory(token: PublicToken): TokenCategory | undefined {
   if (token.type === "color") return "color";
-  if (token.type !== "dimension") return undefined;
   const [first] = token.path.split(".");
-  return DIMENSION_CATEGORIES.find((category) => category === first);
+  return TYPE_CATEGORIES[token.type]?.find((category) => category === first);
 }
 
 /**
@@ -37,7 +40,12 @@ function findCategory(token: PublicToken): TokenCategory | undefined {
 export function groupTokensByCategory(
   tokens: readonly PublicToken[],
 ): TokensByCategory {
-  const groups: TokensByCategory = { color: [], spacing: [], radius: [] };
+  const groups: TokensByCategory = {
+    color: [],
+    spacing: [],
+    radius: [],
+    motion: [],
+  };
   const unknownTokens: string[] = [];
   for (const token of tokens) {
     const category = findCategory(token);
@@ -52,7 +60,14 @@ export function groupTokensByCategory(
   }
   if (unknownTokens.length > 0) {
     throw new Error(
-      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color이거나, dimension이면서 경로가 ${DIMENSION_CATEGORIES.map((category) => `${category}.*`).join(", ")} 중 하나여야 한다: ${unknownTokens.join(", ")}`,
+      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color이거나, ${Object.entries(
+        TYPE_CATEGORIES,
+      )
+        .map(
+          ([type, categories]) =>
+            `${type}이면서 경로가 ${categories.map((category) => `${category}.*`).join(", ")}`,
+        )
+        .join(", ")} 중 하나여야 한다: ${unknownTokens.join(", ")}`,
     );
   }
   return groups;

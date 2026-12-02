@@ -17,6 +17,9 @@ import { checkKebabCase } from "./parse-figma-tokens.helper/check-kebab-case.ts"
 import { checkNumberCategory } from "./parse-figma-tokens.helper/check-number-category.ts";
 import { checkPathStructure } from "./parse-figma-tokens.helper/check-path-structure.ts";
 import { checkPrimitiveRealValue } from "./parse-figma-tokens.helper/check-primitive-real-value.ts";
+import { checkPrimitiveType } from "./parse-figma-tokens.helper/check-primitive-type.ts";
+import { checkDurationMs } from "./parse-figma-tokens.helper/check-duration-ms.ts";
+import { checkEasingCss } from "./parse-figma-tokens.helper/check-easing-css.ts";
 import { checkReferenceExists } from "./parse-figma-tokens.helper/check-reference-exists.ts";
 import { checkReferenceNoCycle } from "./parse-figma-tokens.helper/check-reference-no-cycle.ts";
 import {
@@ -160,6 +163,7 @@ function checkCollections(collections: TokenCollections): TokenViolation[] {
 
   const violations = [
     ...checkPrimitiveRealValue(primitive),
+    ...checkPrimitiveType(primitive),
     ...checkPathStructure({
       tokenFile: primitive,
       minDepth: 2,
@@ -169,6 +173,8 @@ function checkCollections(collections: TokenCollections): TokenViolation[] {
     ...checkKebabCase(primitive),
     ...checkColorSrgb(primitive),
     ...checkNumberCategory(primitive),
+    ...checkDurationMs(primitive),
+    ...checkEasingCss(primitive),
     ...checkCssNameUnique({ tokenFile: primitive, taken: new Map() }),
     ...COLOR_SCHEMES.flatMap((colorScheme) => [
       ...checkSemanticAlias(semantic[colorScheme]),

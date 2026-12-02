@@ -111,7 +111,7 @@ export function formatTsModule({
     " * Do not edit directly, this file was auto-generated.",
     " */",
     "",
-    "/** CSS 변수 참조. Semantic 색과 spacing, radius를 담는다 */",
+    "/** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, motion)를 담는다 */",
     `export const tokens = ${formatTsObject({ tree: toTsTree(tokens), depth: 0 })} as const;`,
     "",
     "/** Color Scheme별 Semantic의 실제 색. CSS 밖(예: 상태바 색을 브리지로 넘길 때)에서 쓴다 */",
@@ -182,7 +182,7 @@ export function mergeTokenGroups({
 
 /**
  * 검증한 collection을 Style Dictionary가 읽는 DTCG로 바꾼다.
- * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension으로 바꾸고, 색은 소수점 4자리로 반올림한다.
+ * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension으로, `duration`은 `100ms` 문자열로 바꾸고, 색은 소수점 4자리로 반올림한다.
  * Composed Color는 `$value`(계산한 색)와 `com.figma.composedColor`를 그대로 두므로, 출력할 때 `findComposedColor`로 읽는다.
  */
 export function toStyleDictionaryTokens(
@@ -224,6 +224,7 @@ export function toStyleDictionaryGroup(
  * 기본 export의 토큰 하나를 Style Dictionary가 읽는 DTCG 토큰으로 바꾼다. 다른 속성(`$extensions` 등)은 그대로 둔다.
  * - collection을 넘는 alias(`com.figma.aliasData`): `$value`를 참조 문자열(`{color.gray.950}`)로 바꾼다
  * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 검증 규칙으로 범주가 `spacing`이나 `radius`인 것만 들어온다
+ * - `duration`: `{ value, unit: "ms" }`를 CSS 문자열(`100ms`)로 바꾼다. 검증 규칙(duration-ms)으로 ms만 들어온다
  * - 색 객체(Composed Color의 계산한 색 포함): components와 alpha를 소수점 4자리로 반올림하고 `hex`를 뺀다
  * - 같은 collection 안의 alias(`{bg-surface}`): 그대로 둔다
  */
@@ -248,6 +249,9 @@ export function toStyleDictionaryToken(
       $type: "dimension",
       $value: { value: figmaToken.value, unit: "px" },
     };
+  }
+  if (figmaToken.type === "duration" && isObject(figmaToken.value)) {
+    return { ...token, $value: `${String(figmaToken.value.value)}ms` };
   }
   if (figmaToken.type === "color" && isObject(figmaToken.value)) {
     return { ...token, $value: roundColor(figmaToken.value) };
