@@ -239,6 +239,21 @@ packages/react/src/
 - `:hover`, `:active`, `:focus-visible`처럼 CSS 의사 클래스가 잡는 상태는 내지 않는다. CSS가 DOM만 보고 알 수 없는 상태(키보드로 옮긴 Menu 항목의 `data-highlighted` 등)만 낸다.
 - aria 속성이 같은 상태를 담아도 State Attribute를 같은 요소에 함께 둔다(`aria-checked`와 `data-checked`). aria는 보조 기술을 위해, State Attribute는 스타일을 위해 둔다. 스타일은 State Attribute만 선택자로 쓰고 aria 속성을 선택자로 쓰지 않는다. `Popup`처럼 상태를 담는 aria가 없는 Part도 있기 때문이다.
 
+## 컴포넌트 스타일
+
+`react` 컴포넌트의 Tailwind 클래스는 아래 규칙을 따른다. 배포 방식은 [아키텍처](./architecture.md)의 "컴포넌트 스타일"에 있다.
+
+- 클래스는 완전한 문자열 리터럴로 쓴다. `` `bg-${tone}` ``처럼 런타임에 조각을 이어 붙이지 않는다. 사용자의 Tailwind가 `dist`를 스캔해 문자열에 그대로 적힌 클래스만 생성하기 때문이다. 값에 따라 클래스가 달라지면 완전한 클래스를 값으로 가진 객체로 고른다.
+  ```tsx
+  // ✗ 생성되지 않는다
+  const className = `bg-bg-${tone}`;
+  // ✓
+  const className = { accent: "bg-bg-accent", subtle: "bg-bg-subtle" }[tone];
+  ```
+- variant와 size처럼 prop에 따라 바뀌는 클래스는 `cva`로 쓴다. 함수 밖의 객체 맵은 `prettier-plugin-tailwindcss`가 정렬하지 않는다.
+- 상태에 따른 스타일은 prop으로 분기하지 않고 State Attribute variant(`data-checked:`, `data-disabled:`)로 쓴다.
+- 사용자의 `className`은 `cn`의 마지막 인자로 넘긴다(`cn(buttonVariants({ variant, size }), className)`). 뒤에 오는 클래스가 겹치는 앞 클래스를 지운다.
+
 ## 다른 패키지 import
 
 - `react` 안에서 Icon은 subpath로 하나씩 import한다(`import { CheckIcon } from "@gyeol-ui/icons/check"`). root(`@gyeol-ui/icons`)에서 가져오면 Vite dev 서버처럼 번들하지 않는 환경에서 사용자가 모든 Icon 모듈을 불러오게 된다.
