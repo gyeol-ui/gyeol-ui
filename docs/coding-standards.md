@@ -226,6 +226,19 @@ packages/react/src/
 - 스토리와 테스트는 Part마다 두지 않고 컴포넌트마다 `<컴포넌트>.stories.tsx`, `<컴포넌트>.test.tsx` 하나씩을 컴포넌트 폴더에 둔다. Part는 다른 Part와 조합해야 동작하고, APG 동작(Esc로 닫기, focus 돌려주기)도 여러 Part에 걸치기 때문이다. `.helper`와 `@shared`의 순수 함수는 이 예외가 아니며, "helper와 입출력 문서"대로 그 파일 옆에서 테스트한다.
 - Part의 타입은 Part 파일 안에서 컴포넌트와 같은 이름의 타입 전용 `namespace`로 붙인다(`export namespace DialogRoot { export type Props = DialogRootProps }`).
 
+## State Attribute
+
+[State Attribute](../GLOSSARY.md)의 이름과 값은 아래 규칙을 따른다. Phase 1의 이름 목록은 [아키텍처](./architecture.md)의 "State Attribute"에 있다.
+
+- 이름은 Base UI를 따른다. Base UI와 다른 이름을 쓰면 그 컴포넌트 스펙에 이유를 적는다.
+- 조작으로 바뀌는 상태는 값마다 불리언 속성 하나로 낸다(`data-checked`, `data-indeterminate`). 값이 셋이어도 `data-state="…"`처럼 한 속성에 담지 않는다. 겹치는 상태(체크됐고 비활성)를 따로 붙이고, Tailwind에서 `data-checked:`처럼 짧게 쓰게 하려는 것이다.
+- 설정이나 배치(방향, 위치, 정렬)만 값으로 낸다(`data-orientation="vertical"`, `data-side="top"`).
+- 불리언 속성은 참이면 빈 문자열, 거짓이면 속성을 뺀다. `data-checked="false"`를 그리면 속성이 있는 것으로 판정되어 `data-checked:` 스타일이 걸린다.
+- 꺼진 쪽에도 고유한 모양이 있는 상태는 반대쪽 속성도 낸다(`data-open`/`data-closed`, `data-checked`/`data-unchecked`). 반대쪽이 없으면 `not-data-checked:`로 써야 하고, 이 선택자는 indeterminate에도 걸린다. `data-disabled` 같은 나머지는 켜졌을 때만 낸다.
+- Popup을 여는 `Trigger`에는 `data-open` 대신 `data-popup-open`을 낸다. Trigger 자신이 열리는 것이 아니고, 조상에서 `data-open:`을 써도 Trigger와 Popup이 섞이지 않게 하려는 것이다.
+- `:hover`, `:active`, `:focus-visible`처럼 CSS 의사 클래스가 잡는 상태는 내지 않는다. CSS가 DOM만 보고 알 수 없는 상태(키보드로 옮긴 Menu 항목의 `data-highlighted` 등)만 낸다.
+- aria 속성이 같은 상태를 담아도 State Attribute를 같은 요소에 함께 둔다(`aria-checked`와 `data-checked`). aria는 보조 기술을 위해, State Attribute는 스타일을 위해 둔다. 스타일은 State Attribute만 선택자로 쓰고 aria 속성을 선택자로 쓰지 않는다. `Popup`처럼 상태를 담는 aria가 없는 Part도 있기 때문이다.
+
 ## 다른 패키지 import
 
 - `react` 안에서 Icon은 subpath로 하나씩 import한다(`import { CheckIcon } from "@gyeol-ui/icons/check"`). root(`@gyeol-ui/icons`)에서 가져오면 Vite dev 서버처럼 번들하지 않는 환경에서 사용자가 모든 Icon 모듈을 불러오게 된다.

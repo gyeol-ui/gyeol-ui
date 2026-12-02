@@ -144,7 +144,7 @@ tools/
 
 ## 컴포넌트
 
-- 공개 API는 Compound Component, `render` prop, `data-*` 상태 속성으로 통일한다 ([ADR-0002](./adr/0002-compound-render-prop-public-api.md)).
+- 공개 API는 Compound Component, `render` prop, State Attribute(`data-*`)로 통일한다 ([ADR-0002](./adr/0002-compound-render-prop-public-api.md)).
 - 기본 컴포넌트는 WAI-ARIA APG를 보며 직접 구현한다. 어려운 컴포넌트는 React Aria hooks와 `react-stately`로 구현하고, RAC는 예외적인 경우에만 이유를 기록하고 쓴다 ([ADR-0003](./adr/0003-react-aria-hooks-for-complex-components.md)).
 - Base UI는 API 설계의 참고 자료로 계속 본다.
 - `react`의 peer는 `react >=18`이다. 개발과 Storybook은 React 19로 하고, React 18 테스트는 Phase 1 첫 스펙에서 CI에 추가한다. 18을 지원하므로 Part는 `forwardRef`로 감싸고 19 전용 API는 쓰지 않는다.
@@ -179,6 +179,35 @@ tools/
 | 목록 | `Item`, `Group`, `GroupLabel`, `Separator` |
 | 탭 | `List`, `Tab`, `Panel` |
 | 입력 | `Input`, `Error` |
+
+### State Attribute
+
+- State Attribute를 짓고 내는 규칙은 [코딩 규칙](./coding-standards.md)의 "State Attribute"를 따른다.
+- State Attribute 이름 목록은 Part마다 문서에 적고, 상수 목록으로 export하지 않는다. 한 번 export하면 빼는 것이 깨지는 변경이고, 나중에 더하는 것은 깨지지 않기 때문이다. Base UI는 Part마다 `DialogPopupDataAttributes` 같은 목록을 export한다.
+- Phase 1에서는 아래 이름을 쓴다. 이 표는 어휘이고, 컴포넌트에 어떤 Part가 있는지는 각 컴포넌트 스펙에서 정한다. 목록에 없는 이름이 필요하면 Base UI의 이름을 확인하고 스펙에서 정해 여기에 더한다.
+
+| State Attribute | 붙는 Part |
+|---|---|
+| `data-disabled` | Button, IconButton, Checkbox, Radio, Switch, TextField, Tab, Menu `Item` |
+| `data-checked` / `data-unchecked` | Checkbox, Radio, Switch, 체크할 수 있는 Menu `Item` |
+| `data-indeterminate` | Checkbox |
+| `data-readonly`, `data-required`, `data-invalid` | Checkbox, Radio, Switch, TextField |
+| `data-active` | `Tab` |
+| `data-highlighted` | Menu `Item` |
+| `data-popup-open` | Dialog, Menu, Tooltip의 `Trigger` |
+| `data-open` / `data-closed` | Dialog, Menu, Tooltip의 `Popup`, Dialog의 `Backdrop` |
+| `data-starting-style` / `data-ending-style` | 위 `Popup`, `Backdrop` |
+| `data-orientation="horizontal\|vertical"` | Tabs |
+| `data-side`, `data-align` | Menu, Tooltip의 `Popup` |
+
+- Text/Heading에는 State Attribute가 없다.
+- 폼 컨트롤은 Phase 1에서 `disabled`, `readonly`, `required`, `invalid`만 낸다. Base UI가 `Field`로 관리하는 `data-valid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`는 폼 검증을 다루는 단계에서 정한다.
+- 등장과 퇴장 애니메이션은 Base UI처럼 JS로 다룬다. `Popup`이 나타난 첫 순간에 `data-starting-style`을 붙이고, 닫힌 뒤에는 퇴장 애니메이션이 끝날 때까지 `Popup`을 DOM에 남기며 그동안 `data-ending-style`을 붙인다. CSS `@starting-style`과 `transition-behavior: allow-discrete`만으로 처리하는 방법도 있지만, 지원하지 않는 브라우저와 웹뷰에서도 같은 모양을 내려고 고르지 않았다. 퇴장이 끝났음을 감지하는 방법은 Dialog 스펙에서 정한다.
+
+확인한 사실(2026-12):
+
+- Base UI(1.9)는 두 값 상태를 불리언 속성 쌍(`data-open`/`data-closed`)으로, 방향·위치만 값(`data-orientation`, `data-side`)으로 낸다. Radix와 Ark는 `data-state="open|closed"`에 값을 담고, RAC는 `data-selected`, `data-hovered` 같은 불리언을 낸다.
+- Tab 선택은 Base UI가 `data-active`, RAC와 Ark가 `data-selected`, Radix가 `data-state="active"`다. Base UI는 `data-selected`를 Select 같은 목록 항목이 골라진 상태에 쓴다.
 
 ## Figma
 
