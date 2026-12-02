@@ -224,7 +224,7 @@ export function toStyleDictionaryGroup(
  * 기본 export의 토큰 하나를 Style Dictionary가 읽는 DTCG 토큰으로 바꾼다. 다른 속성(`$extensions` 등)은 그대로 둔다.
  * - collection을 넘는 alias(`com.figma.aliasData`): `$value`를 참조 문자열(`{color.gray.950}`)로 바꾼다
  * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 검증 규칙으로 범주가 `spacing`이나 `radius`인 것만 들어온다
- * - `duration`: `{ value, unit: "ms" }`를 CSS 문자열(`100ms`)로 바꾼다. 검증 규칙(duration-ms)으로 ms만 들어온다
+ * - `duration`: `{ value, unit: "ms" }`를 CSS 문자열(`100ms`)로 바꾼다. 검증 규칙(duration-ms)으로 ms만 들어온다. 값은 소수점 4자리로 반올림한다
  * - 색 객체(Composed Color의 계산한 색 포함): components와 alpha를 소수점 4자리로 반올림하고 `hex`를 뺀다
  * - 같은 collection 안의 alias(`{bg-surface}`): 그대로 둔다
  */
@@ -251,7 +251,10 @@ export function toStyleDictionaryToken(
     };
   }
   if (figmaToken.type === "duration" && isObject(figmaToken.value)) {
-    return { ...token, $value: `${String(figmaToken.value.value)}ms` };
+    const { value } = figmaToken.value;
+    // 기본 export는 Plugin API의 초(32비트 float)에 1000을 곱해 내므로 색처럼 오차를 지운다
+    const ms = typeof value === "number" ? roundToFourDigits(value) : value;
+    return { ...token, $value: `${String(ms)}ms` };
   }
   if (figmaToken.type === "color" && isObject(figmaToken.value)) {
     return { ...token, $value: roundColor(figmaToken.value) };

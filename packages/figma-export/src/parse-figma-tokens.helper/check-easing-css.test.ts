@@ -63,11 +63,19 @@ describe(checkEasingCss.name, () => {
   });
 
   it.each([
-    ["x가 0–1 밖인 cubic-bezier", "cubic-bezier(1.2, 0, 0, 1)"],
-    ["칸이 모자란 cubic-bezier", "cubic-bezier(0.2, 0, 0)"],
-    ["모르는 키워드", "ease-in-out-back"],
-    ["문자열이 아닌 값", [0.2, 0, 0, 1]],
-  ])("%s를 알린다", (_, value) => {
+    [
+      "x가 0–1 밖인 cubic-bezier",
+      "cubic-bezier(1.2, 0, 0, 1)",
+      '"cubic-bezier(1.2, 0, 0, 1)"',
+    ],
+    [
+      "칸이 모자란 cubic-bezier",
+      "cubic-bezier(0.2, 0, 0)",
+      '"cubic-bezier(0.2, 0, 0)"',
+    ],
+    ["모르는 키워드", "ease-in-out-back", '"ease-in-out-back"'],
+    ["문자열이 아닌 값", [0.2, 0, 0, 1], "[0.2,0,0,1]"],
+  ])("%s를 알린다", (_, value, shown) => {
     // given, when
     const violations = checkEasingCss({
       file: "Primitive/default.tokens.json",
@@ -80,7 +88,7 @@ describe(checkEasingCss.name, () => {
         file: "Primitive/default.tokens.json",
         path: "motion.easing.x",
         rule: "easing-css",
-        detail: `easing은 CSS에서 쓸 수 있는 cubic-bezier(x1, y1, x2, y2)나 키워드(linear, ease, ease-in, ease-out, ease-in-out)여야 한다. 지금은 ${JSON.stringify(value)}이다`,
+        detail: `easing은 CSS에서 쓸 수 있는 cubic-bezier(x1, y1, x2, y2)나 키워드(linear, ease, ease-in, ease-out, ease-in-out)여야 한다. 지금은 ${shown}이다`,
       },
     ]);
   });

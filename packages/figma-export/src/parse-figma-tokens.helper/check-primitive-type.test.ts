@@ -29,7 +29,7 @@ describe(checkPrimitiveType.name, () => {
     expect(violations).toEqual([]);
   });
 
-  it("motion 밖의 duration과 easing을 알린다", () => {
+  it("motion.duration 밖의 duration과 motion.easing 밖의 easing을 알린다", () => {
     // given, when
     const violations = checkPrimitiveType({
       file: "Primitive/default.tokens.json",
@@ -40,6 +40,12 @@ describe(checkPrimitiveType.name, () => {
           type: "duration",
         }),
         toToken({ path: "radius.ease", value: "linear", type: "easing" }),
+        // 하위 그룹이 엇갈리면 Tailwind namespace도 엇갈린다(--ease-fast에 100ms)
+        toToken({
+          path: "motion.easing.fast",
+          value: { value: 100, unit: "ms" },
+          type: "duration",
+        }),
       ],
     });
 
@@ -49,13 +55,19 @@ describe(checkPrimitiveType.name, () => {
         file: "Primitive/default.tokens.json",
         path: "spacing.fast",
         rule: "primitive-type",
-        detail: "duration은 범주가 motion일 때만 쓸 수 있다",
+        detail: "duration은 경로가 motion.duration.*일 때만 쓸 수 있다",
       },
       {
         file: "Primitive/default.tokens.json",
         path: "radius.ease",
         rule: "primitive-type",
-        detail: "easing은 범주가 motion일 때만 쓸 수 있다",
+        detail: "easing은 경로가 motion.easing.*일 때만 쓸 수 있다",
+      },
+      {
+        file: "Primitive/default.tokens.json",
+        path: "motion.easing.fast",
+        rule: "primitive-type",
+        detail: "duration은 경로가 motion.duration.*일 때만 쓸 수 있다",
       },
     ]);
   });

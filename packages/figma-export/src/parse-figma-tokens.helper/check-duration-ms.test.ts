@@ -27,11 +27,15 @@ describe(checkDurationMs.name, () => {
   });
 
   it.each([
-    ["ms가 아닌 단위", { value: 0.1, unit: "s" }],
-    ["음수", { value: -100, unit: "ms" }],
-    ["숫자가 아닌 값", { value: "100", unit: "ms" }],
-    ["객체가 아닌 값", 100],
-  ])("%s를 알린다", (_, value) => {
+    ["ms가 아닌 단위", { value: 0.1, unit: "s" }, '{"value":0.1,"unit":"s"}'],
+    ["음수", { value: -100, unit: "ms" }, '{"value":-100,"unit":"ms"}'],
+    [
+      "숫자가 아닌 값",
+      { value: "100", unit: "ms" },
+      '{"value":"100","unit":"ms"}',
+    ],
+    ["객체가 아닌 값", 100, "100"],
+  ])("%s를 알린다", (_, value, shown) => {
     // given, when
     const violations = checkDurationMs({
       file: "Primitive/default.tokens.json",
@@ -44,7 +48,7 @@ describe(checkDurationMs.name, () => {
         file: "Primitive/default.tokens.json",
         path: "motion.duration.x",
         rule: "duration-ms",
-        detail: `duration은 0 이상의 ms 값({ value, unit: "ms" })이어야 한다. 지금은 ${JSON.stringify(value)}이다`,
+        detail: `duration은 0 이상의 ms 값({ value, unit: "ms" })이어야 한다. 지금은 ${shown}이다`,
       },
     ]);
   });

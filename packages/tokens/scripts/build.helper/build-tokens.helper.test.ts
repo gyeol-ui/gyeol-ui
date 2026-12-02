@@ -310,6 +310,17 @@ describe(toStyleDictionaryToken.name, () => {
     expect(token).toEqual({ $type: "duration", $value: "100ms" });
   });
 
+  it("duration의 32비트 float 오차는 소수점 4자리로 반올림해 지운다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "duration",
+      $value: { value: 300.0000119, unit: "ms" },
+    });
+
+    // then
+    expect(token).toEqual({ $type: "duration", $value: "300ms" });
+  });
+
   it("easing은 그대로 둔다", () => {
     // given, when
     const token = toStyleDictionaryToken({

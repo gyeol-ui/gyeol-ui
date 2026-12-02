@@ -67,56 +67,65 @@ describe(parseFigmaTokens.name, () => {
     );
   });
 
-  it("Primitive의 motion 범주 duration과 easing을 받고, spring easing과 다른 범주의 duration은 알린다", async () => {
+  it("Primitive의 motion.duration과 motion.easing 토큰을 받는다", async () => {
     // given: Figma 기본 export가 TIMING, EASING 변수를 내는 모양이다
-    const files = await readFigmaExportFixture();
-    const addMotion = (extra: Record<string, unknown>) =>
-      editTokenFile({
-        files,
-        file: FIGMA_TOKEN_FILES.primitive,
-        edit: (json) => {
-          json.motion = {
-            duration: {
-              fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
-            },
-            easing: {
-              standard: {
-                $type: "easing",
-                $value: "cubic-bezier(0.2, 0, 0, 1)",
-              },
-            },
-          };
-          Object.assign(json, extra);
-        },
-      });
+    const files = editTokenFile({
+      files: await readFigmaExportFixture(),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.motion = MOTION;
+      },
+    });
 
     // when
-    const valid = safeParseFigmaTokens(addMotion({}));
-    const invalid = safeParseFigmaTokens(
-      addMotion({
-        spacing: {
-          ...JSON.parse(files[FIGMA_TOKEN_FILES.primitive] ?? "").spacing,
-          fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
-        },
-        motion: {
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    expect(result.ok).toBe(true);
+  });
+
+  it("spring easing과 motion.duration 밖의 duration을 알린다", async () => {
+    // given
+    const files = editTokenFile({
+      files: await readFigmaExportFixture(),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.motion = {
+          ...MOTION,
           easing: {
             bouncy: { $type: "easing", $value: "spring(100, 16, 1)" },
           },
-        },
-      }),
-    );
+        };
+        json.spacing.fast = {
+          $type: "duration",
+          $value: { value: 100, unit: "ms" },
+        };
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
 
     // then
-    expect(valid.ok).toBe(true);
-    if (invalid.ok) expect.fail("위반이 있어야 한다");
-    expect(
-      invalid.violations.map(({ path, rule }) => ({ path, rule })),
-    ).toEqual([
-      { path: "spacing.fast", rule: "primitive-type" },
-      { path: "motion.easing.bouncy", rule: "easing-css" },
-    ]);
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(result.violations.map(({ path, rule }) => ({ path, rule }))).toEqual(
+      [
+        { path: "spacing.fast", rule: "primitive-type" },
+        { path: "motion.easing.bouncy", rule: "easing-css" },
+      ],
+    );
   });
 });
+
+/** Figma 기본 export가 TIMING, EASING 변수를 내는 모양의 motion 그룹 */
+const MOTION = {
+  duration: {
+    fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
+  },
+  easing: {
+    standard: { $type: "easing", $value: "cubic-bezier(0.2, 0, 0, 1)" },
+  },
+};
 
 describe(safeParseFigmaTokens.name, () => {
   it("위반이 없으면 parseFigmaTokens와 같은 collections를 돌려준다", async () => {

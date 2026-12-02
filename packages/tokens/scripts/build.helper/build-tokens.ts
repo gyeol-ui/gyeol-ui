@@ -53,14 +53,6 @@ export interface PublicToken {
   cssVariable: string;
 }
 
-/** 공개 토큰 목록의 `type`. `dimension`은 원본의 `number`를 바꾼 것이다 */
-const PUBLIC_TOKEN_TYPES = [
-  "color",
-  "dimension",
-  "duration",
-  "easing",
-] as const;
-
 const PREFIX = "gyeol";
 
 /**
@@ -224,6 +216,14 @@ const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
     return { path, type: token.$type, cssVariable: `--${token.name}` };
   });
 
+/** 공개 토큰 목록의 `type`. `dimension`은 원본의 `number`를 바꾼 것이다 */
+const PUBLIC_TOKEN_TYPES = [
+  "color",
+  "dimension",
+  "duration",
+  "easing",
+] as const;
+
 /** TS 토큰 목록을 만드는 format의 등록 이름 */
 const TS_FORMAT = {
   references: "gyeol/ts/references",
@@ -240,15 +240,6 @@ const LIST_FORMATS = {
   [JSON_FORMAT]: toPublicTokens,
 };
 
-/**
- * `css` transformGroup에서 time/seconds만 뺀 transform 목록.
- * time/seconds는 duration을 초(`0.1s`)로 바꾸는데, 토큰은 Figma와 같은 ms로 출력한다.
- * duration은 toStyleDictionaryTokens가 이미 `100ms` 문자열로 바꿔 둔다.
- */
-const CSS_TRANSFORMS: string[] = (
-  StyleDictionary.hooks.transformGroups[transformGroups.css] ?? []
-).filter((name) => name !== transforms.timeSeconds);
-
 /** Primitive와 Semantic 빌드가 함께 쓰는 플랫폼 설정. CSS와 TS 모두 이름과 값을 같은 transform으로 만든다. 만들 파일 목록만 다르다 */
 const configurePlatform = (files: File[]): PlatformConfig => ({
   prefix: PREFIX,
@@ -259,6 +250,15 @@ const configurePlatform = (files: File[]): PlatformConfig => ({
   transforms: CSS_TRANSFORMS,
   files,
 });
+
+/**
+ * `css` transformGroup에서 time/seconds만 뺀 transform 목록.
+ * time/seconds는 duration을 초(`0.1s`)로 바꾸는데, 토큰은 Figma와 같은 ms로 출력한다.
+ * duration은 toStyleDictionaryTokens가 이미 `100ms` 문자열로 바꿔 둔다.
+ */
+const CSS_TRANSFORMS: string[] = (
+  StyleDictionary.hooks.transformGroups[transformGroups.css] ?? []
+).filter((name) => name !== transforms.timeSeconds);
 
 const formatOutputs = async (sd: StyleDictionary): Promise<string[]> => {
   const files = await sd.formatPlatform("css");

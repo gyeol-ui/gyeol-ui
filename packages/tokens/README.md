@@ -159,7 +159,7 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 | collection을 넘는 alias: `$value`에 계산한 색, `$extensions."com.figma.aliasData".targetVariableName`에 `color/gray/950` | `targetVariableName`의 `/`를 `.`으로 바꿔 참조(`{color.gray.950}`)를 복원합니다. |
 | Composed Color: `$value`에 계산한 색(alpha 포함), `$extensions."com.figma.composedColor"`에 `colorArg`(alias)와 `opacityArg`(0–100) | CSS에는 `color-mix(in srgb, var(--gyeol-…) N%, transparent)`로 나옵니다. TS `values`에는 계산한 색이 `rgba()`로 나옵니다. 참조 대상은 Primitive와 Semantic 모두 됩니다. |
 | 간격과 모서리: 단위 없는 `"$type": "number"` | 범주(경로의 첫 칸)가 `spacing`이나 `radius`이므로 px dimension으로 바꿉니다. CSS에는 `16px`처럼 나옵니다. |
-| 모션 시간: `"$type": "duration"`, `{ "value": 100, "unit": "ms" }` | CSS에 ms 그대로 `100ms`로 나옵니다. Style Dictionary의 `time/seconds`(초로 바꾸는 transform)는 쓰지 않습니다. |
+| 모션 시간: `"$type": "duration"`, `{ "value": 100, "unit": "ms" }` | CSS에 ms 그대로 `100ms`로 나옵니다. 32비트 float 오차는 소수점 4자리로 반올림해 지웁니다. Style Dictionary의 `time/seconds`(초로 바꾸는 transform)는 쓰지 않습니다. |
 | 모션 easing: `"$type": "easing"`, `"cubic-bezier(0.2, 0, 0, 1)"` | CSS에 문자열 그대로 나옵니다. |
 | 색: `{ "colorSpace": "srgb", "components": [0.980400025844574, …], "alpha": 1, "hex": "#FAFAFA" }` | Figma의 32비트 float 오차를 지우려고 components와 alpha를 소수점 4자리로 반올림합니다. CSS에는 hex로, alpha가 1보다 작으면 `rgba()`로 나옵니다. |
 
@@ -197,7 +197,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `dispatch-input` | 동기화 workflow가 받은 dispatch input은 base64로 바꾼 gzip이고, 압축을 풀면 파일 경로 → 파일 내용(문자열) JSON 객체입니다. `decodeFileBundle`이 검사하고, 다른 규칙을 보기 전에 실패합니다. input 전체의 위반이라 파일과 토큰 경로 없이 나옵니다. |
 | `token-files` | 토큰 폴더에는 정확히 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json` 세 파일만 둡니다. 다른 collection이나 mode의 파일이 있거나 하나라도 빠지면 다른 규칙을 보기 전에 실패합니다. 파일 자체의 위반이라 토큰 경로 없이 나옵니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 보지 않습니다. |
 | `token-json` | 세 파일은 모두 JSON이고 최상위가 객체입니다. 깨진 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 실패합니다. `token-files`처럼 토큰 경로 없이 나옵니다. |
-| `primitive-type` | Primitive의 `$type`은 `color`, `number`, `duration`, `easing` 중 하나입니다. `duration`과 `easing`은 범주(경로의 첫 칸)가 `motion`일 때만 됩니다(`motion.duration.fast`, `motion.easing.standard`). |
+| `primitive-type` | Primitive의 `$type`은 `color`, `number`, `duration`, `easing` 중 하나입니다. `duration`은 `motion.duration.*`, `easing`은 `motion.easing.*` 경로에서만 됩니다(`motion.duration.fast`, `motion.easing.standard`). Tailwind 테마가 경로로 클래스를 정하므로, 엇갈리면 `ease-*` 클래스에 시간이 들어갑니다. |
 | `primitive-real-value` | Primitive는 실제 값만 둡니다. alias(`{…}`나 `com.figma.aliasData`)와 Composed Color를 쓰지 않습니다. 색 값 자체의 `alpha`는 실제 값이므로 됩니다. |
 | `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 alias이거나 Composed Color입니다. Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둡니다. |
 | `semantic-color` | Semantic의 `$type`은 `color`만 됩니다. |

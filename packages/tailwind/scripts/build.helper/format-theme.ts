@@ -34,8 +34,8 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --color-*: initial;",
     "  --spacing: initial;",
     "  --radius-*: initial;",
-    // 토큰과 대응하지 않는 이웃 namespace다. 디자인 시스템 밖의 애니메이션이 들어오지 않게 비운다
     "  --ease-*: initial;",
+    // 토큰과 대응하지 않는 이웃 namespace다. 디자인 시스템 밖의 애니메이션이 들어오지 않게 비운다
     "  --animate-*: initial;",
     "  --spacing-0: 0px;",
     ...formatDefaultTransition(tokens),
