@@ -104,7 +104,7 @@ tools/
   - Style은 칸이 가리키는 변수를 `var()`로 참조하는 값으로 `:root`에 출력한다. 그래서 그림자 색은 Color Scheme을 따른다.
   - 공개 API는 Semantic 변수, Style 변수, 색이 아닌 Primitive 변수(`--gyeol-spacing-*`, `--gyeol-radius-*`, `--gyeol-font-*` 등)다. Primitive 색 변수는 출력되지만 공개 API가 아니다. 컴포넌트는 색에 Semantic만 쓴다.
 - Color Scheme은 기본으로 `prefers-color-scheme`을 따르고, `<html>`에 `data-color-scheme` 속성이 있으면 그 값을 따른다. 속성은 `<html>`에서만 지원하고, 페이지 일부의 Color Scheme을 따로 바꾸는 것은 지원하지 않는다. 웹뷰에서는 네이티브 앱의 light/dark 설정이 `prefers-color-scheme`에 반영된다. Color Scheme 블록마다 CSS `color-scheme` 속성도 출력한다.
-- 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다.
+- 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다. 타입은 빌드가 바꾼 DTCG 타입(`color`, `dimension`, `fontFamily`, `fontWeight`, `typography`)이다. Text Style은 칸마다 CSS 변수가 있으므로 `cssVariable` 대신 칸 이름 → CSS 변수 이름인 `cssVariables`를 둔다.
 
 확인한 사실(2026-11):
 
@@ -156,6 +156,7 @@ tools/
 - Primer, Material, Carbon은 duration과 easing 토큰을 두고, Primer는 포커스 링 색과 `outline-width`/`outline-offset`, Spectrum은 `focus-indicator-thickness`/`-color`를 둔다.
 - Text Style에 바인딩할 수 있는 필드는 `fontFamily`, `fontStyle`(STRING)과 `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `paragraphSpacing`, `paragraphIndent`(FLOAT)다(`@figma/plugin-typings` 1.143). `fontStyle` 값은 그 글꼴에 있는 스타일 이름이어야 하고, `fontWeight`가 글꼴에 없는 굵기면 가장 가까운 굵기가 쓰인다. 자간 변수는 px로 해석된다(Figma 도움말). 줄 높이 변수도 px로 해석된다는 보고가 일관되지만 공식 문서에는 없다. 둘을 함께 바인딩했을 때의 우선순위와 바인딩 뒤 `style.lineHeight`가 읽히는 값은 토큰 스펙의 Figma 티켓에서 실측한다.
 - Effect Style은 drop shadow와 inner shadow 모두 `color`, `offsetX`, `offsetY`, `radius`, `spread`를 효과마다 바인딩할 수 있다(`setBoundVariableForEffect`가 복사본을 돌려주므로 `effects` 배열을 다시 대입한다). DTCG 2025.10 `shadow`는 배열과 `inset`을 지원하고, `typography.lineHeight`는 글자 크기의 배수다.
+- `pretendard`(1.3.9) 패키지의 static 판(`dist/web/static/pretendard-dynamic-subset.css`)은 `font-family: 'Pretendard'`를, variable 판(`dist/web/variable/…`)은 `'Pretendard Variable'`을 정의한다. 토큰 값 `Pretendard`와 맞는 것은 static 판이다(Storybook preview가 쓴다).
 - Pretendard는 Google Fonts에 없어서 Figma 기본 글꼴이 아니다. 로컬에 설치하거나 업로드해야 하고, 플러그인(`use_figma` 포함)도 에디터에서 보이는 글꼴만 쓸 수 있다.
 - Tailwind 4.3.5 기본 테마에는 `--font-*`(3), `--text-*`(13), `--font-weight-*`(9), `--tracking-*`(6), `--leading-*`(5), `--shadow-*`(7), `--inset-shadow-*`(3), `--drop-shadow-*`(6), `--text-shadow-*`(5), `--ease-*`(3), `--animate-*`(4)와 `--default-transition-*`, `--default-font-*`, `--default-mono-font-*`가 있다. `--default-transition-*`를 비우면 `transition`의 시간이 0초다. `@theme inline`에 `--default-font-family: var(--gyeol-…)`를 두면 Preflight가 `html`에 그 글꼴을 적용한다(직접 컴파일해 확인). `leading-6`은 `--spacing` 배수라서 `--spacing`이 있으면 생긴다.
 - 웹뷰의 글자 크기 설정: Android WebView는 시스템 글자 크기를 text zoom에 곱해 px와 rem 글꼴 모두 키운다(앱이 `setTextZoom(100)`을 강제하면 반영되지 않는다). iOS WKWebView는 px와 rem 모두 Dynamic Type을 따르지 않고 `-apple-system-body` 같은 시스템 글꼴만 따른다.
@@ -178,7 +179,7 @@ tools/
     - Style의 칸이 되는 Primitive(`font.size`, `font.weight`, `font.line-height`, `shadow.offset-y` 등)는 Tailwind namespace에 넣지 않는다. 디자이너가 적용하는 단위가 Style이라서, 칸을 따로 쓰면 Figma에 없는 조합이 생긴다. 더하는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이므로 필요해질 때 더한다. CSS 변수(`--gyeol-font-*`)는 계속 공개한다.
     - 토큰과 대응하지 않는 이웃 namespace(`--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`, `--animate-*`)도 비운다. 디자인 시스템 밖의 그림자와 애니메이션이 들어오지 않게 하려는 것이다. `--default-mono-font-family`는 남겨 `code` 요소가 기본 mono 스택을 쓴다.
     - 테마를 비워도 숫자로 생기는 유틸리티(`outline-2`, `outline-offset-2`, `duration-150`, `ease-linear`), `*-none`, 임의값은 남는다. 막을지는 eslint-plugin에서 다룬다.
-  - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. 사용법은 "컴포넌트 스타일"에 있다.
+  - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. `@gyeol-ui/tailwind/tailwind-merge` subpath의 `tailwindMergeConfig`로 내보낸다(JS와 `.d.ts`). 사용법은 "컴포넌트 스타일"에 있다.
   - `dark:` variant는 "스타일과 토큰"의 Color Scheme 규칙과 같게 다시 정의한다.
   - CSS export에는 `style`이나 `default` 조건을 둔다. `tailwindcss`는 peer(`^4`)다.
 

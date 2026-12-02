@@ -41,7 +41,7 @@ try {
 
 | 이름 | 하는 일 |
 |---|---|
-| `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 토큰 JSON 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다. 위반이 있으면 `TokenValidationError`를 던집니다. 빌드처럼 검증 실패가 곧 멈춰야 할 상황인 곳에서 씁니다. |
+| `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 토큰 JSON 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다(`{ primitive, semantic: { light, dark }, style }`. Style 파일이 없으면 `style`은 빈 객체). 위반이 있으면 `TokenValidationError`를 던집니다. 빌드처럼 검증 실패가 곧 멈춰야 할 상황인 곳에서 씁니다. |
 | `safeParseFigmaTokens(files)` | `parseFigmaTokens`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, collections }`, 위반이 있으면 `{ ok: false, violations }`입니다. 플러그인 화면과 `figma-sync` workflow처럼 위반을 사용자에게 보여 주는 곳에서 씁니다. |
 | `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
 | `encodeFileBundle(files)` | 파일 묶음(`FileBundle`, 경로 → 파일 내용 문자열)을 JSON 객체 하나로 쓰고 gzip으로 압축해 base64 문자열로 바꿉니다(`Promise<string>`). 토큰에 묶이지 않은 형식이라 토큰과 아이콘 묶음이 함께 씁니다. 플러그인이 동기화 workflow의 dispatch input으로 보냅니다. |
@@ -49,10 +49,11 @@ try {
 | `parseFigmaIcons(files)` | 아이콘 SVG 묶음(파일 이름 → SVG 문자열)의 아이콘 규칙을 모두 검사하고, Icon(`{ name, svg }`)을 이름 순으로 돌려줍니다. 위반이 있으면 `IconValidationError`를 던집니다. 아래 "아이콘 검사와 비교"를 참고하세요. |
 | `safeParseFigmaIcons(files)` | `parseFigmaIcons`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, icons }`, 위반이 있으면 `{ ok: false, violations }`입니다. |
 | `diffFigmaIcons({ before, after })` | 아이콘 SVG 묶음 두 개를 Icon 단위로 비교해 추가(`added`), 삭제(`removed`), 변경(`changed`)을 원본 SVG와 함께 돌려줍니다. 두 묶음 모두 `parseFigmaIcons`로 검사하므로 위반이 있으면 `IconValidationError`를 던집니다. |
-| `FIGMA_TOKEN_FILES` | 세 파일의 토큰 폴더 기준 경로입니다. |
+| `FIGMA_TOKEN_FILES` | 토큰 파일(Primitive, Semantic light·dark, Style)의 토큰 폴더 기준 경로입니다. Style 파일은 플러그인이 만들고, 첫 동기화 전까지 없어도 됩니다. |
 | `TokenValidationError`, `IconValidationError` | 위반을 모두 `violations`에 담은 오류입니다. 메시지 첫 줄의 대상(`토큰 JSON이`, `아이콘 SVG가`)만 다르고 구현은 같습니다. |
 | `TokenViolation`, `IconViolation`, `InputViolation` | 위반 하나의 타입입니다. 검증 대상마다 따로 두고, 위반에 없는 위치는 필드도 없습니다. 아래 "위반의 모양"을 참고하세요. |
 | `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 위반에 없는 파일과 토큰 경로는 뺍니다. 세 위반 타입을 모두 받습니다. 오류 메시지, 플러그인 화면, 동기화 workflow의 job 출력이 같은 모양을 씁니다. |
+| `findTypographyReferences`, `TYPOGRAPHY_FIELDS` | Text Style의 칸 이름 목록과, 칸마다 가리키는 토큰 경로를 꺼내는 함수입니다. tokens 빌드가 Text Style을 칸마다 펼칠 때 씁니다. |
 | `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
 
 ### 위반의 모양
