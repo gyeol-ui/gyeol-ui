@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TS2742와 평평한 타입 내보내기</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#problem">풀려는 질문</a></li>
+          <li><a href="#dts">.d.ts는 타입을 글자로 적는다</a></li>
+          <li><a href="#names">본명과 별명</a></li>
+          <li><a href="#trace">이름을 적는 과정</a></li>
+          <li><a href="#fix">해결 방법</a></li>
+          <li><a href="#flat">평평한 타입이 하는 일</a></li>
+          <li><a href="#when">언제 생기나</a></li>
+          <li><a href="#check">점검 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>TS2742와 평평한 타입 내보내기</h1>
+        <p class="lead">
+          gyeol-ui를 감싼 컴포넌트를 <code>declaration: true</code>로 빌드할 때
+          나는 TS2742("cannot be named without a reference to …")가 무엇이고,
+          진입점에서 <code>DialogRootProps</code> 같은 평평한 타입을 내보내면 왜
+          사라지는지 다룬다. 경우마다 TypeScript 7.0.2로 직접 컴파일한 결과로
+          따라간다.
+        </p>
+
+        <section id="problem">
+          <h2>풀려는 질문</h2>
+          <p>
+            <code>react</code> 패키지는 Part를 네임스페이스로 공개하고
+            (<code>Dialog.Root</code>), 타입도 그 아래에 붙인다
+            (<code>Dialog.Root.Props</code>). Base UI는 여기에 더해
+            <code>DialogRootProps</code> 같은 평평한 타입도 공개한다. 감싼
+            라이브러리의 선언 파일 생성이 TS2742로 깨지는 문제를 고치려고 더한
+            것이다.
+          </p>
+          <p>
+            그렇다면 TS2742는 정확히 언제 나고, 평평한 타입은 그것을 어떻게
+            고치는가?
+          </p>
+        </section>
+
+        <section id="dts">
+          <h2>.d.ts는 타입을 글자로 적는다</h2>
+          <p>
+            <code>declaration: true</code>로 빌드하면 TypeScript가 코드에서
+            타입만 뽑아 <code>.d.ts</code>라는 텍스트 파일로 쓴다. 이 파일에는
+            export한 값마다 타입을 <strong>글자로</strong> 적어야 한다.
+          </p>
+          <p>
+            다른 패키지의 타입은 <code>import("lib").이름</code>처럼 패키지
+            진입점과 그 진입점이 <strong>내보내는 이름</strong>으로 적는다.
+            진입점이 내보내지 않는 타입은 이렇게 적을 수 없다. 그 타입이 선언된
+            내부 파일 경로(<code>import("lib/dist/DialogRoot.js")</code>)로
+            적으면 사용자 환경에서 깨질 수 있어서, TypeScript는 그 경로를 쓰지
+            않고 멈춘다.
+          </p>
+          <div class="callout">
+            <p>
+              <strong>TS2742</strong>: 추론한 타입이 진입점에서 내보내지 않는
+              이름이라, <code>.d.ts</code>에 적으려면 내부 파일 경로를 써야 해서
+              적지 못하고 멈춘다는 오류다. 메시지 끝의 "A type annotation is
+              necessary"는 "그 자리에 타입을 직접 적어 달라"는 뜻이다.
+            </p>
+          </div>
+          <p>
+            TypeScript 7.0.2에는 같은 문제를 알리는 메시지가 두 가지 있다. 이
+            노트의 실험에서는 모두 두 번째인 TS2883이 났다.
+          </p>
+          <pre><code>TS2742: The inferred type of '{0}' cannot be named without a reference to '{1}'. This is likely not portable. A type annotation is necessary.
+TS2883: The inferred type of '{0}' cannot be named without a reference to '{2}' from '{1}'. This is likely not portable. A type annotation is necessary.</code></pre>
+          <p>
+            TS2883은 어떤 타입 이름(<code>{2}</code>)이 걸렸는지까지 알려 준다.
+            이 노트에서는 문서와 이슈에서 흔히 부르는 이름인 TS2742로 함께
+            부른다.
+          </p>
+        </section>
+
+        <section id="names">
+          <h2>본명과 별명</h2>
+          <p>
+            <code>react</code>의 Part 파일은 Props를 평평한 이름으로 선언하고,
+            네임스페이스에 별명을 붙인다(<code>coding-standards.md</code>
+            "<code>react</code>의 Part 파일"). 이 별명이 진입점까지 다시
+            내보내지며 사용자가 쓰는 <code>Dialog.Root.Props</code>가 된다.
+          </p>
+          <pre><code class="language-ts" data-lines="2 5 9 13 17">// DialogRoot.tsx
+// ① 본명: Props 타입 자체
+export interface DialogRootProps { open?: boolean }
+
+// ② 별명: 컴포넌트와 같은 이름의 namespace에 Props라는 이름을 하나 더 붙인다
+export namespace DialogRoot { export type Props = DialogRootProps }
+
+// index.parts.ts
+// ③ DialogRoot를 Root라는 이름으로 다시 내보낸다
+export { DialogRoot as Root } from './DialogRoot';
+
+// index.ts (진입점)
+// ④ 그것을 다시 Dialog 아래에 묶어 내보낸다. 진입점이 내보내는 이름은 Dialog 하나다
+export * as Dialog from './index.parts';
+
+// 사용자 코드
+// ⑤ 사용자는 진입점이 내보낸 Dialog에서 별명에 닿는다
+import { Dialog } from '@gyeol-ui/react';
+type P = Dialog.Root.Props; // ①의 DialogRootProps와 같은 타입</code></pre>
+          <p>코드의 ①~⑤ 주석이 아래 단계 번호와 같다.</p>
+          <ol class="steps blue">
+            <li>
+              <strong>본명</strong> 타입이 실제로 선언된 이름은
+              <code>DialogRootProps</code>다.
+            </li>
+            <li>
+              <strong>별명</strong> 같은 파일의
+              <code>DialogRoot</code> namespace 안에 <code>Props</code>라는
+              이름을 하나 더 붙인다.
+            </li>
+            <li>
+              <strong>Root로 이름 바꾸기</strong>
+              <code>index.parts</code>가 <code>DialogRoot</code>를
+              <code>Root</code>로 내보낸다. namespace도 함께 따라간다.
+            </li>
+            <li>
+              <strong>Dialog로 묶기</strong> 진입점이
+              <code>index.parts</code> 전체를 <code>Dialog</code>로 묶는다.
+              진입점에서 내보내는 이름은 <code>Dialog</code>뿐이고,
+              <code>DialogRootProps</code>는 없다.
+            </li>
+            <li>
+              <strong>사용자가 부르는 이름</strong>
+              <code>Dialog</code> → <code>Root</code> → <code>Props</code>를
+              따라가면 ②의 별명에 닿는다. 본명 <code>DialogRootProps</code>로는
+              닿을 수 없다.
+            </li>
+          </ol>
+          <p>같은 구조를 빌드한 패키지의 파일로 그리면 이렇다.</p>
+          <ul class="tree" style="--tree-col: 19rem">
+            <li>
+              <div class="tree-row">
+                <span class="tree-node">@gyeol-ui/react</span>
+                <span class="tree-note"
+                  ><code>exports</code>의 <code>"."</code>이
+                  <code>dist/index.d.ts</code>를 가리킨다</span
+                >
+              </div>
+              <ul>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node">dist/index.d.ts</span>
+                    <span class="tree-note"
+                      ><span class="badge green">공개</span>
+                      <code>export * as Dialog from './index.parts'</code></span
+                    >
+                  </div>
+                  <ul>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node">dist/index.parts.d.ts</span>
+                        <span class="tree-note"
+                          ><span class="badge muted">내부</span>
+                          <code>export { DialogRoot as Root }</code>. 밖에서는
+                          <code>Dialog.Root</code>로만 닿는다</span
+                        >
+                      </div>
+                      <ul>
+                        <li>
+                          <div class="tree-row">
+                            <span class="tree-node">dist/DialogRoot.d.ts</span>
+                            <span class="tree-note"
+                              ><span class="badge muted">내부</span> 본명
+                              <code>DialogRootProps</code>가 여기에만 있다.
+                              별명은 밖에서 <code>Dialog.Root.Props</code>로
+                              닿는다</span
+                            >
+                          </div>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <div class="callout warn">
+            <p>
+              <code>type Props = DialogRootProps</code>는 새 타입을 만들지
+              않는다. 같은 타입에 이름을 하나 더 붙일 뿐이다. TypeScript는
+              추론한 타입을 적을 때 이 별명을 쓰지 않고 본명
+              <code>DialogRootProps</code>로 적으려 한다. 사용자가
+              <code>Dialog.Root.Props</code>라고 써서 넘겨도 마찬가지다.
+            </p>
+          </div>
+        </section>
+
+        <section id="trace">
+          <h2>이름을 적는 과정</h2>
+          <p>
+            사용자가 흔히 쓰는 모양으로 따라간다. 타입을 적지 않고
+            <code>forwardRef</code> 결과를 export하는 코드다.
+          </p>
+          <ol class="trace">
+            <li class="trace-phase">
+              사용자 코드<small>declaration: true로 빌드</small>
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >a.tsx<small>gyeol-ui를 감싼다</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-tsx">export const MyDialog = React.forwardRef&lt;
+  HTMLDivElement, <b>Dialog.Root.Props</b>
+&gt;((props, ref) =&gt; &lt;Dialog.Root ref={ref} {...props} /&gt;);</code></pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>타입 추론</strong><code>MyDialog</code>에 적힌 타입이
+              없으므로 TypeScript가 추론한다. 별명은 본명으로 풀린다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >추론한 타입<small>메모리 안</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-tsx">ForwardRefExoticComponent&lt;
+  <b>DialogRootProps</b> &amp; RefAttributes&lt;HTMLDivElement&gt;
+&gt;</code></pre>
+              </div>
+            </li>
+            <li class="trace-phase green">선언 파일 쓰기</li>
+            <li class="trace-step green">
+              <strong>이름 찾기</strong>진입점 <code>lib</code>이
+              <code>DialogRootProps</code>라는 이름을 내보내는지 찾는다.
+              진입점이 무엇을 내보내느냐에 따라 갈린다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at bad">
+                <span class="trace-where"
+                  >네임스페이스만 공개<small
+                    >dist/index.d.ts에 Dialog만</small
+                  ></span
+                >
+                <pre class="trace-val">
+error TS2883: The inferred type of 'MyDialog'
+cannot be named without a reference to
+'<b>DialogRootProps</b>' from
+'./node_modules/lib/dist/DialogRoot.js'.</pre>
+              </div>
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >평평한 타입도 공개<small
+                    >export type * from './DialogRoot'</small
+                  ></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-tsx">export declare const MyDialog:
+  React.ForwardRefExoticComponent&lt;
+    <b>import("lib").DialogRootProps</b>
+    &amp; React.RefAttributes&lt;HTMLDivElement&gt;&gt;;</code></pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            평평한 타입을 내보내면 진입점이 본명도 내보내게 되어, TypeScript가
+            <code>import("lib").DialogRootProps</code>로 적을 수 있게 된다.
+          </p>
+        </section>
+
+        <section id="fix">
+          <h2>해결 방법</h2>
+          <p>
+            오류는 추론한 타입 안의 본명 <code>DialogRootProps</code>를 진입점이
+            내보내지 않아서 난다. 그러니 본명이 진입점에서 닿게 하거나,
+            TypeScript가 추론하지 않게 타입을 직접 적으면 된다. 세 방법 모두
+            직접 컴파일해 통과를 확인했다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>방법</th>
+                  <th>고치는 쪽</th>
+                  <th><code>.d.ts</code>에 적히는 이름</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    진입점에서 평평한 타입도 내보낸다
+                    <small
+                      ><code>export type * from './DialogRoot'</code></small
+                    >
+                  </td>
+                  <td>라이브러리</td>
+                  <td><code>import("lib").DialogRootProps</code></td>
+                </tr>
+                <tr>
+                  <td>
+                    본명을 네임스페이스 안에 선언한다
+                    <small
+                      ><code
+                        >namespace DialogRoot { interface Props {…} }</code
+                      ></small
+                    >
+                  </td>
+                  <td>라이브러리</td>
+                  <td>
+                    <code>Dialog.Root.Props</code>
+                    <small>본명이 곧 별명 자리에 있다</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    export하는 변수에 타입을 직접 적는다
+                    <small
+                      ><code
+                        >const MyDialog:
+                        ForwardRefExoticComponent&lt;Dialog.Root.Props &amp;
+                        …&gt;</code
+                      ></small
+                    >
+                  </td>
+                  <td>사용자</td>
+                  <td>
+                    <code>Dialog.Root.Props</code>
+                    <small>적은 글자 그대로</small>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn">
+            <p>
+              사용자 쪽에서 피하려면 <strong>export하는 변수 자체</strong>에
+              타입을 적어야 한다.
+              <code>forwardRef&lt;…, Dialog.Root.Props&gt;</code>처럼 타입
+              인자나 콜백 매개변수에 별명을 적으면, 변수의 타입은 여전히
+              추론되고 본명으로 풀려 같은 오류가 난다.
+            </p>
+          </div>
+          <details class="fold">
+            <summary>선택 읽기: 재현에 쓴 파일</summary>
+            <div class="fold-body">
+              <p>
+                임시 디렉터리에 <code>node_modules/lib</code>를 손으로 만들고,
+                <code>@types/react</code>와 <code>csstype</code>는 이 저장소의
+                것을 심볼릭 링크로 걸었다. 오류가 나는 모양의 파일이다.
+              </p>
+              <pre><code class="language-json">// node_modules/lib/package.json
+{ "name": "lib", "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } } }</code></pre>
+              <pre><code class="language-ts">// node_modules/lib/dist/DialogRoot.d.ts
+import * as React from 'react';
+export interface DialogRootProps extends React.ComponentPropsWithoutRef&lt;'div'&gt; { open?: boolean }
+export declare const DialogRoot: React.ForwardRefExoticComponent&lt;DialogRootProps &amp; React.RefAttributes&lt;HTMLDivElement&gt;&gt;;
+export declare namespace DialogRoot { type Props = DialogRootProps }
+
+// node_modules/lib/dist/index.parts.d.ts
+export { DialogRoot as Root } from './DialogRoot.js';
+
+// node_modules/lib/dist/index.d.ts
+export * as Dialog from './index.parts.js';
+// 평평한 타입도 내보내려면 여기에 한 줄을 더한다
+// export type * from './DialogRoot.js';</code></pre>
+              <pre><code class="language-json">// tsconfig.json
+{ "compilerOptions": { "module": "nodenext", "jsx": "react-jsx",
+  "declaration": true, "emitDeclarationOnly": true, "outDir": "out",
+  "skipLibCheck": true, "strict": true } }</code></pre>
+              <pre><code class="language-ts">// a.tsx
+import * as React from 'react';
+import { Dialog } from 'lib';
+
+export const MyDialog = React.forwardRef&lt;HTMLDivElement, Dialog.Root.Props&gt;(
+  (props, ref) =&gt; &lt;Dialog.Root ref={ref} {...props} /&gt;,
+);
+export const Same = Dialog.Root;</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <section id="flat">
+          <h2>평평한 타입이 하는 일</h2>
+          <p>
+            평평한 타입 내보내기는 사람이 쓰라고 이름을 하나 더 주는 일이
+            아니다. TypeScript가 사용자의 <code>.d.ts</code>를 쓸 때 본명을 적을
+            수 있도록, 진입점이 본명도 내보내게 하는 일이다.
+          </p>
+          <div class="compare">
+            <div class="compare-card blue">
+              <div class="compare-title">
+                네임스페이스만 공개<small>export * as Dialog</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>공개되는 타입 이름</dt>
+                <dd><code>Dialog.Root.Props</code> 하나</dd>
+                <dt>앱에서 그냥 쓰기</dt>
+                <dd>
+                  <strong>문제없음</strong>. <code>.d.ts</code>를 쓰지 않는다
+                </dd>
+                <dt>감싸서 <code>.d.ts</code>를 쓸 때</dt>
+                <dd>
+                  타입을 적지 않은 export는 <strong>TS2742</strong>. export하는
+                  변수에 타입을 적으면 통과
+                </dd>
+                <dt>gyeol-ui의 비용</dt>
+                <dd>없음</dd>
+              </dl>
+              <p class="compare-result">
+                감싸는 사용자는 export마다 타입을 직접 적어야 한다.
+              </p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                평평한 타입도 공개<small
+                  >+ export type * from './DialogRoot'</small
+                >
+              </div>
+              <dl class="compare-facts">
+                <dt>공개되는 타입 이름</dt>
+                <dd>
+                  <code>Dialog.Root.Props</code>와 <code>DialogRootProps</code>
+                </dd>
+                <dt>앱에서 그냥 쓰기</dt>
+                <dd><strong>문제없음</strong>. 차이가 없다</dd>
+                <dt>감싸서 <code>.d.ts</code>를 쓸 때</dt>
+                <dd>타입을 적지 않아도 <strong>통과</strong></dd>
+                <dt>gyeol-ui의 비용</dt>
+                <dd>
+                  Part마다 진입점에 한 줄. 빠뜨리지 않았는지 확인하려면
+                  public-types 테스트가 필요하다
+                </dd>
+              </dl>
+              <p class="compare-result">
+                감싸는 사용자가 아무것도 적지 않아도 된다.
+              </p>
+            </div>
+          </div>
+          <p>
+            평평한 타입은 나중에 더해도 깨지는 변경이 아니다. export를 더할
+            뿐이라, 기존 사용자 코드는 그대로 컴파일된다.
+          </p>
+        </section>
+
+        <section id="when">
+          <h2>언제 생기나</h2>
+          <p>
+            TS2742는 <strong>사용자가</strong> <code>.d.ts</code>를 만들 때만
+            생긴다. gyeol-ui 자신의 빌드에서는 나지 않으므로, gyeol-ui 안의
+            테스트로는 잡을 수 없다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>소비자 구성</th>
+                  <th><code>.d.ts</code>를 만드나</th>
+                  <th>TS2742</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>앱에서 바로 씀<small>Vite, Next 앱</small></td>
+                  <td>아니요</td>
+                  <td><span class="badge muted">안 생김</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    모노레포 내부 패키지를 소스째 씀
+                    <small
+                      ><code>exports</code>가 <code>src/index.ts</code>를
+                      가리키고 앱 번들러가 컴파일</small
+                    >
+                  </td>
+                  <td>아니요</td>
+                  <td><span class="badge muted">안 생김</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    모노레포 내부 패키지를 빌드해서 씀
+                    <small>tsc, tsdown으로 <code>dist/*.d.ts</code> 생성</small>
+                  </td>
+                  <td>예</td>
+                  <td>
+                    <span class="badge warn">생길 수 있음</span>
+                    <small>타입을 적지 않은 export에서</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    TS project references
+                    <small
+                      ><code>composite: true</code>가 <code>declaration</code>을
+                      켠다</small
+                    >
+                  </td>
+                  <td>예</td>
+                  <td>
+                    <span class="badge warn">생길 수 있음</span>
+                    <small>타입을 적지 않은 export에서</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    npm에 배포하는 라이브러리
+                    <small>사내 디자인 시스템을 gyeol-ui 위에 얹는 경우</small>
+                  </td>
+                  <td>예</td>
+                  <td>
+                    <span class="badge warn">생길 수 있음</span>
+                    <small>타입을 적지 않은 export에서</small>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="check">
+          <h2>점검 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. 사용자의 Next 앱에서 <code>MyDialog</code>를 같은 코드로 만들어
+              다른 파일에서 import했다. TS2742가 나는가?
+            </p>
+            <p class="quiz-context">
+              "언제 생기나"의 표를 본다. Next 앱의 tsconfig에는
+              <code>declaration</code>이 없다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  나지 않는다. <code>.d.ts</code>를 쓰지 않으니 타입을 글자로
+                  적을 일이 없다. 다른 파일은 <code>MyDialog</code>의 타입을
+                  메모리 안에서 그대로 받는다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. gyeol-ui가 평평한 타입을 공개하지 않다가 1.2에서 공개하기로
+              했다. 1.1에서 타입을 직접 적어 TS2742를 피하던 사용자 코드는
+              깨지는가?
+            </p>
+            <p class="quiz-context">
+              "평평한 타입이 하는 일"을 본다. 사용자 코드는 export하는 변수에
+              <code>Dialog.Root.Props</code>로 타입을 적었다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  깨지지 않는다. <code>Dialog.Root.Props</code>는 그대로 있고
+                  <code>DialogRootProps</code>가 더해질 뿐이다. 그래서 평평한
+                  타입은 필요해질 때 minor로 더할 수 있다.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <p>
+            <code>packages/react</code>는 아직 없다. Button 스펙에서 처음
+            만든다. 아래는 이 개념이 걸린 문서 위치다.
+          </p>
+          <ul>
+            <li>
+              <code>docs/architecture.md</code> "<code>react</code>의 export":
+              타입을 네임스페이스 아래에 붙이고, 평평한 타입도 함께 export한다고
+              적혀 있다. 근거로 TS2742를 든다. Base UI가 평평한 타입을 더한
+              사실도 같은 절의 "확인한 사실"에 있다
+            </li>
+            <li>
+              <code>docs/coding-standards.md</code> "<code>react</code>의 Part
+              파일": Part 파일에서 <code>DialogRootProps</code>를 선언하고
+              네임스페이스에 별명을 붙이는 규칙. 이 노트에서 오류가 나는 모양과
+              같다. 트리의 진입점 주석에 "+ 평평한 타입"이 있다
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            "이름을 적는 과정"과 "해결 방법"의 결과는 모두 이 저장소의
+            TypeScript 7.0.2(<code>packages/tokens</code>의
+            <code>tsc</code>)와 <code>@types/react</code> 19.3.3으로 임시
+            디렉터리에서 직접 컴파일해 얻었다. TS2742와 TS2883의 메시지 원문은
+            TypeScript 7.0.2 실행 파일에 든 문자열에서 확인했다. 타입 인자와
+            콜백 매개변수에 별명을 적는 경우도 같은 방법으로 컴파일했다.
+          </p>
+          <ul>
+            <li>
+              TypeScript,
+              <a href="https://www.typescriptlang.org/tsconfig/#declaration"
+                >TSConfig: declaration</a
+              >: <code>declaration</code>이 <code>.d.ts</code>를 만든다는 것
+            </li>
+            <li>
+              Base UI,
+              <a href="https://github.com/mui/base-ui/pull/2912">PR #2912</a>:
+              감싼 라이브러리의 선언 파일 생성(TS2742)을 고치려고 평평한 타입을
+              더한 변경. <code>docs/architecture.md</code>에 링크된 것
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

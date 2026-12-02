@@ -1461,6 +1461,19 @@ details.fold {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* 구문 강조를 쓰려고 안에 둔 code는 trace-val의 글꼴과 줄 간격을 그대로 따른다. */
+.trace-val code {
+  padding: 0;
+  background: none;
+  font: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+}
+/* 강조한 코드에서는 칠한 범위가 토큰마다 <b> 조각으로 나뉘므로, 조각 사이가 벌어지지 않게 여백을 없앤다. */
+.trace-val code b {
+  padding: 0;
+  border-radius: 0;
+}
 .trace-val b {
   padding: 0 0.15rem;
   border-radius: 3px;
@@ -1870,8 +1883,14 @@ details.fold {
   margin: 1.25rem 0;
 }
 .compare-card {
-  display: flex;
-  flex-direction: column;
+  /* 카드 사이에 같은 항목의 높이를 맞춘다. 행 수는 learn.js가 --compare-rows에 적는다. */
+  display: grid;
+  grid-row: span var(--compare-rows, 1);
+  grid-template-rows: subgrid;
+  align-content: start;
+  /* 행 높이는 옆 카드와 맞추되, 코드 상자 같은 내용은 늘리지 않고 행 위쪽에 둔다. */
+  align-items: start;
+  row-gap: 0;
   padding: 0.9rem 1rem;
   border: 1px solid var(--border);
   border-top: 4px solid var(--muted);
@@ -1896,39 +1915,52 @@ details.fold {
 }
 .compare-title small {
   display: block;
+  margin-top: 0.15rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 400;
   color: var(--muted);
 }
+/* 항목(dt와 dd 한 쌍)마다 위에 구분선을 긋고, 이름은 값 바로 위에 붙여 쌍이 한 덩어리로 보이게 한다. */
 .compare-facts {
-  display: grid;
-  gap: 0.55rem;
-  margin: 0 0 0.8rem;
+  display: contents;
 }
 .compare-facts dt {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
   font-size: 0.75rem;
+  font-weight: 600;
   color: var(--muted);
 }
-.compare-facts dd {
-  margin: 0.05rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
+.compare-facts dt:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
-.compare-facts dd strong {
-  font-size: 1.05rem;
+.compare-facts dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+/* 카드 안의 글자 크기는 두 단계(값과 결과 0.875rem, 이름과 보조 글 0.75rem)로 둔다.
+   인라인 code는 기본 규칙(0.875em)대로면 한 단계 더 작아진다. 고정폭 글꼴이 한글보다 커 보이는 만큼만 줄인다. */
+.compare-card code {
+  font-size: 0.92em;
 }
 .compare-result {
   margin: 0;
   padding: 0.5rem 0.65rem;
   border-radius: 6px;
   background: var(--code-bg);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
-/* 카드 높이가 달라도 결과는 카드 맨 아래에 맞춘다. */
-.compare-facts + .compare-result {
-  margin-top: auto;
+/* 항목 수가 적은 카드도 결과는 카드 맨 아래 행에 둔다. */
+.compare-result {
+  grid-row: -2;
+  align-self: end;
+  margin-top: 0.8rem;
 }
 
 /* 파일 묶음: 경우마다 파일을 상자로 그리고, 파일 안의 코드가 모양(데이터)인지 동작인지 색으로 나눈다.
