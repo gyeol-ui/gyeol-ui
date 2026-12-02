@@ -226,6 +226,10 @@ packages/react/src/
 - 스토리와 테스트는 Part마다 두지 않고 컴포넌트마다 `<컴포넌트>.stories.tsx`, `<컴포넌트>.test.tsx` 하나씩을 컴포넌트 폴더에 둔다. Part는 다른 Part와 조합해야 동작하고, APG 동작(Esc로 닫기, focus 돌려주기)도 여러 Part에 걸치기 때문이다. `.helper`와 `@shared`의 순수 함수는 이 예외가 아니며, "helper와 입출력 문서"대로 그 파일 옆에서 테스트한다.
 - Part의 타입은 Part 파일 안에서 컴포넌트와 같은 이름의 타입 전용 `namespace`로 붙인다(`export namespace DialogRoot { export type Props = DialogRootProps }`).
 
+## Base UI 위의 컴포넌트
+
+- 동작과 DOM은 Base UI를 그대로 따른다(예: Checkbox는 `span role="checkbox"`와 숨긴 input, Dialog를 열 때 처음 포커스 위치). 바꾸면 그 컴포넌트 스펙에 이유를 적는다. 바꾸는 수단은 Base UI의 prop, 감싸는 Part의 기본값이고, 바꾼 동작은 테스트로 고정한다.
+
 ## 컴포넌트 props
 
 - prop 이름은 Base UI의 어휘를 따른다(`disabled`, `checked`, `open`, `orientation`). boolean prop에 `is` 접두어를 붙이지 않는다(React Aria의 `isDisabled`가 아니라 `disabled`). prop, State Attribute(`data-disabled`), Figma property(`disabled`)가 한 단어로 이어지게 하려는 것이다.
@@ -338,7 +342,7 @@ describe(formatTheme.name, () => {});
 `react`의 컴포넌트에는 위 규칙에 더해 다음을 지킨다. 파일 위치는 "`react`의 Part 파일"을 따른다.
 
 - 동작은 `<컴포넌트>.test.tsx`에서 Testing Library와 `user-event`로 테스트한다. 스토리를 `composeStories`로 가져오지 않고 테스트 안에서 직접 그린다. 스토리를 고쳐도 테스트가 깨지지 않고, 테스트에만 필요한 준비(rtl 감싸기, controlled 연결, 언마운트) 때문에 스토리가 늘지 않게 하려는 것이다.
-- 해당 WAI-ARIA APG 패턴의 Keyboard Interaction 표에 있는 키를 빠짐없이 테스트하고, 표의 ARIA 속성과 State Attribute도 함께 확인한다. 방향이 있는 컴포넌트(Tabs, Menu)는 가로 ltr, 가로 rtl, 세로를 `describe.each`로 돌린다. 구현이 무엇 위에 있든(직접 구현이든 hook이든) 사용자에게 약속하는 것은 gyeol-ui 컴포넌트의 동작이므로 같은 범위로 테스트한다. 표에 없는 동작은 컴포넌트 스펙에서 정한다.
+- 해당 WAI-ARIA APG 패턴의 Keyboard Interaction 표에 있는 키를 빠짐없이 테스트하고, 표의 ARIA 속성과 State Attribute도 함께 확인한다. 방향이 있는 컴포넌트(Tabs, Menu)는 가로 ltr, 가로 rtl, 세로를 `describe.each`로 돌린다. 구현이 무엇 위에 있든(Base UI든 직접 구현이든) 사용자에게 약속하는 것은 gyeol-ui 컴포넌트의 동작이므로 같은 범위로 테스트한다. 표에 없는 동작은 컴포넌트 스펙에서 정한다.
 - 모든 Part에 공용 conformance 검사를 붙인다. `packages/react/src/__test__/`의 함수를 각 `.test.tsx`에서 Part마다 부르고, ref 전달, 나머지 props를 DOM으로 넘기기, `className` 병합, `render` prop을 확인한다.
 - 스토리는 사람이 보는 것만 둔다. `Default`(controls로 props를 바꿔 본다), `Variants`(Figma VARIANT 조합을 격자로 보여 준다), 상태나 사용 예를 하나씩 보여 주는 스토리(`Disabled`, `WithIcon` 등)이고, 이름은 PascalCase다. 어떤 상태와 사용 예를 둘지는 컴포넌트 스펙에서 정한다.
 - 스토리 `play`는 상호작용을 거쳐야 보이는 상태(열린 Dialog, Menu, Tooltip)를 만들어 axe가 검사하게 할 때만 쓴다. `play` 안에서 `expect`로 검증하지 않는다.

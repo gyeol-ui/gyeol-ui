@@ -78,6 +78,11 @@ const learnFolders = [
         title: "TS2742와 평평한 타입 내보내기",
         tags: ["typescript"],
       },
+      {
+        file: "react-collection.html",
+        title: "컬렉션: 형제 항목 목록을 누가 만드나",
+        tags: ["react"],
+      },
     ],
   },
 ];

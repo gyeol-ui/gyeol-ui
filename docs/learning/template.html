@@ -28,6 +28,7 @@
           <li><a href="#anatomy">해부도</a></li>
           <li><a href="#gates">관문</a></li>
           <li><a href="#compare">비교 카드</a></li>
+          <li><a href="#phasegrid">단계 격자</a></li>
           <li><a href="#filesets">파일 묶음</a></li>
           <li><a href="#glyphs">아이콘 견본</a></li>
           <li><a href="#breach">유출 표</a></li>
@@ -489,6 +490,37 @@
           </div>
         </section>
 
+        <section id="phasegrid">
+          <h2>단계 격자</h2>
+          <div class="phasegrid" style="--pg-cols: 3">
+            <ol class="pg-phases">
+              <li>첫 단계<small>보충 설명</small></li>
+              <li>둘째 단계</li>
+              <li>셋째 단계</li>
+            </ol>
+            <div class="pg-row">
+              <div class="pg-name">방법 A<small>코드 이름</small></div>
+              <div class="pg-cell build">핵심 일이 여기서 일어난다</div>
+              <div class="pg-cell skip"></div>
+              <div class="pg-cell">하는 일<small>보충 설명</small></div>
+              <ul class="pg-facts">
+                <li class="no">안 되는 것</li>
+                <li>중립 사실</li>
+              </ul>
+            </div>
+            <div class="pg-row green">
+              <div class="pg-name">방법 B<small>코드 이름</small></div>
+              <div class="pg-cell skip"></div>
+              <div class="pg-cell">하는 일</div>
+              <div class="pg-cell build">핵심 일이 여기서 일어난다</div>
+              <ul class="pg-facts">
+                <li class="yes">되는 것</li>
+                <li class="warn">주의할 것</li>
+              </ul>
+            </div>
+            <p class="pg-note">칸과 표시를 읽는 법을 적는다.</p>
+          </div>
+        </section>
         <section id="filesets">
           <h2>파일 묶음</h2>
           <div class="filesets">

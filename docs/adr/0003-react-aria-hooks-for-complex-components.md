@@ -1,5 +1,7 @@
 # 어려운 컴포넌트는 React Aria hooks 위에 만든다
 
+> 상태: [ADR-0013](./0013-base-ui-as-component-foundation.md)으로 대체됐다.
+
 Button, Checkbox, Switch, Tabs, Dialog, Menu 같은 기본 컴포넌트는 WAI-ARIA APG를 보며 직접 구현한다. Combobox, Select, DatePicker 같은 어려운 컴포넌트는 `react-aria` hooks와 `react-stately`로 구현한다. 그래야 ADR-0002의 공개 API를 완전히 통제할 수 있다. RAC 컴포넌트는 Virtualizer, DatePicker처럼 hooks만으로 조립하기 매우 어려운 경우에만 내부에서 쓰고, 그때마다 이유를 기록한다.
 
 ## 검토한 대안

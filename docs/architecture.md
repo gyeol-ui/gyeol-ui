@@ -182,13 +182,17 @@ tools/
 ## 컴포넌트
 
 - 공개 API는 Compound Component, `render` prop, State Attribute(`data-*`)로 통일한다 ([ADR-0002](./adr/0002-compound-render-prop-public-api.md)).
-- 기본 컴포넌트는 WAI-ARIA APG를 보며 직접 구현한다. 어려운 컴포넌트는 React Aria hooks와 `react-stately`로 구현하고, RAC는 예외적인 경우에만 이유를 기록하고 쓴다 ([ADR-0003](./adr/0003-react-aria-hooks-for-complex-components.md)).
-- Base UI는 API 설계의 참고 자료로 계속 본다.
+- 동작이 있는 컴포넌트는 `@base-ui/react`의 컴포넌트를 감싸서 만든다. Phase 1에서는 Button(IconButton도 이 위에), Checkbox, Radio, Switch, TextField, Tabs, Dialog, Menu, Tooltip이고, 직접 만드는 것은 Base UI에 대응이 없는 Text/Heading뿐이다 ([ADR-0013](./adr/0013-base-ui-as-component-foundation.md)).
+  - `@base-ui/react`는 `react`의 `dependencies`(`^1.9.0`)이고, 컴포넌트마다 subpath(`@base-ui/react/tabs`)로 import한다. Base UI의 값과 타입은 다시 export하지 않는다.
+  - Menu와 Tooltip의 위치 계산은 Base UI에 내장된 Floating UI를 쓰고, `data-side`/`data-align`도 Base UI가 붙이는 값을 따른다.
+  - Phase 2 이후에도 기본은 Base UI다. Base UI에 없거나 막히는 컴포넌트(날짜, 가상화, IME가 걸리는 Combobox)만 그 Phase를 시작할 때 컴포넌트마다 `react-aria` hooks 예외로 정하고 이유를 기록한다.
 - `react`의 peer는 `react >=18`이다. 개발과 Storybook은 React 19로 하고, React 18 검사는 CI의 별도 job에서 한다("품질"). 18을 지원하므로 Part는 `forwardRef`로 감싸고 19 전용 API는 쓰지 않는다.
 
 확인한 사실(2026-11):
 
 - Base UI(1.9)에는 날짜 컴포넌트와 내장 가상화가 없고, Combobox의 IME 이슈가 아직 열려 있다. React Aria(RAC 1.22)는 ko-KR 문구와 CJK IME 수정 사항을 갖추고 있다.
+- `@base-ui/react`(1.9.0)의 peer는 `react ^17 || ^18 || ^19`이고 `date-fns`는 optional peer다. `use-render`와 `merge-props`도 공개 export에 있다.
+- 크기(esbuild minify + gzip, react 제외): Tabs 13.8KB, Menu 62.6KB, Dialog 24.2KB, Tooltip 34.5KB, Checkbox 8.6KB, RadioGroup 7.6KB, Switch 6.5KB, Button 3.3KB, Field 10.1KB, 10개 합계 85.7KB. 같은 10개를 `react-aria` hooks로 쟀을 때는 53.4KB였다([조사](https://github.com/gyeol-ui/gyeol-ui/issues/151)).
 
 ### 컴포넌트 스타일
 
