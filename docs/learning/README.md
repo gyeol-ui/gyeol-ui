@@ -40,7 +40,6 @@ pnpm learning
 | `design-token` | Design Token의 형식, 계층, 빌드 |
 | `tailwind` | Tailwind CSS의 테마, 유틸리티, 컴파일 동작 |
 | `icon` | 아이콘 SVG의 정리와 React 컴포넌트 생성 |
-| `css` | CSS 언어 자체의 규칙(cascade, 레이어, 선택자) |
 
 ## 모듈
 
