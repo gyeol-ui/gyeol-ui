@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { toThemeVariable } from "./format-theme.helper.ts";
+import { toThemeDeclarations } from "./format-theme.helper.ts";
 
-describe(toThemeVariable.name, () => {
+describe(toThemeDeclarations.name, () => {
   it.each([
     ["bg-surface", "--background-color-bg-surface"],
     ["fg-on-accent", "--text-color-fg-on-accent"],
@@ -12,21 +12,60 @@ describe(toThemeVariable.name, () => {
   ])("색 %s → %s", (path, variable) => {
     // given, when, then
     expect(
-      toThemeVariable({ path, type: "color", cssVariable: "--gyeol-x" }),
-    ).toBe(variable);
+      toThemeDeclarations({ path, type: "color", cssVariable: "--gyeol-x" }),
+    ).toEqual([`${variable}: var(--gyeol-x);`]);
   });
 
   it.each([
-    ["spacing.4", "--spacing-4"],
-    ["radius.md", "--radius-md"],
-    ["radius.full", "--radius-full"],
-    ["outline.width.focus", "--outline-width-focus"],
-    ["outline.offset.focus", "--outline-offset-focus"],
-  ])("dimension %s → %s", (path, variable) => {
+    ["spacing.4", "dimension", "--spacing-4"],
+    ["radius.md", "dimension", "--radius-md"],
+    ["radius.full", "dimension", "--radius-full"],
+    ["outline.width.focus", "dimension", "--outline-width-focus"],
+    ["outline.offset.focus", "dimension", "--outline-offset-focus"],
+    ["font.family.sans", "fontFamily", "--font-sans"],
+  ] as const)("%s(%s) → %s", (path, type, variable) => {
     // given, when, then
     expect(
-      toThemeVariable({ path, type: "dimension", cssVariable: "--gyeol-x" }),
-    ).toBe(variable);
+      toThemeDeclarations({ path, type, cssVariable: "--gyeol-x" }),
+    ).toEqual([`${variable}: var(--gyeol-x);`]);
+  });
+
+  it.each([
+    ["font.size.md", "dimension"],
+    ["font.line-height.md", "dimension"],
+    ["font.letter-spacing.tight", "dimension"],
+    ["font.weight.semibold", "fontWeight"],
+  ] as const)(
+    "Style의 칸이 되는 Primitive %s(%s) → 선언 없음",
+    (path, type) => {
+      // given, when, then
+      expect(
+        toThemeDeclarations({ path, type, cssVariable: "--gyeol-x" }),
+      ).toEqual([]);
+    },
+  );
+
+  it("Text Style → --text-<그룹>-<크기>와 줄 높이, 자간, 굵기 보조 변수", () => {
+    // given, when
+    const declarations = toThemeDeclarations({
+      path: "typography.body.md",
+      type: "typography",
+      cssVariables: {
+        fontFamily: "--f",
+        fontSize: "--s",
+        fontWeight: "--w",
+        lineHeight: "--lh",
+        letterSpacing: "--ls",
+      },
+    });
+
+    // then
+    expect(declarations).toEqual([
+      "--text-body-md: var(--s);",
+      "--text-body-md--line-height: var(--lh);",
+      "--text-body-md--letter-spacing: var(--ls);",
+      "--text-body-md--font-weight: var(--w);",
+    ]);
   });
 
   it.each([
@@ -44,10 +83,11 @@ describe(toThemeVariable.name, () => {
     ["outline.focus", "dimension"],
     ["outline.style.focus", "dimension"],
     ["outline.width", "dimension"],
+    ["font.family", "fontFamily"],
   ] as const)("%s(%s) → undefined", (path, type) => {
     // given, when, then
     expect(
-      toThemeVariable({ path, type, cssVariable: "--gyeol-x" }),
+      toThemeDeclarations({ path, type, cssVariable: "--gyeol-x" }),
     ).toBeUndefined();
   });
 });
