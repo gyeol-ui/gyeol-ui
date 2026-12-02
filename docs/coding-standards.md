@@ -210,10 +210,10 @@ packages/react/src/
 │   ├── index.ts
 │   └── Button.tsx
 └── dialog/                  # 폴더 이름 = subpath 이름(kebab-case)
-    ├── index.ts             # subpath 진입점: export * as Dialog from "./index.parts" + 평평한 타입
+    ├── index.ts             # subpath 진입점: export * as Dialog from "./index.parts"
     ├── index.parts.ts       # export { DialogRoot as Root } from "./DialogRoot"; …
     ├── Dialog.stories.tsx   # 스토리와 테스트는 컴포넌트마다 하나. Part를 조합해 그린다
-    ├── Dialog.test.tsx
+    ├── Dialog.test.tsx      # 동작 테스트. 스토리를 가져오지 않고 직접 그린다
     ├── DialogRoot.tsx       # Part 하나 = 파일 하나, 이름은 <컴포넌트><Part>
     ├── DialogTrigger.tsx
     ├── DialogTrigger.helper.ts       # DialogTrigger만 쓴다
@@ -330,6 +330,17 @@ describe(formatTheme.name, () => {});
 `.helper`에 둔 함수 중 입력을 받아 값을 돌려주는 순수 함수는 테스트를 쓴다. 테스트는 그 파일 옆에 `<파일>.test.ts`로 두고(예: `<모듈>.helper.test.ts`, `<모듈>.helper/format-pr-title.test.ts`) 입력과 출력을 그대로 보여 준다. 이 테스트는 함수가 무엇을 무엇으로 바꾸는지 보여 주는 문서다. 기대값은 코드로 계산하지 않고 손으로 쓴 결과를 적는다.
 
 모듈 자체의 테스트(`<모듈>.test.ts`)는 공개 함수의 바깥 동작만 본다.
+
+### 컴포넌트 테스트와 스토리
+
+`react`의 컴포넌트에는 위 규칙에 더해 다음을 지킨다. 파일 위치는 "`react`의 Part 파일"을 따른다.
+
+- 동작은 `<컴포넌트>.test.tsx`에서 Testing Library와 `user-event`로 테스트한다. 스토리를 `composeStories`로 가져오지 않고 테스트 안에서 직접 그린다. 스토리를 고쳐도 테스트가 깨지지 않고, 테스트에만 필요한 준비(rtl 감싸기, controlled 연결, 언마운트) 때문에 스토리가 늘지 않게 하려는 것이다.
+- 해당 WAI-ARIA APG 패턴의 Keyboard Interaction 표에 있는 키를 빠짐없이 테스트하고, 표의 ARIA 속성과 State Attribute도 함께 확인한다. 방향이 있는 컴포넌트(Tabs, Menu)는 가로 ltr, 가로 rtl, 세로를 `describe.each`로 돌린다. 구현이 무엇 위에 있든(직접 구현이든 hook이든) 사용자에게 약속하는 것은 gyeol-ui 컴포넌트의 동작이므로 같은 범위로 테스트한다. 표에 없는 동작은 컴포넌트 스펙에서 정한다.
+- 모든 Part에 공용 conformance 검사를 붙인다. `packages/react/src/__test__/`의 함수를 각 `.test.tsx`에서 Part마다 부르고, ref 전달, 나머지 props를 DOM으로 넘기기, `className` 병합, `render` prop을 확인한다.
+- 스토리는 사람이 보는 것만 둔다. `Default`(controls로 props를 바꿔 본다), `Variants`(Figma VARIANT 조합을 격자로 보여 준다), 상태나 사용 예를 하나씩 보여 주는 스토리(`Disabled`, `WithIcon` 등)이고, 이름은 PascalCase다. 어떤 상태와 사용 예를 둘지는 컴포넌트 스펙에서 정한다.
+- 스토리 `play`는 상호작용을 거쳐야 보이는 상태(열린 Dialog, Menu, Tooltip)를 만들어 axe가 검사하게 할 때만 쓴다. `play` 안에서 `expect`로 검증하지 않는다.
+- axe 규칙은 스토리마다 `parameters.a11y.config.rules`에 규칙 하나씩 `enabled: false`로 끄고, 끄는 이유를 주석으로 남긴다. `a11y.test: 'off'`로 스토리 전체를 검사에서 빼지 않는다.
 
 ### 테스트 전용 함수
 
