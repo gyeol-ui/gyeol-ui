@@ -12,7 +12,7 @@ gyeol-ui를 어떻게 만들고, 검증하고, 내보내는지에 대한 현재 
 packages/
   tokens/          # DTCG JSON + Style Dictionary 빌드 → CSS 변수, TS 상수
   tailwind/        # Tailwind v4 @theme CSS
-  react/           # 컴포넌트 + 빌드된 CSS (스토리, 테스트는 컴포넌트 옆에 둔다)
+  react/           # 컴포넌트 + 사용자의 Tailwind가 스캔할 `@source` CSS (스토리, 테스트는 컴포넌트 옆에 둔다)
   icons/           # Figma에서 내보낸 원본 SVG → Icon 컴포넌트(React) 생성과 빌드
   figma-export/    # Figma에서 내보낸 파일을 읽고, 검증하고, 비교하는 함수와 동기화 workflow 스크립트 (private)
   figma-plugin/    # 토큰·아이콘 내보내기와 동기화 시작 (private)
@@ -52,7 +52,7 @@ tools/
 
 ## 스타일과 토큰
 
-- 컴포넌트 내부는 Tailwind v4로 작성한다. 배포할 때는 빌드된 CSS를 함께 내보내고, 색과 크기는 CSS 변수로 표현한다. Tailwind 사용자를 위해 `@theme` CSS도 제공한다.
+- 컴포넌트는 Tailwind v4 유틸리티로 스타일링하고, 컴포넌트 CSS는 사용자의 Tailwind가 생성한다. 미리 빌드한 CSS는 내보내지 않으므로 `@gyeol-ui/react`를 쓰려면 Tailwind v4와 `@gyeol-ui/tailwind`가 필요하다([ADR-0010](./adr/0010-tailwind-only-user-generates-component-css.md), 아래 "컴포넌트 스타일"). 색과 크기는 CSS 변수(`--gyeol-*`)로 표현하고, Tailwind를 쓰지 않는 사용자에게는 토큰(`@gyeol-ui/tokens`)만 제공한다.
 - Theme(브랜드별 토큰 세트)은 지원하지 않는다. Color Scheme(light/dark)만 지원한다 ([ADR-0004](./adr/0004-no-theme-two-token-collections.md)).
 - Token은 Primitive → Semantic → Component 계층이다. Component Token은 Semantic만으로 표현할 수 없을 때만 만든다.
 - Figma Variables collection 구성:
@@ -152,6 +152,32 @@ tools/
 확인한 사실(2026-11):
 
 - Base UI(1.9)에는 날짜 컴포넌트와 내장 가상화가 없고, Combobox의 IME 이슈가 아직 열려 있다. React Aria(RAC 1.22)는 ko-KR 문구와 CJK IME 수정 사항을 갖추고 있다.
+
+### 컴포넌트 스타일
+
+- 사용자는 아래 세 줄로 쓴다. `@gyeol-ui/react/tailwind.css`에는 `@source "./dist";` 한 줄만 있어서, 사용자의 Tailwind가 `node_modules` 안의 컴포넌트 클래스를 찾게 한다. 사용자가 `@source` 경로를 직접 쓰지 않게 하려는 것이다. 이 방식이 실패하는 환경에서는 `@source "<node_modules까지의 상대 경로>/@gyeol-ui/react/dist";`를 대안으로 문서에 적는다.
+  ```css
+  @import "tailwindcss";
+  @import "@gyeol-ui/tailwind";
+  @import "@gyeol-ui/react/tailwind.css";
+  ```
+- `tailwind.css` export에는 `style`과 `default` 조건을 둔다(`@gyeol-ui/tailwind`와 같다). `sideEffects`는 `["*.css"]`다.
+- 미리 빌드한 CSS는 내보내지 않는다. 사용자 Tailwind와 함께 쓰면 같은 규칙이 두 벌 생기고, 나중에 선언된 레이어가 사용자의 `utilities`를 이기기 때문이다.
+- `@gyeol-ui/tailwind`(`workspace:^`)와 `tailwindcss`(`^4`)는 `react`의 peer다. 테마는 사용자 앱 전체가 함께 쓰는 설정이라 앱에 한 벌만 있어야 하므로, `react`의 `tailwind.css`가 테마를 `@import`하지 않는다. 지원하는 Tailwind 최소 버전은 `@gyeol-ui/tailwind`의 `tailwindcss` peer 범위로 표현한다. 컴포넌트가 4.x 중간에 생긴 유틸리티나 지시어를 쓰기 시작하면 그 하한을 올린다.
+- 사용자의 `className`은 `tailwind-merge`로 컴포넌트 클래스와 병합해, 겹치는 컴포넌트 클래스를 지운다. Tailwind는 클래스를 HTML에 적힌 순서가 아니라 자기 기준으로 정렬하므로, 병합하지 않으면 `className="p-2"`가 컴포넌트의 `p-4`를 이기지 못할 수 있다.
+  - variant는 `cva`로, 병합은 `clsx`와 `tailwind-merge`를 합친 `cn`으로 한다. 셋 다 `react`의 `dependencies`다. `cn`의 위치는 [코딩 규칙](./coding-standards.md)의 "`@shared`"를 따른다.
+  - `tailwind-merge`는 기본 설정(`twMerge`)으로 쓴다. 토큰 클래스를 잘못 병합하는 경우가 생기면 `extendTailwindMerge`로 넓힌다. 토큰 범주를 더할 때(예: 글자 크기 토큰이 `text-*`로 생겨 색 토큰 `text-fg-*`와 접두사가 겹칠 때) 병합 결과를 확인한다.
+  - `prettier-plugin-tailwindcss`에는 `tailwindFunctions: ["cva", "cn"]`을 준다.
+- 사용자 Tailwind의 `prefix()`는 지원하지 않는다. dist 안의 클래스 문자열이 prefix와 맞지 않기 때문이다.
+- 컴포넌트 클래스를 쓰는 규칙은 [코딩 규칙](./coding-standards.md)의 "컴포넌트 스타일"을 따른다.
+
+확인한 사실(2026-12, Tailwind 4.3.5):
+
+- Tailwind의 자동 source 감지는 `node_modules`를 스캔하지 않는다. 패키지가 낸 CSS 안의 `@source`는 그 CSS 파일 위치(symlink면 실제 경로) 기준으로 풀리고, 일반 설치, pnpm symlink 설치, 앱 밖 symlink에서 모두 컴포넌트 클래스가 생성됐다(CLI, `@tailwindcss/node`). Vite와 `@tailwindcss/postcss`에서는 Button 스펙에서 확인한다.
+- 미리 빌드한 CSS를 사용자 Tailwind와 함께 쓰면 토큰 블록과 유틸리티가 두 벌 들어갔다. Vite, webpack(css-loader), `@tailwindcss/postcss` 모두 같은 `@import`의 중복을 합치지 않았다.
+- HeroUI 3.2, daisyUI 5, shadcn/ui는 사용자의 Tailwind가 컴포넌트 CSS를 생성하게 하고, Tailwind를 쓰지 않는 사용자는 지원하지 않는다.
+- 커스텀 variant로 컴포넌트 클래스를 `utilities` 안의 하위 레이어에 넣으면(`@custom-variant gy (@layer gyeol);`) `tailwind-merge` 없이 사용자 유틸리티가 이긴다(Chromium에서 확인). 선례를 찾지 못해 쓰지 않는다(ADR-0010).
+- `tailwind-merge`(3.7)의 기본 설정은 `text-fg-default`와 `text-sm`, `bg-bg-*`, `p-4` 같은 지금의 토큰 클래스를 올바르게 병합한다. `tailwind-variants` 4는 기본 진입점에 자체 병합 엔진을 넣고 다른 병합기와 함께 쓰지 말라고 적는다. 크기(min+gzip)는 `cva` 0.55 kB, `tailwind-variants/lite` 5.7 kB, `tailwind-merge` 8.8 kB다.
 
 ### `react`의 export
 

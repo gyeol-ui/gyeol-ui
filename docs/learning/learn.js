@@ -68,6 +68,11 @@ const learnFolders = [
         title: "SVGO와 SVGR, 아이콘을 React 컴포넌트로 만들기",
         tags: ["icon"],
       },
+      {
+        file: "css-cascade-layer.html",
+        title: "CSS cascade layer와 사용자 스타일 덮어쓰기",
+        tags: ["css"],
+      },
     ],
   },
 ];

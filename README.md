@@ -7,7 +7,7 @@ Figma의 디자인 언어와 코드의 **결**을 맞추는 오픈소스 React �
 ## 특징 (계획)
 
 - **Figma가 원본(Source of Truth)**: 플러그인으로 Figma Variables를 DTCG 토큰으로 내보내고, PR로 코드에 반영합니다.
-- **CSS 변수 기반 테마**: Theme × Color Scheme(light/dark). Tailwind CSS v4를 지원합니다.
+- **CSS 변수 기반 테마**: Theme × Color Scheme(light/dark). 컴포넌트는 Tailwind CSS v4로 스타일링하며, 쓰려면 Tailwind CSS v4가 필요합니다.
 - **Compound Component + `render` prop**: 일관된 컴포넌트 API를 제공합니다.
 - **접근성 우선**: WAI-ARIA APG를 따르고, 복잡한 컴포넌트는 React Aria 위에 만듭니다.
 - **모바일 웹뷰 대응**: safe-area, 가상 키보드, 뒤로가기 연동을 지원합니다.
