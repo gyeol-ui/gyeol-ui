@@ -455,20 +455,15 @@ describe(formatTheme.name, () => {
     });
   });
 
-  it("Tailwind 기본 easing과 애니메이션은 클래스가 없다", async () => {
+  it("Tailwind 기본 easing은 클래스가 없다", async () => {
     // given, when
     const css = await compileClasses({
       theme: formatTheme(FIXTURE),
-      classes: ["ease-in", "ease-out", "ease-in-out", "animate-spin"],
+      classes: ["ease-in", "ease-out", "ease-in-out"],
     });
 
     // then
-    for (const className of [
-      "ease-in",
-      "ease-out",
-      "ease-in-out",
-      "animate-spin",
-    ]) {
+    for (const className of ["ease-in", "ease-out", "ease-in-out"]) {
       expect(findDeclarations({ css, className }), className).toBeUndefined();
     }
   });

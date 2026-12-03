@@ -189,7 +189,7 @@ tools/
 - Tailwind 테마(`packages/tailwind`)는 공개 토큰 목록에서 생성하고 손으로 쓰지 않는다.
   - `@gyeol-ui/tokens/tokens.css`를 맨 앞에서 `@import`하고, `@theme inline`을 쓴다. 공개 CSS 변수는 `--gyeol-*` 한 벌이다.
   - 공개 토큰만 넣는다. Semantic은 Role별 namespace에 토큰 이름 그대로 넣고(예: `bg-bg-surface`, `text-fg-default`), `--color-*`에는 아무것도 넣지 않는다 ([ADR-0005](./adr/0005-tailwind-utilities-keep-token-names.md)).
-  - 토큰이 있는 범주(`--color-*`, `--spacing`, `--radius-*`)의 Tailwind 기본값은 비운다. 간격은 토큰 이름으로만 쓰고(`p-4` = `var(--gyeol-spacing-4)`), `--spacing-0: 0px`만 직접 둔다. 토큰이 없는 범주(breakpoint 등)는 해당 토큰이 생길 때 비운다.
+  - 토큰이 있는 범주(`--color-*`, `--spacing`, `--radius-*`)의 Tailwind 기본값은 비운다. 간격은 토큰 이름으로만 쓰고(`p-4` = `var(--gyeol-spacing-4)`), `--spacing-0: 0px`만 직접 둔다. 토큰이 없는 범주(breakpoint, 애니메이션)는 해당 토큰이 생길 때 비운다.
   - 타이포그래피, 그림자, 테두리 두께, 포커스 링, 모션 범주의 namespace는 아래와 같다. 이 namespace들 중 Tailwind 기본 테마에 값이 있는 것만 비운다. `--border-width-*`, `--outline-width-*`, `--outline-offset-*`, `--transition-duration-*`는 기본 테마에 값이 없어 `initial`을 두지 않는다.
     - Text Style → `--text-*`. 줄 높이, 자간, 굵기는 보조 변수(`--text-body-md--line-height`, `--letter-spacing`, `--font-weight`)로 넣는다(`text-body-md`). Tailwind의 `--text-*` 보조 변수에는 글꼴이 없으므로 글꼴은 `--font-*`로 따로 낸다(`font-sans`).
     - 컴포넌트는 글꼴 클래스를 붙이지 않는다. `--default-font-family`를 `var(--gyeol-font-family-sans)`로 두어 Preflight가 `html`에 글꼴을 적용하고, 컴포넌트는 그 글꼴을 물려받는다.
@@ -200,7 +200,8 @@ tools/
     - `border.width` → `--border-width-*`. 같은 `border-` 접두어를 `border` Role 색(`--border-color-*`)과 나눠 쓴다: `border-default`는 두께, `border-border-default`는 색이다. Tailwind는 이 namespace로 각 변(`border-t-default`, `border-x-default`)과 `divide-x-default`, `divide-y-default`도 만든다.
     - `outline.width` → `--outline-width-*`, `outline.offset` → `--outline-offset-*`. 색은 `outline` Role → `--outline-color-*`(`outline-focus outline-offset-focus outline-outline-focus`)
     - Style이 가리키는 Primitive(`font.size`, `font.weight`, `font.line-height`, `shadow.offset-y` 등)는 Tailwind namespace에 넣지 않는다. 디자이너가 적용하는 단위가 Style이라서, 필드를 따로 쓰면 Figma에 없는 조합이 생긴다. 더하는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이므로 필요해질 때 더한다. CSS 변수(`--gyeol-font-*`)는 계속 공개한다.
-    - 토큰과 대응하지 않는 이웃 namespace(`--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`, `--animate-*`)도 비운다. 디자인 시스템 밖의 그림자와 애니메이션이 들어오지 않게 하려는 것이다. `--default-mono-font-family`는 남겨 `code` 요소가 기본 mono 스택을 쓴다.
+    - 토큰과 대응하지 않는 이웃 namespace(`--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`)도 비운다. 디자인 시스템 밖의 그림자가 들어오지 않게 하려는 것이다. `--default-mono-font-family`는 남겨 `code` 요소가 기본 mono 스택을 쓴다.
+    - 애니메이션(`--animate-*`)은 디자인 결정으로 보지 않아 토큰이 없고, Tailwind 기본값(`animate-spin`, `animate-ping`, `animate-pulse`, `animate-bounce`)을 그대로 쓴다. 로딩 표시의 회전 속도 같은 값은 관례를 따른다. 나중에 애니메이션 토큰을 만들어 기본값을 비우면 깨지는 변경이다. `tailwind-merge` 기본 설정이 네 이름을 알아서 설정에 넣지 않는다.
     - 테마를 비워도 숫자로 생기는 유틸리티(`border`, `border-2`, `outline-2`, `outline-offset-2`, `duration-150`, `ease-linear`), `*-none`, 임의값은 남는다. 막을지는 eslint-plugin에서 다룬다.
   - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. `@gyeol-ui/tailwind/tailwind-merge` subpath의 `tailwindMergeConfig`로 내보낸다(JS와 `.d.ts`). 사용법은 "컴포넌트 스타일"에 있다.
   - `dark:` variant는 "스타일과 토큰"의 Color Scheme 규칙과 같게 다시 정의한다.
