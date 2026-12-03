@@ -121,7 +121,7 @@ function formatModeFile({
       token: toExportToken({ index, variable, modeId: mode.modeId }),
     });
   }
-  const file = toTokensFirstGroup(group);
+  const file = sortTokensBeforeSubgroups(group);
   file["$extensions"] = { "com.figma.modeName": modeName };
   return JSON.stringify(file, null, 2);
 }
@@ -387,17 +387,17 @@ const toRgba = (color: RGB | RGBA): RGBA => ({ a: 1, ...color });
  * 그룹마다 토큰을 하위 그룹보다 앞에 둔 새 그룹을 만든다. 토큰끼리, 하위 그룹끼리는 원래 순서를 지킨다.
  * Figma 기본 export는 변수 순서가 그룹 `alpha` 다음에 `outline-focus`여도 `outline-focus`를 먼저 쓴다(2026-12 fixture, #190).
  * @example
- * toTokensFirstGroup({ alpha: { "90": { $type: "color", … } }, "outline-focus": { $type: "color", … } })
+ * sortTokensBeforeSubgroups({ alpha: { "90": { $type: "color", … } }, "outline-focus": { $type: "color", … } })
  * // { "outline-focus": { $type: "color", … }, alpha: { "90": { $type: "color", … } } }
  */
-function toTokensFirstGroup(
+function sortTokensBeforeSubgroups(
   group: Record<string, unknown>,
 ): Record<string, unknown> {
   const entries = Object.entries(group);
   return Object.fromEntries([
     ...entries.filter(([, value]) => isExportToken(value)),
     ...entries.flatMap(([key, value]) =>
-      isTokenGroup(value) ? [[key, toTokensFirstGroup(value)]] : [],
+      isTokenGroup(value) ? [[key, sortTokensBeforeSubgroups(value)]] : [],
     ),
   ]);
 }
