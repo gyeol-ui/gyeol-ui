@@ -241,7 +241,7 @@ packages/react/src/
     export type State = BaseTabs.List.State;
   }
   ```
-- 공개 타입이 참조하는 값에는 타입을 직접 적는다. `isolatedDeclarations`가 켜져 있어 추론에 맡기면 TS9010으로 실패하기 때문이다. `cva` 결과는 variant 값을 함수 타입에 적는다. 값을 잘못 적으면 `cva` 결과와 맞지 않아 타입 오류가 난다. `forwardRef` 결과는 `ForwardRefExoticComponent<Props & RefAttributes<…>>`로 적는다.
+- 공개 타입이 참조하는 값에는 타입을 직접 적는다. `isolatedDeclarations`가 켜져 있어 추론에 맡기면 TS9010으로 실패하기 때문이다. `cva` 결과는 variant 값을 함수 타입에 적는다. 값을 잘못 적으면 `cva` 결과와 맞지 않아 타입 오류가 난다. `forwardRef` 결과는 `forwardRef`가 돌려주는 타입 그대로 `ForwardRefExoticComponent<PropsWithoutRef<Props> & RefAttributes<…>>`로 적는다. Base UI의 `Props`에는 `ref`가 들어 있어서, `PropsWithoutRef` 없이 적으면 `@types/react` 18에서 `RefAttributes`의 문자열 ref와 맞지 않아 타입 오류가 난다(`react-18` job이 잡는다).
   ```tsx
   const tabsListVariants: (props?: { size?: "sm" | "md" | null | undefined }) => string = cva("…", {
     variants: { size: { sm: "…", md: "…" } },

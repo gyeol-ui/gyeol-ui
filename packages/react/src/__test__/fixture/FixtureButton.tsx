@@ -6,6 +6,7 @@ import {
   forwardRef,
   type ComponentRef,
   type ForwardRefExoticComponent,
+  type PropsWithoutRef,
   type RefAttributes,
 } from "react";
 import { mergeClassName } from "../../@shared/merge-class-name.ts";
@@ -13,7 +14,8 @@ import { mergeClassName } from "../../@shared/merge-class-name.ts";
 // 컴포넌트 기반 도구(conformance, 빌드, Tailwind 클래스 생성)를 검증하는 임시 Part다. 실제 Part와 같은 방식으로 만들고, export하지 않는다. Button 스펙에서 지운다
 
 export const FixtureButton: ForwardRefExoticComponent<
-  FixtureButton.Props & RefAttributes<ComponentRef<typeof BaseButton>>
+  PropsWithoutRef<FixtureButton.Props> &
+    RefAttributes<ComponentRef<typeof BaseButton>>
 > = forwardRef<ComponentRef<typeof BaseButton>, FixtureButton.Props>(
   function FixtureButton({ tone, className, ...props }, ref) {
     return (
