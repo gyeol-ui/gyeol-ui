@@ -150,7 +150,7 @@ describe(buildTokens.name, () => {
   });
 
   describe("Text Style", () => {
-    it("칸마다 :root에 Primitive를 가리키는 var() 참조로 펼쳐 출력한다", async () => {
+    it("속성마다 :root에 Primitive를 가리키는 var() 참조로 펼쳐 출력한다", async () => {
       // given, when
       const { css } = await buildTokens(resolveFixturePath("valid"));
 
@@ -1465,7 +1465,7 @@ describe(buildTokens.name, () => {
          * Do not edit directly, this file was auto-generated.
          */
 
-        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 칸을 담는다 */
+        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 속성을 담는다 */
         export const tokens = {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",

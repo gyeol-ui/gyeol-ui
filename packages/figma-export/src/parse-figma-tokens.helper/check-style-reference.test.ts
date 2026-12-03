@@ -11,7 +11,7 @@ const FIELDS = {
 };
 
 describe(checkStyleReference.name, () => {
-  it("다섯 칸이 모두 참조면 통과하고, 참조가 아닌 칸, 빠진 칸, 쓰지 않는 칸을 알린다", () => {
+  it("다섯 속성이 모두 참조면 통과하고, 참조가 아닌 속성, 빠진 속성, 쓰지 않는 속성을 알린다", () => {
     // given, when
     const violations = checkStyleReference({
       file: "Style/default.tokens.json",
@@ -41,7 +41,7 @@ describe(checkStyleReference.name, () => {
         path: "typography.body.sm",
         rule: "style-reference",
         detail:
-          "Text Style은 fontFamily, fontSize, fontWeight, lineHeight, letterSpacing 칸을 모두 변수 참조로 둔다. 변수 참조가 아닌 칸: fontSize, letterSpacing. 쓰지 않는 칸: paragraphSpacing",
+          "Text Style은 fontFamily, fontSize, fontWeight, lineHeight, letterSpacing 속성을 모두 변수 참조로 둔다. 변수 참조가 아닌 속성: fontSize, letterSpacing. 쓰지 않는 속성: paragraphSpacing",
       },
     ]);
   });

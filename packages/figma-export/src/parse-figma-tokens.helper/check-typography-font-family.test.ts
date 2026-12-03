@@ -3,7 +3,7 @@ import { checkTypographyFontFamily } from "./check-typography-font-family.ts";
 import { toToken } from "../__test__/token-fixture.ts";
 
 describe(checkTypographyFontFamily.name, () => {
-  it("font.family.sans가 아닌 글꼴을 가리키는 fontFamily를 알리고, 참조가 아닌 칸은 건너뛴다", () => {
+  it("font.family.sans가 아닌 글꼴을 가리키는 fontFamily를 알리고, 참조가 아닌 속성은 건너뛴다", () => {
     // given, when
     const violations = checkTypographyFontFamily({
       file: "Style/default.tokens.json",

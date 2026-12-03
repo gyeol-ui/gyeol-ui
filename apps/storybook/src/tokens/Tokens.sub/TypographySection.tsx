@@ -4,7 +4,7 @@ import { useComputedValuesFollowingColorScheme } from "./@shared/use-computed-va
 import { CELL_STYLE, CODE_STYLE, TABLE_STYLE } from "./@shared/table-style.ts";
 import { EmptyCategoryNotice } from "./@shared/EmptyCategoryNotice.tsx";
 
-/** Text Style마다 이름, 칸의 계산된 값, 그 Style로 쓴 한국어·영어 예문을 보이는 표 */
+/** Text Style마다 이름, 속성의 계산된 값, 그 Style로 쓴 한국어·영어 예문을 보이는 표 */
 export function TypographySection({
   tokens,
 }: {
@@ -23,7 +23,7 @@ export function TypographySection({
       <thead>
         <tr>
           <th style={CELL_STYLE}>이름</th>
-          <th style={CELL_STYLE}>칸</th>
+          <th style={CELL_STYLE}>속성</th>
           <th style={CELL_STYLE}>예문</th>
         </tr>
       </thead>
@@ -52,7 +52,7 @@ export function TypographySection({
   );
 }
 
-/** Text Style의 칸 CSS 변수를 예문의 inline style로 칠한다 */
+/** Text Style의 속성별 CSS 변수를 예문의 inline style로 칠한다 */
 function toSampleStyle({ cssVariables }: TypographyToken): CSSProperties {
   const toVar = (field: string) => `var(${cssVariables[field] ?? ""})`;
   return {
@@ -64,7 +64,7 @@ function toSampleStyle({ cssVariables }: TypographyToken): CSSProperties {
   };
 }
 
-/** 보여줄 칸과 표에 쓰는 이름. 공개 토큰 목록의 칸 이름(DTCG)을 CSS 속성 이름으로 보인다 */
+/** 보여줄 속성과 표에 쓰는 이름. 공개 토큰 목록의 속성 이름(`fontSize`)을 CSS 속성 이름(`font-size`)으로 보인다 */
 const FIELDS = [
   { field: "fontFamily", label: "font-family" },
   { field: "fontSize", label: "font-size" },

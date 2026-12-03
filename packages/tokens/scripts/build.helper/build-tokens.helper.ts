@@ -114,7 +114,7 @@ export function formatTsModule({
     " * Do not edit directly, this file was auto-generated.",
     " */",
     "",
-    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 칸을 담는다 */",
+    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 속성을 담는다 */",
     `export const tokens = ${formatTsObject({ tree: toTsTree(tokens), depth: 0 })} as const;`,
     "",
     "/** Color Scheme별 Semantic의 실제 색. CSS 밖(예: 상태바 색을 브리지로 넘길 때)에서 쓴다 */",
@@ -186,7 +186,7 @@ export function mergeTokenGroups({
 /**
  * 검증한 collection을 Style Dictionary가 읽는 DTCG로 바꾼다.
  * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension(`font.weight`만 단위 없는 숫자)으로, `duration`은 `100ms` 문자열로,
- * 글꼴 이름은 폴백 스택을 붙인 `fontFamily`로 바꾸고, 색은 소수점 4자리로 반올림한다. Text Style은 칸마다 토큰 하나로 펼친다({@link expandTypography}).
+ * 글꼴 이름은 폴백 스택을 붙인 `fontFamily`로 바꾸고, 색은 소수점 4자리로 반올림한다. Text Style은 속성마다 토큰 하나로 펼친다({@link expandTypography}).
  * Composed Color는 `$value`(계산한 색)와 `com.figma.composedColor`를 그대로 두므로, 출력할 때 `findComposedColor`로 읽는다.
  */
 export function toStyleDictionaryTokens(
@@ -204,7 +204,7 @@ export function toStyleDictionaryTokens(
 
 /**
  * Figma 기본 export의 collection 하나(mode 하나)를 Style Dictionary가 읽는 DTCG 그룹으로 바꾼다.
- * 그룹 구조와 토큰 경로는 그대로이고, 토큰마다 {@link toStyleDictionaryToken}으로 바꾼다. Text Style은 칸을 담은 그룹이 된다.
+ * 그룹 구조와 토큰 경로는 그대로이고, 토큰마다 {@link toStyleDictionaryToken}으로 바꾼다. Text Style은 속성을 담은 그룹이 된다.
  * 그룹의 `$`로 시작하는 키(루트의 `$extensions.com.figma.modeName`)는 뺀다.
  */
 export function toStyleDictionaryGroup(
@@ -309,12 +309,12 @@ const FONT_FALLBACK_STACK = [
 ];
 
 /**
- * Text Style(`typography` 복합 토큰) 하나를 칸마다 참조 토큰 하나를 담은 그룹으로 펼친다.
- * 칸 이름은 CSS 속성처럼 kebab-case로 쓴다(`fontSize` → `font-size`). 그래서 CSS 변수가
- * `--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`처럼 칸마다 나온다.
- * Tailwind 테마가 `--text-*`의 보조 변수에 칸을 따로 넣어야 하기 때문이다.
- * 칸 토큰의 `$extensions`에 칸 이름을 적어, 공개 토큰 목록을 만들 때 Style 하나로 다시 묶는다({@link findTypographyField}).
- * 검증 규칙(style-reference)으로 다섯 칸이 모두 참조다.
+ * Text Style(`typography` 복합 토큰) 하나를 속성마다 참조 토큰 하나를 담은 그룹으로 펼친다.
+ * 속성 이름은 CSS 속성처럼 kebab-case로 쓴다(`fontSize` → `font-size`). 그래서 CSS 변수가
+ * `--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`처럼 속성마다 나온다.
+ * Tailwind 테마가 `--text-*`의 보조 변수에 속성을 따로 넣어야 하기 때문이다.
+ * 속성 토큰의 `$extensions`에 속성 이름을 적어, 공개 토큰 목록을 만들 때 Style 하나로 다시 묶는다({@link findTypographyField}).
+ * 검증 규칙(style-reference)으로 다섯 속성이 모두 참조다.
  */
 export function expandTypography(
   token: Record<string, unknown>,
@@ -337,7 +337,7 @@ export function expandTypography(
   );
 }
 
-/** 칸 토큰의 경로 이름. CSS 속성 이름과 같다 */
+/** 속성 토큰의 경로 이름. CSS 속성 이름과 같다 */
 const TYPOGRAPHY_FIELD_NAMES: Record<TypographyField, string> = {
   fontFamily: "font-family",
   fontSize: "font-size",
@@ -346,7 +346,7 @@ const TYPOGRAPHY_FIELD_NAMES: Record<TypographyField, string> = {
   letterSpacing: "letter-spacing",
 };
 
-/** 칸 토큰의 `$type`. 참조 대상을 바꾼 타입과 같다(`$type`이 없는 참조는 대상의 타입을 물려받지 못한다) */
+/** 속성 토큰의 `$type`. 참조 대상을 바꾼 타입과 같다(`$type`이 없는 참조는 대상의 타입을 물려받지 못한다) */
 const TYPOGRAPHY_FIELD_TYPES: Record<TypographyField, string> = {
   fontFamily: "fontFamily",
   fontSize: "dimension",
@@ -355,10 +355,10 @@ const TYPOGRAPHY_FIELD_TYPES: Record<TypographyField, string> = {
   letterSpacing: "dimension",
 };
 
-/** 펼친 칸 토큰에 칸 이름을 적는 `$extensions` 키 */
+/** 펼친 속성 토큰에 속성 이름을 적는 `$extensions` 키 */
 const TYPOGRAPHY_FIELD_EXTENSION = "gyeol.typographyField";
 
-/** 토큰의 `$extensions`를 보고, Text Style을 펼친 칸 토큰이면 그 칸 이름을 돌려준다. 아니면 undefined다 */
+/** 토큰의 `$extensions`를 보고, Text Style을 펼친 속성 토큰이면 그 속성 이름을 돌려준다. 아니면 undefined다 */
 export function findTypographyField(
   extensions: unknown,
 ): TypographyField | undefined {

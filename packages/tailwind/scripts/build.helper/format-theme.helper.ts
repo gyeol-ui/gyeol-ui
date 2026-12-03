@@ -1,4 +1,4 @@
-/** `@gyeol-ui/tokens/tokens.json`의 항목 하나. Text Style은 칸마다 CSS 변수가 따로 있다 */
+/** `@gyeol-ui/tokens/tokens.json`의 항목 하나. Text Style은 속성마다 CSS 변수가 따로 있다 */
 export type PublicToken =
   | {
       path: string;
@@ -39,8 +39,8 @@ const ALPHA_GROUP_NAMESPACE = "--background-color";
 /**
  * 색이 아닌 Primitive의 범주(경로 앞부분)마다 토큰을 넣을 Tailwind namespace. 이름에서 범주를 뗀다(`font.family.sans` → `--font-sans`).
  * 범주는 경로 한 칸(`spacing`)이거나 두 칸(`motion.duration`, `outline.width`)이다.
- * namespace가 `undefined`인 범주는 Style의 칸이 되는 Primitive라 클래스를 만들지 않는다.
- * 디자이너가 적용하는 단위가 Style이라서, 칸을 따로 쓰면 Figma에 없는 조합이 생기기 때문이다.
+ * namespace가 `undefined`인 범주는 Style의 속성이 되는 Primitive라 클래스를 만들지 않는다.
+ * 디자이너가 적용하는 단위가 Style이라서, 속성을 따로 쓰면 Figma에 없는 조합이 생기기 때문이다.
  */
 export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
   {
@@ -63,7 +63,7 @@ export const TYPOGRAPHY_NAMESPACE = "--text";
 
 /**
  * 토큰 하나를 `@theme`의 선언(`--text-body-md: var(…)`) 목록으로 바꾼다.
- * Style의 칸이 되는 Primitive는 빈 목록이고, 표에 없는 Role이나 범주라 namespace를 정할 수 없으면 undefined를 돌려준다.
+ * Style의 속성이 되는 Primitive는 빈 목록이고, 표에 없는 Role이나 범주라 namespace를 정할 수 없으면 undefined를 돌려준다.
  */
 export function toThemeDeclarations(token: PublicToken): string[] | undefined {
   if (token.type === "typography") {

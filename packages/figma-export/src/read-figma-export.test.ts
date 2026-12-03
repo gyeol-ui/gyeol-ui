@@ -151,7 +151,7 @@ describe(findComposedColor.name, () => {
 });
 
 describe(findTypographyReferences.name, () => {
-  it("Text Style의 참조인 칸마다 참조 대상의 토큰 경로를 돌려준다. 참조가 아닌 칸과 모르는 칸은 뺀다", () => {
+  it("Text Style의 참조인 속성마다 참조 대상의 토큰 경로를 돌려준다. 참조가 아닌 속성과 모르는 속성은 뺀다", () => {
     // given, when
     const references = findTypographyReferences(
       toToken({

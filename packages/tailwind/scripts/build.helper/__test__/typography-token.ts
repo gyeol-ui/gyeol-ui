@@ -1,7 +1,7 @@
 import type { PublicToken } from "../format-theme.helper.ts";
 
 /**
- * Text Style 공개 토큰을 만든다. 칸마다 `@gyeol-ui/tokens`가 내는 CSS 변수 이름을 쓴다.
+ * Text Style 공개 토큰을 만든다. 속성마다 `@gyeol-ui/tokens`가 내는 CSS 변수 이름을 쓴다.
  * @example
  * toTypographyToken("body.md")
  * // { path: "typography.body.md", type: "typography",

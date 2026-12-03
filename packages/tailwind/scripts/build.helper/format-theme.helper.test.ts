@@ -36,7 +36,7 @@ describe(toThemeDeclarations.name, () => {
     ["font.letter-spacing.tight", "dimension"],
     ["font.weight.semibold", "fontWeight"],
   ] as const)(
-    "Style의 칸이 되는 Primitive %s(%s) → 선언 없음",
+    "Style의 속성이 되는 Primitive %s(%s) → 선언 없음",
     (path, type) => {
       // given, when, then
       expect(

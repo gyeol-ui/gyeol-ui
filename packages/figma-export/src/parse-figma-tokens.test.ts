@@ -133,7 +133,7 @@ describe(`${parseFigmaTokens.name}의 Text Style`, () => {
     "letter-spacing": { normal: { $type: "number", $value: 0 } },
   };
 
-  /** `body/md` Text Style. 칸은 모두 Primitive `font`를 가리킨다 */
+  /** `body/md` Text Style. 속성은 모두 Primitive `font`를 가리킨다 */
   const BODY_MD = {
     $type: "typography",
     $value: {
@@ -180,7 +180,7 @@ describe(`${parseFigmaTokens.name}의 Text Style`, () => {
     expect(collections.style).toEqual({});
   });
 
-  it("참조가 아닌 칸, 빠진 칸, 다른 글꼴을 가리키는 fontFamily, px가 아닌 lineHeight, 없는 변수 참조를 알린다", async () => {
+  it("참조가 아닌 속성, 빠진 속성, 다른 글꼴을 가리키는 fontFamily, px가 아닌 lineHeight, 없는 변수 참조를 알린다", async () => {
     // given
     const files = await addTextStyle({
       typography: {

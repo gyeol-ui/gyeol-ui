@@ -58,12 +58,12 @@ export interface PublicValueToken {
   cssVariable: string;
 }
 
-/** Text Style. 칸마다 CSS 변수가 따로 있다 */
+/** Text Style. 속성마다 CSS 변수가 따로 있다 */
 export interface PublicTypographyToken {
   /** DTCG 경로. 예: `typography.body.md` */
   path: string;
   type: "typography";
-  /** 칸 이름 → CSS 변수 이름. 예: `{ fontSize: "--gyeol-typography-body-md-font-size", … }` */
+  /** 속성 이름 → CSS 변수 이름. 예: `{ fontSize: "--gyeol-typography-body-md-font-size", … }` */
   cssVariables: Record<TypographyField, string>;
 }
 
@@ -219,10 +219,10 @@ const isPublicValueType = (type: unknown): type is PublicValueToken["type"] =>
 
 /**
  * 토큰마다 공개 토큰 목록의 항목을 만든다.
- * Text Style을 펼친 칸 토큰(`typography.body.md.font-size` 등)은 Style 하나(`typography.body.md`)로 다시 묶어, 첫 칸의 자리에 둔다.
+ * Text Style을 펼친 속성 토큰(`typography.body.md.font-size` 등)은 Style 하나(`typography.body.md`)로 다시 묶어, 첫 속성의 자리에 둔다.
  */
 const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] => {
-  // Text Style 경로 → 칸 이름 → CSS 변수. 목록에는 경로만 자리로 넣고, 칸을 다 모은 뒤 항목으로 바꾼다
+  // Text Style 경로 → 속성 이름 → CSS 변수. 목록에는 경로만 자리로 넣고, 속성을 다 모은 뒤 항목으로 바꾼다
   const typographyFields = new Map<
     string,
     Partial<Record<TypographyField, string>>
@@ -260,8 +260,8 @@ const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] => {
 };
 
 /**
- * Text Style 하나의 칸 CSS 변수를 공개 토큰 항목으로 만든다.
- * 검증 규칙(style-reference)으로 다섯 칸이 모두 펼쳐지므로 빠진 칸은 없다. 타입을 좁히는 가드다
+ * Text Style 하나의 속성별 CSS 변수를 공개 토큰 항목으로 만든다.
+ * 검증 규칙(style-reference)으로 다섯 속성이 모두 펼쳐지므로 빠진 속성은 없다. 타입을 좁히는 가드다
  */
 function toPublicTypographyToken({
   path,
@@ -279,7 +279,7 @@ function toPublicTypographyToken({
     lineHeight === undefined ||
     letterSpacing === undefined
   ) {
-    throw new Error(`${path}: Text Style의 칸이 빠졌다`);
+    throw new Error(`${path}: Text Style의 속성이 빠졌다`);
   }
   return {
     path,
@@ -369,7 +369,7 @@ const isPublicRootToken = (token: TransformedToken): boolean =>
   token.$type !== "color";
 
 /**
- * Primitive를 실제 값으로, Style을 칸마다 Primitive를 가리키는 `var()` 참조로 `:root`에 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
+ * Primitive를 실제 값으로, Style을 속성마다 Primitive를 가리키는 `var()` 참조로 `:root`에 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
  * TS `tokens`와 공개 토큰 목록에는 공개 API인 Primitive와 Style만 넣는다.
  */
 async function buildRoot({
@@ -392,7 +392,7 @@ async function buildRoot({
     hooks: { formats: LIST_FORMATS },
     platforms: {
       css: configurePlatform([
-        // Primitive는 참조가 없어 실제 값이, Style 칸은 var() 참조가 나온다
+        // Primitive는 참조가 없어 실제 값이, Style 속성은 var() 참조가 나온다
         { format: "css/variables", options: { outputReferences: true } },
       ]),
       ts: configurePlatform([

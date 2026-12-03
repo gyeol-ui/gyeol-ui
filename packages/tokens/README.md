@@ -99,7 +99,7 @@ tokens.radius.md; // "var(--gyeol-radius-md)"
 <div style={{ background: tokens.bgSurface, padding: tokens.spacing[4] }} />;
 ```
 
-범위는 CSS의 공개 API와 같습니다: Semantic 색과 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`)와 Text Style의 칸. Primitive 색은 들어 있지 않습니다. 값은 리터럴 타입이라 `typeof tokens.bgSurface`는 `"var(--gyeol-bg-surface)"`입니다.
+범위는 CSS의 공개 API와 같습니다: Semantic 색과 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`)와 Text Style의 속성. Primitive 색은 들어 있지 않습니다. 값은 리터럴 타입이라 `typeof tokens.bgSurface`는 `"var(--gyeol-bg-surface)"`입니다.
 
 #### `values`: Color Scheme별 실제 색
 
@@ -152,7 +152,7 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 | `path` | DTCG 경로. 그룹은 `.`으로 잇습니다(`alpha.90`) |
 | `type` | `color`, `dimension`, `duration`, `easing`, `fontFamily`, `fontWeight`, `typography` |
 | `cssVariable` | `tokens.css`가 정의하는 CSS 변수 이름. `typography`에는 없습니다 |
-| `cssVariables` | `typography`만 있습니다. 칸 이름 → 그 칸의 CSS 변수 이름 |
+| `cssVariables` | `typography`만 있습니다. 속성 이름 → 그 속성의 CSS 변수 이름 |
 
 범위는 공개 API와 같습니다: Semantic 색 전부(`alpha` 그룹 포함), 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`), Text Style. Primitive 색은 들어 있지 않습니다.
 
@@ -176,7 +176,7 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 | 모션 시간: `"$type": "duration"`, `{ "value": 100, "unit": "ms" }` | CSS에 ms 그대로 `100ms`로 나옵니다. 32비트 float 오차는 소수점 4자리로 반올림해 지웁니다. Style Dictionary의 `time/seconds`(초로 바꾸는 transform)는 쓰지 않습니다. |
 | 모션 easing: `"$type": "easing"`, `"cubic-bezier(0.2, 0, 0, 1)"` | CSS에 문자열 그대로 나옵니다. |
 | 글꼴 이름: `"$type": "string"` (`font.family.*`) | 뒤에 폴백 스택을 붙입니다. CSS에는 `Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`로 나옵니다. |
-| Text Style: `Style/default.tokens.json`의 `"$type": "typography"` (플러그인이 만든다) | 칸마다 CSS 변수로 펼쳐 `:root`에 냅니다. 값은 칸이 가리키는 Primitive의 `var()`입니다(`--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`). |
+| Text Style: `Style/default.tokens.json`의 `"$type": "typography"` (플러그인이 만든다) | 속성마다 CSS 변수로 펼쳐 `:root`에 냅니다. 값은 속성이 가리키는 Primitive의 `var()`입니다(`--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`). |
 | 색: `{ "colorSpace": "srgb", "components": [0.980400025844574, …], "alpha": 1, "hex": "#FAFAFA" }` | Figma의 32비트 float 오차를 지우려고 components와 alpha를 소수점 4자리로 반올림합니다. CSS에는 hex로, alpha가 1보다 작으면 `rgba()`로 나옵니다. |
 
 Composed Color는 Figma에서 이렇게 나옵니다(`dark`의 `alpha.90`, 일부 속성 생략).
@@ -227,9 +227,9 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `duration-ms` | `duration`은 Figma 기본 export의 모양 `{ "value": 숫자, "unit": "ms" }`이고 값은 0 이상입니다. |
 | `easing-css` | `easing`은 CSS에서 쓸 수 있는 `cubic-bezier(x1, y1, x2, y2)`(x는 0–1)나 키워드(`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`)입니다. Figma의 spring easing(`spring(…)`)은 CSS에 없는 함수라 안 됩니다. |
 | `reference-exists` | alias와 Composed Color가 가리키는 토큰이 있어야 합니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |
-| `style-type` | Style 파일에는 `typography` 복합 토큰(칸을 담은 객체)만 둡니다. |
+| `style-type` | Style 파일에는 `typography` 복합 토큰(속성을 담은 객체)만 둡니다. |
 | `style-path` | Text Style의 경로는 `typography.<그룹>.<크기>`(예: `typography.body.md`)입니다. Figma의 Style 이름 `body/md` 앞에 플러그인이 범주를 붙입니다. |
-| `style-reference` | Text Style은 `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` 칸을 모두, 그 칸만 가지고, 모든 칸이 변수 참조(`{font.size.md}`)입니다. 가리키는 변수가 있는지는 `reference-exists`가 봅니다. |
+| `style-reference` | Text Style은 `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` 속성을 모두, 그 속성만 가지고, 모든 속성이 변수 참조(`{font.size.md}`)입니다. 가리키는 변수가 있는지는 `reference-exists`가 봅니다. |
 | `typography-font-family` | 모든 Text Style의 `fontFamily`는 `font.family.sans`를 가리킵니다. |
 | `typography-line-height` | `lineHeight`는 줄 높이 Primitive(`font.line-height.*`, px)를 가리킵니다. 값이 같아도 간격(`spacing.6`)이나 글자 크기는 안 됩니다. DTCG 표준(글자 크기의 배수)과 다릅니다. |
 | `reference-no-cycle` | 참조가 순환하면 안 됩니다(`fg-default` → `fg-muted` → `fg-default`). 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 나옵니다. |
