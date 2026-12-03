@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tokens@0.2.0...@gyeol-ui/tokens@0.3.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* Figma 토큰을 처음 동기화하고 ring-offset Role을 지운다 ([#189](https://github.com/gyeol-ui/gyeol-ui/issues/189))
+
+### Features
+
+* Effect Style을 쓸 수 있게 한다 ([#183](https://github.com/gyeol-ui/gyeol-ui/issues/183)) ([59307f4](https://github.com/gyeol-ui/gyeol-ui/commit/59307f4e5848d5aff106831380b59518d91df0cc))
+* Figma 토큰을 처음 동기화하고 ring-offset Role을 지운다 ([#189](https://github.com/gyeol-ui/gyeol-ui/issues/189)) ([93d5d62](https://github.com/gyeol-ui/gyeol-ui/commit/93d5d62ab2f4e6f1fe3e2f13d9293909dff99cb0))
+* **figma-plugin:** 토큰 내보내기가 Text Style과 Effect Style을 내보낸다 ([#184](https://github.com/gyeol-ui/gyeol-ui/issues/184)) ([98e7423](https://github.com/gyeol-ui/gyeol-ui/commit/98e7423fda8568aaa76d41e6792eb0f5a1dcc5b9))
+* **tailwind:** 포커스 링 토큰을 검증, 빌드, Tailwind 테마, Storybook에서 쓸 수 있게 한다 ([#176](https://github.com/gyeol-ui/gyeol-ui/issues/176)) ([90ba88d](https://github.com/gyeol-ui/gyeol-ui/commit/90ba88d4c5523f0cf90a4e7c49f35f54ea15f152))
+* Text Style을 쓸 수 있게 한다 ([#178](https://github.com/gyeol-ui/gyeol-ui/issues/178)) ([5083bc6](https://github.com/gyeol-ui/gyeol-ui/commit/5083bc64b8d4d2428448eee48a2b8203c3bcf08b))
+* 모션 토큰을 검증, 빌드, Tailwind 테마, Storybook에서 쓸 수 있게 한다 ([#175](https://github.com/gyeol-ui/gyeol-ui/issues/175)) ([a2d0170](https://github.com/gyeol-ui/gyeol-ui/commit/a2d01702973c92be4fbcdf928f4b4738dda384f0))
+
 ## [0.2.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tokens@0.1.0...@gyeol-ui/tokens@0.2.0) (2026-12-01)
 
 
