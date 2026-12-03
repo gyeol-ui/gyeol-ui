@@ -5,7 +5,7 @@ const config: UserConfig = defineConfig({
   entry: {
     index: "src/index.ts",
   },
-  // 모듈 하나가 파일 하나가 되게 한다. Part 파일마다 둔 'use client'가 파일 단위로 남는다
+  // 모듈 하나가 파일 하나가 되게 한다. Part 파일마다 둔 'use client'가 파일 단위로 남게 하려는 것이다
   unbundle: true,
   format: "esm",
   platform: "neutral",

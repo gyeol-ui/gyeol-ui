@@ -16,7 +16,7 @@ peer는 아래와 같습니다. ESM만 제공합니다.
 |---|---|---|
 | `react` | `>=18` | |
 | `react-dom` | `>=18` | 컴포넌트가 감싸는 `@base-ui/react`가 요구합니다 |
-| `@gyeol-ui/tailwind` | 이 패키지와 같은 시기의 버전 | 토큰 클래스(`bg-bg-surface`, `text-body-md`)를 만드는 테마입니다. 앱에 한 벌만 있어야 하므로 peer입니다 |
+| `@gyeol-ui/tailwind` | 배포할 때의 버전부터 같은 minor까지(`^0.x.y`) | 토큰 클래스(`bg-bg-surface`, `text-body-md`)를 만드는 테마입니다. 앱에 한 벌만 있어야 하므로 peer입니다 |
 | `tailwindcss` | `^4` | 컴포넌트의 CSS는 앱의 Tailwind가 생성합니다 |
 
 `@base-ui/react`, `class-variance-authority`, `clsx`, `tailwind-merge`는 이 패키지와 함께 설치되므로 따로 설치하지 않습니다.
