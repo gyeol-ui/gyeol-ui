@@ -18,7 +18,7 @@ import type {
 } from "../../../@shared/variables-snapshot.type.ts";
 import type { TokenSourceSnapshot } from "../../../@shared/styles-snapshot.type.ts";
 import { toStyleFile } from "./to-style-file.ts";
-import { setAtPath } from "./@shared/set-at-path.ts";
+import { addTokenToGroup } from "./@shared/add-token-to-group.ts";
 import { toTokenReference } from "./@shared/to-token-reference.ts";
 
 /**
@@ -115,10 +115,10 @@ function formatModeFile({
   const group: Record<string, unknown> = {};
   for (const id of collection.variableIds) {
     const variable = findVariable({ index, id });
-    setAtPath({
+    addTokenToGroup({
       group,
       path: variable.name.split("/"),
-      value: toExportToken({ index, variable, modeId: mode.modeId }),
+      token: toExportToken({ index, variable, modeId: mode.modeId }),
     });
   }
   group["$extensions"] = { "com.figma.modeName": modeName };

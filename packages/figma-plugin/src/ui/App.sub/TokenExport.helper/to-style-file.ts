@@ -10,7 +10,7 @@ import type {
   StylesSnapshot,
 } from "../../../@shared/styles-snapshot.type.ts";
 import type { SnapshotVariable } from "../../../@shared/variables-snapshot.type.ts";
-import { setAtPath } from "./@shared/set-at-path.ts";
+import { addTokenToGroup } from "./@shared/add-token-to-group.ts";
 import { toTokenReference } from "./@shared/to-token-reference.ts";
 
 /**
@@ -40,7 +40,8 @@ export function toStyleFile({
 
   const group: Record<string, unknown> = {};
   for (const result of results) {
-    if (result.ok) setAtPath({ group, path: result.path, value: result.token });
+    if (result.ok)
+      addTokenToGroup({ group, path: result.path, token: result.token });
   }
   return JSON.stringify(group, null, 2);
 }
