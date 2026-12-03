@@ -36,7 +36,7 @@ describe(toThemeDeclarations.name, () => {
     ["font.letter-spacing.tight", "dimension"],
     ["font.weight.semibold", "fontWeight"],
   ] as const)(
-    "Style의 필드가 되는 Primitive %s(%s) → 선언 없음",
+    "Text Style이 가리키는 글자 Primitive %s(%s) → 선언 없음",
     (path, type) => {
       // given, when, then
       expect(

@@ -176,7 +176,7 @@ tools/
     - `--default-transition-duration`과 `--default-transition-timing-function`은 `motion.duration.normal`과 `motion.easing.standard`로 둔다. 비우면 `transition` 클래스의 시간이 0초가 되고, Tailwind 기본값(150ms)을 남기면 토큰에 없는 값이 된다.
     - `prefers-reduced-motion`은 토큰에서 다루지 않는다. 등장·퇴장이 있는 컴포넌트가 `motion-reduce:`로 직접 처리한다. duration을 0으로 바꾸면 `transitionend`에 기대는 퇴장 처리가 꼬일 수 있기 때문이다.
     - `outline.width` → `--outline-width-*`, `outline.offset` → `--outline-offset-*`. 색은 `outline` Role → `--outline-color-*`(`outline-focus outline-offset-focus outline-outline-focus`)
-    - Style의 필드가 되는 Primitive(`font.size`, `font.weight`, `font.line-height`, `shadow.offset-y` 등)는 Tailwind namespace에 넣지 않는다. 디자이너가 적용하는 단위가 Style이라서, 필드를 따로 쓰면 Figma에 없는 조합이 생긴다. 더하는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이므로 필요해질 때 더한다. CSS 변수(`--gyeol-font-*`)는 계속 공개한다.
+    - Style이 가리키는 Primitive(`font.size`, `font.weight`, `font.line-height`, `shadow.offset-y` 등)는 Tailwind namespace에 넣지 않는다. 디자이너가 적용하는 단위가 Style이라서, 필드를 따로 쓰면 Figma에 없는 조합이 생긴다. 더하는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이므로 필요해질 때 더한다. CSS 변수(`--gyeol-font-*`)는 계속 공개한다.
     - 토큰과 대응하지 않는 이웃 namespace(`--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`, `--animate-*`)도 비운다. 디자인 시스템 밖의 그림자와 애니메이션이 들어오지 않게 하려는 것이다. `--default-mono-font-family`는 남겨 `code` 요소가 기본 mono 스택을 쓴다.
     - 테마를 비워도 숫자로 생기는 유틸리티(`outline-2`, `outline-offset-2`, `duration-150`, `ease-linear`), `*-none`, 임의값은 남는다. 막을지는 eslint-plugin에서 다룬다.
   - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. `@gyeol-ui/tailwind/tailwind-merge` subpath의 `tailwindMergeConfig`로 내보낸다(JS와 `.d.ts`). 사용법은 "컴포넌트 스타일"에 있다.

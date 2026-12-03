@@ -88,7 +88,7 @@ Role에 맞지 않는 조합(`text-bg-surface`, `bg-fg-default`)은 클래스가
 
 - `text-body-md`와 `text-fg-default`처럼 Text Style과 글자색을 함께 씁니다.
 - `<html>`에는 `font.family.sans`가 자동으로 적용됩니다(Tailwind Preflight의 `--default-font-family`). 그래서 보통은 `font-sans`를 붙이지 않습니다.
-- Text Style의 필드가 되는 글자 Primitive(`font.size`, `font.weight`, `font.line-height`, `font.letter-spacing`)는 클래스가 없습니다. Figma에 없는 조합이 생기지 않게 하려는 것입니다. CSS 변수(`--gyeol-font-*`)는 그대로 씁니다.
+- Text Style이 가리키는 글자 Primitive(`font.size`, `font.weight`, `font.line-height`, `font.letter-spacing`)는 클래스가 없습니다. Figma에 없는 조합이 생기지 않게 하려는 것입니다. CSS 변수(`--gyeol-font-*`)는 그대로 씁니다.
 
 ## `dark:`
 
