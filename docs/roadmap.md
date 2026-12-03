@@ -60,7 +60,7 @@
 9. **Switch**: 폼 컨트롤 State Attribute 패턴을 굳힌다.
 10. **TextField**: Base UI `Field`, label·description·error 연결.
 11. **Tabs**: roving focus와 수동·자동 활성화.
-12. **Tooltip**: 첫 위치 계산(Floating UI)과 지연.
+12. **Tooltip**: 첫 위치 계산(Floating UI)과 지연. 그림자를 처음 쓰는 스펙이라 dark에서 떠 있는 표면을 어떻게 구분할지도 정한다. dark의 `bg-surface`(`#09090B`) 위에서는 `shadow-default`(검정 40%)가 거의 보이지 않으므로, 표면 색(예: `bg-subtle`이나 새 Semantic `bg-overlay`)과 `border-default`로 구분하고 그림자는 보조로 둘지 정한다. Dialog, Menu도 이 결정을 따른다.
 13. **Dialog**: 포커스 가두기와 되돌리기, 스크롤 잠금, 등장·퇴장.
 14. **Menu**: 위치 계산과 컬렉션, typeahead를 합친다.
 15. **Phase 1 마무리**: spec 이슈 없이 `ready-for-human` 티켓 하나로 Button, Switch, Dialog를 스크린 리더로 체험한다([아키텍처](./architecture.md)의 "품질"). Button, Switch, Dialog 스펙이 끝나면 시작할 수 있다. `/retro`와 의존성 올리기는 [워크플로우](./workflow.md)의 "Phase를 마칠 때"를 따른다.
