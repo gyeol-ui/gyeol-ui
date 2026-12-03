@@ -19,6 +19,7 @@ describe(toThemeDeclarations.name, () => {
     ["spacing.4", "dimension", "--spacing-4"],
     ["radius.md", "dimension", "--radius-md"],
     ["radius.full", "dimension", "--radius-full"],
+    ["border.width.default", "dimension", "--border-width-default"],
     ["outline.width.focus", "dimension", "--outline-width-focus"],
     ["outline.offset.focus", "dimension", "--outline-offset-focus"],
     ["font.family.sans", "fontFamily", "--font-sans"],
@@ -103,6 +104,9 @@ describe(toThemeDeclarations.name, () => {
     ["outline.focus", "dimension"],
     ["outline.style.focus", "dimension"],
     ["outline.width", "dimension"],
+    // border 범주는 width 그룹 아래에만 둔다
+    ["border.default", "dimension"],
+    ["border.width", "dimension"],
     ["font.family", "fontFamily"],
     // Effect Style은 shadow 범주 아래에 이름이 있어야 한다
     ["shadow", "shadow"],

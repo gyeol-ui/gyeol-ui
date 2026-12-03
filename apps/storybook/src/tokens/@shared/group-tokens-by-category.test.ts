@@ -37,6 +37,42 @@ describe(groupTokensByCategory.name, () => {
         { path: "spacing.12", cssVariable: "--gyeol-spacing-12" },
       ],
       radius: [{ path: "radius.lg", cssVariable: "--gyeol-radius-lg" }],
+      borderWidth: [],
+      motion: [],
+      focusRing: [],
+      typography: [],
+      shadow: [],
+    });
+  });
+
+  it("border.width는 테두리 두께 범주에, border Role 색은 색 범주에 들어간다", () => {
+    // given, when
+    const groups = groupTokensByCategory([
+      {
+        path: "border-default",
+        type: "color",
+        cssVariable: "--gyeol-border-default",
+      },
+      {
+        path: "border.width.default",
+        type: "dimension",
+        cssVariable: "--gyeol-border-width-default",
+      },
+    ]);
+
+    // then
+    expect(groups).toEqual({
+      color: [
+        { path: "border-default", cssVariable: "--gyeol-border-default" },
+      ],
+      spacing: [],
+      radius: [],
+      borderWidth: [
+        {
+          path: "border.width.default",
+          cssVariable: "--gyeol-border-width-default",
+        },
+      ],
       motion: [],
       focusRing: [],
       typography: [],
@@ -64,6 +100,7 @@ describe(groupTokensByCategory.name, () => {
       color: [],
       spacing: [],
       radius: [],
+      borderWidth: [],
       motion: [
         {
           path: "motion.duration.fast",
@@ -106,6 +143,7 @@ describe(groupTokensByCategory.name, () => {
       color: [],
       spacing: [],
       radius: [],
+      borderWidth: [],
       motion: [],
       focusRing: [
         { path: "outline-focus", cssVariable: "--gyeol-outline-focus" },
@@ -158,6 +196,7 @@ describe(groupTokensByCategory.name, () => {
       color: [],
       spacing: [],
       radius: [],
+      borderWidth: [],
       motion: [],
       focusRing: [],
       typography: [{ path: "typography.body.md", cssVariables }],
@@ -202,6 +241,7 @@ describe(groupTokensByCategory.name, () => {
       ],
       spacing: [],
       radius: [],
+      borderWidth: [],
       motion: [],
       focusRing: [],
       typography: [],
@@ -225,6 +265,7 @@ describe(groupTokensByCategory.name, () => {
       color: [{ path: "alpha.90", cssVariable: "--gyeol-alpha-90" }],
       spacing: [],
       radius: [],
+      borderWidth: [],
       motion: [],
       focusRing: [],
       typography: [],

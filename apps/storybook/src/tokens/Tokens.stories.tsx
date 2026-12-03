@@ -35,6 +35,11 @@ export const Radius: Story = {
   args: { category: "radius", tokens: groups.radius },
 };
 
+/** 테두리 두께(`border.width.*`). 상자의 테두리 두께가 값이다. 테두리 색은 Semantic `border` Role이라 색 스토리에 있다 */
+export const BorderWidth: Story = {
+  args: { category: "borderWidth", tokens: groups.borderWidth },
+};
+
 /**
  * 모션(`motion.duration.*`, `motion.easing.*`). 표에 포인터를 올리면 막대가 함께 움직인다.
  * duration은 linear로 그 시간 동안, easing은 1초 동안 그 곡선으로 움직인다

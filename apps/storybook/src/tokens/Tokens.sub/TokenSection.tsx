@@ -112,6 +112,17 @@ const PREVIEWS: Record<
       }}
     />
   ),
+  borderWidth: ({ token }) => (
+    <div
+      style={{
+        width: 64,
+        height: 64,
+        borderRadius: 6,
+        border: `var(${token.cssVariable}) solid var(--gyeol-fg-default)`,
+        background: "var(--gyeol-bg-surface)",
+      }}
+    />
+  ),
   motion: ({ token, hovered }) => (
     <div
       style={{

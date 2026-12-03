@@ -23,7 +23,13 @@ export interface TypographyToken {
 
 /** CSS 변수 하나짜리 Token을 표로 보여주는 범주. 스토리 하나가 범주 하나다 */
 export type TokenCategory =
-  "color" | "spacing" | "radius" | "motion" | "focusRing" | "shadow";
+  | "color"
+  | "spacing"
+  | "radius"
+  | "borderWidth"
+  | "motion"
+  | "focusRing"
+  | "shadow";
 
 export type TokensByCategory = Record<TokenCategory, CategoryToken[]> & {
   typography: TypographyToken[];
@@ -35,8 +41,8 @@ const SHADOW_CATEGORY = "shadow";
 /**
  * 색이 아닌 토큰이 어느 범주로 가는지 정한 표.
  * 바깥 키는 토큰의 `type`이고, 안쪽은 "경로가 이 앞부분으로 시작하면 → 이 범주"다.
- * 대부분 경로의 첫 조각(`spacing`)만 보지만, `outline`은 아래의 `width`와 `offset`을 포커스 링 범주로 보내야 해서 두 조각(`outline.width`)까지 본다.
- * @example `dimension` + `spacing.4` → `spacing`, `dimension` + `outline.width.focus` → `focusRing`, `duration` + `motion.duration.fast` → `motion`, `shadow` + `shadow.raised` → `shadow`
+ * 대부분 경로의 첫 조각(`spacing`)만 보지만, `outline`은 아래의 `width`와 `offset`을 포커스 링 범주로 보내야 해서 두 조각(`outline.width`)까지 본다. `border.width`도 범주 이름에 맞춰 두 조각까지 본다.
+ * @example `dimension` + `spacing.4` → `spacing`, `dimension` + `border.width.default` → `borderWidth`, `dimension` + `outline.width.focus` → `focusRing`, `duration` + `motion.duration.fast` → `motion`, `shadow` + `shadow.raised` → `shadow`
  */
 const TYPE_CATEGORIES: Readonly<
   Record<string, Readonly<Record<string, TokenCategory>>>
@@ -44,6 +50,7 @@ const TYPE_CATEGORIES: Readonly<
   dimension: {
     spacing: "spacing",
     radius: "radius",
+    "border.width": "borderWidth",
     "outline.width": "focusRing",
     "outline.offset": "focusRing",
   },
@@ -89,6 +96,7 @@ export function groupTokensByCategory(
     color: [],
     spacing: [],
     radius: [],
+    borderWidth: [],
     motion: [],
     focusRing: [],
     typography: [],
