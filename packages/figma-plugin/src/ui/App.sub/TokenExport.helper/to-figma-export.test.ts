@@ -3,8 +3,6 @@ import { FIGMA_TOKEN_FILES } from "@gyeol-ui/figma-export";
 import {
   readFigmaExportFixture,
   readSnapshotFixture,
-  readExpectedStyleFileFixture,
-  readTokenSourceSnapshotFixture,
 } from "../__test__/figma-fixture.ts";
 import { toFigmaExport, UnsupportedVariablesError } from "./to-figma-export.ts";
 import { UnsupportedStylesError } from "./to-style-file.ts";
@@ -13,12 +11,11 @@ import type {
   SnapshotTextStyle,
   TokenSourceSnapshot,
 } from "../../../@shared/styles-snapshot.type.ts";
-import type { SnapshotVariable } from "../../../@shared/variables-snapshot.type.ts";
 
 describe(toFigmaExport.name, () => {
-  it("Style이 없는 Plugin API 스냅샷을 같은 순간의 Figma 기본 export와 바이트 단위로 같은 파일 세 개와 빈 Style 파일로 바꾼다", async () => {
+  it("Plugin API 스냅샷을 같은 순간의 Figma 기본 export와 바이트 단위로 같은 Variables 파일 세 개와 Style 기대값과 같은 Style 파일로 바꾼다", async () => {
     // given
-    const snapshot = { ...(await readSnapshotFixture()), ...NO_STYLES };
+    const snapshot = await readSnapshotFixture();
     const expected = await readFigmaExportFixture();
 
     // when
@@ -28,147 +25,25 @@ describe(toFigmaExport.name, () => {
     expect(files).toEqual(expected);
   });
 
-  it("Text Style과 Effect Style을 필드마다 바인딩한 변수의 참조로 적은 Style 파일로 바꾼다", async () => {
+  it("Style이 없으면 빈 Style 파일을 쓰고 Variables 파일은 그대로 쓴다", async () => {
     // given
-    const snapshot = await readTokenSourceSnapshotFixture();
-    const expected = await readExpectedStyleFileFixture();
-
-    // when
-    const files = toFigmaExport(snapshot);
-
-    // then
-    expect(files[FIGMA_TOKEN_FILES.style]).toBe(expected);
-  });
-
-  it("STRING, TIMING, EASING 변수와 FONT_WEIGHT scope를 Figma 기본 export의 모양으로 쓴다", async () => {
-    // given: Figma 티켓에서 만든 변수 값 그대로다. Plugin API는 32비트 float로, TIMING은 초로 돌려준다
-    const snapshot = { ...(await readSnapshotFixture()), ...NO_STYLES };
-    const primitive = snapshot.collections.find((c) => c.name === "Primitive")!;
-    const addPrimitive = (
-      variable: Pick<
-        SnapshotVariable,
-        "id" | "name" | "resolvedType" | "scopes"
-      > & { value: VariableValue },
-    ) => {
-      const { value, ...rest } = variable;
-      snapshot.variables.push({
-        ...rest,
-        key: variable.id,
-        variableCollectionId: primitive.id,
-        description: "",
-        hiddenFromPublishing: false,
-        codeSyntax: {},
-        valuesByMode: { [primitive.defaultModeId]: value },
-      });
-      primitive.variableIds.push(variable.id);
+    const snapshot = {
+      ...(await readSnapshotFixture()),
+      textStyles: [],
+      effectStyles: [],
     };
-    addPrimitive({
-      id: "VariableID:58:2",
-      name: "font/family/sans",
-      resolvedType: "STRING",
-      scopes: ["FONT_FAMILY"],
-      value: "Pretendard",
-    });
-    addPrimitive({
-      id: "VariableID:58:20",
-      name: "font/weight/bold",
-      resolvedType: "FLOAT",
-      scopes: ["FONT_WEIGHT"],
-      value: 700,
-    });
-    addPrimitive({
-      id: "VariableID:58:35",
-      name: "motion/duration/slow",
-      resolvedType: "TIMING",
-      scopes: ["ALL_SCOPES"],
-      value: 0.30000001192092896,
-    });
-    addPrimitive({
-      id: "VariableID:58:38",
-      name: "motion/easing/exit",
-      resolvedType: "EASING",
-      scopes: ["ALL_SCOPES"],
-      value: {
-        type: "CUSTOM_CUBIC_BEZIER",
-        easingFunctionCubicBezier: {
-          x1: 0.30000001192092896,
-          y1: 0,
-          x2: 1,
-          y2: 1,
-        },
-      },
-    });
-    addPrimitive({
-      id: "VariableID:58:41",
-      name: "motion/easing/out",
-      resolvedType: "EASING",
-      scopes: ["ALL_SCOPES"],
-      value: { type: "EASE_OUT" },
-    });
+    const expected = await readFigmaExportFixture();
 
     // when
     const files = toFigmaExport(snapshot);
 
     // then
-    const json = JSON.parse(files[FIGMA_TOKEN_FILES.primitive]!);
-    expect(json.font).toEqual({
-      family: {
-        sans: {
-          $type: "string",
-          $value: "Pretendard",
-          $extensions: {
-            "com.figma.variableId": "VariableID:58:2",
-            "com.figma.scopes": ["FONT_FAMILY"],
-            "com.figma.type": "string",
-          },
-        },
-      },
-      weight: {
-        bold: {
-          $type: "number",
-          $value: 700,
-          $extensions: {
-            "com.figma.variableId": "VariableID:58:20",
-            "com.figma.scopes": ["FONT_STYLE"],
-          },
-        },
-      },
-    });
-    expect(json.motion).toEqual({
-      duration: {
-        slow: {
-          $type: "duration",
-          $value: { value: 300, unit: "ms" },
-          $extensions: {
-            "com.figma.variableId": "VariableID:58:35",
-            "com.figma.scopes": ["ALL_SCOPES"],
-          },
-        },
-      },
-      easing: {
-        exit: {
-          $type: "easing",
-          $value: "cubic-bezier(0.3, 0, 1, 1)",
-          $extensions: {
-            "com.figma.variableId": "VariableID:58:38",
-            "com.figma.scopes": ["ALL_SCOPES"],
-          },
-        },
-        out: {
-          $type: "easing",
-          $value: "ease-out",
-          $extensions: {
-            "com.figma.variableId": "VariableID:58:41",
-            "com.figma.scopes": ["ALL_SCOPES"],
-          },
-        },
-      },
-    });
+    expect(files).toEqual({ ...expected, [FIGMA_TOKEN_FILES.style]: "{}" });
   });
 
   it("Style에 바인딩해야 하는 필드가 바인딩되지 않았으면 Style 이름과 필드 이름을 담은 오류를 낸다", async () => {
     // given: body/md의 lineHeight, raised의 radius 바인딩을 푼다
-    const snapshot = await readTokenSourceSnapshotFixture();
+    const snapshot = await readSnapshotFixture();
     delete findTextStyle({ snapshot, name: "body/md" }).boundVariables
       .lineHeight;
     delete findEffectStyle({ snapshot, name: "raised" }).effects[0]!
@@ -188,7 +63,7 @@ describe(toFigmaExport.name, () => {
 
   it("Text Style의 fontStyle이 바인딩돼 있으면 fontWeight 숫자 변수로 바인딩하라는 오류를 낸다", async () => {
     // given: Figma는 fontStyle을 바인딩하면 fontWeight 바인딩을 푼다
-    const snapshot = await readTokenSourceSnapshotFixture();
+    const snapshot = await readSnapshotFixture();
     const style = findTextStyle({ snapshot, name: "heading/md" });
     delete style.boundVariables.fontWeight;
     style.boundVariables.fontStyle = {
@@ -210,7 +85,7 @@ describe(toFigmaExport.name, () => {
 
   it("Text Style의 paragraphSpacing이나 paragraphIndent가 0이 아니면 오류를 낸다", async () => {
     // given
-    const snapshot = await readTokenSourceSnapshotFixture();
+    const snapshot = await readSnapshotFixture();
     findTextStyle({ snapshot, name: "body/lg" }).paragraphSpacing = 8;
     findTextStyle({ snapshot, name: "caption/md" }).paragraphIndent = 4;
 
@@ -228,7 +103,7 @@ describe(toFigmaExport.name, () => {
 
   it("Effect Style에 INNER_SHADOW나 그림자가 아닌 효과가 있으면 오류를 낸다", async () => {
     // given: overlay를 inner shadow로 바꾸고, modal에 layer blur를 더한다
-    const snapshot = await readTokenSourceSnapshotFixture();
+    const snapshot = await readSnapshotFixture();
     findEffectStyle({ snapshot, name: "overlay" }).effects[0]!.type =
       "INNER_SHADOW";
     findEffectStyle({ snapshot, name: "modal" }).effects.push({
@@ -250,7 +125,7 @@ describe(toFigmaExport.name, () => {
 
   it("Primitive와 Semantic 외의 collection이 있으면 오류를 낸다", async () => {
     // given
-    const snapshot = { ...(await readSnapshotFixture()), ...NO_STYLES };
+    const snapshot = await readSnapshotFixture();
     snapshot.collections.push({
       id: "VariableCollectionId:9:1",
       key: "component",
@@ -273,7 +148,7 @@ describe(toFigmaExport.name, () => {
 
   it("정해진 mode 외의 mode가 있거나 정해진 mode가 없으면 오류를 낸다", async () => {
     // given
-    const snapshot = { ...(await readSnapshotFixture()), ...NO_STYLES };
+    const snapshot = await readSnapshotFixture();
     const [primitive, semantic] = snapshot.collections;
     primitive!.modes = [{ name: "base", modeId: "5:0" }];
     semantic!.modes.push({ name: "high-contrast", modeId: "5:9" });
@@ -292,7 +167,7 @@ describe(toFigmaExport.name, () => {
 
   it("Primitive나 Semantic collection이 없으면 오류를 낸다", async () => {
     // given
-    const snapshot = { ...(await readSnapshotFixture()), ...NO_STYLES };
+    const snapshot = await readSnapshotFixture();
     snapshot.collections = snapshot.collections.filter(
       ({ name }) => name !== "Semantic",
     );
@@ -306,8 +181,6 @@ describe(toFigmaExport.name, () => {
     );
   });
 });
-
-const NO_STYLES = { textStyles: [], effectStyles: [] };
 
 const findTextStyle = ({
   snapshot,

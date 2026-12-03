@@ -64,4 +64,4 @@ pnpm turbo run build --filter @gyeol-ui/figma-plugin
 | `pnpm test`      | 변환기 테스트(Plugin API 스냅샷 → 기본 export)와 미리보기, PR 제목, GitHub 응답 helper 테스트를 돌린다 |
 | `pnpm typecheck` | `tsc --noEmit`                                                                                         |
 
-변환기 테스트의 입력과 기대값은 `packages/figma-export/fixtures/`의 스냅샷과 기본 export입니다. 아이콘 테스트는 같은 폴더의 `icons/`(Figma `Icons` 페이지에서 뜬 SVG)를 내보낸 Icon 목록으로 읽습니다. Figma가 export 형식을 바꾸면 fixture를 다시 떠서 변환기와 tokens 빌드를 함께 고칩니다([ADR-0006](../../docs/adr/0006-figma-native-dtcg-as-token-source.md)).
+변환기 테스트의 입력은 `packages/figma-export/fixtures/`의 Plugin API 스냅샷(Variables와 Style)이고, 기대값은 같은 폴더의 토큰 파일 네 개(같은 순간의 Variables 기본 export와 손으로 쓴 Style 파일)입니다. 아이콘 테스트는 같은 폴더의 `icons/`(Figma `Icons` 페이지에서 뜬 SVG)를 내보낸 Icon 목록으로 읽습니다. Figma가 export 형식을 바꾸면 fixture를 다시 떠서 변환기와 tokens 빌드를 함께 고칩니다([ADR-0006](../../docs/adr/0006-figma-native-dtcg-as-token-source.md)).
