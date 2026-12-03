@@ -23,19 +23,20 @@ export interface TypographyToken {
 
 /** CSS 변수 하나짜리 Token을 표로 보여주는 범주. 스토리 하나가 범주 하나다 */
 export type TokenCategory =
-  "color" | "spacing" | "radius" | "motion" | "focusRing";
+  "color" | "spacing" | "radius" | "motion" | "focusRing" | "shadow";
 
 export type TokensByCategory = Record<TokenCategory, CategoryToken[]> & {
   typography: TypographyToken[];
-  /** Effect Style(`shadow.*`). Color Scheme마다 상자를 따로 그려야 해서 표 범주와 따로 둔다 */
-  shadow: CategoryToken[];
 };
+
+/** Effect Style과 그림자 Primitive의 경로 첫 조각 */
+const SHADOW_CATEGORY = "shadow";
 
 /**
  * 색이 아닌 토큰이 어느 범주로 가는지 정한 표.
  * 바깥 키는 토큰의 `type`이고, 안쪽은 "경로가 이 앞부분으로 시작하면 → 이 범주"다.
  * 대부분 경로의 첫 조각(`spacing`)만 보지만, `outline`은 아래의 `width`와 `offset`을 포커스 링 범주로 보내야 해서 두 조각(`outline.width`)까지 본다.
- * @example `dimension` + `spacing.4` → `spacing`, `dimension` + `outline.width.focus` → `focusRing`, `duration` + `motion.duration.fast` → `motion`
+ * @example `dimension` + `spacing.4` → `spacing`, `dimension` + `outline.width.focus` → `focusRing`, `duration` + `motion.duration.fast` → `motion`, `shadow` + `shadow.raised` → `shadow`
  */
 const TYPE_CATEGORIES: Readonly<
   Record<string, Readonly<Record<string, TokenCategory>>>
@@ -48,6 +49,7 @@ const TYPE_CATEGORIES: Readonly<
   },
   duration: { motion: "motion" },
   easing: { motion: "motion" },
+  shadow: { [SHADOW_CATEGORY]: "shadow" },
 };
 
 /**
@@ -99,14 +101,6 @@ export function groupTokensByCategory(
       groups.typography.push({ path, cssVariables });
       continue;
     }
-    if (
-      type === "shadow" &&
-      path.startsWith(`${SHADOW_CATEGORY}.`) &&
-      cssVariable !== undefined
-    ) {
-      groups.shadow.push({ path, cssVariable });
-      continue;
-    }
     if (isFontPrimitive(token) || isShadowPrimitive(token)) continue;
     const category = findCategory(token);
     if (category === undefined || cssVariable === undefined) {
@@ -117,7 +111,7 @@ export function groupTokensByCategory(
   }
   if (unknownTokens.length > 0) {
     throw new Error(
-      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color나 typography이거나, 경로가 ${SHADOW_CATEGORY}.*인 shadow이거나, ${Object.entries(
+      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color나 typography이거나, ${Object.entries(
         TYPE_CATEGORIES,
       )
         .map(
@@ -139,9 +133,6 @@ const isFontPrimitive = ({ path, type }: PublicToken) =>
   path.startsWith("font.") && FONT_PRIMITIVE_TYPES.includes(type);
 
 const FONT_PRIMITIVE_TYPES = ["fontFamily", "dimension", "fontWeight"];
-
-/** Effect Style과 그림자 Primitive의 경로 첫 조각 */
-const SHADOW_CATEGORY = "shadow";
 
 /** 그림자 Primitive(`shadow.offset-y.sm`, `shadow.blur.sm` 등)인지 판단한다 */
 const isShadowPrimitive = ({ path, type }: PublicToken) =>

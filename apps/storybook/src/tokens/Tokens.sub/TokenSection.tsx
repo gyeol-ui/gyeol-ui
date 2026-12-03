@@ -159,6 +159,18 @@ const PREVIEWS: Record<
       </button>
     </>
   ),
+  shadow: ({ token }) => (
+    <div
+      style={{
+        width: 96,
+        height: 64,
+        margin: 16,
+        borderRadius: 8,
+        background: "var(--gyeol-bg-surface)",
+        boxShadow: `var(${token.cssVariable})`,
+      }}
+    />
+  ),
 };
 
 const MOTION_TRACK_WIDTH = 160;

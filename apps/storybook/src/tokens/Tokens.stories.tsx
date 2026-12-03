@@ -1,7 +1,6 @@
 import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TokenSection } from "./Tokens.sub/TokenSection.tsx";
-import { ShadowSection } from "./Tokens.sub/ShadowSection.tsx";
 import { TypographySection } from "./Tokens.sub/TypographySection.tsx";
 import { groupTokensByCategory } from "./@shared/group-tokens-by-category.ts";
 
@@ -59,9 +58,9 @@ export const Typography: StoryObj = {
 };
 
 /**
- * Effect Style(`shadow.*`). 툴바의 Color Scheme과 관계없이 light와 dark 상자를 나란히 보인다.
- * 그림자 색은 Semantic `shadow` Role이라 Color Scheme마다 다르다
+ * Effect Style(`shadow.*`). 상자의 그림자가 값이다.
+ * 그림자 색은 Semantic `shadow` Role이라, 툴바에서 Color Scheme을 바꾸면 그림자 색도 바뀐다
  */
-export const Shadow: StoryObj = {
-  render: () => <ShadowSection tokens={groups.shadow} />,
+export const Shadow: Story = {
+  args: { category: "shadow", tokens: groups.shadow },
 };
