@@ -1,14 +1,14 @@
 # @gyeol-ui/figma-plugin
 
-gyeol-ui Figma 라이브러리의 Variables와 Icon을 저장소의 원본(`packages/tokens/tokens/`, `packages/icons/svg/`)과 같은 형식으로 내보내고 동기화 PR을 여는 Figma 개발 플러그인입니다. Community에 배포하지 않고 Figma 데스크톱 앱에서 개발 플러그인으로만 씁니다.
+gyeol-ui Figma 라이브러리의 Variables, Text Style, Effect Style과 Icon을 저장소의 원본(`packages/tokens/tokens/`, `packages/icons/svg/`)과 같은 형식으로 내보내고 동기화 PR을 여는 Figma 개발 플러그인입니다. Community에 배포하지 않고 Figma 데스크톱 앱에서 개발 플러그인으로만 씁니다.
 
 플러그인 하나에 명령이 두 개 있고, 명령마다 다른 화면을 띄웁니다. PAT는 두 명령이 함께 쓰고, `main`의 파일을 읽어 비교할 때와 동기화할 때 모두 씁니다. PAT를 저장하기 전에는 검증 결과까지만 보입니다.
 
 ### 토큰 내보내기
 
-1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾼다.
+1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾸고, 로컬 Text Style과 Effect Style을 DTCG `typography`, `shadow` 토큰으로 `Style/default`에 쓴다. Style의 칸이 변수에 바인딩되지 않았거나, `fontStyle`이 바인딩됐거나, 문단 간격·들여쓰기가 0이 아니거나, drop shadow가 아닌 효과가 있으면 Style 이름과 칸 이름을 보여 주고 멈춘다.
 2. `@gyeol-ui/figma-export`의 규칙으로 검증한다. 위반이 있으면 collection/mode, 토큰 경로, 이유를 보여 준다.
-3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 PAT로 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다.
+3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 PAT로 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다. Style은 칸마다의 참조 대상을 보여 준다. `main`에 Style 파일이 아직 없으면 Style 토큰은 모두 추가로 보인다.
 4. 변경이 없거나, 검증에 실패했거나, PAT가 없거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
 5. PR 제목을 확인하고 동기화하면, 저장한 PAT로 `figma-sync` workflow를 실행시키고 실행 링크를 보여 준다. workflow가 다시 검증하고 토큰 파일 PR을 열거나 갱신한다([ADR-0007](../../docs/adr/0007-plugin-dispatches-sync-workflow.md)).
 
@@ -54,7 +54,7 @@ pnpm turbo run build --filter @gyeol-ui/figma-plugin
 2. 메뉴에서 Plugins → Development → Import plugin from manifest…를 고르고 이 폴더의 `manifest.json`을 선택합니다. 한 번만 하면 됩니다.
 3. Plugins → Development → gyeol-ui export → "토큰 내보내기" 또는 "아이콘 내보내기"로 실행합니다. 예전에 `gyeol-ui token export`라는 이름으로 불러왔어도 플러그인 ID가 같아 다시 불러오지 않아도 됩니다.
 
-코드를 고친 뒤에는 다시 빌드하고 플러그인을 다시 실행합니다. 창의 "다시 읽기"는 Variables나 `Icons` 페이지만 다시 읽습니다.
+코드를 고친 뒤에는 다시 빌드하고 플러그인을 다시 실행합니다. 창의 "다시 읽기"는 Variables와 Style, 또는 `Icons` 페이지만 다시 읽습니다.
 
 ## 개발
 

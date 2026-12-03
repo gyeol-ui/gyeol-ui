@@ -1,4 +1,4 @@
-// Figma 샌드박스에서 도는 진입점. 명령에 따라 Variables나 Icons 페이지의 Icon을 읽어 UI로 보내고, PAT를 clientStorage에 둔다.
+// Figma 샌드박스에서 도는 진입점. 명령에 따라 Variables와 Style, 또는 Icons 페이지의 Icon을 읽어 UI로 보내고, PAT를 clientStorage에 둔다.
 // 변환, 검증, GitHub 호출은 UI가 한다. UI는 하나이고, 어느 명령으로 실행됐는지 물어 그 명령의 화면을 그린다
 import type {
   MainMessage,
@@ -7,6 +7,7 @@ import type {
 } from "./@shared/messages.type.ts";
 import type { ExportedIcon } from "./@shared/exported-icon.type.ts";
 import type { VariablesSnapshot } from "./@shared/variables-snapshot.type.ts";
+import type { StylesSnapshot } from "./@shared/styles-snapshot.type.ts";
 
 const command: PluginCommand =
   figma.command === "export-icons" ? "export-icons" : "export-tokens";
@@ -24,8 +25,8 @@ figma.showUI(__html__, {
 figma.ui.on("message", async (message: UiMessage) => {
   if (message.type === "read-command") {
     postToUi({ type: "command", command });
-  } else if (message.type === "read-variables") {
-    await postVariables();
+  } else if (message.type === "read-token-sources") {
+    await postTokenSources();
   } else if (message.type === "read-icons") {
     await postIcons();
   } else if (message.type === "read-pat") {
@@ -43,10 +44,16 @@ figma.ui.on("message", async (message: UiMessage) => {
 const postToUi = (message: MainMessage) =>
   figma.ui.postMessage(message, { origin: "*" });
 
-/** Variables 스냅샷을 읽어 UI로 보낸다. 읽지 못하면 이유를 보낸다 */
-async function postVariables() {
+/** Variables와 Style 스냅샷을 함께 읽어 UI로 보낸다. 읽지 못하면 이유를 보낸다 */
+async function postTokenSources() {
   try {
-    postToUi({ type: "variables", snapshot: await readVariablesSnapshot() });
+    postToUi({
+      type: "token-sources",
+      snapshot: {
+        ...(await readVariablesSnapshot()),
+        ...(await readStylesSnapshot()),
+      },
+    });
   } catch (error) {
     postToUi({
       type: "read-failed",
@@ -122,6 +129,32 @@ async function readVariablesSnapshot(): Promise<VariablesSnapshot> {
       hiddenFromPublishing: variable.hiddenFromPublishing,
       codeSyntax: { ...variable.codeSyntax },
       valuesByMode: { ...variable.valuesByMode },
+    })),
+  };
+}
+
+/**
+ * 이 파일의 로컬 Text Style과 Effect Style을 직렬화할 수 있는 스냅샷으로 읽는다.
+ * 칸의 값은 바인딩한 변수에서 오므로, 바인딩과 검사할 값(문단 간격·들여쓰기, 효과 종류)만 담는다
+ */
+async function readStylesSnapshot(): Promise<StylesSnapshot> {
+  const textStyles = await figma.getLocalTextStylesAsync();
+  const effectStyles = await figma.getLocalEffectStylesAsync();
+  return {
+    textStyles: textStyles.map((style) => ({
+      name: style.name,
+      paragraphSpacing: style.paragraphSpacing,
+      paragraphIndent: style.paragraphIndent,
+      boundVariables: { ...style.boundVariables },
+    })),
+    effectStyles: effectStyles.map((style) => ({
+      name: style.name,
+      effects: style.effects.map((effect) => ({
+        type: effect.type,
+        // shader 효과에는 바인딩이 없다
+        boundVariables:
+          "boundVariables" in effect ? { ...effect.boundVariables } : {},
+      })),
     })),
   };
 }

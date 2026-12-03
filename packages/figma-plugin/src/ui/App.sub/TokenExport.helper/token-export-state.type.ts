@@ -10,7 +10,7 @@ export type TokenExportPreview =
   | { status: "changed"; files: FigmaTokenFiles; diff: FigmaTokenDiff }
   | { status: "main-unavailable"; reason: string };
 
-/** 플러그인 화면의 상태. Variables를 읽고, 바꾸고, 검증하고, `main`과 비교하는 순서로 나아간다. `main`은 PAT로 읽으므로 PAT가 없으면 `needs-pat`에서 멈춘다 */
+/** 플러그인 화면의 상태. Variables와 Style을 읽고, 바꾸고, 검증하고, `main`과 비교하는 순서로 나아간다. `main`은 PAT로 읽으므로 PAT가 없으면 `needs-pat`에서 멈춘다 */
 export type TokenExportState =
   | { status: "reading" }
   | { status: "failed"; problems: readonly string[] }

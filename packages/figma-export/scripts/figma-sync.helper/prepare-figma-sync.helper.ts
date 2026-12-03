@@ -70,6 +70,7 @@ function formatTable({
  * 비교에 쓰는 토큰의 의미를 PR 본문에 쓸 짧은 문자열로 쓴다.
  * - alias는 참조 문자열(`{color.gray.900}`), Composed Color는 참조와 불투명도(`{color.white} 90%`)다
  * - 색은 `#RRGGBB`이고, 불투명하지 않으면 alpha를 붙인 `#RRGGBBAA`다
+ * - Text Style은 칸마다 참조(`fontSize: {font.size.md}, …`)이고, Effect Style은 겹마다 그렇게 쓴 것을 ` / `로 잇는다
  */
 export function formatTokenValue(value: TokenValue): string {
   switch (value.kind) {
@@ -84,10 +85,22 @@ export function formatTokenValue(value: TokenValue): string {
     }
     case "number":
       return String(value.value);
+    case "typography":
+      return formatFieldReferences(value.fields);
+    case "shadow":
+      return value.layers.map(formatFieldReferences).join(" / ");
     default:
       return JSON.stringify(value.value);
   }
 }
+
+/** 칸 이름 → 참조 대상을 `칸: {대상}`으로 쉼표로 잇는다 */
+const formatFieldReferences = (
+  fields: Readonly<Record<string, string | undefined>>,
+): string =>
+  Object.entries(fields)
+    .map(([field, target]) => `${field}: {${target}}`)
+    .join(", ");
 
 const formatRow = (cells: readonly string[]): string =>
   `| ${cells.join(" | ")} |`;

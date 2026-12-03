@@ -5,6 +5,9 @@ import {
   readIconExportFixture,
   readIconFilesFixture,
   readSnapshotFixture,
+  readStyleExportFixture,
+  readStyleSnapshotFixture,
+  readTokenSourceSnapshotFixture,
 } from "./figma-fixture.ts";
 
 describe(readSnapshotFixture.name, () => {
@@ -18,6 +21,58 @@ describe(readSnapshotFixture.name, () => {
       "Semantic",
     ]);
     expect(snapshot.variables).toHaveLength(31);
+  });
+});
+
+describe(readStyleSnapshotFixture.name, () => {
+  it("Figma 티켓에서 뜬 Text Style, Effect Style, 바인딩 변수를 읽는다", async () => {
+    // given, when
+    const snapshot = await readStyleSnapshotFixture();
+
+    // then
+    expect(snapshot.textStyles.map(({ name }) => name)).toEqual([
+      "heading/xl",
+      "heading/lg",
+      "heading/md",
+      "heading/sm",
+      "body/lg",
+      "body/md",
+      "body/sm",
+      "label/md",
+      "label/sm",
+      "caption/md",
+    ]);
+    expect(snapshot.effectStyles.map(({ name }) => name)).toEqual([
+      "raised",
+      "overlay",
+      "modal",
+    ]);
+    expect(snapshot.variables).toHaveLength(31);
+  });
+});
+
+describe(readTokenSourceSnapshotFixture.name, () => {
+  it("Variables 스냅샷에 없는 Style 변수를 변수 목록과 그 collection에 더하고 Style을 붙인다", async () => {
+    // given, when
+    const snapshot = await readTokenSourceSnapshotFixture();
+
+    // then
+    const [primitive, semantic] = snapshot.collections;
+    expect(snapshot.variables).toHaveLength(31 + 30);
+    expect(primitive?.variableIds).toContain("VariableID:58:2");
+    expect(semantic?.variableIds).toContain("VariableID:58:40");
+    expect(snapshot.textStyles).toHaveLength(10);
+    expect(snapshot.effectStyles).toHaveLength(3);
+  });
+});
+
+describe(readStyleExportFixture.name, () => {
+  it("기대하는 Style 파일을 텍스트로 읽는다", async () => {
+    // given, when
+    const text = await readStyleExportFixture();
+
+    // then
+    expect(text).toMatch(/^\{\n  "typography": \{\n    "heading": \{/);
   });
 });
 

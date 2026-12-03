@@ -154,10 +154,21 @@ tools/
 - Figma 기본 export는 `STRING`을 `"$type": "string"`으로, `TIMING`을 `"$type": "duration"`(`{ value, unit: "ms" }`, Plugin API 값의 1000배)으로, `EASING`을 `"$type": "easing"`의 CSS 문자열(`cubic-bezier(0.2, 0, 0, 1)`, `ease-out`, `spring(100, 16, 1)`)로 낸다. DTCG 표준의 `fontFamily`, `cubicBezier`가 아니다. Text Style과 Effect Style은 내보내지 않고, 바인딩한 변수만 따로 나온다. Figma `FONT_WEIGHT` scope는 export에서 `FONT_STYLE`로 나온다.
 - Style Dictionary(5.8.0)의 `css` transformGroup은 `typography`, `shadow`를 CSS shorthand 문자열 하나로 바꾼다. `typography` shorthand에서는 `letterSpacing`이 경고와 함께 빠지고, `expand`로 펼치면 필드마다 CSS 변수가 생긴다.
 - Primer, Material, Carbon은 duration과 easing 토큰을 두고, Primer는 포커스 링 색과 `outline-width`/`outline-offset`, Spectrum은 `focus-indicator-thickness`/`-color`를 둔다.
-- Text Style에 바인딩할 수 있는 필드는 `fontFamily`, `fontStyle`(STRING)과 `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `paragraphSpacing`, `paragraphIndent`(FLOAT)다(`@figma/plugin-typings` 1.143). `fontStyle` 값은 그 글꼴에 있는 스타일 이름이어야 하고, `fontWeight`가 글꼴에 없는 굵기면 가장 가까운 굵기가 쓰인다. 자간 변수는 px로 해석된다(Figma 도움말). 줄 높이 변수도 px로 해석된다는 보고가 일관되지만 공식 문서에는 없다. 둘을 함께 바인딩했을 때의 우선순위와 바인딩 뒤 `style.lineHeight`가 읽히는 값은 토큰 스펙의 Figma 티켓에서 실측한다.
+- Text Style에 바인딩할 수 있는 필드는 `fontFamily`, `fontStyle`(STRING)과 `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `paragraphSpacing`, `paragraphIndent`(FLOAT)다(`@figma/plugin-typings` 1.143). `fontStyle` 값은 그 글꼴에 있는 스타일 이름이어야 하고, `fontWeight`가 글꼴에 없는 굵기면 가장 가까운 굵기가 쓰인다. 자간 변수는 px로 해석된다(Figma 도움말). 줄 높이 변수도 px로 해석된다는 보고가 일관되지만 공식 문서에는 없다.
+- 토큰 스펙의 Figma 티켓(#168)에서 Plugin API로 실측했다.
+  - `fontWeight`와 `fontStyle`은 함께 바인딩되지 않는다. 한쪽을 바인딩하면 다른 쪽의 바인딩이 `boundVariables`에서 사라지고 나중에 바인딩한 쪽이 이긴다. 그래서 `fontStyle`이 바인딩된 Text Style은 언제나 `fontWeight` 바인딩도 빠져 있고, 플러그인은 두 오류를 함께 낸다.
+  - 바인딩한 뒤 `style.lineHeight`와 `style.letterSpacing`은 `{ unit: "PIXELS", value }`로 읽힌다(예: `body/md`의 `lineHeight`는 `{ unit: "PIXELS", value: 24 }`).
+  - FLOAT, TIMING, EASING 값은 32비트 float로 저장된다. `-0.2` → `-0.20000000298023224`, TIMING `0.1`(초) → `0.10000000149011612`, EASING `x1: 0.2` → `0.20000000298023224`. 플러그인은 duration과 easing을 쓸 때 32비트 float 오차를 지운다(기본 export가 easing을 `cubic-bezier(0.2, 0, 0, 1)`로 내는 것과 같다).
+  - EASING 변수 값은 `{ type: "CUSTOM_CUBIC_BEZIER", easingFunctionCubicBezier: { x1, y1, x2, y2 } }` 모양이고 `setValueForMode`에 같은 모양으로 넣는다. TIMING 값은 초 단위 숫자다.
+  - `VariableScope`에는 TIMING과 EASING에 맞는 값이 없어 두 변수의 scope는 `ALL_SCOPES`로 둔다.
+  - Effect Style의 그림자 값(`color`, `offset` 등)은 바인딩한 변수를 푼 값으로 읽힌다. 색은 기본 mode(light) 기준이다.
 - Effect Style은 drop shadow와 inner shadow 모두 `color`, `offsetX`, `offsetY`, `radius`, `spread`를 효과마다 바인딩할 수 있다(`setBoundVariableForEffect`가 복사본을 돌려주므로 `effects` 배열을 다시 대입한다). DTCG 2025.10 `shadow`는 배열과 `inset`을 지원하고, `typography.lineHeight`는 글자 크기의 배수다.
 - `pretendard`(1.3.9) 패키지의 static 판(`dist/web/static/pretendard-dynamic-subset.css`)은 `font-family: 'Pretendard'`를, variable 판(`dist/web/variable/…`)은 `'Pretendard Variable'`을 정의한다. 토큰 값 `Pretendard`와 맞는 것은 static 판이다(Storybook preview가 쓴다).
-- Pretendard는 Google Fonts에 없어서 Figma 기본 글꼴이 아니다. 로컬에 설치하거나 업로드해야 하고, 플러그인(`use_figma` 포함)도 에디터에서 보이는 글꼴만 쓸 수 있다.
+- Pretendard는 Google Fonts에 없어서 Figma 기본 글꼴이 아니다. 로컬에 설치하거나 업로드해야 하고, 플러그인도 에디터에서 보이는 글꼴만 쓸 수 있다.
+- `use_figma` 런타임의 `listAvailableFontsAsync()`는 Google Fonts만 돌려주고 Pretendard가 없다. 사람이 Figma 데스크톱 앱에서 Pretendard를 쓸 수 있는 상태에서도 그렇다(로컬 글꼴이 보이지 않는다). 그래서 에이전트는 Pretendard를 불러올 수 없고, 아래처럼 우회한다(#168에서 확인).
+  - 에이전트가 `font/family/sans`를 임시 글꼴(예: `Noto Sans KR`)로 두고 Text Style이나 텍스트 레이어의 `fontFamily`를 바인딩한다. 그 뒤 사람이 Variables 패널에서 변수 값을 `Pretendard`로 바꾸면 바인딩한 곳이 모두 따라간다.
+  - Text Style 편집 창에서 글꼴을 직접 고르면 `fontFamily` 바인딩이 풀린다. 글꼴은 변수 값으로만 바꾼다.
+  - 바꾼 뒤 Text Style의 `fontName.style`은 굵기에 따라 `Regular`(400), `Medium`(500), `SemiBold`(600), `Bold`(700)로 읽힌다.
 - Tailwind 4.3.5 기본 테마에는 `--font-*`(3), `--text-*`(13), `--font-weight-*`(9), `--tracking-*`(6), `--leading-*`(5), `--shadow-*`(7), `--inset-shadow-*`(3), `--drop-shadow-*`(6), `--text-shadow-*`(5), `--ease-*`(3), `--animate-*`(4)와 `--default-transition-*`, `--default-font-*`, `--default-mono-font-*`가 있다. `--default-transition-*`를 비우면 `transition`의 시간이 0초다. `@theme inline`에 `--default-font-family: var(--gyeol-…)`를 두면 Preflight가 `html`에 그 글꼴을 적용한다(직접 컴파일해 확인). `leading-6`은 `--spacing` 배수라서 `--spacing`이 있으면 생긴다.
 - 웹뷰의 글자 크기 설정: Android WebView는 시스템 글자 크기를 text zoom에 곱해 px와 rem 글꼴 모두 키운다(앱이 `setTextZoom(100)`을 강제하면 반영되지 않는다). iOS WKWebView는 px와 rem 모두 Dynamic Type을 따르지 않고 `-apple-system-body` 같은 시스템 글꼴만 따른다.
 
@@ -330,6 +341,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - 값은 모두 Variables와 Style에 바인딩한다. 색, 간격, 모서리, 테두리 두께는 Variables에, 글자는 Text Style에, 그림자는 Effect Style에 묶는다. raw 값은 쓰지 않는다. 코드가 토큰 유틸리티만 쓰는 것과 짝을 맞추려는 것이다. 바인딩할 토큰이 없으면 raw 값으로 메우지 않는다. Figma에서 토큰을 먼저 더하고 동기화한다. 새 범주이면 "토큰 범주를 더하는 절차"를 따른다.
 - 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
 - variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
+- Text가 들어간 컴포넌트를 `use_figma`로 만들 때는 "확인한 사실(2026-12)"의 Pretendard 우회를 쓴다. 에이전트는 `font/family/sans`를 임시 글꼴로 두고 만들어 바인딩하고, 사람이 변수 값을 `Pretendard`로 되돌린다. `use_figma` 런타임은 Pretendard를 불러올 수 없기 때문이다.
 - Text/Heading은 Figma 컴포넌트로 만들지 않는다. 디자이너는 Text Style을 텍스트 레이어에 그대로 쓴다. 컴포넌트로 감싸면 글자를 고칠 때마다 instance 안으로 들어가야 하기 때문이다. 그래서 Text/Heading에는 Code Connect template도 없다.
 - Code Connect는 Button 스펙 다음의 Figma ④ 스펙에서 도입하고 Button template을 첫 예로 만든다. 그 뒤 스펙부터는 코드 티켓이 컴포넌트의 template(`.figma.ts`)을 함께 더한다.
 
@@ -352,7 +364,8 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
   - 토큰 내보내기
     - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
     - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
-    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 필드가 변수에 바인딩되지 않은 Style이 있으면 오류를 낸다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
+    - `STRING`, `TIMING`, `EASING` 변수도 기본 export와 같은 모양(`string`, ms 단위 `duration`, CSS 문자열 `easing`)으로 쓴다. CSS 키워드가 없는 easing 프리셋(back, spring 계열, `HOLD`)은 오류를 낸다.
+    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 경로는 범주 뒤에 Style 이름을 붙이고, 칸은 바인딩한 변수 이름의 DTCG 참조로 적는다. 바인딩해야 하는 필드가 바인딩되지 않은 Style, `fontStyle`이 바인딩된 Text Style, `paragraphSpacing`이나 `paragraphIndent`가 0이 아닌 Text Style, drop shadow가 아닌 효과가 있는 Effect Style은 Style 이름과 칸 이름을 담은 오류를 내고 동기화를 막는다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
     - 미리보기는 토큰 단위로 비교한다. PR 제목 기본값은 `feat(tokens): Figma 토큰을 동기화한다`다.
   - 아이콘 내보내기
     - `Icons` 페이지의 컴포넌트를 `exportAsync({ format: 'SVG_STRING' })`(기본 옵션)로 내보낸다. `Icons` 페이지 밖의 컴포넌트는 무시한다.

@@ -1,0 +1,144 @@
+{
+  "typography": {
+    "heading": {
+      "xl": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.3xl}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": "{font.line-height.3xl}",
+          "letterSpacing": "{font.letter-spacing.tight}"
+        }
+      },
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.2xl}",
+          "fontWeight": "{font.weight.bold}",
+          "lineHeight": "{font.line-height.2xl}",
+          "letterSpacing": "{font.letter-spacing.tight}"
+        }
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.xl}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": "{font.line-height.xl}",
+          "letterSpacing": "{font.letter-spacing.tight}"
+        }
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.lg}",
+          "fontWeight": "{font.weight.semibold}",
+          "lineHeight": "{font.line-height.lg}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      }
+    },
+    "body": {
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.lg}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.lg}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.md}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.md}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.sm}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.sm}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      }
+    },
+    "label": {
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.md}",
+          "fontWeight": "{font.weight.medium}",
+          "lineHeight": "{font.line-height.md}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.sm}",
+          "fontWeight": "{font.weight.medium}",
+          "lineHeight": "{font.line-height.sm}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      }
+    },
+    "caption": {
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.xs}",
+          "fontWeight": "{font.weight.regular}",
+          "lineHeight": "{font.line-height.xs}",
+          "letterSpacing": "{font.letter-spacing.normal}"
+        }
+      }
+    }
+  },
+  "shadow": {
+    "raised": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{shadow-default}",
+        "offsetX": "{shadow.offset-x.none}",
+        "offsetY": "{shadow.offset-y.sm}",
+        "blur": "{shadow.blur.sm}",
+        "spread": "{shadow.spread.none}"
+      }
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{shadow-default}",
+        "offsetX": "{shadow.offset-x.none}",
+        "offsetY": "{shadow.offset-y.md}",
+        "blur": "{shadow.blur.md}",
+        "spread": "{shadow.spread.none}"
+      }
+    },
+    "modal": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{shadow-default}",
+        "offsetX": "{shadow.offset-x.none}",
+        "offsetY": "{shadow.offset-y.lg}",
+        "blur": "{shadow.blur.lg}",
+        "spread": "{shadow.spread.none}"
+      }
+    }
+  }
+}

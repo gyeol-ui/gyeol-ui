@@ -7,10 +7,10 @@ import type {
 import type { TokenExportState } from "../TokenExport.helper/token-export-state.type.ts";
 import { toHex } from "./TokenStateView.helper.ts";
 
-/** Variables를 읽고, 검증하고, `main`과 비교한 결과를 보여 주는 패널. 비교했으면 추가, 삭제, 값 변경 목록을 그린다 */
+/** Variables와 Style을 읽고, 검증하고, `main`과 비교한 결과를 보여 주는 패널. 비교했으면 추가, 삭제, 값 변경 목록을 그린다 */
 export function TokenStateView({ state }: { state: TokenExportState }) {
   if (state.status === "reading") {
-    return <p className="muted">Variables를 읽는 중…</p>;
+    return <p className="muted">Variables와 Style을 읽는 중…</p>;
   }
   if (state.status === "needs-pat") {
     return (
@@ -171,7 +171,8 @@ function TokenLocationView({ location }: { location: TokenLocation }) {
 
 /**
  * 비교에 쓴 토큰의 의미를 종류 라벨과 함께 보여 준다. 실제 색이면 색 견본을 함께 그린다.
- * 숫자는 px로 쓴다. 검증 규칙상 number는 spacing과 radius에만 있고 tokens 빌드가 px dimension으로 바꾼다
+ * 숫자는 px로 쓴다. tokens 빌드가 `font.weight` 말고는 number를 px dimension으로 바꾼다.
+ * Text Style과 Effect Style은 칸마다 참조 대상을 한 줄씩 쓴다. 여러 겹 그림자는 겹마다 번호를 붙인다
  */
 function TokenValueView({ value }: { value: TokenValue }) {
   if (value.kind === "alias") {
@@ -208,6 +209,29 @@ function TokenValueView({ value }: { value: TokenValue }) {
       </span>
     );
   }
+  if (value.kind === "typography") {
+    return (
+      <span className="value">
+        <span className="value-kind">Text Style</span>
+        <FieldReferences fields={value.fields} />
+      </span>
+    );
+  }
+  if (value.kind === "shadow") {
+    return (
+      <span className="value">
+        <span className="value-kind">Effect Style</span>
+        {value.layers.map((layer, i) => (
+          <span key={i} className="shadow-layer">
+            {value.layers.length > 1 && (
+              <span className="muted">겹 {i + 1}</span>
+            )}
+            <FieldReferences fields={layer} />
+          </span>
+        ))}
+      </span>
+    );
+  }
   if (value.kind === "number") {
     return (
       <span className="value">
@@ -220,6 +244,23 @@ function TokenValueView({ value }: { value: TokenValue }) {
     <span className="value">
       <span className="value-kind">기타</span>
       <code>{JSON.stringify(value.value)}</code>
+    </span>
+  );
+}
+
+/** Style의 칸마다 `칸: 참조 대상(Figma 변수 이름)`을 한 줄씩 쓴다 */
+function FieldReferences({
+  fields,
+}: {
+  fields: Readonly<Record<string, string | undefined>>;
+}) {
+  return (
+    <span className="field-references">
+      {Object.entries(fields).map(([field, target]) => (
+        <code key={field}>
+          {field}: {target === undefined ? "" : toFigmaName(target)}
+        </code>
+      ))}
     </span>
   );
 }

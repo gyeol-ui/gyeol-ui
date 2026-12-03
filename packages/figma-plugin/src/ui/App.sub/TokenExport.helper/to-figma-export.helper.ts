@@ -57,11 +57,69 @@ export interface ExportAliasData {
 }
 
 /**
- * Plugin API의 scope 이름을 기본 export의 이름으로 바꾼다. 둘이 다른 것은 `STROKE_COLOR`(export는 `STROKE`)뿐이다.
- * 2026-11 fixture에서 확인한 차이만 바꾸고, 나머지는 그대로 둔다.
+ * Plugin API의 scope 이름을 기본 export의 이름으로 바꾼다. 둘이 다른 것은 `STROKE_COLOR`(export는 `STROKE`)와 `FONT_WEIGHT`(export는 `FONT_STYLE`)다.
+ * 실제 export에서 확인한 차이(2026-11 fixture, #146)만 바꾸고, 나머지는 그대로 둔다.
  */
 export const toExportScope = (scope: VariableScope): string =>
-  scope === "STROKE_COLOR" ? "STROKE" : scope;
+  EXPORT_SCOPES[scope] ?? scope;
+
+const EXPORT_SCOPES: Partial<Record<VariableScope, string>> = {
+  STROKE_COLOR: "STROKE",
+  FONT_WEIGHT: "FONT_STYLE",
+};
+
+/** Figma 기본 export의 duration 값(DTCG `duration`) */
+export interface ExportDuration {
+  value: number;
+  unit: "ms";
+}
+
+/**
+ * Plugin API의 TIMING 값(초, 32비트 float)을 기본 export의 duration(ms)으로 바꾼다.
+ * 32비트 float 오차를 지운 뒤 1000배 한다. 예: `0.10000000149011612` → `{ value: 100, unit: "ms" }`
+ */
+export const toExportDuration = (seconds: number): ExportDuration => ({
+  value: Number((toShortestFloat32(seconds) * 1000).toPrecision(9)),
+  unit: "ms",
+});
+
+/**
+ * Plugin API의 EASING 값을 기본 export의 CSS 문자열로 바꾼다. cubic bezier는 32비트 float 오차를 지운 숫자로 쓴다.
+ * CSS 키워드가 있는 프리셋과 cubic bezier만 바꾼다. back·spring 계열과 `HOLD`는 CSS로 옮길 방법이 정해지지 않아 `undefined`다.
+ * @example
+ * toExportEasing({ type: "CUSTOM_CUBIC_BEZIER", easingFunctionCubicBezier: { x1: 0.20000000298023224, y1: 0, x2: 0, y2: 1 } })
+ * // "cubic-bezier(0.2, 0, 0, 1)"
+ */
+export function toExportEasing(easing: MotionEasing): string | undefined {
+  if (easing.type === "CUSTOM_CUBIC_BEZIER") {
+    const bezier = easing.easingFunctionCubicBezier;
+    if (bezier === undefined) return undefined;
+    const { x1, y1, x2, y2 } = bezier;
+    return `cubic-bezier(${[x1, y1, x2, y2].map(toShortestFloat32).join(", ")})`;
+  }
+  return EASING_KEYWORDS[easing.type];
+}
+
+/** CSS 키워드와 같은 Figma 프리셋. 기본 export가 `EASE_OUT`을 `ease-out`으로 내는 것을 확인했다(#146) */
+const EASING_KEYWORDS: Partial<Record<MotionEasing["type"], string>> = {
+  LINEAR: "linear",
+  EASE_IN: "ease-in",
+  EASE_OUT: "ease-out",
+  EASE_IN_AND_OUT: "ease-in-out",
+};
+
+/**
+ * 32비트 float로 저장된 값을 같은 float로 돌아가는 가장 짧은 10진수로 바꾼다. 예: `0.20000000298023224` → `0.2`.
+ * Figma 기본 export가 easing을 `cubic-bezier(0.2, 0, 0, 1)`로 내는 것과 같다.
+ */
+const toShortestFloat32 = (value: number): number => {
+  const target = Math.fround(value);
+  for (let digits = 1; digits < 17; digits++) {
+    const candidate = Number(value.toPrecision(digits));
+    if (Math.fround(candidate) === target) return candidate;
+  }
+  return value;
+};
 
 /**
  * Plugin API의 색(0–1 실수)을 기본 export의 색 값으로 바꾼다.
@@ -112,3 +170,28 @@ export const applyComposedOpacity = ({
   color: RGBA;
   opacity: number;
 }): RGBA => ({ ...color, a: Math.fround((color.a * opacity) / 100) });
+
+/** 그룹 안의 경로(`["color", "gray", "900"]`)에 값을 둔다. 중간 그룹이 없으면 만든다 */
+export function setAtPath({
+  group,
+  path,
+  value,
+}: {
+  group: Record<string, unknown>;
+  path: readonly string[];
+  value: unknown;
+}): void {
+  const [head, ...rest] = path;
+  if (head === undefined) return;
+  if (rest.length === 0) {
+    group[head] = value;
+    return;
+  }
+  const existing = group[head];
+  const child: Record<string, unknown> = isGroup(existing) ? existing : {};
+  group[head] = child;
+  setAtPath({ group: child, path: rest, value });
+}
+
+const isGroup = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;

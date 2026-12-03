@@ -18,7 +18,7 @@ export type FigmaSyncResult =
  * - `title`: PR 제목. `(tokens)` scope의 Conventional Commit(`feat`/`fix`)이어야 한다
  * - `base`: `main`의 토큰 파일. PR 본문은 이 파일과 토큰 단위로 비교해 만든다
  *
- * input을 풀 수 없거나({@link decodeFileBundle}), 파일이 정확히 세 개가 아니거나, Figma 형식 검증에 실패하거나, 제목이 규칙에 맞지 않거나,
+ * input을 풀 수 없거나({@link decodeFileBundle}), 파일이 토큰 파일 세 개와 (있으면) Style 파일이 아니거나, Figma 형식 검증에 실패하거나, 제목이 규칙에 맞지 않거나,
  * `main`과 비교해 바뀐 토큰이 없으면 실패한다. 실패 이유는 모두 모아 돌려준다.
  * `base`가 검증에 실패하면 input이 아니라 저장소가 잘못된 것이므로 `TokenValidationError`를 던진다.
  */
