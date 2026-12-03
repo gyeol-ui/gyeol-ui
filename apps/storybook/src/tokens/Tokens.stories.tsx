@@ -52,7 +52,7 @@ export const FocusRing: Story = {
   args: { category: "focusRing", tokens: groups.focusRing },
 };
 
-/** Text Style(`typography.*`). 속성의 계산된 값과, 그 Style로 쓴 한국어·영어 예문이다. 글꼴은 Pretendard다 */
+/** Text Style(`typography.*`). 필드의 계산된 값과, 그 Style로 쓴 한국어·영어 예문이다. 글꼴은 Pretendard다 */
 export const Typography: StoryObj = {
   render: () => <TypographySection tokens={groups.typography} />,
 };

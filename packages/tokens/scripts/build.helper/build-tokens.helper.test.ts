@@ -137,7 +137,7 @@ describe(formatTsModule.name, () => {
         " * Do not edit directly, this file was auto-generated.",
         " */",
         "",
-        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 속성을 담는다 */",
+        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 필드를 담는다 */",
         "export const tokens = {",
         '  bgSurface: "var(--gyeol-bg-surface)",',
         "  alpha: {",
@@ -491,9 +491,9 @@ describe(`${toStyleDictionaryToken.name}의 글자 Primitive`, () => {
   });
 });
 
-// Text Style을 속성마다 토큰 하나로 펼친다
+// Text Style을 필드마다 토큰 하나로 펼친다
 describe(expandTypography.name, () => {
-  it("속성마다 kebab-case 이름의 참조 토큰을 만들고 $extensions에 속성 이름을 적는다", () => {
+  it("필드마다 kebab-case 이름의 참조 토큰을 만들고 $extensions에 필드 이름을 적는다", () => {
     // given, when
     const group = expandTypography({
       $type: "typography",
@@ -537,9 +537,9 @@ describe(expandTypography.name, () => {
   });
 });
 
-// 펼친 속성 토큰에서 속성 이름을 찾는다
+// 펼친 필드 토큰에서 필드 이름을 찾는다
 describe(findTypographyField.name, () => {
-  it("속성 토큰의 $extensions에서 속성 이름을 돌려준다", () => {
+  it("필드 토큰의 $extensions에서 필드 이름을 돌려준다", () => {
     // given, when
     const field = findTypographyField({
       "gyeol.typographyField": "lineHeight",
@@ -549,7 +549,7 @@ describe(findTypographyField.name, () => {
     expect(field).toBe("lineHeight");
   });
 
-  it("속성 토큰이 아니면 undefined다", () => {
+  it("필드 토큰이 아니면 undefined다", () => {
     // given, when
     const fields = [
       findTypographyField(undefined),
@@ -563,7 +563,7 @@ describe(findTypographyField.name, () => {
 });
 
 describe(`${toStyleDictionaryGroup.name}의 Text Style`, () => {
-  it("typography 토큰을 속성 그룹으로 펼친다", () => {
+  it("typography 토큰을 필드 그룹으로 펼친다", () => {
     // given, when
     const group = toStyleDictionaryGroup({
       typography: {

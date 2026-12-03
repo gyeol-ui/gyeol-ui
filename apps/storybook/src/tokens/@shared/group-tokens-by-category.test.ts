@@ -120,7 +120,7 @@ describe(groupTokensByCategory.name, () => {
     });
   });
 
-  it("typography는 Text Style 범주에 속성별 CSS 변수와 함께 넣고, Style의 속성이 되는 글자 Primitive는 따로 보여주지 않는다", () => {
+  it("typography는 Text Style 범주에 필드별 CSS 변수와 함께 넣고, Style의 필드가 되는 글자 Primitive는 따로 보여주지 않는다", () => {
     // given
     const cssVariables = {
       fontFamily: "--gyeol-typography-body-md-font-family",

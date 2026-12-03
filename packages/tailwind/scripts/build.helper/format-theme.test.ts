@@ -156,7 +156,7 @@ const EXPECTED_UTILITIES: {
     utilities: [["font", "font-family"]],
     dropSegments: 2,
   },
-  // Style의 속성이 되는 Primitive는 클래스가 없다
+  // Style의 필드가 되는 Primitive는 클래스가 없다
   {
     pattern: /^font\.(size|line-height|weight|letter-spacing)\./,
     utilities: [],
@@ -436,7 +436,7 @@ describe(formatTheme.name, () => {
     });
   });
 
-  it("Tailwind 기본 글자 크기, 굵기, 줄 높이, 자간, 글꼴과 Style의 속성이 되는 Primitive는 클래스가 없다", async () => {
+  it("Tailwind 기본 글자 크기, 굵기, 줄 높이, 자간, 글꼴과 Style의 필드가 되는 Primitive는 클래스가 없다", async () => {
     // given
     const classes = [
       "text-sm",

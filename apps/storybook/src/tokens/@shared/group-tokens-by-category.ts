@@ -1,6 +1,6 @@
 /**
  * `@gyeol-ui/tokens/tokens.json`의 항목 하나. 모르는 `type`을 걸러 내려고 `type`을 문자열로 받는다.
- * Text Style(`typography`)은 `cssVariable` 대신 속성마다 CSS 변수를 담은 `cssVariables`가 있다.
+ * Text Style(`typography`)은 `cssVariable` 대신 필드마다 CSS 변수를 담은 `cssVariables`가 있다.
  */
 export interface PublicToken {
   path: string;
@@ -15,7 +15,7 @@ export interface CategoryToken {
   cssVariable: string;
 }
 
-/** Text Style 스토리에 보여줄 Style 하나. 속성 이름(`fontSize` 등) → CSS 변수 */
+/** Text Style 스토리에 보여줄 Style 하나. 필드 이름(`fontSize` 등) → CSS 변수 */
 export interface TypographyToken {
   path: string;
   cssVariables: Readonly<Record<string, string>>;
@@ -75,7 +75,7 @@ function findCategory(token: PublicToken): TokenCategory | undefined {
 
 /**
  * 공개 토큰 목록을 범주별로 나눈다. 범주 안의 순서는 공개 토큰 목록의 순서를 따른다.
- * 글자 Primitive(`font.*`)는 Text Style의 속성 값으로 보여주므로 따로 넣지 않는다.
+ * 글자 Primitive(`font.*`)는 Text Style의 필드 값으로 보여주므로 따로 넣지 않는다.
  * 범주를 정할 수 없는 토큰(모르는 `type`이나 범주)이 있으면, 그런 토큰을 모두 담아 실패한다.
  */
 export function groupTokensByCategory(

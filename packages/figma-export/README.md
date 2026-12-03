@@ -53,7 +53,7 @@ try {
 | `TokenValidationError`, `IconValidationError` | 위반을 모두 `violations`에 담은 오류입니다. 메시지 첫 줄의 대상(`토큰 JSON이`, `아이콘 SVG가`)만 다르고 구현은 같습니다. |
 | `TokenViolation`, `IconViolation`, `InputViolation` | 위반 하나의 타입입니다. 검증 대상마다 따로 두고, 위반에 없는 위치는 필드도 없습니다. 아래 "위반의 모양"을 참고하세요. |
 | `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 위반에 없는 파일과 토큰 경로는 뺍니다. 세 위반 타입을 모두 받습니다. 오류 메시지, 플러그인 화면, 동기화 workflow의 job 출력이 같은 모양을 씁니다. |
-| `findTypographyReferences`, `TYPOGRAPHY_FIELDS` | Text Style의 속성 이름 목록과, 속성마다 가리키는 토큰 경로를 꺼내는 함수입니다. tokens 빌드가 Text Style을 속성마다 펼칠 때 씁니다. |
+| `findTypographyReferences`, `TYPOGRAPHY_FIELDS` | Text Style의 필드 이름 목록과, 필드마다 가리키는 토큰 경로를 꺼내는 함수입니다. tokens 빌드가 Text Style을 필드마다 펼칠 때 씁니다. |
 | `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
 
 ### 위반의 모양

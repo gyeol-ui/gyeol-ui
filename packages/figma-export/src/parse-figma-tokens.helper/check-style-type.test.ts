@@ -25,14 +25,14 @@ describe(checkStyleType.name, () => {
         path: "border.thin",
         rule: "style-type",
         detail:
-          'Style은 typography 복합 토큰(속성을 담은 객체)만 둔다. 지금 $type은 "border"이다',
+          'Style은 typography 복합 토큰(필드를 담은 객체)만 둔다. 지금 $type은 "border"이다',
       },
       {
         file: "Style/default.tokens.json",
         path: "typography.body.sm",
         rule: "style-type",
         detail:
-          'Style은 typography 복합 토큰(속성을 담은 객체)만 둔다. 지금 $type은 "typography"이다',
+          'Style은 typography 복합 토큰(필드를 담은 객체)만 둔다. 지금 $type은 "typography"이다',
       },
     ]);
   });

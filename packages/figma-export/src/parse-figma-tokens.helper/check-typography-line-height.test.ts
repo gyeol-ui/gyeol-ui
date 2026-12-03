@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkTypographyLineHeight } from "./check-typography-line-height.ts";
 import { toToken } from "../__test__/token-fixture.ts";
 
-/** `lineHeight` 속성만 가진 Text Style */
+/** `lineHeight` 필드만 가진 Text Style */
 const toStyle = (path: string, lineHeight: string) =>
   toToken({ path, type: "typography", value: { lineHeight } });
 
