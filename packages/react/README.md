@@ -83,7 +83,11 @@ cn("shadow-raised", "shadow-modal"); // "shadow-modal"
 |---|---|
 | `pnpm build` | `src/`를 tsdown으로 빌드해 `dist/`에 모듈마다 파일 하나로 내고, publint로 패키지 모양을 검사한다 |
 | `pnpm lint` | oxlint로 검사한다 |
-| `pnpm typecheck` | `tsdown.config.ts`와 `src/`의 타입을 검사한다 |
+| `pnpm typecheck` | `tsdown.config.ts`, `vitest.config.ts`와 `src/`의 타입을 검사한다 |
+| `pnpm test` | `*.test.ts`는 node에서, `*.test.tsx`는 Vitest 브라우저 모드(Playwright chromium)에서 테스트한다 |
+
+- 처음 테스트하기 전에 chromium을 한 번 설치합니다: `pnpm --filter @gyeol-ui/react exec playwright install chromium`
+- 모든 Part의 `.test.tsx`는 `src/__test__/describe-conformance.tsx`의 `describeConformance`를 Part마다 부릅니다. 규칙은 [코딩 규칙](../../docs/coding-standards.md)의 "컴포넌트 테스트와 스토리"에 있습니다.
 
 - `exports`에는 컴포넌트 subpath를 하나씩 적습니다. 와일드카드(`"./*"`)는 쓰지 않습니다. 규칙은 [아키텍처](../../docs/architecture.md)의 "`react`의 export"에 있습니다.
 - 폴더와 파일 배치는 [코딩 규칙](../../docs/coding-standards.md)의 "`react`의 Part 파일"을 따릅니다.

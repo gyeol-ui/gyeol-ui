@@ -258,7 +258,8 @@ tools/
 
 확인한 사실(2026-12, Tailwind 4.3.5):
 
-- Tailwind의 자동 source 감지는 `node_modules`를 스캔하지 않는다. 패키지가 낸 CSS 안의 `@source`는 그 CSS 파일 위치(symlink면 실제 경로) 기준으로 풀리고, 일반 설치, pnpm symlink 설치, 앱 밖 symlink에서 모두 컴포넌트 클래스가 생성됐다(CLI, `@tailwindcss/node`). Vite와 `@tailwindcss/postcss`에서는 Phase 1 컴포넌트 기반 스펙에서 확인한다.
+- Tailwind의 자동 source 감지는 `node_modules`를 스캔하지 않는다. 패키지가 낸 CSS 안의 `@source`는 그 CSS 파일 위치(symlink면 실제 경로) 기준으로 풀리고, 일반 설치, pnpm symlink 설치, 앱 밖 symlink에서 모두 컴포넌트 클래스가 생성됐다(CLI, `@tailwindcss/node`).
+- Vite(8.4, `@tailwindcss/vite` 4.3.5)와 `@tailwindcss/postcss`(4.3.5, postcss-cli)에서도 위 세 줄로 컴포넌트 클래스가 생성됐다. `pnpm pack`한 `@gyeol-ui/react`(임시 fixture를 진입점으로 넣은 빌드)와 `@gyeol-ui/tailwind`를 저장소 밖 앱에 설치했고, 앱 소스에 없는 fixture 클래스 13개(토큰 클래스, `focus-visible:`, `data-disabled:` variant 포함)가 모두 생성됐다. 세 번째 줄을 빼면 0개였다([#199](https://github.com/gyeol-ui/gyeol-ui/issues/199)).
 - 미리 빌드한 CSS를 사용자 Tailwind와 함께 쓰면 토큰 블록과 유틸리티가 두 벌 들어갔다. Vite, webpack(css-loader), `@tailwindcss/postcss` 모두 같은 `@import`의 중복을 합치지 않았다.
 - HeroUI 3.2, daisyUI 5, shadcn/ui는 사용자의 Tailwind가 컴포넌트 CSS를 생성하게 하고, Tailwind를 쓰지 않는 사용자는 지원하지 않는다.
 - 커스텀 variant로 컴포넌트 클래스를 `utilities` 안의 하위 레이어에 넣으면(`@custom-variant gy (@layer gyeol);`) `tailwind-merge` 없이 사용자 유틸리티가 이긴다(Chromium에서 확인). 선례를 찾지 못해 쓰지 않는다(ADR-0010).
@@ -272,13 +273,14 @@ tools/
 - Part가 둘 이상인 컴포넌트는 네임스페이스로만 공개한다(`Dialog.Root`, `Dialog.Trigger`). `DialogRoot` 같은 평평한 이름의 값은 공개하지 않는다. import하는 방법을 하나로 두려는 것이다.
 - Part가 하나뿐인 컴포넌트는 네임스페이스 없이 평평하게 공개한다(`Button`). 나중에 Part가 늘어 `Button.Root`로 바꾸면 깨지는 변경이다. Part가 몇 개인지는 각 컴포넌트 스펙에서 정한다.
 - 타입은 `Dialog.Root.Props`, `Dialog.Root.State`처럼 네임스페이스 아래에 붙이고, 문서와 예제는 이 이름만 쓴다. `DialogRootProps` 같은 평평한 타입은 공개하지 않는다. 평평한 타입이 필요한 것은 gyeol-ui를 감싼 컴포넌트를 `declaration: true`로 빌드해 배포하는 경우뿐인데(네임스페이스로만 닿는 타입은 TS2742 "cannot be named without a reference to …"로 실패한다), 이 사용 방식은 지금 지원하지 않는다. 지원하게 되면 각 진입점에 Part마다 `export type *`를 더하고, 감싼 컴포넌트를 `declaration: true`로 검사하는 공개 타입 테스트(Base UI의 `test/public-types`)를 함께 만든다. export를 더하는 것이라 깨지는 변경이 아니다.
-- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과에 표시가 남는지는 Phase 1 컴포넌트 기반 스펙에서 확인한다.
+- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과의 Part 파일 맨 위에 표시가 남는다(아래 확인한 사실). 빌드할 때 Part마다 나는 rolldown의 `MODULE_LEVEL_DIRECTIVE` 경고는 Button 스펙에서 tsdown 설정으로 이 경고만 끈다.
 - 폴더와 파일 배치는 [코딩 규칙](./coding-standards.md)의 "`react`의 Part 파일"을 따른다.
 
 확인한 사실(2026-12):
 
 - Base UI(1.9)는 `export * as Dialog from './index.parts'`로 네임스페이스만 값으로 공개하고, `export type *`로 평평한 타입도 공개한다. 평평한 타입은 감싼 라이브러리의 선언 파일 생성(TS2742)을 고치려고 [더했다](https://github.com/mui/base-ui/pull/2912).
 - Base UI와 Ark는 컴포넌트 파일마다 `'use client'`를 두고, Radix는 패키지 `index.ts`에 둔다.
+- tsdown(0.23.7, rolldown 1.3.2) `unbundle: true` 빌드에서, 진입점(`<컴포넌트>/index.ts`)이 다시 export하는 Part 파일의 결과(`dist/…/<Part>.js`) 맨 위에 `"use client";`가 남았다. 진입점 결과에는 붙지 않는다. 빌드할 때 rolldown이 `MODULE_LEVEL_DIRECTIVE` 경고("may not be preserved when bundling")를 내지만 표시는 남는다. `pnpm pack`해 앱에 설치한 파일에도 남아 있었다([#199](https://github.com/gyeol-ui/gyeol-ui/issues/199)).
 
 ### Part 어휘
 
@@ -486,9 +488,9 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 
 - 컴포넌트의 동작은 컴포넌트마다 `<컴포넌트>.test.tsx`에서 테스트한다. 스토리 `play`로 동작을 검증하지 않는다. 스토리가 문서이자 axe 검사 대상으로 남고, 테스트에서 `describe.each`, `rerender`, `unmount`, fake timer를 쓸 수 있게 하려는 것이다. 쓰는 규칙은 [코딩 규칙](./coding-standards.md)의 "컴포넌트 테스트와 스토리"를 따른다.
 - `.test.tsx`는 Vitest 브라우저 모드(Playwright chromium) 하나에서 돌린다. focus 이동, pointer, 위치 계산을 jsdom의 흉내가 아니라 실제 브라우저에서 보려는 것이다. 순수 함수 테스트(`*.test.ts`)는 node에서 돌리므로 `react`의 Vitest project는 node와 chromium 둘이다.
-- Storybook Vitest addon으로 모든 스토리를 chromium에서 그리고 axe를 돌린다. `apps/storybook`의 `test` 스크립트로 돌기 때문에 `pnpm check`에 들어간다. CI의 check job은 `pnpm install` 다음에 `playwright install --with-deps chromium`을 실행하고, 브라우저는 캐시하지 않는다(Playwright 문서가 권하지 않는다). 로컬에서는 처음 한 번 직접 설치한다.
+- Storybook Vitest addon으로 모든 스토리를 chromium에서 그리고 axe를 돌린다. `apps/storybook`의 `test` 스크립트로 돌기 때문에 `pnpm check`에 들어간다. 이 addon과 `react`의 `.test.tsx`가 chromium을 쓰므로 CI의 check job은 `pnpm install` 다음에 `playwright install --with-deps chromium`을 실행하고, 브라우저는 캐시하지 않는다(Playwright 문서가 권하지 않는다). 로컬에서는 처음 한 번 직접 설치한다.
 - React 18은 `ci.yml`의 별도 job `react-18`에서 모든 PR마다 검사한다. `pnpm-workspace.yaml`의 `overrides`로 `react`, `react-dom`, `@types/react`, `@types/react-dom`을 18로 바꿔 lockfile 없이 설치한 뒤, `@gyeol-ui/react`의 `test`와 `typecheck`만 돌린다. 스토리(axe)는 React 19에서만 돈다. 접근성 트리는 React 버전과 상관없고, 버전마다 달라질 수 있는 것은 동작이기 때문이다. 로컬의 `pnpm check`는 React 19만 돌린다.
-- Vitest addon, 브라우저 모드 테스트, axe 검사, `react-18` job은 Phase 1 컴포넌트 기반 스펙에서 추가한다.
+- Vitest addon, axe 검사, `react-18` job은 Phase 1 컴포넌트 기반 스펙에서 추가한다.
 - 시각 회귀 테스트는 외부 SaaS 없이 Playwright 스크린샷을 GitHub Actions에서 직접 돌린다.
 - 접근성은 두 겹으로 자동 검증한다:
   - 개발 중에는 Storybook a11y addon으로 확인한다.

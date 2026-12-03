@@ -30,6 +30,8 @@ pnpm-debug.log*
 coverage/
 test-results/
 playwright-report/
+# Vitest 브라우저 모드가 실패한 테스트의 스크린샷을 남기는 곳
+.vitest/
 
 # OS / editor
 .DS_Store

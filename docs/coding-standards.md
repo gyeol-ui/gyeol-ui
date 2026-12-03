@@ -41,6 +41,8 @@ hasTokenAtPath({ group: semantic, path: token.path });
 
 시그니처를 바깥에서 정한 콜백은 그 시그니처를 따른다. 예: `Array.prototype.map`, `reduce`의 콜백, Style Dictionary의 `FormatFn`, Vitest의 테스트 함수.
 
+클래스를 병합하는 함수(`cn`, `mergeClassName(base, className)`)는 인자를 순서대로 받는다. `clsx`, `tailwind-merge`의 관례대로 뒤에 오는 클래스가 이기므로, 인자의 순서 자체가 뜻이기 때문이다.
+
 ## 함수를 만드는 함수
 
 함수를 돌려주는 함수는 이름을 `create`로 시작한다. 호출하는 코드만 읽어도 돌려받는 것이 값이 아니라 함수라는 것이 보이게 하려는 것이다.
@@ -50,6 +52,8 @@ const createColorSchemeFormat =
   ({ colorScheme, selectors }: { … }): FormatFn =>
   ({ dictionary }) => …;
 ```
+
+`mergeClassName`은 예외로 `create`로 시작하지 않는다. 돌려주는 함수가 Base UI의 `className` 값(`string | ((state) => string)`) 자체이고, `className={mergeClassName(…)}` 자리에서 값으로 읽히기 때문이다.
 
 바깥에서 함수를 요구할 때(예: Style Dictionary의 format)만 함수를 만든다. 인자를 미리 받아 둘 이유가 없으면 커링하지 않고 인자를 한 번에 받는 함수로 쓴다. 콜백 자리에서는 화살표 함수로 감싸 부른다.
 
@@ -236,6 +240,12 @@ packages/react/src/
     export interface Props extends BaseTabs.List.Props, VariantProps<typeof tabsListVariants> {}
     export type State = BaseTabs.List.State;
   }
+  ```
+- 공개 타입이 참조하는 값에는 타입을 직접 적는다. `isolatedDeclarations`가 켜져 있어 추론에 맡기면 TS9010으로 실패하기 때문이다. `cva` 결과는 variant 값을 함수 타입에 적는다. 값을 잘못 적으면 `cva` 결과와 맞지 않아 타입 오류가 난다. `forwardRef` 결과는 `ForwardRefExoticComponent<Props & RefAttributes<…>>`로 적는다.
+  ```tsx
+  const tabsListVariants: (props?: { size?: "sm" | "md" | null | undefined }) => string = cva("…", {
+    variants: { size: { sm: "…", md: "…" } },
+  });
   ```
 - `className`은 `@shared/merge-class-name.ts`의 `mergeClassName(base, className)`으로 만든 함수를 Base UI에 넘긴다. 이 함수는 state를 받아 사용자의 `className`이 함수면 먼저 부르고, `cn(base, 사용자 클래스)`를 돌려준다. `cn(…, className)`에 그대로 넣으면 함수형 `className`이 타입 검사를 통과한 채 런타임에 사라지기 때문이다.
   ```tsx

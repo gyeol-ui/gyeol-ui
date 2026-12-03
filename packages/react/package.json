@@ -45,7 +45,8 @@
   "scripts": {
     "build": "tsdown",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -61,12 +62,18 @@
   },
   "devDependencies": {
     "@gyeol-ui/tailwind": "workspace:*",
+    "@testing-library/react": "16.3.3",
     "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.65.2",
     "publint": "0.3.25",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5",
     "tsdown": "0.23.7",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
