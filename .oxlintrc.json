@@ -12,5 +12,15 @@
     "style": "off",
     "restriction": "off",
     "nursery": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["packages/react/**"],
+      "plugins": ["react", "jsx-a11y"],
+      "rules": {
+        "react/rules-of-hooks": "error",
+        "react/react-in-jsx-scope": "off"
+      }
+    }
+  ]
 }

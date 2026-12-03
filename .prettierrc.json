@@ -1,0 +1,12 @@
+{
+  "overrides": [
+    {
+      "files": "packages/react/**",
+      "options": {
+        "plugins": ["prettier-plugin-tailwindcss"],
+        "tailwindStylesheet": "./packages/tailwind/entry.css",
+        "tailwindFunctions": ["cva", "cn"]
+      }
+    }
+  ]
+}

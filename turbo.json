@@ -16,6 +16,8 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
     },
-    "//#format:check": {}
+    "//#format:check": {
+      "dependsOn": ["@gyeol-ui/tailwind#build"]
+    }
   }
 }

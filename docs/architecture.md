@@ -36,11 +36,15 @@ tools/
 - Node 26(Active LTS), pnpm 12, Turborepo 2, TypeScript 7을 쓴다. Node는 `.node-version`, pnpm은 `packageManager` 필드로 고정한다.
 - lint는 oxlint, format은 Prettier를 쓴다.
   - oxlint는 `correctness`와 `suspicious` 범주를 error로 두고 타입 인식 lint를 켠다. 나머지 범주는 끄고, 필요한 규칙만 골라 error로 켠다. warn 단계는 두지 않는다.
-  - `react`와 `jsx-a11y` 플러그인은 루트 설정의 `overrides`로 `packages/react/**`에만 켠다. 규칙은 `correctness`와 `suspicious` 범주에 들어가는 것을 쓰고, `react/rules-of-hooks`와 `react/exhaustive-deps`가 범주 밖이면 직접 error로 켠다. `icons`, `figma-plugin`, `apps/storybook`의 JSX에는 켜지 않는다.
+  - `react`와 `jsx-a11y` 플러그인은 루트 설정의 `overrides`로 `packages/react/**`에만 켠다. 규칙은 `correctness`와 `suspicious` 범주에 들어가는 것을 쓴다. `icons`, `figma-plugin`, `apps/storybook`의 JSX에는 켜지 않는다.
+    - `react/exhaustive-deps`는 `correctness`에 들어 있어 그대로 쓰고, `react/rules-of-hooks`는 `pedantic`이라 직접 error로 켠다.
+    - `react/react-in-jsx-scope`(`suspicious`)는 끈다. JSX마다 `React`를 import하라는 옛 JSX 변환의 규칙이고, `react`는 `"jsx": "react-jsx"`(자동 런타임)를 쓰기 때문이다.
+  - Prettier의 `prettier-plugin-tailwindcss`는 Prettier `overrides`로 `packages/react/**`에만 건다. `tailwindStylesheet`는 `@gyeol-ui/tailwind`의 배포하지 않는 진입 CSS(`packages/tailwind/entry.css`)이고, `tailwindFunctions`는 `["cva", "cn"]`이다.
+    - 플러그인이 테마를 읽을 수 있게 turbo의 `format:check`는 `@gyeol-ui/tailwind#build`에 의존하고, pre-commit hook은 lint-staged 전에 tailwind를 빌드한다.
 - TypeScript는 `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `isolatedDeclarations`를 켠다.
 - TS 패키지 빌드는 tsdown으로 통일한다. `tokens`의 주 빌드는 Style Dictionary 스크립트다.
 - 배포 패키지는 ESM만 내보낸다.
-- pre-commit hook(husky, lint-staged)은 staged 파일에 Prettier와 oxlint만 돌린다. typecheck와 test는 CI에서만 돌린다.
+- pre-commit hook(husky, lint-staged)은 staged 파일에 Prettier와 oxlint만 돌린다(그 전에 Prettier 플러그인을 위해 tailwind를 빌드한다). typecheck와 test는 CI에서만 돌린다.
 - CI는 GitHub Actions 워크플로 하나에서 lint, format 검사, typecheck, test, build를 turbo로 실행한다. turbo 원격 캐시는 쓰지 않는다. PR 제목 형식은 별도 워크플로에서 검사해, 제목만 고쳤을 때 전체 검사를 다시 돌리지 않는다. Storybook의 GitHub Pages 배포도 검사와 분리된 별도 워크플로에서 한다.
 
 확인한 사실(2026-11):
@@ -49,6 +53,12 @@ tools/
 - oxlint(1.94.0)의 타입 인식 lint는 `oxlint-tsgolint`(7.0.2007)를 설치하고 설정의 `options.typeAware`를 켜면 TypeScript 7.0.2에서 동작한다. 처리하지 않은 Promise가 `typescript/no-floating-promises` error로 잡히는 것을 확인했다.
 - tsup은 유지보수가 중단되었고, tsup과 Vite 문서 모두 tsdown(0.23)을 권한다.
 - tsdown(0.23.7)의 타입 선언 생성은 TypeScript 7.0.2에서 동작한다. `isolatedDeclarations`를 켜면 TypeScript 컴파일러를 거치지 않는 빠른 경로로 만들고, 끄면 TypeScript 7로 만든다. 두 경로 모두 확인했다.
+
+확인한 사실(2026-12):
+
+- oxlint(1.95.0)의 `overrides`에서 `plugins`는 기본 플러그인(`typescript`, `unicorn`, `oxc`)을 바꾸지 않고 더한다. `files` glob은 루트 설정 기준이라 패키지 폴더에서 `oxlint`를 실행해도, 루트에서 경로를 넘겨도 같게 걸린다(조건문 안의 hook을 `packages/react`에서는 잡고 `packages/icons`에서는 잡지 않는 것으로 확인).
+- oxlint(1.95.0)의 `react` 플러그인에는 React Compiler에서 온 규칙도 있다. 조건문 안의 hook은 `react/hooks`(`suspicious`)와 `react/rules-of-hooks`가, 빠진 effect 의존성은 `react/exhaustive-effect-dependencies`(`suspicious`)와 `react/exhaustive-deps`가 함께 error로 낸다.
+- `prettier-plugin-tailwindcss`(0.8.1)는 `tailwindStylesheet`가 `@import`하는 `@gyeol-ui/tailwind`의 `dist`가 없으면 Prettier를 실패시킨다. 플러그인을 `overrides`로 `packages/react/**`에만 걸면 다른 경로의 파일은 빌드 없이 통과한다. `pnpm exec prettier`나 에디터처럼 turbo를 거치지 않으면 빌드 전에는 `packages/react`의 파일에서 실패한다. 빌드한 뒤에는 `cn`, `cva` 인자의 토큰 클래스(`bg-bg-surface`, `text-body-md`)도 Tailwind 기본 클래스 사이에 정렬되고, 두 함수 밖의 문자열은 그대로 둔다.
 
 ## 스타일과 토큰
 
