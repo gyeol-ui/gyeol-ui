@@ -5,7 +5,7 @@ import {
   readIconExportFixture,
   readIconFilesFixture,
   readSnapshotFixture,
-  readStyleExportFixture,
+  readExpectedStyleFileFixture,
   readStyleSnapshotFixture,
   readTokenSourceSnapshotFixture,
 } from "./figma-fixture.ts";
@@ -66,10 +66,10 @@ describe(readTokenSourceSnapshotFixture.name, () => {
   });
 });
 
-describe(readStyleExportFixture.name, () => {
+describe(readExpectedStyleFileFixture.name, () => {
   it("기대하는 Style 파일을 텍스트로 읽는다", async () => {
     // given, when
-    const text = await readStyleExportFixture();
+    const text = await readExpectedStyleFileFixture();
 
     // then
     expect(text).toMatch(/^\{\n  "typography": \{\n    "heading": \{/);

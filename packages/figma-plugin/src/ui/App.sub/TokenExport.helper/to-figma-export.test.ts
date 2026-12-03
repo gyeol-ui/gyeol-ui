@@ -3,7 +3,7 @@ import { FIGMA_TOKEN_FILES } from "@gyeol-ui/figma-export";
 import {
   readFigmaExportFixture,
   readSnapshotFixture,
-  readStyleExportFixture,
+  readExpectedStyleFileFixture,
   readTokenSourceSnapshotFixture,
 } from "../__test__/figma-fixture.ts";
 import { toFigmaExport, UnsupportedVariablesError } from "./to-figma-export.ts";
@@ -34,7 +34,7 @@ describe(toFigmaExport.name, () => {
   it("Text Style과 Effect Style을 필드마다 바인딩한 변수의 참조로 적은 Style 파일로 바꾼다", async () => {
     // given
     const snapshot = await readTokenSourceSnapshotFixture();
-    const expected = await readStyleExportFixture();
+    const expected = await readExpectedStyleFileFixture();
 
     // when
     const files = toFigmaExport(snapshot);

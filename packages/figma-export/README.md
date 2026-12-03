@@ -149,7 +149,10 @@ diffFigmaIcons({ before: mainFiles, after: exportedFiles });
 
 [`fixtures/`](./fixtures/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트하고, tokens 빌드 테스트도 기본 export를 읽습니다. 두 패키지는 이 fixture를 파일 경로로 읽습니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 이 패키지, tokens 빌드, 변환기를 함께 고칩니다. Figma가 낸 그대로 두므로 Prettier가 건드리지 않습니다.
 
-[`fixtures/style/`](./fixtures/style/)에는 Style fixture 두 가지가 있습니다. `snapshot.json`은 2026-12 토큰 스펙의 Figma 티켓(#168)에서 Plugin API로 뜬 Text Style, Effect Style과 그 Style이 바인딩한 변수입니다. `default.tokens.json`은 그 Style을 내보냈을 때 기대하는 Style 파일이고, spec의 초기 값 표를 보고 손으로 썼습니다. Style은 기본 export가 없어서 기대값을 Figma에서 뜰 수 없기 때문입니다(ADR-0012). 토큰 내보내기 플러그인의 변환기가 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트합니다.
+[`fixtures/style/`](./fixtures/style/)에는 토큰 내보내기 플러그인의 Style 변환을 테스트하는 입력과 기대값이 있습니다. Style은 Figma 기본 export에 나오지 않으므로, 기대값을 Figma에서 뜰 수 없어 손으로 썼습니다(ADR-0012).
+
+- `input-snapshot.json`(입력): 2026-12 토큰 스펙의 Figma 티켓(#168)에서 Plugin API로 뜬 Text Style, Effect Style과 그 Style이 바인딩한 변수입니다.
+- `expected.tokens.json`(기대값): 위 Style을 내보냈을 때 토큰 폴더의 `Style/default.tokens.json`이 되어야 하는 내용입니다. spec의 초기 값 표를 보고 손으로 썼습니다.
 
 [`fixtures/icons/`](./fixtures/icons/)에는 2026-12에 Figma 라이브러리 `Icons` 페이지의 Icon 컴포넌트(Figma) 12개를 SVG로 뜬 것이 있습니다. 파일 이름은 `<컴포넌트 이름>.svg`입니다. 아이콘 검증, 비교, icons 빌드 테스트가 이 fixture를 실제 Figma 출력으로 삼습니다. 테스트에서는 [`__test__/icon-export-fixture.ts`](./__test__/icon-export-fixture.ts)의 `readIconExportFixture`로 "파일 이름 → SVG 문자열" 묶음을 읽습니다. 토큰 fixture처럼 Prettier가 건드리지 않습니다.
 

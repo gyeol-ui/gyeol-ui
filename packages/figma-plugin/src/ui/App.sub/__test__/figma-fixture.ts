@@ -22,7 +22,7 @@ export async function readSnapshotFixture(): Promise<VariablesSnapshot> {
 }
 
 /**
- * Figma 티켓(#168)에서 2026-12에 Plugin API로 뜬 Text Style, Effect Style과 그 Style이 바인딩한 변수(`@gyeol-ui/figma-export`의 fixtures/style/snapshot.json)를 읽는다.
+ * Figma 티켓(#168)에서 2026-12에 Plugin API로 뜬 Text Style, Effect Style과 그 Style이 바인딩한 변수(`@gyeol-ui/figma-export`의 fixtures/style/input-snapshot.json)를 읽는다.
  * 변수에는 id, 이름, 타입, scope, collection, 값만 있다.
  * @example
  * await readStyleSnapshotFixture()
@@ -41,7 +41,7 @@ export async function readStyleSnapshotFixture(): Promise<
     >[];
   }
 > {
-  return JSON.parse(await readFixtureFile("style/snapshot.json"));
+  return JSON.parse(await readFixtureFile("style/input-snapshot.json"));
 }
 
 /**
@@ -82,13 +82,13 @@ export async function readTokenSourceSnapshotFixture(): Promise<TokenSourceSnaps
 }
 
 /**
- * {@link readStyleSnapshotFixture}의 Style을 내보냈을 때 기대하는 Style 파일(`@gyeol-ui/figma-export`의 fixtures/style/default.tokens.json). spec의 초기 값 표로 손으로 썼다.
+ * {@link readStyleSnapshotFixture}의 Style을 내보냈을 때 기대하는 Style 파일(`@gyeol-ui/figma-export`의 fixtures/style/expected.tokens.json). spec의 초기 값 표로 손으로 썼다.
  * @example
- * await readStyleExportFixture()
+ * await readExpectedStyleFileFixture()
  * // "{\n  \"typography\": {\n    \"heading\": …"
  */
-export const readStyleExportFixture = (): Promise<string> =>
-  readFixtureFile("style/default.tokens.json");
+export const readExpectedStyleFileFixture = (): Promise<string> =>
+  readFixtureFile("style/expected.tokens.json");
 
 /**
  * 스냅샷과 같은 순간의 Figma 기본 export(`@gyeol-ui/figma-export`의 fixtures/)를 파일 묶음으로 읽는다.
