@@ -216,4 +216,4 @@ cn("outline-focus outline-offset-focus outline-outline-focus"); // "outline-focu
 - `tailwind-merge` 설정은 [`scripts/build.helper/to-tailwind-merge-config.ts`](./scripts/build.helper/to-tailwind-merge-config.ts)의 `toTailwindMergeConfig(공개 토큰 목록)`이 만듭니다. 테스트는 이 설정으로 실제 `extendTailwindMerge`를 만들어 병합 결과를 확인합니다.
 - [`scripts/build.ts`](./scripts/build.ts)가 두 함수를 실제 공개 토큰 목록으로 실행해 `dist/`에 씁니다.
 - 테스트([`scripts/build.helper/format-theme.test.ts`](./scripts/build.helper/format-theme.test.ts))는 생성된 텍스트를 비교하지 않고, [`entry.css`](./entry.css)(배포하지 않는 진입 CSS, 위의 import 두 줄)와 함께 `@tailwindcss/node`로 컴파일해 어떤 클래스가 어떤 CSS로 나오는지 확인합니다. 실제 공개 토큰 목록의 모든 토큰도 확인하므로, Tailwind를 올렸을 때 Role별 namespace 동작이 깨지면 테스트가 실패합니다.
-- 컴파일하는 함수(`compileClasses`)와 결과 CSS에서 클래스의 규칙을 찾는 함수(`findRules`, `findDeclarations`)는 [`scripts/build.helper/__test__/`](./scripts/build.helper/__test__/)에 있고, 각각 무엇을 받아 무엇을 돌려주는지 옆의 테스트에서 볼 수 있습니다.
+- 컴파일하는 함수(`compileClasses`)와 결과 CSS에서 클래스의 규칙을 찾는 함수(`findRules`, `findDeclarations`)는 [`scripts/build.helper/__test__/`](./scripts/build.helper/__test__/)에 있고, 각각 무엇을 받아 무엇을 돌려주는지 JSDoc의 `@example`에서 볼 수 있습니다.

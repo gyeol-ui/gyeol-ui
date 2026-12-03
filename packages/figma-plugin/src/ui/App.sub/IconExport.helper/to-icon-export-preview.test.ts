@@ -64,7 +64,7 @@ describe(toIconExportPreview.name, () => {
     // then
     expect(preview.status).toBe("changed");
     if (preview.status !== "changed") return;
-    expect(preview.diff.added).toHaveLength(12);
+    expect(preview.diff.added).toHaveLength(Object.keys(files).length);
     expect(preview.diff.removed).toEqual([]);
     expect(preview.diff.changed).toEqual([]);
   });
