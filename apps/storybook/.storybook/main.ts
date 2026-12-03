@@ -16,8 +16,9 @@ const config: StorybookConfig = {
     "@storybook/addon-vitest",
   ],
   framework: "@storybook/react-vite",
-  // gyeol-ui는 컴포넌트 CSS를 미리 만들어 두지 않고, 사용하는 쪽의 Tailwind가 클래스를 생성한다(ADR-0010).
-  // Storybook도 사용자 앱처럼 Tailwind Vite 플러그인을 더해, preview.css를 컴파일할 때 컴포넌트에 쓰인 클래스가 CSS로 생성되게 한다
+  // viteFinal은 Storybook이 만든 Vite 설정을 마지막에 받아 고치는 자리다(이 앱에는 vite.config.ts가 없다).
+  // plugins는 Vite가 파일을 변환할 때 끼어드는 확장 목록이고, tailwindcss()는 CSS를 컴파일하며 소스에 쓰인 클래스를 CSS 규칙으로 만든다.
+  // gyeol-ui는 컴포넌트 CSS를 미리 만들어 두지 않고 사용하는 쪽의 Tailwind가 생성하므로(ADR-0010), Storybook도 사용자 앱처럼 이 플러그인을 더한다
   viteFinal: (viteConfig) => ({
     ...viteConfig,
     plugins: [...(viteConfig.plugins ?? []), tailwindcss()],
