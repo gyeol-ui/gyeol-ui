@@ -35,7 +35,6 @@ export const ROLE_NAMESPACES: Readonly<Record<string, string | undefined>> = {
   border: "--border-color",
   outline: "--outline-color",
   shadow: undefined,
-  "ring-offset": "--ring-offset-color",
 };
 
 /** `alpha` 그룹(`bg-surface`의 투명도 단계)은 배경에 칠한다 */

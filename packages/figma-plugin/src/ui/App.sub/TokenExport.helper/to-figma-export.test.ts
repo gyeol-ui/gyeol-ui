@@ -16,7 +16,7 @@ import type {
 import type { SnapshotVariable } from "../../../@shared/variables-snapshot.type.ts";
 
 describe(toFigmaExport.name, () => {
-  it("Plugin API 스냅샷을 같은 순간의 Figma 기본 export와 바이트 단위로 같은 파일 세 개로 바꾼다", async () => {
+  it("Style이 없는 Plugin API 스냅샷을 같은 순간의 Figma 기본 export와 바이트 단위로 같은 파일 세 개와 빈 Style 파일로 바꾼다", async () => {
     // given
     const snapshot = { ...(await readSnapshotFixture()), ...NO_STYLES };
     const expected = await readFigmaExportFixture();
@@ -25,10 +25,7 @@ describe(toFigmaExport.name, () => {
     const files = toFigmaExport(snapshot);
 
     // then
-    expect(files).toEqual({
-      ...expected,
-      [FIGMA_TOKEN_FILES.style]: "{}",
-    });
+    expect(files).toEqual(expected);
   });
 
   it("Text Style과 Effect Style을 필드마다 바인딩한 변수의 참조로 적은 Style 파일로 바꾼다", async () => {

@@ -3,7 +3,7 @@ import { FIGMA_TOKEN_FILES } from "@gyeol-ui/figma-export";
 import { readFigmaExportFixture } from "./figma-export-fixture.ts";
 
 describe(readFigmaExportFixture.name, () => {
-  it("세 파일을 토큰 폴더 기준 경로로 묶어 텍스트로 읽는다", async () => {
+  it("기본 export 세 파일과 빈 Style 파일을 토큰 폴더 기준 경로로 묶어 텍스트로 읽는다", async () => {
     // given, when
     const files = await readFigmaExportFixture();
 
@@ -12,9 +12,11 @@ describe(readFigmaExportFixture.name, () => {
       FIGMA_TOKEN_FILES.primitive,
       FIGMA_TOKEN_FILES.semantic.light,
       FIGMA_TOKEN_FILES.semantic.dark,
+      FIGMA_TOKEN_FILES.style,
     ]);
     expect(files[FIGMA_TOKEN_FILES.semantic.dark]).toContain(
       '"com.figma.modeName": "dark"',
     );
+    expect(files[FIGMA_TOKEN_FILES.style]).toBe("{}");
   });
 });

@@ -25,7 +25,7 @@ describe(checkReferenceExists.name, () => {
             value: WHITE,
             extensions: toCrossAlias("color/gray/500").$extensions,
           }),
-          toToken({ path: "ring-offset", value: "{bg-missing}" }),
+          toToken({ path: "bg-hover", value: "{bg-missing}" }),
           toToken({
             path: "alpha.90",
             value: { ...WHITE, alpha: 0.9 },
@@ -40,7 +40,7 @@ describe(checkReferenceExists.name, () => {
         "color.white",
         "bg-surface",
         "fg-default",
-        "ring-offset",
+        "bg-hover",
         "alpha.90",
       ]),
     });
@@ -55,7 +55,7 @@ describe(checkReferenceExists.name, () => {
       },
       {
         file: "Semantic/light.tokens.json",
-        path: "ring-offset",
+        path: "bg-hover",
         rule: "reference-exists",
         detail: "참조 대상 토큰이 없다: bg-missing",
       },

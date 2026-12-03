@@ -177,17 +177,6 @@
       }
     }
   },
-  "ring-offset": {
-    "$type": "color",
-    "$value": "{bg-surface}",
-    "$extensions": {
-      "com.figma.variableId": "VariableID:5:33",
-      "com.figma.scopes": [
-        "FRAME_FILL",
-        "SHAPE_FILL"
-      ]
-    }
-  },
   "alpha": {
     "90": {
       "$type": "color",

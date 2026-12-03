@@ -66,7 +66,7 @@ export interface InputViolation {
 
 /**
  * 위반 하나를 사람이 읽는 한 줄로 쓴다. 위반에 없는 파일과 토큰 경로는 뺀다.
- * 예: `Semantic/light.tokens.json ring-offset [reference-exists] …`, `chevron-down.svg [icon-color] …`, `[dispatch-input] base64가 아니다`
+ * 예: `Semantic/light.tokens.json bg-hover [reference-exists] …`, `chevron-down.svg [icon-color] …`, `[dispatch-input] base64가 아니다`
  */
 export const formatViolation = (
   violation: TokenViolation | IconViolation | InputViolation,

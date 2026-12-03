@@ -28,7 +28,7 @@ describe(prepareFigmaSync.name, () => {
     });
   });
 
-  it("파일이 세 개가 아니면 실패한다", async () => {
+  it("파일이 네 개가 아니면 실패한다", async () => {
     // given: 토큰 폴더 밖의 파일을 하나 더 넣었다
     const base = await readFigmaExportFixture();
     const files = { ...editBlue600(base), "../../package.json": "{}" };
@@ -48,13 +48,15 @@ describe(prepareFigmaSync.name, () => {
   });
 
   it("Figma 형식 검증에 실패하면 위반을 모두 돌려준다", async () => {
-    // given: light의 ring-offset이 없는 토큰을 가리킨다
+    // given: light의 fg-default가 없는 토큰을 가리킨다
     const base = await readFigmaExportFixture();
     const files = editTokenFile({
       files: base,
       file: FIGMA_TOKEN_FILES.semantic.light,
       edit: (json) => {
-        json["ring-offset"].$value = "{bg-missing}";
+        json["fg-default"].$extensions[
+          "com.figma.aliasData"
+        ].targetVariableName = "color/missing";
       },
     });
 
@@ -70,7 +72,7 @@ describe(prepareFigmaSync.name, () => {
       ok: false,
       errors: [
         expect.stringMatching(
-          /^Semantic\/light\.tokens\.json ring-offset \[reference-exists\]/,
+          /^Semantic\/light\.tokens\.json fg-default \[reference-exists\]/,
         ),
       ],
     });

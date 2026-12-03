@@ -13,7 +13,6 @@ const FIXTURE: PublicToken[] = [
     type: "color",
     cssVariable: "--gyeol-border-default",
   },
-  { path: "ring-offset", type: "color", cssVariable: "--gyeol-ring-offset" },
   {
     path: "outline-focus",
     type: "color",
@@ -123,10 +122,6 @@ const EXPECTED_UTILITIES: {
       ["border", "border-color"],
       ["divide", "border-color"],
     ],
-  },
-  {
-    pattern: /^ring-offset$/,
-    utilities: [["ring-offset", "--tw-ring-offset-color"]],
   },
   {
     pattern: /^outline-/,
@@ -253,17 +248,20 @@ describe(formatTheme.name, () => {
     ).toEqual({ "border-color": "var(--gyeol-border-default)" });
   });
 
-  it("ring-offset Role 토큰은 ring-offset- 클래스의 색이 된다", async () => {
-    // given, when
+  it("ring-offset- 색 클래스는 없다", async () => {
+    // given, when: ring-offset Role은 지웠고, 다른 Role의 토큰으로도 클래스가 생기지 않는다
     const css = await compileClasses({
       theme: formatTheme(FIXTURE),
-      classes: ["ring-offset-ring-offset"],
+      classes: ["ring-offset-ring-offset", "ring-offset-bg-surface"],
     });
 
     // then
     expect(
       findDeclarations({ css, className: "ring-offset-ring-offset" }),
-    ).toEqual({ "--tw-ring-offset-color": "var(--gyeol-ring-offset)" });
+    ).toBeUndefined();
+    expect(
+      findDeclarations({ css, className: "ring-offset-bg-surface" }),
+    ).toBeUndefined();
   });
 
   it("outline.width, outline.offset, outline Role 토큰은 포커스 링 클래스가 된다", async () => {

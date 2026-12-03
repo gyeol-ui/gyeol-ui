@@ -99,8 +99,6 @@ const compareWithMain = async ({
       dir: MAIN_TOKENS_DIR,
       pat,
       paths: TOKEN_FILE_PATHS,
-      // 첫 동기화 전의 main에는 Style 파일이 없다
-      optionalPaths: [FIGMA_TOKEN_FILES.style],
     });
     return toTokenExportPreview({ files, main });
   } catch (error) {
@@ -139,11 +137,12 @@ function checkSnapshot(
 /** 저장소 루트 기준 토큰 원본 디렉터리. 토큰 파일 경로(`Primitive/default.tokens.json`)는 이 디렉터리 기준이다 */
 const MAIN_TOKENS_DIR = "packages/tokens/tokens";
 
-/** `main`에 반드시 있는 토큰 파일 세 개 */
+/** `main`에 반드시 있는 토큰 파일 네 개 */
 const TOKEN_FILE_PATHS = [
   FIGMA_TOKEN_FILES.primitive,
   FIGMA_TOKEN_FILES.semantic.light,
   FIGMA_TOKEN_FILES.semantic.dark,
+  FIGMA_TOKEN_FILES.style,
 ];
 
 const TOKEN_SYNC: SyncTarget = {

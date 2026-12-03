@@ -82,13 +82,15 @@ describe(diffFigmaTokens.name, () => {
   });
 
   it("alias의 참조 대상이 바뀌면 값 변경으로 돌려준다", async () => {
-    // given: light의 ring-offset이 bg-surface 대신 bg-subtle을 가리킨다
+    // given: light의 fg-default가 color/gray/900 대신 color/gray/700을 가리킨다
     const before = await readFigmaExportFixture();
     const after = editTokenFile({
       files: before,
       file: FIGMA_TOKEN_FILES.semantic.light,
       edit: (json) => {
-        json["ring-offset"].$value = "{bg-subtle}";
+        json["fg-default"].$extensions[
+          "com.figma.aliasData"
+        ].targetVariableName = "color/gray/700";
       },
     });
 
@@ -100,9 +102,9 @@ describe(diffFigmaTokens.name, () => {
       {
         collection: "Semantic",
         mode: "light",
-        path: "ring-offset",
-        before: { kind: "alias", target: "bg-surface" },
-        after: { kind: "alias", target: "bg-subtle" },
+        path: "fg-default",
+        before: { kind: "alias", target: "color.gray.900" },
+        after: { kind: "alias", target: "color.gray.700" },
       },
     ]);
   });
@@ -252,9 +254,9 @@ describe(`${diffFigmaTokens.name}의 Style`, () => {
     });
   });
 
-  it("before에 Style 파일이 없으면 after의 Style 토큰을 모두 추가로 돌려준다", async () => {
-    // given: 첫 동기화 전의 main에는 Style 파일이 없다
-    const before = await readFilesWithStyle();
+  it("before의 Style 파일이 비어 있으면 after의 Style 토큰을 모두 추가로 돌려준다", async () => {
+    // given: Style이 없는 Figma에서 내보낸 Style 파일은 빈 객체다
+    const before = await readFilesWithStyle({});
     const after = await readFilesWithStyle({
       shadow: {
         raised: RAISED,
@@ -294,9 +296,9 @@ describe(`${diffFigmaTokens.name}의 Style`, () => {
   });
 });
 
-/** 글자와 그림자 Primitive, Semantic `shadow-default`, Style 파일을 더한 묶음. Style 파일은 `style`이 있을 때만 더한다 */
+/** 글자와 그림자 Primitive, Semantic `shadow-default`를 더하고 Style 파일을 `style`로 바꾼 묶음 */
 async function readFilesWithStyle(
-  style?: Record<string, unknown>,
+  style: Record<string, unknown>,
 ): Promise<Record<string, string>> {
   let files = editTokenFile({
     files: await readFigmaExportFixture(),
@@ -332,9 +334,7 @@ async function readFilesWithStyle(
       },
     });
   }
-  return style === undefined
-    ? files
-    : { ...files, [FIGMA_TOKEN_FILES.style]: JSON.stringify(style) };
+  return { ...files, [FIGMA_TOKEN_FILES.style]: JSON.stringify(style) };
 }
 
 const toBodyMd = (fontSize: string) => ({
