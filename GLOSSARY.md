@@ -58,7 +58,7 @@ Figma의 디자인 언어와 코드가 서로 어긋난 상태.
 ## 컴포넌트 API
 
 **Part**:
-Compound Component를 이루는 조각 하나 (예: `Select.Trigger`). Part 하나는 DOM 요소를 많아야 하나 그린다. `Dialog.Root`처럼 상태만 담고 요소를 그리지 않는 Part도 있다.
+Compound Component를 이루는 조각 하나 (예: `Select.Trigger`). Part 하나는 자기 요소를 많아야 하나 그리고, 그 요소 안에는 Icon, 스피너, 내용을 감싸는 요소처럼 Part가 직접 그리는 내용을 넣을 수 있다. `Dialog.Root`처럼 상태만 담고 요소를 그리지 않는 Part도 있다.
 _Avoid_: Subcomponent, Slot
 
 **Compound Component**:
