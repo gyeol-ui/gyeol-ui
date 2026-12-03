@@ -91,7 +91,7 @@ describe(toThemeDeclarations.name, () => {
     ["background-muted", "color"],
     // 그룹이 아닌 alpha
     ["alpha", "color"],
-    // 지운 Role
+    // 표에 없는 Role(포커스 링의 틈은 투명해서 색이 없다)
     ["ring-offset", "color"],
     // 표에 없는 범주
     ["size.4", "dimension"],

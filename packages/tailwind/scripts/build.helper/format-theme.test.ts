@@ -249,7 +249,7 @@ describe(formatTheme.name, () => {
   });
 
   it("ring-offset- 색 클래스는 없다", async () => {
-    // given, when: ring-offset Role은 지웠고, 다른 Role의 토큰으로도 클래스가 생기지 않는다
+    // given, when: ring-offset Role은 없고, 다른 Role의 토큰으로도 클래스가 생기지 않는다
     const css = await compileClasses({
       theme: formatTheme(FIXTURE),
       classes: ["ring-offset-ring-offset", "ring-offset-bg-surface"],

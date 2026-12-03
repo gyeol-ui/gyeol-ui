@@ -41,10 +41,11 @@ const MINIMAL = {
 };
 
 /** MINIMAL의 키 → 토큰 폴더 기준 파일 경로 */
-const toTokenFilePath = (key: keyof typeof MINIMAL): string => {
-  if (key === "primitive") return FIGMA_TOKEN_FILES.primitive;
-  if (key === "style") return FIGMA_TOKEN_FILES.style;
-  return FIGMA_TOKEN_FILES.semantic[key];
+const TOKEN_FILE_PATHS: Record<keyof typeof MINIMAL, string> = {
+  primitive: FIGMA_TOKEN_FILES.primitive,
+  light: FIGMA_TOKEN_FILES.semantic.light,
+  dark: FIGMA_TOKEN_FILES.semantic.dark,
+  style: FIGMA_TOKEN_FILES.style,
 };
 
 /**
@@ -58,7 +59,7 @@ async function createTokensDir(
   const tokensDir = await mkdtemp(join(tmpdir(), "gyeol-tokens-"));
   onTestFinished(() => rm(tokensDir, { recursive: true, force: true }));
   for (const key of ["primitive", "light", "dark", "style"] as const) {
-    const path = join(tokensDir, toTokenFilePath(key));
+    const path = join(tokensDir, TOKEN_FILE_PATHS[key]);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, JSON.stringify(contents[key]));
   }
