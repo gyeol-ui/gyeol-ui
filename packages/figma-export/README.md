@@ -160,7 +160,6 @@ fixture는 실제 토큰의 사본이 아니라 변환기와 빌드의 정답지
 1. Figma 라이브러리 파일(file key `dXV2PHLnvNOd0h2pJwh2Db`)에서 Figma MCP `use_figma`로 플러그인 main의 `readVariablesSnapshot`, `readStylesSnapshot`과 같은 코드를 실행해 두 결과를 합친 객체를 `snapshot.json`에 씁니다.
 2. 같은 순간에 Figma에서 Variables를 기본 export로 내보내 `Primitive.zip`, `Semantic.zip`의 파일을 `Primitive/`, `Semantic/`에 그대로 넣습니다. 기본 export는 Plugin API로 할 수 없어 사람이 합니다.
 3. Style이 바뀌었으면 `Style/default.tokens.json`을 손으로 고칩니다.
-4. 개수나 이름에 기대는 테스트(`figma-plugin`의 `__test__/figma-fixture.test.ts` 등)를 고칩니다.
 
 [`fixtures/icons/`](./fixtures/icons/)에는 2026-12에 Figma 라이브러리 `Icons` 페이지의 Icon 컴포넌트(Figma) 12개를 SVG로 뜬 것이 있습니다. 파일 이름은 `<컴포넌트 이름>.svg`입니다. 아이콘 검증, 비교, icons 빌드 테스트가 이 fixture를 실제 Figma 출력으로 삼습니다. 테스트에서는 [`__test__/icon-export-fixture.ts`](./__test__/icon-export-fixture.ts)의 `readIconExportFixture`로 "파일 이름 → SVG 문자열" 묶음을 읽습니다. 토큰 fixture처럼 Prettier가 건드리지 않습니다.
 
@@ -179,4 +178,3 @@ fixture는 실제 토큰의 사본이 아니라 변환기와 빌드의 정답지
    ```
 
 2. 돌려받은 객체의 값마다 `fixtures/icons/<키>.svg`에 그대로 씁니다. 끝의 줄바꿈까지 바꾸지 않습니다. Figma에서 지운 Icon의 파일은 지웁니다.
-3. 개수나 이름이 바뀌었으면 `__test__/icon-export-fixture.test.ts`의 목록을 고칩니다.
