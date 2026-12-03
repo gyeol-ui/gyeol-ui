@@ -13,14 +13,14 @@
   },
   "devDependencies": {
     "@figma/plugin-typings": "1.143.0",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "typescript": "7.0.2",
-    "vite": "8.4.0",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
     "vite-plugin-singlefile": "2.3.4",
-    "vitest": "5.1.2"
+    "vitest": "catalog:"
   }
 }

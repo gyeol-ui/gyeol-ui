@@ -183,9 +183,54 @@ settings:
 
 catalogs:
   default:
+    '@storybook/react-vite':
+      specifier: 10.6.9
+      version: 10.6.9
+    '@testing-library/react':
+      specifier: 16.3.3
+      version: 16.3.3
+    '@types/node':
+      specifier: 26.6.11
+      version: 26.6.11
+    '@types/react':
+      specifier: 19.3.3
+      version: 19.3.3
+    '@types/react-dom':
+      specifier: 19.3.0
+      version: 19.3.0
+    '@vitest/browser-playwright':
+      specifier: 5.1.2
+      version: 5.1.2
     playwright:
       specifier: 1.65.2
       version: 1.65.2
+    publint:
+      specifier: 0.3.25
+      version: 0.3.25
+    react:
+      specifier: 19.3.1
+      version: 19.3.1
+    react-dom:
+      specifier: 19.3.1
+      version: 19.3.1
+    svgo:
+      specifier: 4.1.0
+      version: 4.1.0
+    tailwindcss:
+      specifier: 4.3.5
+      version: 4.3.5
+    tsdown:
+      specifier: 0.23.7
+      version: 0.23.7
+    typescript:
+      specifier: 7.0.2
+      version: 7.0.2
+    vite:
+      specifier: 8.4.0
+      version: 8.4.0
+    vitest:
+      specifier: 5.1.2
+      version: 5.1.2
 
 importers:
 
@@ -241,62 +286,62 @@ importers:
         specifier: 10.6.9
         version: 10.6.9(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(vitest@5.1.2)
       '@storybook/react-vite':
-        specifier: 10.6.9
+        specifier: 'catalog:'
         version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@types/react':
-        specifier: 19.3.3
+        specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
-        specifier: 19.3.0
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
       '@vitest/browser-playwright':
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(playwright@1.65.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       playwright:
         specifier: 'catalog:'
         version: 1.65.2
       react:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-dom:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       storybook:
         specifier: 10.6.9
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
       tailwindcss:
-        specifier: 4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vite:
-        specifier: 8.4.0
+        specifier: 'catalog:'
         version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/figma-export:
     dependencies:
       svgo:
-        specifier: 4.1.0
+        specifier: 'catalog:'
         version: 4.1.0
     devDependencies:
       '@types/node':
-        specifier: 26.6.11
+        specifier: 'catalog:'
         version: 26.6.11
       tsdown:
-        specifier: 0.23.7
+        specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.21.2)(publint@0.3.25)(typescript@7.0.2)
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/figma-plugin:
@@ -309,31 +354,31 @@ importers:
         specifier: 1.143.0
         version: 1.143.0
       '@types/node':
-        specifier: 26.6.11
+        specifier: 'catalog:'
         version: 26.6.11
       '@types/react':
-        specifier: 19.3.3
+        specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
-        specifier: 19.3.0
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
       react:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-dom:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vite:
-        specifier: 8.4.0
+        specifier: 'catalog:'
         version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vite-plugin-singlefile:
         specifier: 2.3.4
         version: 2.3.4(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/icons:
@@ -342,43 +387,43 @@ importers:
         specifier: workspace:*
         version: link:../figma-export
       '@storybook/react-vite':
-        specifier: 10.6.9
+        specifier: 'catalog:'
         version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@testing-library/react':
-        specifier: 16.3.3
+        specifier: 'catalog:'
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
-        specifier: 26.6.11
+        specifier: 'catalog:'
         version: 26.6.11
       '@types/react':
-        specifier: 19.3.3
+        specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
-        specifier: 19.3.0
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
       jsdom:
         specifier: 31.0.1
         version: 31.0.1
       publint:
-        specifier: 0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       react:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-dom:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       svgo:
-        specifier: 4.1.0
+        specifier: 'catalog:'
         version: 4.1.0
       tsdown:
-        specifier: 0.23.7
+        specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.21.2)(publint@0.3.25)(typescript@7.0.2)
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/react:
@@ -400,46 +445,46 @@ importers:
         specifier: workspace:*
         version: link:../tailwind
       '@storybook/react-vite':
-        specifier: 10.6.9
+        specifier: 'catalog:'
         version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@testing-library/react':
-        specifier: 16.3.3
+        specifier: 'catalog:'
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
-        specifier: 26.6.11
+        specifier: 'catalog:'
         version: 26.6.11
       '@types/react':
-        specifier: 19.3.3
+        specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
-        specifier: 19.3.0
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
       '@vitest/browser-playwright':
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(playwright@1.65.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       playwright:
         specifier: 'catalog:'
         version: 1.65.2
       publint:
-        specifier: 0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       react:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-dom:
-        specifier: 19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       tailwindcss:
-        specifier: 4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
       tsdown:
-        specifier: 0.23.7
+        specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.21.2)(publint@0.3.25)(typescript@7.0.2)
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/tailwind:
@@ -452,25 +497,25 @@ importers:
         specifier: 4.3.5
         version: 4.3.5
       '@types/node':
-        specifier: 26.6.11
+        specifier: 'catalog:'
         version: 26.6.11
       postcss:
         specifier: 8.5.34
         version: 8.5.34
       publint:
-        specifier: 0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       tailwind-merge:
         specifier: 3.7.2
         version: 3.7.2
       tailwindcss:
-        specifier: 4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/tokens:
@@ -479,25 +524,25 @@ importers:
         specifier: workspace:*
         version: link:../figma-export
       '@types/node':
-        specifier: 26.6.11
+        specifier: 'catalog:'
         version: 26.6.11
       change-case:
         specifier: 5.4.4
         version: 5.4.4
       publint:
-        specifier: 0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       style-dictionary:
         specifier: 5.8.0
         version: 5.8.0
       tsdown:
-        specifier: 0.23.7
+        specifier: 'catalog:'
         version: 0.23.7(oxc-resolver@11.21.2)(publint@0.3.25)(typescript@7.0.2)
       typescript:
-        specifier: 7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:

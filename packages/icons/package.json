@@ -50,18 +50,18 @@
   },
   "devDependencies": {
     "@gyeol-ui/figma-export": "workspace:*",
-    "@storybook/react-vite": "10.6.9",
-    "@testing-library/react": "16.3.3",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
+    "@storybook/react-vite": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "jsdom": "31.0.1",
-    "publint": "0.3.25",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "svgo": "4.1.0",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "svgo": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
