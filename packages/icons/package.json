@@ -43,7 +43,7 @@
     "build": "node scripts/build.ts && tsdown",
     "lint": "oxlint",
     "test": "vitest run",
-    "typecheck": "node scripts/build.ts && tsc --noEmit && tsc --noEmit -p src"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
   },
   "peerDependencies": {
     "react": ">=18"

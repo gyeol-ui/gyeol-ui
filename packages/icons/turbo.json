@@ -5,6 +5,14 @@
     "build": {
       // Storybook이 아이콘 스토리에서 src/generated/를 읽는다. 캐시에서 복원할 때 dist/와 함께 돌려놓는다
       "outputs": ["dist/**", "src/generated/**"]
+    },
+    // typecheck와 lint(타입 정보 사용)는 src/generated/를 읽는다. 직접 생성하지 않고 build가 만든 결과를 기다린다.
+    // 각자 생성하면 같은 폴더를 동시에 지웠다 써서 build가 ENOTEMPTY로 실패한다(#179)
+    "typecheck": {
+      "dependsOn": ["^build", "build"]
+    },
+    "lint": {
+      "dependsOn": ["^build", "build"]
     }
   }
 }
