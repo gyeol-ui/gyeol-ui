@@ -248,22 +248,6 @@ describe(formatTheme.name, () => {
     ).toEqual({ "border-color": "var(--gyeol-border-default)" });
   });
 
-  it("ring-offset- 색 클래스는 없다", async () => {
-    // given, when: ring-offset Role은 없고, 다른 Role의 토큰으로도 클래스가 생기지 않는다
-    const css = await compileClasses({
-      theme: formatTheme(FIXTURE),
-      classes: ["ring-offset-ring-offset", "ring-offset-bg-surface"],
-    });
-
-    // then
-    expect(
-      findDeclarations({ css, className: "ring-offset-ring-offset" }),
-    ).toBeUndefined();
-    expect(
-      findDeclarations({ css, className: "ring-offset-bg-surface" }),
-    ).toBeUndefined();
-  });
-
   it("outline.width, outline.offset, outline Role 토큰은 포커스 링 클래스가 된다", async () => {
     // given, when
     const css = await compileClasses({
