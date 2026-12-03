@@ -186,12 +186,12 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.9569000005722046,
-        0.9569000005722046,
-        0.9607999920845032
+        0.89410001039505,
+        0.89410001039505,
+        0.9059000015258789
       ],
       "alpha": 1,
-      "hex": "#F4F4F5"
+      "hex": "#E4E4E7"
     },
     "$extensions": {
       "com.figma.variableId": "VariableID:87:10",
@@ -200,8 +200,8 @@
         "SHAPE_FILL"
       ],
       "com.figma.aliasData": {
-        "targetVariableId": "VariableID:010173d757be01b7cc8fea19ec5eeae3286c272f/-1:-1",
-        "targetVariableName": "color/gray/100",
+        "targetVariableId": "VariableID:3664b297d95eff75e4e6c2b50259288ddd5ea71d/-1:-1",
+        "targetVariableName": "color/gray/200",
         "targetVariableSetId": "VariableCollectionId:7cd9f79924365cb6214a0f31ef01d890f7e9c461/-1:-1",
         "targetVariableSetName": "Primitive"
       }
@@ -222,7 +222,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:5:28",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:67274ad4cf2b1d069c629d32e70800cf400425c6/-1:-1",
@@ -247,7 +248,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:5:29",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:6116764fecabe61a3c193fb14a593be94df31384/-1:-1",
@@ -272,7 +274,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:5:32",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:220d7a7c5fc8cbcd7472be4e258926ca76187366/-1:-1",
@@ -297,7 +300,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:87:11",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:eac2e3d6d39ebd6575d8318dd77f337ec7f9fc3b/-1:-1",
@@ -431,7 +435,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:106:4",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:2c44412570c959a2c623e6c68db7836ff7f9a1b6/-1:-1",

@@ -222,7 +222,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:5:28",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:adbfaa84016eb4c24bb08a9ad98edc070a1d1fbd/-1:-1",
@@ -247,7 +248,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:5:29",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:eac2e3d6d39ebd6575d8318dd77f337ec7f9fc3b/-1:-1",
@@ -272,7 +274,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:5:32",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:e39067015e99d7dd82a1a7da3cd1f4554cfcc145/-1:-1",
@@ -297,7 +300,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:87:11",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:6116764fecabe61a3c193fb14a593be94df31384/-1:-1",
@@ -440,7 +444,8 @@
     "$extensions": {
       "com.figma.variableId": "VariableID:106:4",
       "com.figma.scopes": [
-        "TEXT_FILL"
+        "TEXT_FILL",
+        "STROKE"
       ],
       "com.figma.aliasData": {
         "targetVariableId": "VariableID:d921fb2a1c17d56d2b4dddeccb178d345951f631/-1:-1",
