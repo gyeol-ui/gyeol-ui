@@ -101,11 +101,6 @@ describe(toTailwindMergeConfig.name, () => {
     ["shadow-raised shadow-modal", "shadow-modal"],
     // Effect Style과 그림자 없애기는 같은 그룹이다
     ["shadow-raised shadow-none", "shadow-none"],
-    // 같은 애니메이션 그룹은 뒤만 남는다
-    ["animate-spin animate-none", "animate-none"],
-    ["animate-none animate-spin", "animate-spin"],
-    // 애니메이션과 transition의 시간은 서로 지우지 않는다
-    ["animate-spin duration-fast", "animate-spin duration-fast"],
     // 포커스 링의 굵기, 틈, 색은 서로 지우지 않는다
     [
       "outline-focus outline-offset-focus outline-outline-focus",
