@@ -39,7 +39,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # react의 *.test.tsx와 storybook의 스토리 테스트(axe)는 Vitest 브라우저 모드(chromium)에서 돈다.
-      # 두 패키지의 playwright 버전이 같아 한 번 설치하면 함께 쓴다.
+      # 두 패키지의 playwright는 pnpm-workspace.yaml의 catalog으로 같은 버전이라, 한 번 설치하면 함께 쓴다.
       # 브라우저는 캐시하지 않는다. Playwright 문서가 권하지 않는다
       - run: pnpm --filter @gyeol-ui/react exec playwright install --with-deps chromium
 
