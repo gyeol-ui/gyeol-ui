@@ -824,6 +824,20 @@
       }
     }
   },
+  "border": {
+    "width": {
+      "default": {
+        "$type": "number",
+        "$value": 1,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:106:2",
+          "com.figma.scopes": [
+            "STROKE_FLOAT"
+          ]
+        }
+      }
+    }
+  },
   "$extensions": {
     "com.figma.modeName": "default"
   }
