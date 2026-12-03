@@ -105,6 +105,12 @@ describe(formatTokenValue.name, () => {
     ],
     [{ kind: "color", components: [0, 0, 0], alpha: 0.5 }, "#00000080"],
     [{ kind: "number", value: 16 }, "16"],
+    [{ kind: "duration", ms: 100 }, "100ms"],
+    [
+      { kind: "easing", value: "cubic-bezier(0.2, 0, 0, 1)" },
+      "cubic-bezier(0.2, 0, 0, 1)",
+    ],
+    [{ kind: "string", value: "Pretendard" }, "Pretendard"],
     [
       {
         kind: "typography",

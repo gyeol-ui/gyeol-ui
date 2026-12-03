@@ -90,11 +90,11 @@ function DiffView({ diff }: { diff: FigmaTokenDiff }) {
               <TokenLocationView location={change} />
               <div className="change">
                 <span className="before">
-                  <TokenValueView value={change.before} />
+                  <TokenValueView value={change.before} path={change.path} />
                 </span>
                 <span className="muted">→</span>
                 <span className="after">
-                  <TokenValueView value={change.after} />
+                  <TokenValueView value={change.after} path={change.path} />
                 </span>
               </div>
             </li>
@@ -119,7 +119,7 @@ function TokenEntrySection({
       {entries.map((entry) => (
         <li key={toLocationKey(entry)}>
           <TokenLocationView location={entry} />
-          <TokenValueView value={entry.value} />
+          <TokenValueView value={entry.value} path={entry.path} />
         </li>
       ))}
     </DiffSection>
@@ -171,10 +171,17 @@ function TokenLocationView({ location }: { location: TokenLocation }) {
 
 /**
  * 비교에 쓴 토큰의 의미를 종류 라벨과 함께 보여 준다. 실제 색이면 색 견본을 함께 그린다.
- * 숫자는 px로 쓴다. tokens 빌드가 `font.weight` 말고는 number를 px dimension으로 바꾼다.
+ * 숫자는 tokens 빌드처럼 `font.weight`만 단위 없이, 나머지는 px로 쓴다.
  * Text Style과 Effect Style은 칸마다 참조 대상을 한 줄씩 쓴다. 여러 겹 그림자는 겹마다 번호를 붙인다
  */
-function TokenValueView({ value }: { value: TokenValue }) {
+function TokenValueView({
+  value,
+  path,
+}: {
+  value: TokenValue;
+  /** 토큰 경로. 숫자의 단위를 정한다 */
+  path: string;
+}) {
   if (value.kind === "alias") {
     return (
       <span className="value">
@@ -236,7 +243,28 @@ function TokenValueView({ value }: { value: TokenValue }) {
     return (
       <span className="value">
         <span className="value-kind">숫자</span>
-        <code>{value.value}px</code>
+        <code>
+          {value.value}
+          {path.startsWith("font.weight.") ? "" : "px"}
+        </code>
+      </span>
+    );
+  }
+  if (value.kind === "duration") {
+    return (
+      <span className="value">
+        <span className="value-kind">시간</span>
+        <code>{value.ms}ms</code>
+      </span>
+    );
+  }
+  if (value.kind === "easing" || value.kind === "string") {
+    return (
+      <span className="value">
+        <span className="value-kind">
+          {value.kind === "easing" ? "easing" : "문자열"}
+        </span>
+        <code>{value.value}</code>
       </span>
     );
   }
