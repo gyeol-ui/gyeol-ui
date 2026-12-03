@@ -8,7 +8,6 @@ import {
  * Primitive의 `$type`은 {@link PRIMITIVE_TYPES} 중 하나다. 빌드가 아는 타입만 들어오게 한다.
  * 자리가 정해진 타입(`duration`, `easing`)은 그 경로 아래(`motion.duration.*`)에서만 허용한다.
  * Tailwind 테마가 경로로 namespace를 정하므로, 타입과 경로가 엇갈리면 `--ease-*`에 시간이 들어가는 식으로 깨진 클래스가 생긴다.
- * `number`의 범주는 `number-category`가 본다.
  */
 export function checkPrimitiveType({
   file,

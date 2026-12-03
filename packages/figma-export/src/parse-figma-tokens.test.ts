@@ -73,7 +73,14 @@ describe(parseFigmaTokens.name, () => {
       files: await readFigmaExportFixture(),
       file: FIGMA_TOKEN_FILES.primitive,
       edit: (json) => {
-        json.motion = MOTION;
+        json.motion = {
+          duration: {
+            fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
+          },
+          easing: {
+            standard: { $type: "easing", $value: "cubic-bezier(0.2, 0, 0, 1)" },
+          },
+        };
       },
     });
 
@@ -91,7 +98,6 @@ describe(parseFigmaTokens.name, () => {
       file: FIGMA_TOKEN_FILES.primitive,
       edit: (json) => {
         json.motion = {
-          ...MOTION,
           easing: {
             bouncy: { $type: "easing", $value: "spring(100, 16, 1)" },
           },
@@ -116,16 +122,6 @@ describe(parseFigmaTokens.name, () => {
     );
   });
 });
-
-/** Figma 기본 export가 TIMING, EASING 변수를 내는 모양의 motion 그룹 */
-const MOTION = {
-  duration: {
-    fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
-  },
-  easing: {
-    standard: { $type: "easing", $value: "cubic-bezier(0.2, 0, 0, 1)" },
-  },
-};
 
 describe(safeParseFigmaTokens.name, () => {
   it("위반이 없으면 parseFigmaTokens와 같은 collections를 돌려준다", async () => {
