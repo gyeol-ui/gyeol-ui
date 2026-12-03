@@ -177,17 +177,6 @@
       }
     }
   },
-  "ring-offset": {
-    "$type": "color",
-    "$value": "{bg-surface}",
-    "$extensions": {
-      "com.figma.variableId": "VariableID:5:33",
-      "com.figma.scopes": [
-        "FRAME_FILL",
-        "SHAPE_FILL"
-      ]
-    }
-  },
   "alpha": {
     "90": {
       "$type": "color",
@@ -218,6 +207,65 @@
             "type": "number",
             "value": 90
           }
+        }
+      }
+    }
+  },
+  "outline-focus": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.14509999752044678,
+        0.3882000148296356,
+        0.9215999841690063
+      ],
+      "alpha": 1,
+      "hex": "#2563EB"
+    },
+    "$extensions": {
+      "com.figma.variableId": "VariableID:58:39",
+      "com.figma.scopes": [
+        "STROKE"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:2c44412570c959a2c623e6c68db7836ff7f9a1b6/-1:-1",
+        "targetVariableName": "color/blue/600",
+        "targetVariableSetId": "VariableCollectionId:7cd9f79924365cb6214a0f31ef01d890f7e9c461/-1:-1",
+        "targetVariableSetName": "Primitive"
+      }
+    }
+  },
+  "shadow-default": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.10000000149011612,
+      "hex": "#000000"
+    },
+    "$extensions": {
+      "com.figma.variableId": "VariableID:58:40",
+      "com.figma.scopes": [
+        "EFFECT_COLOR"
+      ],
+      "com.figma.composedColor": {
+        "colorArg": {
+          "type": "alias",
+          "alias": {
+            "targetVariableId": "VariableID:cb24fdd6852c26f31816148038e80f3d5bb3831b/-1:-1",
+            "targetVariableName": "color/black",
+            "targetVariableSetId": "VariableCollectionId:7cd9f79924365cb6214a0f31ef01d890f7e9c461/-1:-1",
+            "targetVariableSetName": "Primitive"
+          }
+        },
+        "opacityArg": {
+          "type": "number",
+          "value": 10
         }
       }
     }
