@@ -10,7 +10,8 @@ import type {
   StylesSnapshot,
 } from "../../../@shared/styles-snapshot.type.ts";
 import type { SnapshotVariable } from "../../../@shared/variables-snapshot.type.ts";
-import { setAtPath, toTokenReference } from "./to-figma-export.helper.ts";
+import { setAtPath } from "./@shared/set-at-path.ts";
+import { toTokenReference } from "./@shared/to-token-reference.ts";
 
 /**
  * 로컬 Text Style과 Effect Style을 Style 파일(JSON 텍스트)로 바꾼다(ADR-0012).
@@ -114,17 +115,20 @@ function toShadowToken({
   names: VariableNames;
 }): StyleTokenResult {
   const label = `Effect Style ${style.name}`;
-  const problems: string[] = [];
-  const layers = style.effects.map((effect, i) => {
+  const results = style.effects.map((effect, i) => {
     const effectLabel = `${label}: 효과 ${i + 1}`;
     if (effect.type !== "DROP_SHADOW") {
-      problems.push(
-        `${effectLabel}의 type이 ${effect.type}다. DROP_SHADOW만 쓴다`,
-      );
-      return {};
+      return {
+        layer: {},
+        problems: [
+          `${effectLabel}의 type이 ${effect.type}다. DROP_SHADOW만 쓴다`,
+        ],
+      };
     }
-    return toShadowLayer({ effect, names, label: effectLabel, problems });
+    return toShadowLayer({ effect, names, label: effectLabel });
   });
+  const problems = results.flatMap((result) => result.problems);
+  const layers = results.map(({ layer }) => layer);
   if (problems.length > 0) return { ok: false, problems };
   return {
     ok: true,
@@ -136,19 +140,18 @@ function toShadowToken({
   };
 }
 
-/** drop shadow 한 겹을 DTCG `shadow` 한 겹으로 바꾼다. 문제는 `problems`에 더한다 */
+/** drop shadow 한 겹을 DTCG `shadow` 한 겹으로 바꾼다. 바인딩 문제가 있으면 함께 돌려준다 */
 function toShadowLayer({
   effect,
   names,
   label,
-  problems,
 }: {
   effect: SnapshotEffect;
   names: VariableNames;
   label: string;
-  problems: string[];
-}): Record<string, string> {
+}): { layer: Record<string, string>; problems: string[] } {
   const layer: Record<string, string> = {};
+  const problems: string[] = [];
   for (const field of SHADOW_FIELDS) {
     const figmaField = FIGMA_SHADOW_FIELDS[field];
     const reference = toFieldReference({
@@ -159,7 +162,7 @@ function toShadowLayer({
     if (reference.ok) layer[field] = reference.value;
     else problems.push(reference.problem);
   }
-  return layer;
+  return { layer, problems };
 }
 
 /** DTCG `shadow` 칸 → 바인딩하는 Figma 효과 칸. 이름이 다른 것은 `blur`(Figma `radius`)뿐이다 */

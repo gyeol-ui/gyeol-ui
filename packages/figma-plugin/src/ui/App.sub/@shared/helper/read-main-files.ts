@@ -31,13 +31,19 @@ export async function readMainFiles({
 }): Promise<MainFiles> {
   try {
     const names = paths ?? (await readDirectoryFileNames({ dir, pat }));
-    const read = (path: string, allowNotFound: boolean) =>
+    const read = ({
+      path,
+      allowNotFound,
+    }: {
+      path: string;
+      allowNotFound: boolean;
+    }) =>
       readFile({ repoPath: `${dir}/${path}`, pat, allowNotFound }).then(
         (content) => [path, content] as const,
       );
     const entries = await Promise.all([
-      ...names.map((path) => read(path, false)),
-      ...optionalPaths.map((path) => read(path, true)),
+      ...names.map((path) => read({ path, allowNotFound: false })),
+      ...optionalPaths.map((path) => read({ path, allowNotFound: true })),
     ]);
     return {
       ok: true,

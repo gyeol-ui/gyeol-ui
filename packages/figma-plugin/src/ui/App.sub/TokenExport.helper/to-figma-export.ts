@@ -5,13 +5,11 @@ import {
 import {
   applyComposedOpacity,
   checkCollections,
-  setAtPath,
   toExportAliasData,
   toExportColor,
   toExportDuration,
   toExportEasing,
   toExportScope,
-  toTokenReference,
 } from "./to-figma-export.helper.ts";
 import type {
   SnapshotCollection,
@@ -20,6 +18,8 @@ import type {
 } from "../../../@shared/variables-snapshot.type.ts";
 import type { TokenSourceSnapshot } from "../../../@shared/styles-snapshot.type.ts";
 import { toStyleFile } from "./to-style-file.ts";
+import { setAtPath } from "./@shared/set-at-path.ts";
+import { toTokenReference } from "./@shared/to-token-reference.ts";
 
 /**
  * Plugin API로 읽은 Variables와 Style 스냅샷을 토큰 파일 네 개(토큰 폴더 기준 경로 → JSON 텍스트)로 바꾼다.

@@ -7,7 +7,6 @@ import {
   toExportDuration,
   toExportEasing,
   toExportScope,
-  toTokenReference,
 } from "./to-figma-export.helper.ts";
 
 describe(checkCollections.name, () => {
@@ -109,16 +108,6 @@ describe(toExportAliasData.name, () => {
       targetVariableSetId: "VariableCollectionId:7cd9f799/-1:-1",
       targetVariableSetName: "Primitive",
     });
-  });
-});
-
-describe(toTokenReference.name, () => {
-  it("변수 이름의 /를 .로 바꿔 중괄호로 감싼다", () => {
-    // given, when
-    const reference = toTokenReference("alpha/90");
-
-    // then
-    expect(reference).toBe("{alpha.90}");
   });
 });
 
