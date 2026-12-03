@@ -94,7 +94,7 @@ Icon 원본은 [`svg/`](./svg/)의 SVG이고 Figma에서 내보낸 그대로 둡
 3. Icon마다 `src/generated/icons/<Icon 이름>.ts`를 만들고, 모두 내보내는 `src/generated/index.ts`를 만듭니다. 모듈은 정리한 SVG의 요소 목록을 `createIcon`에 넘기기만 합니다. `src/generated/`는 커밋하지 않습니다. SVGR을 쓰지 않는 이유는 [ADR-0009](../../docs/adr/0009-no-svgr-for-icons.md)에 있습니다.
 4. tsdown이 unbundle로 빌드해 Icon 하나가 `dist/icons/<Icon 이름>.js` 파일 하나가 됩니다.
 
-`pnpm typecheck`도 1–3단계를 먼저 돌립니다. 스토리가 `src/generated/`를 import하기 때문입니다.
+스토리가 `src/generated/`를 import하므로, turbo는 `typecheck`와 `lint`(타입 정보 사용)를 이 패키지의 `build`가 끝난 뒤에 돌립니다. 두 작업은 직접 생성하지 않습니다. 각자 생성하면 `build`와 동시에 같은 폴더를 지웠다 쓰기 때문입니다. 그래서 패키지 폴더에서 `pnpm typecheck`나 `pnpm lint`를 바로 돌리려면 먼저 `pnpm build`를 한 번 해야 합니다.
 
 Storybook의 "Icons" 스토리(`src/IconGallery.stories.tsx`)가 모든 Icon을 이름과 함께 보여 줍니다. 스토리는 패키지 빌드에 들어가지 않습니다.
 
