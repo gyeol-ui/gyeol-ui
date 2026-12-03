@@ -42,6 +42,7 @@ Semantic 색 토큰 이름의 첫 조각은 Role(색이 칠해지는 자리)입�
 | `bg` | `bg-surface` | `bg-bg-surface` | `background-color: var(--gyeol-bg-surface)` |
 | `fg` | `fg-default` | `text-fg-default` | `color: var(--gyeol-fg-default)` |
 | `border` | `border-default` | `border-border-default`, `divide-border-default` | `border-color: var(--gyeol-border-default)` |
+| `outline` | `outline-focus` | `outline-outline-focus` | `outline-color: var(--gyeol-outline-focus)` |
 | `ring-offset` | `ring-offset` | `ring-offset-ring-offset` | `--tw-ring-offset-color: var(--gyeol-ring-offset)` |
 | `alpha` 그룹 | `alpha.90` | `bg-alpha-90` | `background-color: var(--gyeol-alpha-90)` |
 
@@ -59,6 +60,22 @@ Role에 맞지 않는 조합(`text-bg-surface`, `bg-fg-default`)은 클래스가
 | `radius.md` | `rounded-md` | `border-radius: var(--gyeol-radius-md)` |
 
 `p-0`처럼 `0`은 토큰이 아니지만 `0px`로 들어 있습니다.
+
+### 포커스 링
+
+포커스 링은 굵기(`outline.width`), 링과 요소 사이의 틈(`outline.offset`), 색(`outline` Role) 세 토큰을 같은 이름으로 함께 씁니다. 틈은 투명하므로 틈의 색은 없습니다.
+
+| 토큰 | 클래스 | 값 |
+|---|---|---|
+| `outline.width.focus` | `outline-focus` | `outline-width: var(--gyeol-outline-width-focus)` (`outline-style`도 함께 켭니다) |
+| `outline.offset.focus` | `outline-offset-focus` | `outline-offset: var(--gyeol-outline-offset-focus)` |
+| `outline-focus` | `outline-outline-focus` | `outline-color: var(--gyeol-outline-focus)` |
+
+```html
+<button class="focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus">…</button>
+```
+
+`outline-2`, `outline-offset-2`처럼 숫자로 생기는 클래스는 Tailwind 동작상 남아 있지만 토큰 밖의 값이므로 쓰지 마세요.
 
 ## `dark:`
 

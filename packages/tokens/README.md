@@ -158,7 +158,7 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 | 같은 collection 안의 alias: `"$value": "{bg-surface}"` | 그대로 참조입니다. CSS에는 `var(--gyeol-bg-surface)`로 나옵니다. |
 | collection을 넘는 alias: `$value`에 계산한 색, `$extensions."com.figma.aliasData".targetVariableName`에 `color/gray/950` | `targetVariableName`의 `/`를 `.`으로 바꿔 참조(`{color.gray.950}`)를 복원합니다. |
 | Composed Color: `$value`에 계산한 색(alpha 포함), `$extensions."com.figma.composedColor"`에 `colorArg`(alias)와 `opacityArg`(0–100) | CSS에는 `color-mix(in srgb, var(--gyeol-…) N%, transparent)`로 나옵니다. TS `values`에는 계산한 색이 `rgba()`로 나옵니다. 참조 대상은 Primitive와 Semantic 모두 됩니다. |
-| 간격과 모서리: 단위 없는 `"$type": "number"` | 범주(경로의 첫 칸)가 `spacing`이나 `radius`이므로 px dimension으로 바꿉니다. CSS에는 `16px`처럼 나옵니다. |
+| 간격, 모서리, 포커스 링 굵기와 틈: 단위 없는 `"$type": "number"` | 범주(경로의 첫 칸)가 `spacing`, `radius`, `outline`이므로 px dimension으로 바꿉니다. CSS에는 `16px`처럼 나옵니다. |
 | 모션 시간: `"$type": "duration"`, `{ "value": 100, "unit": "ms" }` | CSS에 ms 그대로 `100ms`로 나옵니다. 32비트 float 오차는 소수점 4자리로 반올림해 지웁니다. Style Dictionary의 `time/seconds`(초로 바꾸는 transform)는 쓰지 않습니다. |
 | 모션 easing: `"$type": "easing"`, `"cubic-bezier(0.2, 0, 0, 1)"` | CSS에 문자열 그대로 나옵니다. |
 | 색: `{ "colorSpace": "srgb", "components": [0.980400025844574, …], "alpha": 1, "hex": "#FAFAFA" }` | Figma의 32비트 float 오차를 지우려고 components와 alpha를 소수점 4자리로 반올림합니다. CSS에는 hex로, alpha가 1보다 작으면 `rgba()`로 나옵니다. |
@@ -202,12 +202,12 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 alias이거나 Composed Color입니다. Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둡니다. |
 | `semantic-color` | Semantic의 `$type`은 `color`만 됩니다. |
 | `semantic-names-match` | `Semantic/light.tokens.json`과 `Semantic/dark.tokens.json`에 같은 이름의 토큰이 모두 있어야 합니다. 빠진 쪽 파일의 위반으로 나옵니다. |
-| `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `ring-offset`) 중 하나입니다. 이름이 Role과 같거나(`ring-offset`) `Role-`로 시작해야 합니다(`bg-surface`, `fg-on-accent`). `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
+| `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `outline`, `ring-offset`) 중 하나입니다. 이름이 Role과 같거나(`ring-offset`) `Role-`로 시작해야 합니다(`bg-surface`, `fg-on-accent`). `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
 | `path-structure` | 경로는 최대 3단계입니다. Primitive는 `범주/(그룹)/이름`(2–3단계, 예: `spacing.4`, `color.gray.900`), Semantic은 `(그룹)/이름`(1–2단계, 예: `bg-surface`, `alpha.90`)입니다. Figma 변수 이름으로는 `color/gray/900`입니다. |
 | `kebab-case` | 경로의 모든 이름 칸은 kebab-case(소문자, 숫자, `-`)입니다. |
 | `css-name-unique` | 모든 토큰의 CSS 변수 이름이 서로 달라야 합니다. `bg/surface`와 `bg-surface`는 모두 `--gyeol-bg-surface`가 되어 겹칩니다. Semantic은 Primitive와도 겹치면 안 됩니다. |
 | `color-srgb` | 색은 `srgb` 색 객체입니다. 다른 색 공간은 안 됩니다. alias와 Composed Color의 `$value`(계산한 색)도 검사합니다. Figma 파일의 color profile을 sRGB로 둡니다. |
-| `number-category` | `number`는 범주가 `spacing`이나 `radius`일 때만 됩니다. 빌드가 이 범주를 보고 px를 붙입니다. |
+| `number-category` | `number`는 범주가 `spacing`, `radius`, `outline`일 때만 됩니다. 빌드가 이 범주를 보고 px를 붙입니다. |
 | `duration-ms` | `duration`은 Figma 기본 export의 모양 `{ "value": 숫자, "unit": "ms" }`이고 값은 0 이상입니다. |
 | `easing-css` | `easing`은 CSS에서 쓸 수 있는 `cubic-bezier(x1, y1, x2, y2)`(x는 0–1)나 키워드(`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`)입니다. Figma의 spring easing(`spring(…)`)은 CSS에 없는 함수라 안 됩니다. |
 | `reference-exists` | alias와 Composed Color가 가리키는 토큰이 있어야 합니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |

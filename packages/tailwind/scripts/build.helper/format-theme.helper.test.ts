@@ -6,6 +6,7 @@ describe(toThemeVariable.name, () => {
     ["bg-surface", "--background-color-bg-surface"],
     ["fg-on-accent", "--text-color-fg-on-accent"],
     ["border-default", "--border-color-border-default"],
+    ["outline-focus", "--outline-color-outline-focus"],
     ["ring-offset", "--ring-offset-color-ring-offset"],
     ["alpha.90", "--background-color-alpha-90"],
   ])("색 %s → %s", (path, variable) => {
@@ -19,6 +20,8 @@ describe(toThemeVariable.name, () => {
     ["spacing.4", "--spacing-4"],
     ["radius.md", "--radius-md"],
     ["radius.full", "--radius-full"],
+    ["outline.width.focus", "--outline-width-focus"],
+    ["outline.offset.focus", "--outline-offset-focus"],
   ])("dimension %s → %s", (path, variable) => {
     // given, when, then
     expect(
@@ -37,6 +40,10 @@ describe(toThemeVariable.name, () => {
     ["size.4", "dimension"],
     // 범주만 있고 이름이 없음
     ["spacing", "dimension"],
+    // outline 범주는 width, offset 그룹 아래에만 둔다
+    ["outline.focus", "dimension"],
+    ["outline.style.focus", "dimension"],
+    ["outline.width", "dimension"],
   ] as const)("%s(%s) → undefined", (path, type) => {
     // given, when, then
     expect(
