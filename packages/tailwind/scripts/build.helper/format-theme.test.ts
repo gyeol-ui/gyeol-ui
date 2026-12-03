@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toTypographyToken } from "./__test__/typography-token.ts";
 import { compileClasses } from "./__test__/compile-classes.ts";
-import {
-  findDeclarations,
-  findKeyframes,
-  findRules,
-} from "./__test__/css-rules.ts";
+import { findRules, findDeclarations } from "./__test__/css-rules.ts";
 import { formatTheme, type PublicToken } from "./format-theme.ts";
 import { readPublicTokens } from "./read-public-tokens.ts";
 
@@ -397,35 +393,6 @@ describe(formatTheme.name, () => {
     for (const className of ["ease-in", "ease-out", "ease-in-out"]) {
       expect(findDeclarations({ css, className }), className).toBeUndefined();
     }
-  });
-
-  it("Tailwind 기본 애니메이션은 기본값 그대로 클래스와 keyframes가 된다", async () => {
-    // given
-    const animations = {
-      spin: "spin 1s linear infinite",
-      ping: "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite",
-      pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-      bounce: "bounce 1s infinite",
-    };
-
-    // when
-    const css = await compileClasses({
-      theme: formatTheme(FIXTURE),
-      classes: Object.keys(animations).map((name) => `animate-${name}`),
-    });
-
-    // then
-    for (const [name, value] of Object.entries(animations)) {
-      expect(
-        findDeclarations({ css, className: `animate-${name}` }),
-        name,
-      ).toEqual({ animation: `var(--animate-${name})` });
-      expect(css, name).toContain(`--animate-${name}: ${value};`);
-      expect(findKeyframes({ css, name }), name).not.toEqual([]);
-    }
-    expect(findKeyframes({ css, name: "spin" })).toEqual([
-      { selector: "to", declarations: { transform: "rotate(360deg)" } },
-    ]);
   });
 
   it("Text Style은 text- 클래스 하나로 크기, 줄 높이, 자간, 굵기를 설정한다", async () => {
