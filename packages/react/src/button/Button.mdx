@@ -1,0 +1,84 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Button.stories.tsx";
+
+<Meta of={Stories} />
+
+# Button
+
+동작을 실행하는 버튼입니다. [Base UI `Button`](https://base-ui.com/react/components/button)을 감싸고, `variant`와 `size`로 Figma `Button`과 같은 모양을 고릅니다.
+
+## import
+
+```tsx
+import { Button } from "@gyeol-ui/react";
+// 또는 Button만 불러온다
+import { Button } from "@gyeol-ui/react/button";
+```
+
+## Part 구성
+
+Part는 `Button` 하나입니다. Icon은 children에 라벨과 함께 넣습니다.
+
+```tsx
+import { PlusIcon } from "@gyeol-ui/icons/plus";
+
+<Button variant="primary" size="md" onClick={save}>
+  <PlusIcon />
+  추가
+</Button>;
+```
+
+## 사용 예
+
+### 기본
+
+<Canvas of={Stories.Default} />
+
+### variant와 size
+
+`primary`는 화면의 주된 동작, `secondary`는 그다음 동작, `ghost`는 덜 드러나야 하는 동작에 씁니다.
+
+<Canvas of={Stories.Variants} />
+
+### 비활성
+
+`disabled`를 켜면 탭으로 포커스를 받지 않고 실행되지 않으며, 비활성 색으로 보입니다.
+
+<Canvas of={Stories.Disabled} />
+
+### Icon과 함께
+
+Icon은 라벨 앞, 뒤, 양쪽 어디에 넣어도 됩니다. **Icon 크기와 라벨과의 간격은 Button의 `size`가 정합니다.** Icon에 `size`나 `className="size-6"`을 줘도 Button 안에서는 이기지 않습니다.
+
+<Canvas of={Stories.WithIcon} />
+
+## API
+
+Base UI `Button`의 props를 모두 받습니다. 설명은 [Base UI Button API](https://base-ui.com/react/components/button#api-reference)에 있습니다. 동작은 Base UI와 같습니다. native `<button>`에는 `type="button"`이 붙어 폼 안에서 기본으로 제출하지 않으므로, 제출 버튼은 `type="submit"`을 줍니다.
+
+Base UI와 다른 점은 DOM 하나입니다. Button은 children을 항상 `<span>` 하나로 감싸고, Icon 크기와 간격을 그 span에서 정합니다.
+
+전체 너비 같은 레이아웃 prop은 없습니다. `className`(예: `w-full`)으로 정하고, 사용자 클래스가 겹치는 컴포넌트 클래스를 이깁니다. 함수형 `className`(`(state) => …`)도 받습니다.
+
+gyeol-ui가 더한 props입니다.
+
+| prop      | 타입                                  | 기본값      | 설명              |
+| --------- | ------------------------------------- | ----------- | ----------------- |
+| `variant` | `"primary" \| "secondary" \| "ghost"` | `"primary"` | 동작의 위계       |
+| `size`    | `"sm" \| "md" \| "lg"`                | `"md"`      | 높이 32, 40, 48px |
+
+State Attribute입니다.
+
+| State Attribute | 붙는 때         |
+| --------------- | --------------- |
+| `data-disabled` | `disabled`일 때 |
+
+상태별 스타일은 `data-disabled:` variant로 더합니다.
+
+## 접근성
+
+- 패턴은 [WAI-ARIA APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)입니다.
+- **페이지 이동에는 `<a>`를 씁니다.** Button은 동작을 실행할 때 쓰고, 링크 API(`href`)는 없습니다. 링크는 새 탭에서 열기, 주소 복사 같은 브라우저 기능과 스크린 리더의 링크 목록에 들어가야 하기 때문입니다.
+- 라우터 컴포넌트처럼 `<button>`이 아닌 요소로 그리려면 `render`와 `nativeButton={false}`를 함께 줍니다. 그러면 `role="button"`이 붙고 Enter와 Space로 실행됩니다.
+- 라벨 없이 Icon만 넣으면 접근 가능한 이름이 없습니다. 보이는 라벨을 함께 넣습니다.
+- 포커스 링은 키보드로 포커스했을 때만 보이고, `outline`으로 그려 forced-colors 모드에서도 보입니다.

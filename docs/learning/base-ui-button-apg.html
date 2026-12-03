@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Base UI Button은 APG Button 패턴을 어떻게 구현하나</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#apg">APG Button 패턴이 요구하는 것</a></li>
+          <li><a href="#map">한눈에 보기</a></li>
+          <li><a href="#files">파일 구성</a></li>
+          <li><a href="#dom">경우별 결과 DOM</a></li>
+          <li><a href="#keyboard">Enter와 Space</a></li>
+          <li><a href="#disabled">disabled와 focusableWhenDisabled</a></li>
+          <li><a href="#state">data-disabled와 함수 className</a></li>
+          <li><a href="#check">확인 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>Base UI Button은 APG Button 패턴을 어떻게 구현하나</h1>
+        <p class="lead">
+          gyeol-ui의 <code>Button</code>은 Base UI <code>Button</code>을
+          감싸므로 WAI-ARIA APG Button 패턴(키보드, 포커스, ARIA 속성)을 직접
+          구현하지 않는다. 이 노트는 <code>@base-ui/react</code> 1.9.0이 그
+          항목을 어느 파일, 어느 함수에서 어떻게 구현하는지 소스와 실행으로
+          확인해 정리한다. native <code>&lt;button&gt;</code>과 다른 요소,
+          <code>disabled</code>와 <code>focusableWhenDisabled</code>,
+          <kbd>Enter</kbd>와 <kbd>Space</kbd>의 경우를 모두 펼쳐 보인다.
+        </p>
+
+        <section id="apg">
+          <h2>APG Button 패턴이 요구하는 것</h2>
+          <p>
+            APG(ARIA Authoring Practices Guide)의 Button 패턴은 버튼이 지켜야 할
+            키보드 동작과 ARIA 속성을 적는다. 이 노트가 다루는 항목은 아래와
+            같다. 토글 버튼(<code>aria-pressed</code>)과 메뉴
+            버튼(<code>aria-haspopup</code>)도 같은 패턴에 있지만 Base UI에서는
+            각각 <code>Toggle</code>, <code>Menu.Trigger</code>가 맡으므로 표
+            끝에 짧게만 적는다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>APG 절</th>
+                  <th>항목</th>
+                  <th>요구</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td rowspan="3">Keyboard Interaction</td>
+                  <td><kbd>Space</kbd></td>
+                  <td>버튼을 실행한다</td>
+                </tr>
+                <tr>
+                  <td><kbd>Enter</kbd></td>
+                  <td>버튼을 실행한다</td>
+                </tr>
+                <tr>
+                  <td>실행 뒤 포커스</td>
+                  <td>
+                    버튼이 하는 일에 따라 다르다. 대화상자를 열면 대화상자
+                    안으로, 닫으면 보통 연 버튼으로 돌아가고, 맥락을 바꾸지 않는
+                    버튼(적용, 다시 계산)은 보통 버튼에 남는다
+                  </td>
+                </tr>
+                <tr>
+                  <td rowspan="5">Roles, States, and Properties</td>
+                  <td><code>role="button"</code></td>
+                  <td>요소의 역할이 button이다</td>
+                </tr>
+                <tr>
+                  <td>접근 가능한 이름</td>
+                  <td>
+                    기본은 글자 내용에서 오고,
+                    <code>aria-labelledby</code>나 <code>aria-label</code>로도
+                    줄 수 있다
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>aria-describedby</code></td>
+                  <td>설명이 있으면 그 요소를 가리킨다</td>
+                </tr>
+                <tr>
+                  <td><code>aria-disabled="true"</code></td>
+                  <td>동작을 쓸 수 없을 때 붙인다</td>
+                </tr>
+                <tr>
+                  <td><code>aria-pressed</code></td>
+                  <td>
+                    토글 버튼일 때만. 켜짐 <code>true</code>, 꺼짐
+                    <code>false</code>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="map">
+          <h2>한눈에 보기: APG 항목 → Base UI 구현 → 결과 DOM</h2>
+          <p>
+            APG 항목 한 줄마다 Base UI의 어느 파일, 어느 함수가 맡는지와 결과
+            DOM을 적었다. "native"는 기본값(<code>nativeButton</code>
+            <code>true</code>)으로 <code>&lt;button&gt;</code>을 그린 경우,
+            "비-native"는 <code>render={&lt;span /&gt;}</code>와
+            <code>nativeButton={false}</code>로 다른 요소를 그린 경우다. 파일
+            경로는 <code>@base-ui/react/</code> 아래다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>APG 항목</th>
+                  <th>구현 위치</th>
+                  <th>native 결과</th>
+                  <th>비-native 결과</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>role="button"</code></td>
+                  <td>
+                    <code>internals/use-button/useButton</code>
+                    <small
+                      ><code>getButtonProps</code>가 native면
+                      <code>{ type: 'button' }</code>, 아니면
+                      <code>{ role: 'button' }</code>을 합친다</small
+                    >
+                  </td>
+                  <td>
+                    <code>&lt;button type="button"&gt;</code>
+                    <small>role은 요소가 원래 가진다</small>
+                  </td>
+                  <td><code>role="button"</code></td>
+                </tr>
+                <tr>
+                  <td>Tab으로 포커스</td>
+                  <td>
+                    <code>utils/useFocusableWhenDisabled</code>
+                    <small><code>tabIndex</code>를 정한다(기본 0)</small>
+                  </td>
+                  <td><code>tabindex="0"</code></td>
+                  <td><code>tabindex="0"</code></td>
+                </tr>
+                <tr>
+                  <td><kbd>Enter</kbd> 실행</td>
+                  <td>
+                    <code>useButton</code>의 <code>onKeyDown</code>
+                    <small
+                      >비-native일 때만 <code>preventDefault()</code> 뒤
+                      <code>dispatchClickWithModifiers</code></small
+                    >
+                  </td>
+                  <td>
+                    브라우저가 실행한다<small>Base UI는 손대지 않는다</small>
+                  </td>
+                  <td>keydown에서 Base UI가 click을 만든다</td>
+                </tr>
+                <tr>
+                  <td><kbd>Space</kbd> 실행</td>
+                  <td>
+                    <code>useButton</code>의 <code>onKeyDown</code>,
+                    <code>onKeyUp</code>
+                    <small
+                      >비-native: keydown에서 <code>preventDefault()</code>,
+                      keyup에서 click</small
+                    >
+                  </td>
+                  <td>
+                    브라우저가 실행한다<small>Base UI는 손대지 않는다</small>
+                  </td>
+                  <td>keyup에서 Base UI가 click을 만든다</td>
+                </tr>
+                <tr>
+                  <td>실행 뒤 포커스</td>
+                  <td>
+                    없음
+                    <small
+                      >Button은 포커스를 옮기지 않는다. 옮기는 일은 버튼을 쓰는
+                      쪽(대화상자 등)이 한다</small
+                    >
+                  </td>
+                  <td>버튼에 남는다</td>
+                  <td>버튼에 남는다</td>
+                </tr>
+                <tr>
+                  <td>접근 가능한 이름, <code>aria-describedby</code></td>
+                  <td>
+                    없음
+                    <small
+                      >Button 소스에 처리가 없다. 넘긴 prop이 그대로 요소에
+                      간다</small
+                    >
+                  </td>
+                  <td>children 글자, 넘긴 속성</td>
+                  <td>children 글자, 넘긴 속성</td>
+                </tr>
+                <tr>
+                  <td><code>aria-disabled="true"</code></td>
+                  <td>
+                    <code>utils/useFocusableWhenDisabled</code>
+                    <small
+                      >native는 <code>focusableWhenDisabled</code>일 때만,
+                      비-native는 disabled면 늘</small
+                    >
+                  </td>
+                  <td>
+                    <code>disabled</code> 속성
+                    <small
+                      ><code>focusableWhenDisabled</code>이면
+                      <code>aria-disabled="true"</code></small
+                    >
+                  </td>
+                  <td>
+                    <code>aria-disabled="true"</code>
+                    <small
+                      ><code>tabindex</code>는 -1,
+                      <code>focusableWhenDisabled</code>이면 0</small
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>비활성일 때 실행 막기</td>
+                  <td>
+                    <code>useButton</code>의 이벤트 핸들러 다섯 개,
+                    <code>useFocusableWhenDisabled</code>의
+                    <code>onKeyDown</code>
+                  </td>
+                  <td colspan="2">
+                    click, pointerdown을 <code>preventDefault()</code>하고
+                    사용자 핸들러를 부르지 않는다
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>aria-pressed</code>, <code>aria-haspopup</code></td>
+                  <td>
+                    <code>toggle/Toggle</code>,
+                    <code>menu/trigger/MenuTrigger</code>
+                    <small
+                      >둘 다 <code>useButton</code>을 쓰고 그 위에 속성을
+                      더한다</small
+                    >
+                  </td>
+                  <td colspan="2">Button에는 없다</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <p>
+              native <code>&lt;button&gt;</code>은 role, 포커스,
+              <kbd>Enter</kbd>와 <kbd>Space</kbd> 실행을 브라우저가 이미 해
+              준다. Base UI가 직접 하는 일은 대부분
+              <strong
+                >비-native 요소를 native 버튼처럼 동작하게 만드는 것</strong
+              >과
+              <strong
+                >비활성을 두 가지 방식(<code>disabled</code> 속성,
+                <code>aria-disabled</code>)으로 나눠 주는 것</strong
+              >이다.
+            </p>
+          </div>
+        </section>
+
+        <section id="files">
+          <h2>파일 구성</h2>
+          <p>
+            <code>Button</code> 자체는 짧다. prop을 꺼내
+            <code>useButton</code>에 넘기고, 돌려받은 props와 state로
+            <code>useRenderElement</code>가 요소를 그린다.
+          </p>
+          <ul class="tree" style="--tree-col: 19rem">
+            <li>
+              <div class="tree-row">
+                <span class="tree-node">button/Button.mjs</span>
+                <span class="tree-note"
+                  ><span class="badge blue">컴포넌트</span>
+                  <code>disabled</code>, <code>focusableWhenDisabled</code>,
+                  <code>nativeButton</code>을 꺼내고 state
+                  <code>{ disabled }</code>를 만든다</span
+                >
+              </div>
+              <ul>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node"
+                      >internals/use-button/useButton.mjs</span
+                    >
+                    <span class="tree-note"
+                      ><span class="badge blue">동작</span> 이벤트 핸들러,
+                      <code>type</code>/<code>role</code>, 개발 모드 경고</span
+                    >
+                  </div>
+                  <ul>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node"
+                          >utils/useFocusableWhenDisabled.mjs</span
+                        >
+                        <span class="tree-note"
+                          ><code>tabIndex</code>, <code>disabled</code>,
+                          <code>aria-disabled</code>와 비활성일 때의 keydown
+                          막기</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node"
+                          >utils/dispatchClickWithModifiers.mjs</span
+                        >
+                        <span class="tree-note"
+                          >키 이벤트의 Shift, Ctrl, Alt, Meta 상태를 실은 click
+                          (<code>PointerEvent</code>, <code>detail</code> 0)을
+                          보낸다</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node"
+                          >merge-props/mergeProps.mjs</span
+                        >
+                        <span class="tree-note"
+                          >props를 합친다. 같은 이름의 핸들러는 오른쪽 것부터
+                          부르고, <code>preventBaseUIHandler()</code>로 왼쪽
+                          것을 건너뛸 수 있다</span
+                        >
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node"
+                      >internals/useRenderElement.mjs</span
+                    >
+                    <span class="tree-note"
+                      ><span class="badge green">그리기</span>
+                      <code>render</code> prop, 함수 <code>className</code>과
+                      <code>style</code>, State Attribute</span
+                    >
+                  </div>
+                  <ul>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node"
+                          >internals/getStateAttributesProps.mjs</span
+                        >
+                        <span class="tree-note"
+                          >state의 <code>true</code> 값을
+                          <code>data-*=""</code>로 바꾼다</span
+                        >
+                      </div>
+                    </li>
+                    <li>
+                      <div class="tree-row">
+                        <span class="tree-node"
+                          >utils/resolveClassName.mjs</span
+                        >
+                        <span class="tree-note"
+                          ><code>className</code>이 함수면 state로 부른다</span
+                        >
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <div class="tree-row">
+                    <span class="tree-node"
+                      >button/ButtonDataAttributes.mjs</span
+                    >
+                    <span class="tree-note"
+                      ><span class="badge muted">문서</span>
+                      <code>disabled = 'data-disabled'</code> 상수 하나. 그리는
+                      데 쓰이지 않고 이름을 알려 준다</span
+                    >
+                  </div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
+        <section id="dom">
+          <h2>경우별 결과 DOM</h2>
+          <p>
+            <code>react-dom/server</code>의
+            <code>renderToStaticMarkup</code>으로
+            <code>&lt;Button {...props}&gt;저장&lt;/Button&gt;</code>을 경우마다
+            그린 실제 결과다. Tab으로 닿는지는 Chromium에서 앞 입력칸에 포커스를
+            두고 <kbd>Tab</kbd>을 눌러 확인했다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>요소</th>
+                  <th>props</th>
+                  <th>결과 DOM</th>
+                  <th>Tab으로 닿나</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td rowspan="4">native</td>
+                  <td>없음</td>
+                  <td>
+                    <code>&lt;button type="button" tabindex="0"&gt;</code>
+                  </td>
+                  <td><span class="badge green">예</span></td>
+                </tr>
+                <tr>
+                  <td><code>disabled</code></td>
+                  <td>
+                    <code
+                      >&lt;button type="button" data-disabled="" tabindex="0"
+                      disabled=""&gt;</code
+                    >
+                  </td>
+                  <td><span class="badge warn">아니오</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>disabled</code>, <code>focusableWhenDisabled</code>
+                  </td>
+                  <td>
+                    <code
+                      >&lt;button type="button" data-disabled="" tabindex="0"
+                      aria-disabled="true"&gt;</code
+                    >
+                  </td>
+                  <td><span class="badge green">예</span></td>
+                </tr>
+                <tr>
+                  <td><code>focusableWhenDisabled</code>만</td>
+                  <td>
+                    <code
+                      >&lt;button type="button" tabindex="0"
+                      aria-disabled="false"&gt;</code
+                    >
+                  </td>
+                  <td><span class="badge green">예</span></td>
+                </tr>
+                <tr>
+                  <td rowspan="3">
+                    비-native<small
+                      ><code>render={&lt;span /&gt;}</code>,
+                      <code>nativeButton={false}</code></small
+                    >
+                  </td>
+                  <td>없음</td>
+                  <td><code>&lt;span role="button" tabindex="0"&gt;</code></td>
+                  <td><span class="badge green">예</span></td>
+                </tr>
+                <tr>
+                  <td><code>disabled</code></td>
+                  <td>
+                    <code
+                      >&lt;span data-disabled="" role="button" tabindex="-1"
+                      aria-disabled="true"&gt;</code
+                    >
+                  </td>
+                  <td><span class="badge warn">아니오</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>disabled</code>, <code>focusableWhenDisabled</code>
+                  </td>
+                  <td>
+                    <code
+                      >&lt;span data-disabled="" role="button" tabindex="0"
+                      aria-disabled="true"&gt;</code
+                    >
+                  </td>
+                  <td><span class="badge green">예</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>표에서 읽을 것은 다음과 같다.</p>
+          <ul>
+            <li>
+              <code>type="button"</code>은 두 곳에서 붙는다.
+              <code>useRenderElement</code>의 <code>renderTag</code>가
+              <code>button</code> 태그를 그릴 때 기본으로 넣고,
+              <code>useButton</code>도 native면 넣는다. 폼 안에서 눌러도
+              제출하지 않게 하려는 것이다. 사용자가 <code>type="submit"</code>을
+              주면 뒤에 합쳐져 이긴다(결과
+              <code>&lt;button type="submit" tabindex="0"&gt;</code>).
+            </li>
+            <li>
+              <code>focusableWhenDisabled</code>만 주고 <code>disabled</code>를
+              주지 않으면 <code>aria-disabled="false"</code>가 붙는다.
+              <code>useFocusableWhenDisabled</code>가
+              <code>additionalProps['aria-disabled'] = disabled</code>로 값을
+              그대로 넣기 때문이다.
+            </li>
+            <li>
+              <code>data-disabled</code>는 native든 아니든, 포커스를 유지하든
+              아니든 <code>disabled</code>면 늘 붙는다. 스타일은 이것 하나만
+              보면 된다.
+            </li>
+          </ul>
+          <div class="callout warn">
+            <p>
+              <code>render</code>로 <code>&lt;button&gt;</code>이 아닌 요소를
+              그리면서 <code>nativeButton={false}</code>를 빠뜨리면, Base UI는
+              그 요소를 native 버튼으로 여긴다. Chromium에서
+              <code>&lt;Button render={&lt;div /&gt;}&gt;</code>를 그리면
+              <code>&lt;div type="button" tabindex="0"&gt;</code>가 되어 Tab으로
+              포커스는 되지만 <kbd>Enter</kbd>도 <kbd>Space</kbd>도 onClick을
+              부르지 않았다. role도 붙지 않는다. 개발 모드에서는
+              <code>useButton</code>이 "A component that acts as a button
+              expected a native &lt;button&gt; because the `nativeButton` prop
+              is true." 오류를 콘솔에 낸다. 반대로
+              <code>nativeButton={false}</code>인데
+              <code>&lt;button&gt;</code>을 그려도 경고한다.
+            </p>
+          </div>
+        </section>
+
+        <section id="keyboard">
+          <h2>Enter와 Space</h2>
+          <p>
+            native와 비-native에서 <kbd>Enter</kbd>, <kbd>Space</kbd>를 누를 때
+            누가 click을 만드는지 네 경우를 모두 펼쳤다. 마지막 열은 Chromium에
+            실제 키 입력(Vitest browser mode, <code>vitest/browser</code>의
+            <code>userEvent.keyboard</code>)을 보내고 핸들러가 불린 순서를
+            기록한 것이다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>경우</th>
+                  <th>keydown에서</th>
+                  <th>keyup에서</th>
+                  <th>click을 만드는 쪽</th>
+                  <th>실측 순서</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>native, <kbd>Enter</kbd></td>
+                  <td>Base UI는 손대지 않는다</td>
+                  <td>없음</td>
+                  <td>브라우저</td>
+                  <td>keydown → <strong>click</strong> → keyup</td>
+                </tr>
+                <tr>
+                  <td>native, <kbd>Space</kbd></td>
+                  <td>Base UI는 손대지 않는다</td>
+                  <td>없음</td>
+                  <td>브라우저</td>
+                  <td>keydown → keyup → <strong>click</strong></td>
+                </tr>
+                <tr>
+                  <td>비-native, <kbd>Enter</kbd></td>
+                  <td>
+                    <code>preventDefault()</code>,
+                    <code>dispatchClickWithModifiers</code>
+                  </td>
+                  <td>없음</td>
+                  <td>Base UI <code>onKeyDown</code></td>
+                  <td>keydown → <strong>click</strong> → keyup</td>
+                </tr>
+                <tr>
+                  <td>비-native, <kbd>Space</kbd></td>
+                  <td>
+                    <code>preventDefault()</code>
+                    <small>페이지 스크롤을 막는다</small>
+                  </td>
+                  <td><code>dispatchClickWithModifiers</code></td>
+                  <td>Base UI <code>onKeyUp</code></td>
+                  <td>keydown → keyup → <strong>click</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            네 경우 모두 onClick이 받은 이벤트는 <code>PointerEvent</code>이고
+            <code>detail</code>이 0이었다. 비-native에서 Base UI가 보내는
+            click이 native 버튼의 키보드 click과 같은 순서, 같은 모양이 되게
+            맞춘 것이다. <kbd>Space</kbd>를 keyup에서 실행하는 이유도 여기 있다.
+            native <code>&lt;button&gt;</code>이 <kbd>Space</kbd>를 keyup에서
+            실행하므로 그것을 따른다. 소스 주석도 "Match native buttons"라고
+            적는다.
+          </p>
+
+          <h3>비-native에서 Space 한 번</h3>
+          <div class="seq">
+            <ol class="seq-actors">
+              <li>키보드</li>
+              <li>Base UI useButton</li>
+              <li>사용자 onClick</li>
+            </ol>
+            <ol class="seq-steps">
+              <li data-from="1" data-to="2">keydown <code>" "</code></li>
+              <li data-at="2">
+                사용자 onKeyDown을 먼저 부른다
+                <small
+                  >그 안에서 <code>preventDefault()</code>를 불러도 Space는
+                  취소되지 않는다</small
+                >
+              </li>
+              <li data-at="2">
+                <code>preventDefault()</code>
+                <small
+                  >Space의 기본 동작(페이지 스크롤)을 막는다. click은 아직
+                  만들지 않는다</small
+                >
+              </li>
+              <li data-from="1" data-to="2">keyup <code>" "</code></li>
+              <li data-at="2">
+                사용자 onKeyUp을 부른다
+                <small
+                  >여기서 <code>preventDefault()</code>하면 실행이
+                  취소된다</small
+                >
+              </li>
+              <li data-from="2" data-to="3">
+                <code>dispatchClickWithModifiers</code>로 click
+                <small><code>PointerEvent</code>, <code>detail</code> 0</small>
+              </li>
+            </ol>
+          </div>
+
+          <h3>소스: onKeyDown과 onKeyUp</h3>
+          <p>
+            <code>internals/use-button/useButton.mjs</code>의
+            <code>getButtonProps</code> 안 핸들러 두 개다. 들여쓰기만 줄였고,
+            번호 주석은 이 노트에서 넣었다. 코드의 ①~⑧ 주석이 아래 표의 번호와
+            같다.
+          </p>
+          <pre><code class="language-js" data-lines="2 6 12 22 38 50 54 62 69 72 86">onKeyDown(event) {
+  // ① disabled 확인: 비활성이면 사용자 핸들러도 부르지 않고 끝낸다
+  if (disabled) {
+    return;
+  }
+  // ② 사용자 핸들러 먼저: 사용자의 onKeyDown을 부르고, preventBaseUIHandler()를 불렀으면 멈춘다
+  makeEventPreventable(event);
+  externalOnKeyDown?.(event);
+  if (event.baseUIHandlerPrevented) {
+    return;
+  }
+  // ③ 대상 판정: 이벤트가 이 요소에서 났고, 비-native면 링크(a[href])가 아닐 때만 누른다
+  const isCurrentTarget = event.target === event.currentTarget;
+  const currentTarget = event.currentTarget;
+  const isButton = isButtonElement(currentTarget);
+  const isLink = !isNativeButton &amp;&amp; isValidLinkElement(currentTarget);
+  const shouldClick = isCurrentTarget &amp;&amp; (isNativeButton ? isButton : !isLink);
+  const isEnterKey = event.key === 'Enter';
+  const isSpaceKey = event.key === ' ';
+  const role = currentTarget.getAttribute('role');
+  const isTextNavigationRole = role?.startsWith('menuitem') || role === 'option' || role === 'gridcell';
+  // ④ composite 항목: Toolbar 같은 복합 위젯 안에서는 Space를 keydown에서 실행한다(이 노트의 범위 밖)
+  if (isCurrentTarget &amp;&amp; isCompositeItem &amp;&amp; isSpaceKey) {
+    if (event.defaultPrevented &amp;&amp; isTextNavigationRole) {
+      return;
+    }
+    event.preventDefault();
+
+    // Only a native-mode item that isn't a real &lt;button&gt; is excluded.
+    if (!isNativeButton || isButton) {
+      event.preventBaseUIHandler();
+      dispatchClickWithModifiers(currentTarget, event);
+    }
+    return;
+  }
+
+  // Keyboard accessibility for native and non-native elements.
+  // ⑤ 브라우저에 맡기기: native &lt;button&gt;이거나 Enter·Space가 아니면 손대지 않는다
+  if (!shouldClick || isNativeButton || !isSpaceKey &amp;&amp; !isEnterKey) {
+    // Space activates links on keyup (`role="button"` semantics, matching the
+    // composite path); prevent the page scroll Space would otherwise trigger.
+    // Enter is left to the browser's native link activation.
+    if (isCurrentTarget &amp;&amp; isLink &amp;&amp; isSpaceKey) {
+      event.preventDefault();
+    }
+    return;
+  }
+
+  // Match native buttons: preventing the keydown's default cancels activation.
+  // ⑥ 사용자가 막았는지: 사용자 onKeyDown이 preventDefault()를 불렀으면 실행하지 않는다
+  if (event.defaultPrevented) {
+    return;
+  }
+  // ⑦ 기본 동작 막고 Enter면 실행: Space의 스크롤을 막고, Enter는 여기서 click을 만든다
+  event.preventDefault();
+  if (isEnterKey) {
+    event.preventBaseUIHandler();
+    dispatchClickWithModifiers(currentTarget, event);
+  }
+},
+onKeyUp(event) {
+  // ① disabled 확인
+  if (disabled) {
+    return;
+  }
+
+  // calling preventDefault in keyUp on a &lt;button&gt; will not dispatch a click event if Space is pressed
+  // https://codesandbox.io/p/sandbox/button-keyup-preventdefault-dn7f0
+  // ② 사용자 핸들러 먼저
+  makeEventPreventable(event);
+  externalOnKeyUp?.(event);
+  // ④ composite 항목: native &lt;button&gt;이 keyup에서 한 번 더 누르지 않게 막는다
+  if (event.target === event.currentTarget &amp;&amp; isNativeButton &amp;&amp; isCompositeItem &amp;&amp; isButtonElement(event.currentTarget) &amp;&amp; event.key === ' ') {
+    event.preventDefault();
+    return;
+  }
+  if (event.baseUIHandlerPrevented) {
+    return;
+  }
+
+  // Keyboard accessibility for non interactive elements.
+  // Match native buttons: preventing the keyup's default cancels Space activation.
+  // Limitation: unlike a native &lt;button&gt;, a prevented *keydown* cannot cancel the
+  // activation — no state is kept between keydown and keyup, so we can't tell
+  // whether the keydown was prevented or even happened on this element.
+  // ⑧ Space는 keyup에서 실행: 비-native이고 사용자 onKeyUp이 막지 않았으면 click을 만든다
+  if (event.target === event.currentTarget &amp;&amp; !isNativeButton &amp;&amp; !isCompositeItem &amp;&amp; !event.defaultPrevented &amp;&amp; event.key === ' ') {
+    event.preventBaseUIHandler();
+    dispatchClickWithModifiers(event.currentTarget, event);
+  }
+},
+</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>하는 일</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>① disabled 확인</td>
+                  <td>
+                    비활성이면 바로 끝난다. 사용자의
+                    <code>onKeyDown</code>, <code>onKeyUp</code>도 불리지 않는다
+                  </td>
+                </tr>
+                <tr>
+                  <td>② 사용자 핸들러 먼저</td>
+                  <td>
+                    사용자 핸들러를 Base UI 동작보다 먼저 부른다. 사용자는
+                    <code>event.preventBaseUIHandler()</code>로 Base UI 동작을
+                    통째로 건너뛰게 할 수 있다
+                  </td>
+                </tr>
+                <tr>
+                  <td>③ 대상 판정</td>
+                  <td>
+                    자식 요소에서 올라온 이벤트는 누르지 않는다. 비-native인데
+                    <code>href</code>가 있는 <code>&lt;a&gt;</code>면 누르지
+                    않는다
+                  </td>
+                </tr>
+                <tr>
+                  <td>④ composite 항목</td>
+                  <td>
+                    Toolbar처럼 <code>CompositeRoot</code> 안에 있는 버튼이다.
+                    단독 Button은 해당하지 않는다
+                  </td>
+                </tr>
+                <tr>
+                  <td>⑤ 브라우저에 맡기기</td>
+                  <td>
+                    native <code>&lt;button&gt;</code>은 여기서 끝난다. 링크에서
+                    <kbd>Space</kbd>면 스크롤만 막는다
+                  </td>
+                </tr>
+                <tr>
+                  <td>⑥ 사용자가 막았는지</td>
+                  <td>
+                    사용자 <code>onKeyDown</code>이
+                    <code>preventDefault()</code>를 불렀으면 실행하지 않는다.
+                    native 버튼과 같은 규칙이다
+                  </td>
+                </tr>
+                <tr>
+                  <td>⑦ 기본 동작 막고 Enter면 실행</td>
+                  <td>
+                    <kbd>Enter</kbd>, <kbd>Space</kbd> 둘 다
+                    <code>preventDefault()</code>하고, <kbd>Enter</kbd>만 여기서
+                    click을 만든다
+                  </td>
+                </tr>
+                <tr>
+                  <td>⑧ Space는 keyup에서 실행</td>
+                  <td>
+                    비-native이고 composite가 아니며 사용자
+                    <code>onKeyUp</code>이 막지 않았으면 click을 만든다
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn">
+            <p>
+              ⑥은 keydown에만 있다. 그래서 비-native에서 사용자
+              <code>onKeyDown</code>이 <code>preventDefault()</code>를 부르면
+              <kbd>Enter</kbd>는 취소되지만 <kbd>Space</kbd>는 keyup에서 그대로
+              실행된다. 실행해 보니 <kbd>Enter</kbd> 0번, <kbd>Space</kbd> 1번
+              불렸다. 소스 주석은 이것을 한계로 적는다. keydown과 keyup 사이에
+              상태를 두지 않아 keydown이 막혔는지 알 수 없다는 것이다.
+              <kbd>Space</kbd>를 막으려면 <code>onKeyUp</code>에서
+              <code>preventDefault()</code>한다(실행해 보니 0번).
+            </p>
+          </div>
+        </section>
+
+        <section id="disabled">
+          <h2>disabled와 focusableWhenDisabled</h2>
+          <p>
+            APG는 쓸 수 없는 버튼에 <code>aria-disabled="true"</code>를 붙이라고
+            한다. native <code>&lt;button&gt;</code>에는
+            <code>disabled</code> 속성도 있는데, 이것은 Tab 순서에서 빠진다.
+            Base UI는 <code>focusableWhenDisabled</code>로 둘 중 하나를 고르게
+            한다. 아래는 native 버튼의 두 경우다.
+          </p>
+          <div class="compare">
+            <div class="compare-card blue">
+              <div class="compare-title">
+                포커스를 잃는 비활성<small>disabled</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>결과 속성</dt>
+                <dd>
+                  <strong><code>disabled=""</code></strong
+                  >, <code>data-disabled=""</code>
+                </dd>
+                <dt>Tab</dt>
+                <dd><strong>건너뛴다</strong>. 다음 요소로 간다</dd>
+                <dt><kbd>Enter</kbd>, <kbd>Space</kbd></dt>
+                <dd>포커스가 없으니 누를 수 없다</dd>
+                <dt>클릭</dt>
+                <dd>
+                  onClick이 불리지 않는다. pointerdown은
+                  <code>preventDefault()</code>된다
+                </dd>
+              </dl>
+              <p class="compare-result">
+                키보드 사용자는 버튼이 있다는 것을 Tab으로는 알 수 없다.
+              </p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                포커스를 유지하는 비활성<small
+                  >disabled + focusableWhenDisabled</small
+                >
+              </div>
+              <dl class="compare-facts">
+                <dt>결과 속성</dt>
+                <dd>
+                  <strong><code>aria-disabled="true"</code></strong
+                  >, <code>data-disabled=""</code>, <code>disabled</code> 없음
+                </dd>
+                <dt>Tab</dt>
+                <dd>
+                  <strong>멈춘다</strong>. 한 번 더 누르면 다음 요소로 간다
+                </dd>
+                <dt><kbd>Enter</kbd>, <kbd>Space</kbd></dt>
+                <dd>
+                  keydown이 <code>preventDefault()</code>되고 onClick이 불리지
+                  않는다
+                </dd>
+                <dt>클릭</dt>
+                <dd>
+                  onClick이 불리지 않는다. pointerdown은
+                  <code>preventDefault()</code>된다
+                </dd>
+              </dl>
+              <p class="compare-result">포커스는 버튼에 남고 실행만 막힌다.</p>
+            </div>
+          </div>
+
+          <h3>여섯 경우 모두</h3>
+          <p>
+            Chromium에서 앞 입력칸 → <kbd>Tab</kbd> → <kbd>Enter</kbd> →
+            <kbd>Space</kbd> → <kbd>Tab</kbd> 순으로 눌러 본 결과다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>경우</th>
+                  <th>Tab으로 닿나</th>
+                  <th><kbd>Enter</kbd> / <kbd>Space</kbd> 실행</th>
+                  <th>다시 Tab</th>
+                  <th>마우스 클릭</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>native</td>
+                  <td><span class="badge green">예</span></td>
+                  <td>1번 / 1번</td>
+                  <td>다음 요소로</td>
+                  <td>실행</td>
+                </tr>
+                <tr>
+                  <td>native, <code>disabled</code></td>
+                  <td><span class="badge warn">아니오</span></td>
+                  <td><span class="badge muted">해당 없음</span></td>
+                  <td><span class="badge muted">해당 없음</span></td>
+                  <td>막힘</td>
+                </tr>
+                <tr>
+                  <td>
+                    native, <code>disabled</code> +
+                    <code>focusableWhenDisabled</code>
+                  </td>
+                  <td><span class="badge green">예</span></td>
+                  <td>0번 / 0번</td>
+                  <td>다음 요소로</td>
+                  <td>막힘</td>
+                </tr>
+                <tr>
+                  <td>비-native</td>
+                  <td><span class="badge green">예</span></td>
+                  <td>1번 / 1번</td>
+                  <td>다음 요소로</td>
+                  <td>실행</td>
+                </tr>
+                <tr>
+                  <td>비-native, <code>disabled</code></td>
+                  <td>
+                    <span class="badge warn">아니오</span
+                    ><small><code>tabindex="-1"</code></small>
+                  </td>
+                  <td><span class="badge muted">해당 없음</span></td>
+                  <td><span class="badge muted">해당 없음</span></td>
+                  <td>막힘</td>
+                </tr>
+                <tr>
+                  <td>
+                    비-native, <code>disabled</code> +
+                    <code>focusableWhenDisabled</code>
+                  </td>
+                  <td><span class="badge green">예</span></td>
+                  <td>0번 / 0번</td>
+                  <td>다음 요소로</td>
+                  <td>막힘</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>비활성일 때 이벤트마다 하는 일</h3>
+          <p>
+            <code>disabled</code>면 <code>useButton</code>의 핸들러는 사용자
+            핸들러를 부르지 않는다. 그래서 사용자가 onClick 안에서
+            <code>disabled</code>를 다시 확인할 필요가 없다. 포커스를 유지할 때
+            키 입력은 <code>useFocusableWhenDisabled</code>의 핸들러가 한 번 더
+            막는다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>이벤트</th>
+                  <th>Base UI가 하는 일</th>
+                  <th>사용자 핸들러</th>
+                  <th>위치</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>click</code></td>
+                  <td><code>preventDefault()</code></td>
+                  <td>안 부른다</td>
+                  <td><code>useButton</code></td>
+                </tr>
+                <tr>
+                  <td><code>pointerdown</code></td>
+                  <td><code>preventDefault()</code></td>
+                  <td>안 부른다</td>
+                  <td><code>useButton</code></td>
+                </tr>
+                <tr>
+                  <td><code>mousedown</code></td>
+                  <td>없음</td>
+                  <td>안 부른다</td>
+                  <td><code>useButton</code></td>
+                </tr>
+                <tr>
+                  <td><code>keydown</code></td>
+                  <td>
+                    <code>focusableWhenDisabled</code>이면 <kbd>Tab</kbd> 말고는
+                    <code>preventDefault()</code>
+                    <small
+                      >Tab을 남겨 두어 포커스가 버튼에 갇히지 않게 한다</small
+                    >
+                  </td>
+                  <td>안 부른다</td>
+                  <td>
+                    <code>useFocusableWhenDisabled</code>,
+                    <code>useButton</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>keyup</code></td>
+                  <td>없음</td>
+                  <td>안 부른다</td>
+                  <td><code>useButton</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="fold">
+            <summary>선택 읽기: useFocusableWhenDisabled의 속성 규칙</summary>
+            <div class="fold-body">
+              <p>
+                <code>utils/useFocusableWhenDisabled.mjs</code>에서 composite가
+                아닐 때의 부분이다. 위 DOM 표의 속성은 모두 여기서 나온다.
+              </p>
+              <pre><code class="language-js">if (!composite) {
+  additionalProps.tabIndex = tabIndexProp;
+  if (!isNativeButton &amp;&amp; disabled) {
+    additionalProps.tabIndex = focusableWhenDisabled ? tabIndexProp : -1;
+  }
+}
+if (isNativeButton &amp;&amp; (focusableWhenDisabled || isFocusableComposite) || !isNativeButton &amp;&amp; disabled) {
+  additionalProps['aria-disabled'] = disabled;
+}
+if (isNativeButton &amp;&amp; (!focusableWhenDisabled || isNonFocusableComposite)) {
+  additionalProps.disabled = disabled;
+}</code></pre>
+              <p>
+                이 props는 <code>getButtonProps</code>의
+                <code
+                  >mergeProps(핸들러, type/role, 이 props, 사용자 props)</code
+                >에서 세 번째로 합쳐진다. 같은 이름의 핸들러는 오른쪽 것부터
+                불리므로, keydown에서는 이 파일의 <code>onKeyDown</code>이
+                <code>useButton</code>의 <code>onKeyDown</code>보다 먼저 돈다.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <section id="state">
+          <h2>data-disabled와 함수 className</h2>
+          <p>
+            <code>Button</code>은 state <code>{ disabled }</code>를
+            <code>useRenderElement</code>에 넘긴다. 이 state 하나가 State
+            Attribute, 함수 <code>className</code>, 함수 <code>style</code>,
+            함수 <code>render</code>의 둘째 인자로 쓰인다.
+          </p>
+          <div class="pipe">
+            <div class="pipe-row">
+              <span class="pipe-label">State Attribute</span>
+              <span class="pipe-val"
+                ><code>{ disabled: true }</code><small>state</small></span
+              >
+              <span class="pipe-fn">getStateAttributesProps</span>
+              <span class="pipe-val ok"><code>data-disabled=""</code></span>
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label">false는 속성 없음</span>
+              <span class="pipe-val"><code>{ disabled: false }</code></span>
+              <span class="pipe-fn">getStateAttributesProps</span>
+              <span class="pipe-val">속성 없음</span>
+              <span class="pipe-note"
+                ><code>true</code>면 빈 문자열, 다른 참 값이면
+                <code>toString()</code>, 거짓이면 생략</span
+              >
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label">함수 className</span>
+              <span class="pipe-val"
+                ><code>(s) =&gt; s.disabled ? "is-off" : "is-on"</code></span
+              >
+              <span class="pipe-fn">resolveClassName</span>
+              <span class="pipe-val ok"
+                ><code>class="is-off"</code><small>disabled일 때</small></span
+              >
+            </div>
+          </div>
+          <p>
+            <code>render</code>에 element를 주면 Base UI가 만든 props와 그
+            element의 props를 <code>mergeProps</code>로 합쳐
+            <code>cloneElement</code>한다. element 쪽 props가 오른쪽이라 겹치면
+            이긴다. 함수를 주면 <code>render(props, state)</code>로 부른다.
+          </p>
+        </section>
+
+        <section id="check">
+          <h2>확인 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. 아래 버튼에 Tab으로 포커스한 뒤 <kbd>Enter</kbd>를 누르면
+              onClick이 불리나?
+            </p>
+            <p class="quiz-context">"경우별 결과 DOM"의 주의 상자를 본다.</p>
+            <pre><code class="language-tsx">&lt;Button render={&lt;div /&gt;} onClick={save}&gt;저장&lt;/Button&gt;</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  불리지 않는다. <code>nativeButton</code>이 기본값
+                  <code>true</code>라서 Base UI는 키 처리를 브라우저에 맡기는데,
+                  <code>div</code>는 브라우저가 실행해 주지 않는다. role도 붙지
+                  않는다. <code>nativeButton={false}</code>를 함께 줘야 한다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. <code>nativeButton={false}</code>인 Button에서 사용자
+              <code>onKeyDown</code>이 늘 <code>event.preventDefault()</code>를
+              부르면, <kbd>Enter</kbd>와 <kbd>Space</kbd>는 각각 실행되나?
+            </p>
+            <p class="quiz-context">"Enter와 Space"의 ⑥, ⑧을 본다.</p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  <kbd>Enter</kbd>는 실행되지 않고 <kbd>Space</kbd>는 실행된다.
+                  <kbd>Enter</kbd>는 keydown에서 ⑥이 막고, <kbd>Space</kbd>는
+                  keyup의 ⑧이 keydown이 막혔는지 모르기 때문이다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. <code>disabled</code>와 <code>focusableWhenDisabled</code>를 준
+              버튼에 포커스가 있을 때 <kbd>Tab</kbd>을 누르면 포커스가 나가나?
+            </p>
+            <p class="quiz-context">
+              "비활성일 때 이벤트마다 하는 일"의 keydown 줄을 본다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  나간다. <code>useFocusableWhenDisabled</code>의
+                  <code>onKeyDown</code>은 <kbd>Tab</kbd>이 아닌 키만
+                  <code>preventDefault()</code>한다. Chromium에서도 다음 요소로
+                  갔다.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <ul>
+            <li>
+              <code>packages/react/src/button/Button.tsx</code>: Base UI
+              <code>Button</code>을 <code>BaseButton</code>으로 가져와 감싼다.
+              <code>variant</code>, <code>size</code>, <code>className</code>,
+              <code>children</code>만 꺼내고 나머지 props(<code>disabled</code>,
+              <code>focusableWhenDisabled</code>, <code>nativeButton</code>,
+              <code>render</code>)는 <code>{...props}</code>로 그대로 넘긴다.
+              그래서 이 노트의 동작이 모두 그대로 적용된다. 비활성 스타일은
+              Tailwind <code>data-disabled:</code> variant로
+              <code>data-disabled</code>
+              속성을 본다
+            </li>
+            <li>
+              <code>packages/react/src/@shared/merge-class-name.ts</code>:
+              <code>mergeClassName</code>이 함수 <code>className</code>을
+              만든다. Base UI가 <code>resolveClassName</code>으로 state를 넣어
+              부르면, 사용자 <code>className</code>이 함수일 때 state로 먼저
+              풀고 컴포넌트 클래스와 합친다
+            </li>
+            <li>
+              <code>packages/react/src/button/Button.test.tsx</code>: APG 표를
+              테스트로 옮겼다. <kbd>Enter</kbd>·<kbd>Space</kbd>로 실행되고
+              포커스가 버튼에 남는 것, 폼 안에서 기본으로 제출하지 않고
+              <code>type="submit"</code>이면 제출하는 것,
+              <code>disabled</code>("탭으로 포커스를 받지 않는다", "클릭과 키로
+              실행되지 않는다", "data-disabled가 붙는다"), <code>render</code>와
+              <code>nativeButton={false}</code>로 다른 요소를 그릴 때
+              <code>role="button"</code>과 키 실행을 검증한다
+            </li>
+            <li>
+              <code>docs/adr/0013-base-ui-as-component-foundation.md</code>:
+              컴포넌트를 Base UI 위에 만들고, APG는 동작 테스트와 Base UI 구현
+              읽기로 배운다는 결정. 이 노트가 그 "구현 읽기"다
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            2026-12-04에 이 저장소의
+            <code>packages/react/node_modules/@base-ui/react</code>(1.9.0)
+            배포본의 <code>.mjs</code>를 읽었다. 결과 DOM은
+            <code>react-dom/server</code>로, 키보드와 포커스 동작은 Vitest
+            browser mode(Playwright Chromium)에서 직접 실행해 확인했다. 화면
+            낭독기로는 확인하지 않았다.
+          </p>
+          <ul>
+            <li>
+              W3C WAI,
+              <a href="https://www.w3.org/WAI/ARIA/apg/patterns/button/"
+                >ARIA Authoring Practices Guide: Button Pattern</a
+              >: Keyboard Interaction, WAI-ARIA Roles, States, and Properties
+            </li>
+            <li>
+              <code>@base-ui/react@1.9.0</code>
+              <code>button/Button.mjs</code>,
+              <code>button/ButtonDataAttributes.mjs</code>: prop 기본값 (<code
+                >disabled</code
+              >
+              false, <code>focusableWhenDisabled</code> false,
+              <code>nativeButton</code> true)과 state
+            </li>
+            <li>
+              <code>@base-ui/react@1.9.0</code>
+              <code>internals/use-button/useButton.mjs</code>: 키보드, 클릭,
+              비활성 처리와 개발 모드 경고
+            </li>
+            <li>
+              <code>@base-ui/react@1.9.0</code>
+              <code>utils/useFocusableWhenDisabled.mjs</code>,
+              <code>utils/dispatchClickWithModifiers.mjs</code>,
+              <code>merge-props/mergeProps.mjs</code>
+            </li>
+            <li>
+              <code>@base-ui/react@1.9.0</code>
+              <code>internals/useRenderElement.mjs</code>,
+              <code>internals/getStateAttributesProps.mjs</code>,
+              <code>utils/resolveClassName.mjs</code>: <code>render</code>,
+              State Attribute, 함수 <code>className</code>
+            </li>
+            <li>
+              <code>@base-ui/react@1.9.0</code> <code>toggle/Toggle.mjs</code>,
+              <code>menu/trigger/MenuTrigger.mjs</code>:
+              <code>aria-pressed</code>, <code>aria-haspopup</code>을 붙이는 곳
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

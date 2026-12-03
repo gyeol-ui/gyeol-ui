@@ -21,6 +21,7 @@ const config: ViteUserConfig = defineConfig({
             "react-dom",
             "react/jsx-dev-runtime",
             "@testing-library/react",
+            "@testing-library/user-event",
             "@base-ui/react/*",
             "class-variance-authority",
             "clsx",

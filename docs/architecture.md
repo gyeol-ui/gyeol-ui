@@ -277,7 +277,7 @@ tools/
 - Part가 둘 이상인 컴포넌트는 네임스페이스로만 공개한다(`Dialog.Root`, `Dialog.Trigger`). `DialogRoot` 같은 평평한 이름의 값은 공개하지 않는다. import하는 방법을 하나로 두려는 것이다.
 - Part가 하나뿐인 컴포넌트는 네임스페이스 없이 평평하게 공개한다(`Button`). 나중에 Part가 늘어 `Button.Root`로 바꾸면 깨지는 변경이다. Part가 몇 개인지는 각 컴포넌트 스펙에서 정한다.
 - 타입은 `Dialog.Root.Props`, `Dialog.Root.State`처럼 네임스페이스 아래에 붙이고, 문서와 예제는 이 이름만 쓴다. `DialogRootProps` 같은 평평한 타입은 공개하지 않는다. 평평한 타입이 필요한 것은 gyeol-ui를 감싼 컴포넌트를 `declaration: true`로 빌드해 배포하는 경우뿐인데(네임스페이스로만 닿는 타입은 TS2742 "cannot be named without a reference to …"로 실패한다), 이 사용 방식은 지금 지원하지 않는다. 지원하게 되면 각 진입점에 Part마다 `export type *`를 더하고, 감싼 컴포넌트를 `declaration: true`로 검사하는 공개 타입 테스트(Base UI의 `test/public-types`)를 함께 만든다. export를 더하는 것이라 깨지는 변경이 아니다.
-- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과의 Part 파일 맨 위에 표시가 남는다(아래 확인한 사실). 빌드할 때 Part마다 나는 rolldown의 `MODULE_LEVEL_DIRECTIVE` 경고는 Button 스펙에서 tsdown 설정으로 이 경고만 끈다.
+- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과의 Part 파일 맨 위에 표시가 남는다(아래 확인한 사실). 빌드할 때 Part마다 나는 rolldown의 `MODULE_LEVEL_DIRECTIVE` 경고는 tsdown 설정(`checks.moduleLevelDirective: false`)으로 이 경고만 끈다. 표시가 남는 것을 알고 있는 경고라, 진짜 경고를 묻지 않게 하려는 것이다.
 - 폴더와 파일 배치는 [코딩 규칙](./coding-standards.md)의 "`react`의 Part 파일"을 따른다.
 
 확인한 사실(2026-12):
@@ -358,6 +358,8 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - 에이전트가 `use_figma`로 만들고, 사람은 Figma에서 결과를 보고 고칠 점을 말한다. 사람이 직접 다듬어도 된다. 이름 규칙이 기계적이라 에이전트가 빠짐없이 지키기 좋고, 사람은 판단에 집중하게 하려는 것이다.
 - 스펙 안에서 Figma 컴포넌트는 코드보다 먼저 만든다(ADR-0001). 순서와 티켓은 [`workflow.md`](./workflow.md)의 "Figma 티켓"을 따른다.
 - 값은 모두 Variables와 Style에 바인딩한다. 색, 간격, 모서리, 테두리 두께는 Variables에, 글자는 Text Style에, 그림자는 Effect Style에 묶는다. raw 값은 쓰지 않는다. 코드가 토큰 유틸리티만 쓰는 것과 짝을 맞추려는 것이다. 바인딩할 토큰이 없으면 raw 값으로 메우지 않는다. Figma에서 토큰을 먼저 더하고 동기화한다. 새 범주이면 "토큰 범주를 더하는 절차"를 따른다.
+- 바인딩 규칙의 예외는 Figma가 값을 변수에 묶을 수 없는 곳뿐이다.
+  - 포커스 링 offset: Figma stroke에는 CSS `outline-offset` 같은 빈틈이 없어, `interaction=focus-visible`의 포커스 링은 버튼 밖에 절대 위치로 놓은 `focus-ring` 사각형으로 그린다. 색, 두께, 모서리는 바인딩하고, 버튼과 링 사이의 틈(`outline.offset.focus`)은 좌표로만 표현된다. Figma는 좌표를 변수에 바인딩할 수 없으므로, `outline.offset.focus`를 바꾸면 Figma 링 위치도 손으로 고친다.
 - 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
 - variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
 - Text가 들어간 컴포넌트를 `use_figma`로 만들 때는 "확인한 사실(2026-12)"의 Pretendard 우회를 쓴다. 에이전트는 `font/family/sans`를 임시 글꼴로 두고 만들어 바인딩하고, 사람이 변수 값을 `Pretendard`로 되돌린다. `use_figma` 런타임은 Pretendard를 불러올 수 없기 때문이다.
