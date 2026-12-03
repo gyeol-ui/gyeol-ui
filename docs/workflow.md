@@ -182,6 +182,7 @@ PR마다:
 
 - 개발 의존성은 정확한 버전으로 고정한다. 자동 업데이트 도구는 쓰지 않고, Phase를 마칠 때 한 번에 올린다.
 - 배포 패키지의 `peerDependencies`만 범위로 쓴다.
+- 여러 패키지가 반드시 같은 버전을 써야 하는 개발 의존성은 `pnpm-workspace.yaml`의 `catalog`에 버전을 한 번 적고, 각 `package.json`에서는 `"catalog:"`로 받는다. 한쪽만 올려서 버전이 갈라지는 것을 막으려는 것이다. 예: `playwright`. CI가 한 패키지로만 chromium을 설치하고 여러 패키지가 그 브라우저를 함께 쓴다.
 
 ## Phase를 마칠 때
 

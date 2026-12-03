@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@gyeol-ui/tailwind";
+
+/*
+ * 사용자는 @gyeol-ui/react/tailwind.css로 빌드 결과(dist)를 스캔하지만, 여기서는 소스를 스캔한다.
+ * react를 빌드하지 않아도 dev에서 컴포넌트 클래스를 고치면 바로 반영되게 하려는 것이다
+ */
+@source "../../../packages/react/src";

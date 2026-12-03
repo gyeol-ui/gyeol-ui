@@ -2,6 +2,12 @@ packages:
   - apps/*
   - packages/*
 
+# 여러 패키지가 같은 버전을 써야 하는 개발 의존성. 패키지에서는 "catalog:"로 받는다.
+# playwright: CI는 한 패키지의 playwright로만 chromium을 설치하고, react의 *.test.tsx와 storybook의 스토리 테스트가 그 브라우저를 함께 쓴다.
+# 버전이 갈라지면 다른 쪽이 브라우저를 찾지 못한다
+catalog:
+  playwright: 1.65.2
+
 minimumReleaseAgeExclude:
   - '@oxlint/binding-android-arm-eabi@1.94.0'
   - '@oxlint/binding-android-arm64@1.94.0'
