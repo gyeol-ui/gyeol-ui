@@ -5,13 +5,10 @@ import {
   readIconExportFixture,
   readIconFilesFixture,
   readSnapshotFixture,
-  readExpectedStyleFileFixture,
-  readStyleSnapshotFixture,
-  readTokenSourceSnapshotFixture,
 } from "./figma-fixture.ts";
 
 describe(readSnapshotFixture.name, () => {
-  it("Plugin API 스냅샷의 collection과 variable을 읽는다", async () => {
+  it("Plugin API 스냅샷의 collection, variable, Text Style, Effect Style을 읽는다", async () => {
     // given, when
     const snapshot = await readSnapshotFixture();
 
@@ -20,16 +17,7 @@ describe(readSnapshotFixture.name, () => {
       "Primitive",
       "Semantic",
     ]);
-    expect(snapshot.variables).toHaveLength(30);
-  });
-});
-
-describe(readStyleSnapshotFixture.name, () => {
-  it("Figma 티켓에서 뜬 Text Style, Effect Style, 바인딩 변수를 읽는다", async () => {
-    // given, when
-    const snapshot = await readStyleSnapshotFixture();
-
-    // then
+    expect(snapshot.variables).toHaveLength(69);
     expect(snapshot.textStyles.map(({ name }) => name)).toEqual([
       "heading/xl",
       "heading/lg",
@@ -47,37 +35,11 @@ describe(readStyleSnapshotFixture.name, () => {
       "overlay",
       "modal",
     ]);
-    expect(snapshot.variables).toHaveLength(31);
-  });
-});
-
-describe(readTokenSourceSnapshotFixture.name, () => {
-  it("Variables 스냅샷에 없는 Style 변수를 변수 목록과 그 collection에 더하고 Style을 붙인다", async () => {
-    // given, when
-    const snapshot = await readTokenSourceSnapshotFixture();
-
-    // then
-    const [primitive, semantic] = snapshot.collections;
-    expect(snapshot.variables).toHaveLength(30 + 30);
-    expect(primitive?.variableIds).toContain("VariableID:58:2");
-    expect(semantic?.variableIds).toContain("VariableID:58:40");
-    expect(snapshot.textStyles).toHaveLength(10);
-    expect(snapshot.effectStyles).toHaveLength(3);
-  });
-});
-
-describe(readExpectedStyleFileFixture.name, () => {
-  it("기대하는 Style 파일을 텍스트로 읽는다", async () => {
-    // given, when
-    const text = await readExpectedStyleFileFixture();
-
-    // then
-    expect(text).toMatch(/^\{\n  "typography": \{\n    "heading": \{/);
   });
 });
 
 describe(readFigmaExportFixture.name, () => {
-  it("기본 export 세 파일과 빈 Style 파일을 토큰 폴더 기준 경로로 묶어 텍스트로 읽는다", async () => {
+  it("기본 export 세 파일과 Style 파일을 토큰 폴더 기준 경로로 묶어 텍스트로 읽는다", async () => {
     // given, when
     const files = await readFigmaExportFixture();
 
@@ -91,7 +53,9 @@ describe(readFigmaExportFixture.name, () => {
     expect(files[FIGMA_TOKEN_FILES.semantic.dark]).toContain(
       '"com.figma.modeName": "dark"',
     );
-    expect(files[FIGMA_TOKEN_FILES.style]).toBe("{}");
+    expect(files[FIGMA_TOKEN_FILES.style]).toMatch(
+      /^\{\n  "typography": \{\n    "heading": \{/,
+    );
   });
 });
 

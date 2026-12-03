@@ -128,6 +128,7 @@ tools/
   - 같은 collection 안의 alias는 `"{bg-surface}"`로 나온다. collection을 넘는 alias는 `$value`에 계산한 색이 들어가고, 참조는 `com.figma.aliasData`(`targetVariableName`이 `/`로 이은 이름)에만 남는다.
   - Composed Color는 `$value`에 계산한 색, `com.figma.composedColor`에 `colorArg`(alias)와 `opacityArg`(`{type: "number", value}`, 0–100)로 나온다.
   - 토큰마다 `com.figma.variableId`가 붙고, scopes가 있으면 `com.figma.scopes`가 붙는다. Plugin API의 `STROKE_COLOR` scope는 export에서 `STROKE`로 나온다.
+  - 2026-12에 확인했다. 그룹 안에서 토큰이 하위 그룹보다 먼저 나온다. 변수 순서가 `alpha/90`, `outline-focus`여도 `outline-focus`가 그룹 `alpha`보다 앞에 온다. 토큰끼리, 하위 그룹끼리는 collection의 변수 순서를 따른다.
 - Figma Plugin API의 색 값은 색공간 표시가 없는 0–1 float이다. 문서의 color profile에 따라 해석된다. FLOAT는 단위가 없다.
 - 웹뷰의 `prefers-color-scheme`은 네이티브 앱의 테마를 따른다(공식 문서와 엔진 소스로 확인, 실기기 미확인).
   - iOS WKWebView는 웹뷰의 `traitCollection`(`overrideUserInterfaceStyle`)을 따르고, 바꾸면 리로드 없이 반영된다.

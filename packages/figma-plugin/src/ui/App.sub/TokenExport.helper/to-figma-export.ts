@@ -121,8 +121,9 @@ function formatModeFile({
       token: toExportToken({ index, variable, modeId: mode.modeId }),
     });
   }
-  group["$extensions"] = { "com.figma.modeName": modeName };
-  return JSON.stringify(group, null, 2);
+  const file = toTokensFirstGroup(group);
+  file["$extensions"] = { "com.figma.modeName": modeName };
+  return JSON.stringify(file, null, 2);
 }
 
 function findVariable({
@@ -381,3 +382,33 @@ const isEasing = (value: unknown): value is MotionEasing =>
   value.type !== "VARIABLE_ALIAS";
 
 const toRgba = (color: RGB | RGBA): RGBA => ({ a: 1, ...color });
+
+/**
+ * 그룹마다 토큰을 하위 그룹보다 앞에 둔 새 그룹을 만든다. 토큰끼리, 하위 그룹끼리는 원래 순서를 지킨다.
+ * Figma 기본 export는 변수 순서가 그룹 `alpha` 다음에 `outline-focus`여도 `outline-focus`를 먼저 쓴다(2026-12 fixture, #190).
+ * @example
+ * toTokensFirstGroup({ alpha: { "90": { $type: "color", … } }, "outline-focus": { $type: "color", … } })
+ * // { "outline-focus": { $type: "color", … }, alpha: { "90": { $type: "color", … } } }
+ */
+function toTokensFirstGroup(
+  group: Record<string, unknown>,
+): Record<string, unknown> {
+  const entries = Object.entries(group);
+  return Object.fromEntries([
+    ...entries.filter(([, value]) => isExportToken(value)),
+    ...entries.flatMap(([key, value]) =>
+      isTokenGroup(value) ? [[key, toTokensFirstGroup(value)]] : [],
+    ),
+  ]);
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isExportToken = (
+  value: unknown,
+): value is Record<string, unknown> & { $type: unknown } =>
+  isRecord(value) && "$type" in value;
+
+const isTokenGroup = (value: unknown): value is Record<string, unknown> =>
+  isRecord(value) && !isExportToken(value);

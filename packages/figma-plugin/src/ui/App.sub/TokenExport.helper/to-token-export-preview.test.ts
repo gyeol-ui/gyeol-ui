@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   readFigmaExportFixture,
-  readTokenSourceSnapshotFixture,
+  readSnapshotFixture,
 } from "../__test__/figma-fixture.ts";
 import { toFigmaExport } from "./to-figma-export.ts";
 import { toTokenExportPreview } from "./to-token-export-preview.ts";
@@ -20,7 +20,7 @@ describe(toTokenExportPreview.name, () => {
 
   it("Style 하나에서 한 필드가 가리키는 변수가 바뀌면 그 Style 토큰의 값 변경으로 담는다", async () => {
     // given: Figma에서 body/md의 fontSize를 font/size/md에서 font/size/sm으로 바꿨다
-    const snapshot = await readTokenSourceSnapshotFixture();
+    const snapshot = await readSnapshotFixture();
     const main = toFigmaExport(snapshot);
     const bodyMd = snapshot.textStyles.find((s) => s.name === "body/md")!;
     bodyMd.boundVariables.fontSize = {

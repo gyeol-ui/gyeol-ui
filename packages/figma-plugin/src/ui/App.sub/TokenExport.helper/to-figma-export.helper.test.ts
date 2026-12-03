@@ -153,10 +153,12 @@ describe(toExportEasing.name, () => {
 
   it("CSS 키워드와 같은 프리셋은 키워드로 쓴다", () => {
     // given, when
-    const easing = toExportEasing({ type: "EASE_IN_AND_OUT" });
+    const easeOut = toExportEasing({ type: "EASE_OUT" });
+    const easeInOut = toExportEasing({ type: "EASE_IN_AND_OUT" });
 
-    // then
-    expect(easing).toBe("ease-in-out");
+    // then: ease-out은 기본 export에서 확인한 값이다(#146)
+    expect(easeOut).toBe("ease-out");
+    expect(easeInOut).toBe("ease-in-out");
   });
 
   it("CSS로 옮길 수 없는 spring 프리셋은 undefined다", () => {

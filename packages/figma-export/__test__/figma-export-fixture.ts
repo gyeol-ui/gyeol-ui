@@ -3,10 +3,10 @@ import { fileURLToPath } from "node:url";
 import { FIGMA_TOKEN_FILES } from "../src/figma-token-files.ts";
 
 /**
- * Figma 기본 export fixture(2026-11에 Figma에서 받은 것에서 `ring-offset`만 지운 것, fixtures/)에 빈 Style 파일을 더해 토큰 파일 네 개의 묶음으로 읽는다.
+ * 토큰 fixture(fixtures/)를 토큰 파일 네 개의 묶음으로 읽는다. Variables 세 파일은 2026-12에 Figma에서 받은 기본 export이고, Style 파일은 같은 순간의 Style을 내보냈을 때의 기대값으로 손으로 썼다(ADR-0012).
  * @example
  * await readFigmaExportFixture()
- * // { "Primitive/default.tokens.json": "{\n  \"color\": …", "Semantic/light.tokens.json": "…", "Semantic/dark.tokens.json": "…", "Style/default.tokens.json": "{}" }
+ * // { "Primitive/default.tokens.json": "{\n  \"color\": …", "Semantic/light.tokens.json": "…", "Semantic/dark.tokens.json": "…", "Style/default.tokens.json": "{\n  \"typography\": …" }
  */
 export async function readFigmaExportFixture(): Promise<
   Record<string, string>
@@ -15,8 +15,9 @@ export async function readFigmaExportFixture(): Promise<
     FIGMA_TOKEN_FILES.primitive,
     FIGMA_TOKEN_FILES.semantic.light,
     FIGMA_TOKEN_FILES.semantic.dark,
+    FIGMA_TOKEN_FILES.style,
   ];
-  const exported = Object.fromEntries(
+  return Object.fromEntries(
     await Promise.all(
       paths.map(async (path) => [
         path,
@@ -27,8 +28,4 @@ export async function readFigmaExportFixture(): Promise<
       ]),
     ),
   );
-  return { ...exported, [FIGMA_TOKEN_FILES.style]: EMPTY_STYLE_FILE };
 }
-
-/** Style이 없는 Figma에서 토큰 내보내기 플러그인이 내는 Style 파일. 기본 export에는 Style 파일이 없다(ADR-0012) */
-const EMPTY_STYLE_FILE = "{}";
