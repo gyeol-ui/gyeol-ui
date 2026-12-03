@@ -41,6 +41,8 @@ hasTokenAtPath({ group: semantic, path: token.path });
 
 시그니처를 바깥에서 정한 콜백은 그 시그니처를 따른다. 예: `Array.prototype.map`, `reduce`의 콜백, Style Dictionary의 `FormatFn`, Vitest의 테스트 함수.
 
+클래스를 병합하는 함수(`cn`, `mergeClassName(base, className)`)는 인자를 순서대로 받는다. `clsx`, `tailwind-merge`의 관례대로 뒤에 오는 클래스가 이기므로, 인자의 순서 자체가 뜻이기 때문이다.
+
 ## 함수를 만드는 함수
 
 함수를 돌려주는 함수는 이름을 `create`로 시작한다. 호출하는 코드만 읽어도 돌려받는 것이 값이 아니라 함수라는 것이 보이게 하려는 것이다.
@@ -50,6 +52,8 @@ const createColorSchemeFormat =
   ({ colorScheme, selectors }: { … }): FormatFn =>
   ({ dictionary }) => …;
 ```
+
+`mergeClassName`은 예외로 `create`로 시작하지 않는다. 돌려주는 함수가 Base UI의 `className` 값(`string | ((state) => string)`) 자체이고, `className={mergeClassName(…)}` 자리에서 값으로 읽히기 때문이다.
 
 바깥에서 함수를 요구할 때(예: Style Dictionary의 format)만 함수를 만든다. 인자를 미리 받아 둘 이유가 없으면 커링하지 않고 인자를 한 번에 받는 함수로 쓴다. 콜백 자리에서는 화살표 함수로 감싸 부른다.
 

@@ -263,7 +263,7 @@ tools/
 - Part가 둘 이상인 컴포넌트는 네임스페이스로만 공개한다(`Dialog.Root`, `Dialog.Trigger`). `DialogRoot` 같은 평평한 이름의 값은 공개하지 않는다. import하는 방법을 하나로 두려는 것이다.
 - Part가 하나뿐인 컴포넌트는 네임스페이스 없이 평평하게 공개한다(`Button`). 나중에 Part가 늘어 `Button.Root`로 바꾸면 깨지는 변경이다. Part가 몇 개인지는 각 컴포넌트 스펙에서 정한다.
 - 타입은 `Dialog.Root.Props`, `Dialog.Root.State`처럼 네임스페이스 아래에 붙이고, 문서와 예제는 이 이름만 쓴다. `DialogRootProps` 같은 평평한 타입은 공개하지 않는다. 평평한 타입이 필요한 것은 gyeol-ui를 감싼 컴포넌트를 `declaration: true`로 빌드해 배포하는 경우뿐인데(네임스페이스로만 닿는 타입은 TS2742 "cannot be named without a reference to …"로 실패한다), 이 사용 방식은 지금 지원하지 않는다. 지원하게 되면 각 진입점에 Part마다 `export type *`를 더하고, 감싼 컴포넌트를 `declaration: true`로 검사하는 공개 타입 테스트(Base UI의 `test/public-types`)를 함께 만든다. export를 더하는 것이라 깨지는 변경이 아니다.
-- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과의 Part 파일 맨 위에 표시가 남는다(아래 확인한 사실).
+- hook이나 state를 쓰는 Part 파일은 맨 위에 `'use client'`를 둔다. 진입 파일에만 두면 그 진입점의 모든 모듈이 클라이언트 경계가 된다. 빌드 결과의 Part 파일 맨 위에 표시가 남는다(아래 확인한 사실). 빌드할 때 Part마다 나는 rolldown의 `MODULE_LEVEL_DIRECTIVE` 경고는 Button 스펙에서 tsdown 설정으로 이 경고만 끈다.
 - 폴더와 파일 배치는 [코딩 규칙](./coding-standards.md)의 "`react`의 Part 파일"을 따른다.
 
 확인한 사실(2026-12):

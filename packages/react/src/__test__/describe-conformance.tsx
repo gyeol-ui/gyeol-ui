@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from "vitest";
  * Part의 바깥 요소는 그린 container의 첫 자식으로 찾는다. 각 `it`이 끝나면 그린 것을 document에서 지운다(`afterEach(cleanup)`).
  *
  * @example
- * describeConformance(<FixtureButton />, { refInstanceof: HTMLButtonElement });
+ * describeConformance({ element: <FixtureButton />, refInstanceof: HTMLButtonElement });
  * // describe("<FixtureButton /> conformance")
  * //   it("ref를 바깥 요소로 넘긴다")                         ref.current가 refInstanceof의 인스턴스다
  * //   it("나머지 props를 바깥 요소로 넘긴다")                 id, data-*가 DOM에 있다
@@ -21,10 +21,13 @@ import { afterEach, describe, expect, it } from "vitest";
  * //   it("함수형 className을 state로 풀어 병합한다")           state 객체를 받아 돌려준 클래스가 컴포넌트 클래스와 함께 있다
  * //   it("render prop이 그린 요소에 props와 ref를 넘긴다")     render가 그린 요소에 컴포넌트 클래스와 ref가 있다
  */
-export function describeConformance(
-  element: ReactElement<ConformanceProps>,
-  { refInstanceof }: { refInstanceof: abstract new () => Element },
-): void {
+export function describeConformance({
+  element,
+  refInstanceof,
+}: {
+  element: ReactElement<ConformanceProps>;
+  refInstanceof: abstract new () => Element;
+}): void {
   describe(`<${readDisplayName(element)} /> conformance`, () => {
     afterEach(cleanup);
 
