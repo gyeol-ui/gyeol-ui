@@ -12,7 +12,11 @@ describe(formatTailwindMergeModule.name, () => {
           ease: ["standard"],
           shadow: ["raised"],
         },
-        classGroups: { duration: [{ duration: ["fast"] }] },
+        classGroups: {
+          duration: [{ duration: ["fast"] }],
+          "outline-w": [{ outline: ["focus"] }],
+          "outline-offset": [{ "outline-offset": ["focus"] }],
+        },
       },
     });
 
@@ -20,7 +24,7 @@ describe(formatTailwindMergeModule.name, () => {
     expect(js).toBe(`/**
  * Do not edit directly, this file was auto-generated.
  *
- * \`tailwind-merge\`의 \`extendTailwindMerge\`에 넘기는 설정. gyeol-ui 토큰 클래스(\`text-body-md\`, \`shadow-raised\`, \`duration-fast\` 등)를 올바른 그룹으로 병합하게 한다.
+ * \`tailwind-merge\`의 \`extendTailwindMerge\`에 넘기는 설정. gyeol-ui 토큰 클래스(\`text-body-md\`, \`shadow-raised\`, \`duration-fast\`, \`outline-focus\` 등)를 올바른 그룹으로 병합하게 한다.
  */
 export const tailwindMergeConfig = {
   "extend": {
@@ -45,6 +49,20 @@ export const tailwindMergeConfig = {
             "fast"
           ]
         }
+      ],
+      "outline-w": [
+        {
+          "outline": [
+            "focus"
+          ]
+        }
+      ],
+      "outline-offset": [
+        {
+          "outline-offset": [
+            "focus"
+          ]
+        }
       ]
     }
   }
@@ -60,6 +78,8 @@ export const tailwindMergeConfig = {
     };
     classGroups: {
       duration: [{ duration: string[] }];
+      "outline-w": [{ outline: string[] }];
+      "outline-offset": [{ "outline-offset": string[] }];
     };
   };
 };

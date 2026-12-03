@@ -24,10 +24,14 @@ export interface TailwindMergeConfig {
       /** Effect Style. `shadow-raised`를 그림자 색이 아니라 그림자 그룹으로 알게 한다 */
       shadow: string[];
     };
-    /** theme이 없는 그룹. 기본 설정의 `duration` 그룹은 숫자(`duration-150`)만 받는다 */
+    /** theme이 없는 그룹. 기본 설정의 `duration`, `outline-w`, `outline-offset` 그룹은 숫자(`duration-150`, `outline-2`)만 받는다 */
     classGroups: {
       /** duration. `duration-fast duration-slow`에서 뒤만 남게 한다 */
       duration: [{ duration: string[] }];
+      /** outline 굵기. `outline-focus`를 outline 색이 아니라 굵기 그룹으로 알게 한다 */
+      "outline-w": [{ outline: string[] }];
+      /** outline 틈. `outline-offset-focus`를 outline 색이 아니라 틈 그룹으로 알게 한다 */
+      "outline-offset": [{ "outline-offset": string[] }];
     };
   };
 }
@@ -40,7 +44,7 @@ export interface TailwindMergeConfig {
  *
  * @example
  * toTailwindMergeConfig([{ path: "typography.body.md", type: "typography", cssVariables: … }])
- * // { extend: { theme: { text: ["body-md"], font: [], ease: [], shadow: [] }, classGroups: { duration: [{ duration: [] }] } } }
+ * // { extend: { theme: { text: ["body-md"], font: [], ease: [], shadow: [] }, classGroups: { duration: [{ duration: [] }], "outline-w": [{ outline: [] }], "outline-offset": [{ "outline-offset": [] }] } } }
  */
 export function toTailwindMergeConfig(
   tokens: readonly PublicToken[],
@@ -68,6 +72,22 @@ export function toTailwindMergeConfig(
             duration: findNames({
               variables,
               namespace: CATEGORY_NAMESPACES["motion.duration"] ?? "",
+            }),
+          },
+        ],
+        "outline-w": [
+          {
+            outline: findNames({
+              variables,
+              namespace: CATEGORY_NAMESPACES["outline.width"] ?? "",
+            }),
+          },
+        ],
+        "outline-offset": [
+          {
+            "outline-offset": findNames({
+              variables,
+              namespace: CATEGORY_NAMESPACES["outline.offset"] ?? "",
             }),
           },
         ],
