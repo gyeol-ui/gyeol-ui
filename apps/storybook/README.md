@@ -44,6 +44,8 @@ Token마다 이름(경로), CSS 변수, `getComputedStyle`로 읽은 계산된 �
 
 앱 안의 `src/**/*.stories.tsx`와 모든 패키지의 `packages/*/src/**/*.stories.tsx`, 컴포넌트 문서 `packages/*/src/**/*.mdx`를 모읍니다.
 
+스토리를 읽는 패키지(`@gyeol-ui/icons`, `@gyeol-ui/react`)는 이 앱의 의존성에 둡니다. 그래야 그 패키지의 스토리나 컴포넌트만 바뀐 PR에서도 turbo가 캐시를 쓰지 않고 스토리 테스트(axe)와 빌드를 다시 돌립니다.
+
 ## 접근성 검사(axe)
 
 `test`는 `@storybook/addon-vitest`로 모든 스토리를 chromium에서 그리고, `@storybook/addon-a11y`로 axe를 돌립니다. `.storybook/preview.ts`에 `a11y.test: 'error'`를 전역으로 두어, 위반이 하나라도 있으면 `test`가 실패하고 `pnpm check`와 CI가 실패합니다. 처음 한 번은 브라우저를 설치합니다.
