@@ -77,6 +77,19 @@ Role에 맞지 않는 조합(`text-bg-surface`, `bg-fg-default`)은 클래스가
 
 `outline-2`, `outline-offset-2`처럼 숫자로 생기는 클래스는 Tailwind 동작상 남아 있지만 토큰 밖의 값이므로 쓰지 마세요.
 
+### 글자
+
+글자는 Figma의 Text Style 단위로 씁니다. 클래스 하나가 크기, 줄 높이, 자간, 굵기를 함께 설정합니다.
+
+| 토큰 | 클래스 | 값 |
+|---|---|---|
+| `typography.body.md` (Figma Text Style `body/md`) | `text-body-md` | `font-size`, `line-height`, `letter-spacing`, `font-weight`가 모두 `var(--gyeol-typography-body-md-…)` |
+| `font.family.sans` | `font-sans` | `font-family: var(--gyeol-font-family-sans)` |
+
+- `text-body-md`와 `text-fg-default`처럼 Text Style과 글자색을 함께 씁니다.
+- `<html>`에는 `font.family.sans`가 자동으로 적용됩니다(Tailwind Preflight의 `--default-font-family`). 그래서 보통은 `font-sans`를 붙이지 않습니다.
+- Text Style이 가리키는 글자 Primitive(`font.size`, `font.weight`, `font.line-height`, `font.letter-spacing`)는 클래스가 없습니다. Figma에 없는 조합이 생기지 않게 하려는 것입니다. CSS 변수(`--gyeol-font-*`)는 그대로 씁니다.
+
 ## `dark:`
 
 Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래스만 쓰면 `dark:` 없이도 dark에서 맞는 색이 나옵니다. 토큰 밖의 스타일을 Color Scheme에 따라 바꿀 때 `dark:`를 씁니다.
@@ -101,11 +114,12 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 
 ## 토큰 밖의 값은 없습니다
 
-토큰이 있는 범주(색, 간격, 모서리)에서는 Tailwind 기본값을 비웠습니다. 디자인 언어 밖의 값을 실수로 쓰지 않게 하려는 것입니다.
+토큰이 있는 범주(색, 간격, 모서리, 글자)에서는 Tailwind 기본값을 비웠습니다. 디자인 언어 밖의 값을 실수로 쓰지 않게 하려는 것입니다.
 
 - 기본 팔레트 색이 없습니다: `bg-red-500`, `bg-white`, `text-black` 등.
 - 토큰에 없는 간격 단계가 없습니다: `spacing.5` 토큰이 없으므로 `p-5`도 없습니다.
 - 토큰에 없는 모서리가 없습니다: `rounded-lg` 등.
+- Tailwind 기본 글자 크기, 글꼴, 굵기, 줄 높이, 자간이 없습니다: `text-sm`, `font-serif`, `font-bold`, `leading-tight`, `tracking-tight` 등. Text Style 클래스(`text-body-md`)를 씁니다.
 
 이런 클래스를 쓰면 Tailwind가 CSS를 만들지 않으므로 스타일이 적용되지 않습니다. 필요한 값이 없으면 Figma에 토큰을 추가하도록 디자이너와 이야기하세요.
 
@@ -114,7 +128,29 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 - 임의값: `p-[13px]`, `bg-[#fff]`
 - 키워드: `bg-transparent`, `bg-current`, `w-full`, `p-px`
 
-글자 크기, 그림자, breakpoint, 폰트는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
+그림자, breakpoint는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
+
+## `tailwind-merge`
+
+컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지웁니다.
+
+```ts
+import { clsx, type ClassValue } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
+import { tailwindMergeConfig } from "@gyeol-ui/tailwind/tailwind-merge";
+
+const twMerge = extendTailwindMerge(tailwindMergeConfig);
+
+export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
+
+cn("text-body-md text-fg-muted"); // "text-body-md text-fg-muted"
+cn("text-body-md", "text-body-sm"); // "text-body-sm"
+cn("duration-fast", "duration-slow"); // "duration-slow"
+```
+
+설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), duration(`duration-*`) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
+
+설정은 토큰과 함께 생성되는 평범한 객체라서, 이 패키지는 `tailwind-merge`에 의존하지 않습니다. `tailwind-merge` 3을 직접 설치합니다.
 
 ## 개발
 
@@ -122,7 +158,7 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 
 | 명령 | 하는 일 |
 |---|---|
-| `pnpm build` | `@gyeol-ui/tokens/tokens.json`(공개 토큰 목록)으로 `dist/theme.css`를 만들고 publint로 패키지 모양을 검사한다 |
+| `pnpm build` | `@gyeol-ui/tokens/tokens.json`(공개 토큰 목록)으로 `dist/theme.css`와 `tailwind-merge` 설정(`dist/tailwind-merge.js`, `.d.ts`)을 만들고 publint로 패키지 모양을 검사한다 |
 | `pnpm lint` | oxlint로 코드를 검사한다 |
 | `pnpm test` | Vitest로 테스트를 실행한다 |
 | `pnpm typecheck` | `tsc`로 타입을 검사한다 |
@@ -131,6 +167,7 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 
 - 테마 텍스트를 쓰는 함수는 [`scripts/build.helper/format-theme.ts`](./scripts/build.helper/format-theme.ts)의 `formatTheme(공개 토큰 목록)`입니다. 대응을 정할 수 없는 토큰(표에 없는 Role이나 범주)이 있으면 그 토큰 경로를 모두 담아 실패합니다.
 - Role·범주와 Tailwind namespace의 대응은 [`scripts/build.helper/format-theme.helper.ts`](./scripts/build.helper/format-theme.helper.ts)에만 있습니다. 토큰 하나가 어떤 `@theme` 변수가 되는지는 [`scripts/build.helper/format-theme.helper.test.ts`](./scripts/build.helper/format-theme.helper.test.ts)에서 볼 수 있습니다.
-- [`scripts/build.ts`](./scripts/build.ts)가 이 함수를 실제 공개 토큰 목록으로 실행해 `dist/theme.css`에 씁니다.
+- `tailwind-merge` 설정은 [`scripts/build.helper/to-tailwind-merge-config.ts`](./scripts/build.helper/to-tailwind-merge-config.ts)의 `toTailwindMergeConfig(공개 토큰 목록)`이 만듭니다. 테스트는 이 설정으로 실제 `extendTailwindMerge`를 만들어 병합 결과를 확인합니다.
+- [`scripts/build.ts`](./scripts/build.ts)가 두 함수를 실제 공개 토큰 목록으로 실행해 `dist/`에 씁니다.
 - 테스트([`scripts/build.helper/format-theme.test.ts`](./scripts/build.helper/format-theme.test.ts))는 생성된 텍스트를 비교하지 않고, [`entry.css`](./entry.css)(배포하지 않는 진입 CSS, 위의 import 두 줄)와 함께 `@tailwindcss/node`로 컴파일해 어떤 클래스가 어떤 CSS로 나오는지 확인합니다. 실제 공개 토큰 목록의 모든 토큰도 확인하므로, Tailwind를 올렸을 때 Role별 namespace 동작이 깨지면 테스트가 실패합니다.
 - 컴파일하는 함수(`compileClasses`)와 결과 CSS에서 클래스의 규칙을 찾는 함수(`findRules`, `findDeclarations`)는 [`scripts/build.helper/__test__/`](./scripts/build.helper/__test__/)에 있고, 각각 무엇을 받아 무엇을 돌려주는지 옆의 테스트에서 볼 수 있습니다.

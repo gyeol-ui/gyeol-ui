@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findAliasTarget,
   findComposedColor,
+  findTypographyReferences,
   flattenTokenGroup,
   roundToFourDigits,
 } from "./read-figma-export.ts";
@@ -146,6 +147,40 @@ describe(findComposedColor.name, () => {
 
     // then
     expect(composed).toBeUndefined();
+  });
+});
+
+describe(findTypographyReferences.name, () => {
+  it("Text Style의 참조인 필드마다 참조 대상의 토큰 경로를 돌려준다. 참조가 아닌 필드와 모르는 필드는 뺀다", () => {
+    // given, when
+    const references = findTypographyReferences(
+      toToken({
+        path: "typography.body.md",
+        type: "typography",
+        value: {
+          fontFamily: "{font.family.sans}",
+          fontSize: "{font.size.md}",
+          lineHeight: 24,
+          paragraphSpacing: "{spacing.4}",
+        },
+      }),
+    );
+
+    // then
+    expect(references).toEqual({
+      fontFamily: "font.family.sans",
+      fontSize: "font.size.md",
+    });
+  });
+
+  it("typography가 아니면 빈 객체다", () => {
+    // given, when
+    const references = findTypographyReferences(
+      toToken({ path: "bg-surface", value: "{color.white}" }),
+    );
+
+    // then
+    expect(references).toEqual({});
   });
 });
 

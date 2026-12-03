@@ -2,7 +2,7 @@ import {
   CATEGORY_NAMESPACES,
   type PublicToken,
   ROLE_NAMESPACES,
-  toThemeVariable,
+  toThemeDeclarations,
 } from "./format-theme.helper.ts";
 
 export type { PublicToken };
@@ -15,11 +15,11 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
   const declarations: string[] = [];
   const unknownPaths: string[] = [];
   for (const token of tokens) {
-    const variable = toThemeVariable(token);
-    if (variable === undefined) {
+    const tokenDeclarations = toThemeDeclarations(token);
+    if (tokenDeclarations === undefined) {
       unknownPaths.push(token.path);
     } else {
-      declarations.push(`  ${variable}: var(${token.cssVariable});`);
+      declarations.push(...tokenDeclarations.map((line) => `  ${line}`));
     }
   }
   if (unknownPaths.length > 0) {
@@ -37,8 +37,14 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --ease-*: initial;",
     // 토큰과 대응하지 않는 이웃 namespace다. 디자인 시스템 밖의 애니메이션이 들어오지 않게 비운다
     "  --animate-*: initial;",
+    // Tailwind 기본 글꼴, 글자 크기, 굵기, 자간, 줄 높이를 지운다. 글자는 Text Style과 글꼴 토큰으로만 쓴다
+    "  --font-*: initial;",
+    "  --text-*: initial;",
+    "  --font-weight-*: initial;",
+    "  --tracking-*: initial;",
+    "  --leading-*: initial;",
     "  --spacing-0: 0px;",
-    ...formatDefaultTransition(tokens),
+    ...formatDefaults(tokens),
     ...declarations,
     "}",
     "",
@@ -55,20 +61,24 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
 }
 
 /**
- * `transition` 클래스의 기본 시간과 easing을 토큰으로 둔다. 토큰이 없으면 두지 않아 Tailwind 기본값이 남는다.
- * 비우면 `transition` 클래스의 시간이 0초가 되기 때문이다.
+ * Tailwind가 클래스 없이 쓰는 기본값을 토큰으로 둔다. 토큰이 없으면 두지 않아 Tailwind 기본값이 남는다.
+ * - `transition` 클래스의 시간과 easing: 비우면 `transition` 클래스의 시간이 0초가 된다
+ * - Preflight가 `html`에 적용하는 글꼴: 컴포넌트는 글꼴 클래스 없이 물려받는다
  */
-function formatDefaultTransition(tokens: readonly PublicToken[]): string[] {
-  return DEFAULT_TRANSITION.flatMap(({ variable, path }) => {
+function formatDefaults(tokens: readonly PublicToken[]): string[] {
+  return DEFAULTS.flatMap(({ variable, path }) => {
     const token = tokens.find((candidate) => candidate.path === path);
-    return token ? [`  ${variable}: var(${token.cssVariable});`] : [];
+    return token && "cssVariable" in token
+      ? [`  ${variable}: var(${token.cssVariable});`]
+      : [];
   });
 }
 
-const DEFAULT_TRANSITION = [
+const DEFAULTS = [
   { variable: "--default-transition-duration", path: "motion.duration.normal" },
   {
     variable: "--default-transition-timing-function",
     path: "motion.easing.standard",
   },
+  { variable: "--default-font-family", path: "font.family.sans" },
 ] as const;

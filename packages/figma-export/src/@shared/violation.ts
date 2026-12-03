@@ -18,7 +18,12 @@ export type TokenRuleName =
   | "color-srgb"
   | "number-category"
   | "reference-exists"
-  | "reference-no-cycle";
+  | "reference-no-cycle"
+  | "style-type"
+  | "style-path"
+  | "style-reference"
+  | "typography-font-family"
+  | "typography-line-height";
 
 /** 아이콘 SVG 검증 규칙의 이름. 오류 메시지에 나오고, README의 규칙 표와 같다 */
 export type IconRuleName =

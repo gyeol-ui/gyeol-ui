@@ -32,6 +32,11 @@ import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-c
 import { checkSemanticNamesMatch } from "./parse-figma-tokens.helper/check-semantic-names-match.ts";
 import { checkSemanticRole } from "./parse-figma-tokens.helper/check-semantic-role.ts";
 import { checkTokenFiles } from "./parse-figma-tokens.helper/check-token-files.ts";
+import { checkStylePath } from "./parse-figma-tokens.helper/check-style-path.ts";
+import { checkStyleReference } from "./parse-figma-tokens.helper/check-style-reference.ts";
+import { checkStyleType } from "./parse-figma-tokens.helper/check-style-type.ts";
+import { checkTypographyFontFamily } from "./parse-figma-tokens.helper/check-typography-font-family.ts";
+import { checkTypographyLineHeight } from "./parse-figma-tokens.helper/check-typography-line-height.ts";
 import type { FileBundle } from "./@shared/file-bundle.type.ts";
 
 /** 토큰 폴더 기준 파일 경로(`/`로 잇는다) → 파일 내용(JSON 텍스트) */
@@ -41,6 +46,8 @@ export type FigmaTokenFiles = FileBundle;
 export interface TokenCollections {
   primitive: Record<string, unknown>;
   semantic: Record<ColorScheme, Record<string, unknown>>;
+  /** Text Style을 담은 DTCG 그룹. Style 파일이 없으면 빈 객체다 */
+  style: Record<string, unknown>;
 }
 
 /** 토큰 JSON이 규칙을 어겼을 때 던지는 오류. 위반을 모두 담는다 */
@@ -57,7 +64,7 @@ export type FigmaTokensParseResult =
   | { ok: false; violations: TokenViolation[] };
 
 /**
- * Figma 기본 export 파일 세 개를 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
+ * Figma 기본 export 파일 세 개와 Style 파일(있으면)을 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
  * 검사는 {@link safeParseFigmaTokens}와 같다. 위반이 있으면 모두 담은 `TokenValidationError`를 던진다.
  * 검증 실패가 곧 멈춰야 할 상황인 곳(빌드, 저장소의 파일 비교)에서 쓴다.
  */
@@ -70,7 +77,8 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
 /**
  * {@link parseFigmaTokens}와 같은 검사를 하고, 위반을 던지지 않고 결과로 돌려준다.
  * 실패를 사용자에게 보여 주는 경계(플러그인 화면, workflow 진입)에서 쓴다.
- * - 파일이 정확히 {@link FIGMA_TOKEN_FILES}의 세 개가 아니면 다른 규칙을 보기 전에 그 위반만 돌려준다
+ * - 파일이 {@link FIGMA_TOKEN_FILES}의 Primitive, Semantic 세 개와 (있으면) Style이 아니면 다른 규칙을 보기 전에 그 위반만 돌려준다.
+ *   Style은 첫 동기화 전까지 없어도 된다
  * - JSON이 아니거나 최상위가 객체가 아닌 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 돌려준다
  * - 나머지 규칙은 첫 위반에서 멈추지 않고 모두 모아 돌려준다
  */
@@ -83,6 +91,7 @@ export function safeParseFigmaTokens(
       FIGMA_TOKEN_FILES.primitive,
       ...COLOR_SCHEMES.map((c) => FIGMA_TOKEN_FILES.semantic[c]),
     ],
+    optional: [FIGMA_TOKEN_FILES.style],
   });
   if (fileViolations.length > 0) {
     return { ok: false, violations: fileViolations };
@@ -97,10 +106,14 @@ export function safeParseFigmaTokens(
     file: FIGMA_TOKEN_FILES.semantic.light,
   });
   const dark = parseTokenJson({ files, file: FIGMA_TOKEN_FILES.semantic.dark });
-  if (!primitive.ok || !light.ok || !dark.ok) {
+  const style =
+    files[FIGMA_TOKEN_FILES.style] === undefined
+      ? ({ ok: true, json: {} } as const)
+      : parseTokenJson({ files, file: FIGMA_TOKEN_FILES.style });
+  if (!primitive.ok || !light.ok || !dark.ok || !style.ok) {
     return {
       ok: false,
-      violations: [primitive, light, dark].flatMap((parsed) =>
+      violations: [primitive, light, dark, style].flatMap((parsed) =>
         parsed.ok ? [] : [parsed.violation],
       ),
     };
@@ -109,6 +122,7 @@ export function safeParseFigmaTokens(
   const collections: TokenCollections = {
     primitive: primitive.json,
     semantic: { light: light.json, dark: dark.json },
+    style: style.json,
   };
   const violations = checkCollections(collections);
   if (violations.length > 0) return { ok: false, violations };
@@ -144,7 +158,7 @@ function parseTokenJson({
   return { ok: true, json };
 }
 
-/** 파일 세 개의 토큰에 검증 규칙을 모두 검사한다. 위반은 파일 순서(Primitive, light, dark)로 묶는다 */
+/** 파일마다 토큰에 검증 규칙을 모두 검사한다. 위반은 파일 순서(Primitive, light, dark, Style)로 묶는다 */
 function checkCollections(collections: TokenCollections): TokenViolation[] {
   const primitive = toTokenFile({
     file: FIGMA_TOKEN_FILES.primitive,
@@ -160,6 +174,10 @@ function checkCollections(collections: TokenCollections): TokenViolation[] {
       group: collections.semantic.dark,
     }),
   };
+  const style = toTokenFile({
+    file: FIGMA_TOKEN_FILES.style,
+    group: collections.style,
+  });
 
   const violations = [
     ...checkPrimitiveRealValue(primitive),
@@ -205,12 +223,36 @@ function checkCollections(collections: TokenCollections): TokenViolation[] {
       }),
     ]),
     ...checkSemanticNamesMatch(semantic),
+    ...checkStyleType(style),
+    ...checkStylePath(style),
+    ...checkKebabCase(style),
+    ...checkStyleReference(style),
+    ...checkTypographyFontFamily(style),
+    ...checkTypographyLineHeight({
+      tokenFile: style,
+      referable: primitive.tokens,
+    }),
+    // Style은 Primitive만 가리킨다. 그림자 색(Semantic)은 Effect Style을 더할 때 넓힌다
+    ...checkReferenceExists({
+      tokenFile: style,
+      targets: new Set(primitive.tokens.map(joinTokenPath)),
+    }),
+    // Style은 Primitive, light Semantic과 함께 :root에 나온다
+    ...checkCssNameUnique({
+      tokenFile: style,
+      taken: new Map([
+        ...indexCssNames(primitive),
+        ...indexCssNames(semantic.light),
+      ]),
+    }),
   ];
 
   // 같은 파일 안에서는 규칙을 검사한 순서를 지킨다
-  const fileOrder = [primitive, ...COLOR_SCHEMES.map((c) => semantic[c])].map(
-    ({ file }) => file,
-  );
+  const fileOrder = [
+    primitive,
+    ...COLOR_SCHEMES.map((c) => semantic[c]),
+    style,
+  ].map(({ file }) => file);
   return violations.toSorted(
     (a, b) => fileOrder.indexOf(a.file) - fileOrder.indexOf(b.file),
   );

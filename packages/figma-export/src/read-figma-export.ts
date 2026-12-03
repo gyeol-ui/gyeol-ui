@@ -130,11 +130,44 @@ export function findComposedColor(token: Token): ComposedColor | undefined {
   return { target, opacity };
 }
 
-/** 토큰이 가리키는 토큰 경로. alias의 대상과 Composed Color의 대상이다 */
-export const findReferences = (token: Token): string[] =>
-  [findAliasTarget(token), findComposedColor(token)?.target].filter(
+/** 토큰이 가리키는 토큰 경로. alias의 대상, Composed Color의 대상, Text Style 필드의 참조 대상이다 */
+export const findReferences = (token: Token): string[] => [
+  ...[findAliasTarget(token), findComposedColor(token)?.target].filter(
     (path) => path !== undefined,
+  ),
+  ...Object.values(findTypographyReferences(token)),
+];
+
+/** Text Style(`typography` 복합 토큰)의 필드. 모두 변수에 바인딩하고 참조로 적는다 */
+export const TYPOGRAPHY_FIELDS = [
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "lineHeight",
+  "letterSpacing",
+] as const;
+
+export type TypographyField = (typeof TYPOGRAPHY_FIELDS)[number];
+
+/**
+ * Text Style의 필드 중 참조 문자열인 것의 참조 대상을 찾는다. 키는 필드 이름, 값은 토큰 경로다.
+ * `typography`가 아니거나 값이 객체가 아니면 빈 객체다. 참조가 아닌 필드는 빠진다.
+ * @example
+ * findTypographyReferences({ type: "typography", value: { fontSize: "{font.size.md}", lineHeight: 24 }, … })
+ * // { fontSize: "font.size.md" }
+ */
+export function findTypographyReferences(
+  token: Token,
+): Partial<Record<TypographyField, string>> {
+  if (token.type !== "typography" || !isObject(token.value)) return {};
+  const { value } = token;
+  return Object.fromEntries(
+    TYPOGRAPHY_FIELDS.flatMap((field) => {
+      const fieldValue = value[field];
+      return isReference(fieldValue) ? [[field, fieldValue.slice(1, -1)]] : [];
+    }),
   );
+}
 
 /**
  * Figma가 32비트 float로 저장해 생긴 오차를 지우려고 소수점 4자리로 반올림한다. 예: `0.980400025844574` → `0.9804`.

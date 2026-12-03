@@ -2,12 +2,15 @@ import { camelCase } from "change-case";
 import {
   COLOR_SCHEMES,
   findAliasTarget,
+  findTypographyReferences,
   isObject,
   isReference,
   roundToFourDigits,
+  TYPOGRAPHY_FIELDS,
   type ColorScheme,
   type Token,
   type TokenCollections,
+  type TypographyField,
 } from "@gyeol-ui/figma-export";
 
 /** 바깥에서 안쪽 순서로 중첩하는 selector 목록. 예: `["@media …", ":root"]` */
@@ -111,7 +114,7 @@ export function formatTsModule({
     " * Do not edit directly, this file was auto-generated.",
     " */",
     "",
-    "/** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, outline, motion)를 담는다 */",
+    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 필드를 담는다 */",
     `export const tokens = ${formatTsObject({ tree: toTsTree(tokens), depth: 0 })} as const;`,
     "",
     "/** Color Scheme별 Semantic의 실제 색. CSS 밖(예: 상태바 색을 브리지로 넘길 때)에서 쓴다 */",
@@ -182,7 +185,8 @@ export function mergeTokenGroups({
 
 /**
  * 검증한 collection을 Style Dictionary가 읽는 DTCG로 바꾼다.
- * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension으로, `duration`은 `100ms` 문자열로 바꾸고, 색은 소수점 4자리로 반올림한다.
+ * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension(`font.weight`만 단위 없는 숫자)으로, `duration`은 `100ms` 문자열로,
+ * 글꼴 이름은 폴백 스택을 붙인 `fontFamily`로 바꾸고, 색은 소수점 4자리로 반올림한다. Text Style은 필드마다 토큰 하나로 펼친다({@link expandTypography}).
  * Composed Color는 `$value`(계산한 색)와 `com.figma.composedColor`를 그대로 두므로, 출력할 때 `findComposedColor`로 읽는다.
  */
 export function toStyleDictionaryTokens(
@@ -194,26 +198,32 @@ export function toStyleDictionaryTokens(
       light: toStyleDictionaryGroup(collections.semantic.light),
       dark: toStyleDictionaryGroup(collections.semantic.dark),
     },
+    style: toStyleDictionaryGroup(collections.style),
   };
 }
 
 /**
  * Figma 기본 export의 collection 하나(mode 하나)를 Style Dictionary가 읽는 DTCG 그룹으로 바꾼다.
- * 그룹 구조와 토큰 경로는 그대로이고, 토큰마다 {@link toStyleDictionaryToken}으로 바꾼다.
+ * 그룹 구조와 토큰 경로는 그대로이고, 토큰마다 {@link toStyleDictionaryToken}으로 바꾼다. Text Style은 필드를 담은 그룹이 된다.
  * 그룹의 `$`로 시작하는 키(루트의 `$extensions.com.figma.modeName`)는 뺀다.
  */
 export function toStyleDictionaryGroup(
   group: Record<string, unknown>,
+  { path = [] }: { path?: readonly string[] } = {},
 ): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(group).flatMap(([key, child]) => {
       if (key.startsWith("$") || !isObject(child)) return [];
+      const childPath = [...path, key];
+      if (!("$value" in child)) {
+        return [[key, toStyleDictionaryGroup(child, { path: childPath })]];
+      }
       return [
         [
           key,
-          "$value" in child
-            ? toStyleDictionaryToken(child)
-            : toStyleDictionaryGroup(child),
+          child.$type === "typography"
+            ? expandTypography(child)
+            : toStyleDictionaryToken(child, { path: childPath }),
         ],
       ];
     }),
@@ -222,18 +232,20 @@ export function toStyleDictionaryGroup(
 
 /**
  * 기본 export의 토큰 하나를 Style Dictionary가 읽는 DTCG 토큰으로 바꾼다. 다른 속성(`$extensions` 등)은 그대로 둔다.
+ * `path`는 토큰 경로이고, 범주에 따라 단위가 달라지는 `number`에만 쓴다.
  * - collection을 넘는 alias(`com.figma.aliasData`): `$value`를 참조 문자열(`{color.gray.950}`)로 바꾼다
- * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 검증 규칙으로 범주가 `spacing`, `radius`, `outline`인 것만 들어온다
+ * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 굵기(`font.weight`)만 단위 없는 `fontWeight`다
  * - `duration`: `{ value, unit: "ms" }`를 CSS 문자열(`100ms`)로 바꾼다. 검증 규칙(duration-ms)으로 ms만 들어온다. 값은 소수점 4자리로 반올림한다
+ * - `string`(글꼴 이름): {@link FONT_FALLBACK_STACK}을 뒤에 붙인 `fontFamily`로 바꾼다
  * - 색 객체(Composed Color의 계산한 색 포함): components와 alpha를 소수점 4자리로 반올림하고 `hex`를 뺀다
  * - 같은 collection 안의 alias(`{bg-surface}`): 그대로 둔다
  */
 export function toStyleDictionaryToken(
   token: Record<string, unknown>,
+  { path = [] }: { path?: readonly string[] } = {},
 ): Record<string, unknown> {
-  // 경로는 alias와 Composed Color를 찾는 데 쓰지 않으므로 비워 둔다
   const figmaToken: Token = {
-    path: [],
+    path,
     type: token.$type,
     value: token.$value,
     extensions: token.$extensions,
@@ -242,6 +254,13 @@ export function toStyleDictionaryToken(
   const aliasTarget = findAliasTarget(figmaToken);
   if (aliasTarget !== undefined) {
     return { ...token, $value: `{${aliasTarget}}` };
+  }
+  if (
+    figmaToken.type === "number" &&
+    path[0] === "font" &&
+    path[1] === "weight"
+  ) {
+    return { ...token, $type: "fontWeight" };
   }
   if (figmaToken.type === "number") {
     return {
@@ -256,10 +275,95 @@ export function toStyleDictionaryToken(
     const ms = typeof value === "number" ? roundToFourDigits(value) : value;
     return { ...token, $value: `${String(ms)}ms` };
   }
+  if (figmaToken.type === "string" && typeof figmaToken.value === "string") {
+    return {
+      ...token,
+      $type: "fontFamily",
+      $value: formatFontFamily(figmaToken.value),
+    };
+  }
   if (figmaToken.type === "color" && isObject(figmaToken.value)) {
     return { ...token, $value: roundColor(figmaToken.value) };
   }
   return token;
+}
+
+/**
+ * Figma 변수의 글꼴 이름 뒤에 폴백 스택을 붙여 CSS `font-family` 값으로 쓴다. 공백이 있는 이름은 큰따옴표로 감싼다.
+ * Pretendard를 불러오지 않았거나 늦게 와도 시스템 글꼴로 자연스럽게 보이게 하려는 것이다.
+ */
+export function formatFontFamily(name: string): string {
+  const family = /\s/.test(name) ? JSON.stringify(name) : name;
+  return [family, ...FONT_FALLBACK_STACK].join(", ");
+}
+
+/** 글꼴 이름 뒤에 붙이는 폴백. 한국어 시스템 글꼴을 generic family 앞에 둔다 */
+const FONT_FALLBACK_STACK = [
+  "system-ui",
+  "-apple-system",
+  "BlinkMacSystemFont",
+  '"Segoe UI"',
+  '"Apple SD Gothic Neo"',
+  '"Noto Sans KR"',
+  "sans-serif",
+];
+
+/**
+ * Text Style 하나를 필드마다 토큰 하나로 펼친다. 각 토큰은 그 필드가 가리키던 Primitive를 그대로 참조한다.
+ * 예: `typography.body.md`의 `fontSize: "{font.size.md}"` → 토큰 `typography.body.md.font-size` = `{font.size.md}`
+ * → CSS `--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`.
+ * CSS 값 하나(`font` shorthand)로 합치지 않는 것은 Tailwind가 크기, 줄 높이, 자간, 굵기를 각각 다른 변수로 받기 때문이다.
+ * 펼친 토큰의 `$extensions`에 원래 필드 이름(`fontSize`)을 적어 두어, 공개 토큰 목록에서 Style 하나로 다시 묶을 수 있게 한다.
+ */
+export function expandTypography(
+  token: Record<string, unknown>,
+): Record<string, unknown> {
+  const references = findTypographyReferences({
+    path: [],
+    type: token.$type,
+    value: token.$value,
+    extensions: token.$extensions,
+  });
+  return Object.fromEntries(
+    TYPOGRAPHY_FIELDS.map((field) => [
+      TYPOGRAPHY_FIELD_NAMES[field],
+      {
+        $type: TYPOGRAPHY_FIELD_TYPES[field],
+        $value: `{${references[field]}}`,
+        $extensions: { [TYPOGRAPHY_FIELD_EXTENSION]: field },
+      },
+    ]),
+  );
+}
+
+/** 필드 토큰의 경로 이름. CSS 속성 이름과 같다 */
+const TYPOGRAPHY_FIELD_NAMES: Record<TypographyField, string> = {
+  fontFamily: "font-family",
+  fontSize: "font-size",
+  fontWeight: "font-weight",
+  lineHeight: "line-height",
+  letterSpacing: "letter-spacing",
+};
+
+/** 필드 토큰의 `$type`. 참조 대상을 바꾼 타입과 같다(`$type`이 없는 참조는 대상의 타입을 물려받지 못한다) */
+const TYPOGRAPHY_FIELD_TYPES: Record<TypographyField, string> = {
+  fontFamily: "fontFamily",
+  fontSize: "dimension",
+  fontWeight: "fontWeight",
+  lineHeight: "dimension",
+  letterSpacing: "dimension",
+};
+
+/** 펼친 필드 토큰에 필드 이름을 적는 `$extensions` 키 */
+const TYPOGRAPHY_FIELD_EXTENSION = "gyeol.typographyField";
+
+/** 토큰의 `$extensions`를 보고, Text Style을 펼친 필드 토큰이면 그 필드 이름을 돌려준다. 아니면 undefined다 */
+export function findTypographyField(
+  extensions: unknown,
+): TypographyField | undefined {
+  if (!isObject(extensions)) return undefined;
+  const field = extensions[TYPOGRAPHY_FIELD_EXTENSION];
+  return TYPOGRAPHY_FIELDS.find((candidate) => candidate === field);
 }
 
 /**

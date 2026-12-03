@@ -5,13 +5,18 @@ import { toToken } from "../__test__/token-fixture.ts";
 const WHITE = { colorSpace: "srgb", components: [1, 1, 1] };
 
 describe(checkPrimitiveType.name, () => {
-  it("color, number와 motion 범주의 duration, easing은 통과한다", () => {
+  it("color, number, font 범주의 string, motion 범주의 duration, easing은 통과한다", () => {
     // given, when
     const violations = checkPrimitiveType({
       file: "Primitive/default.tokens.json",
       tokens: [
         toToken({ path: "color.white", value: WHITE }),
         toToken({ path: "spacing.4", value: 16, type: "number" }),
+        toToken({
+          path: "font.family.sans",
+          value: "Pretendard",
+          type: "string",
+        }),
         toToken({
           path: "motion.duration.fast",
           value: { value: 100, unit: "ms" },
@@ -29,7 +34,7 @@ describe(checkPrimitiveType.name, () => {
     expect(violations).toEqual([]);
   });
 
-  it("motion.duration 밖의 duration과 motion.easing 밖의 easing을 알린다", () => {
+  it("motion.duration 밖의 duration, motion.easing 밖의 easing, font 밖의 string을 알린다", () => {
     // given, when
     const violations = checkPrimitiveType({
       file: "Primitive/default.tokens.json",
@@ -46,6 +51,7 @@ describe(checkPrimitiveType.name, () => {
           value: { value: 100, unit: "ms" },
           type: "duration",
         }),
+        toToken({ path: "radius.label", value: "md", type: "string" }),
       ],
     });
 
@@ -68,6 +74,12 @@ describe(checkPrimitiveType.name, () => {
         path: "motion.easing.fast",
         rule: "primitive-type",
         detail: "duration은 경로가 motion.duration.*일 때만 쓸 수 있다",
+      },
+      {
+        file: "Primitive/default.tokens.json",
+        path: "radius.label",
+        rule: "primitive-type",
+        detail: "string은 경로가 font.*일 때만 쓸 수 있다",
       },
     ]);
   });
@@ -93,14 +105,14 @@ describe(checkPrimitiveType.name, () => {
         path: "flag.on",
         rule: "primitive-type",
         detail:
-          'Primitive의 $type은 color, number, duration, easing 중 하나여야 한다. 지금은 "boolean"이다',
+          'Primitive의 $type은 color, number, string, duration, easing 중 하나여야 한다. 지금은 "boolean"이다',
       },
       {
         file: "Primitive/default.tokens.json",
         path: "spacing.4",
         rule: "primitive-type",
         detail:
-          'Primitive의 $type은 color, number, duration, easing 중 하나여야 한다. 지금은 "dimension"이다',
+          'Primitive의 $type은 color, number, string, duration, easing 중 하나여야 한다. 지금은 "dimension"이다',
       },
     ]);
   });

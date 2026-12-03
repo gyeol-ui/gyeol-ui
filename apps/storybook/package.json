@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@gyeol-ui/icons": "workspace:*",
-    "@gyeol-ui/tokens": "workspace:*"
+    "@gyeol-ui/tokens": "workspace:*",
+    "pretendard": "1.3.9"
   },
   "devDependencies": {
     "@storybook/react-vite": "10.6.9",

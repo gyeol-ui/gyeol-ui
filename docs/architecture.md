@@ -56,16 +56,16 @@ tools/
 - Theme(브랜드별 토큰 세트)은 지원하지 않는다. Color Scheme(light/dark)만 지원한다 ([ADR-0004](./adr/0004-no-theme-two-token-collections.md)).
 - Token은 Primitive → Semantic → Component 계층이다. Component Token은 Semantic만으로 표현할 수 없을 때만 만든다.
 - Figma Variables collection 구성:
-  - `Primitive`: mode 1개. 실제 값만 둔다 (색 이름, 간격, 모서리, 글자, 그림자 칸, 포커스 링, 모션)
+  - `Primitive`: mode 1개. 실제 값만 둔다 (색 이름, 간격, 모서리, 글자, 그림자 필드, 포커스 링, 모션)
   - `Semantic`: mode = Color Scheme. 칸은 Primitive나 같은 collection의 다른 Semantic Token을 가리킨다. Color Scheme에 따라 바뀌는 것만 둔다
   - `Component`: 필요할 때만 만든다
-- 여러 값을 묶는 타이포그래피와 그림자는 Figma Text Style과 Effect Style로 만든다. Figma 변수에는 복합 타입이 없기 때문이다. Style의 칸은 모두 변수에 바인딩한다. 글자 칸은 Primitive를, 그림자 색은 Semantic `shadow` Role을 가리킨다 ([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
-  - Text Style에서 바인딩하는 칸은 `fontFamily`(STRING), `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`(FLOAT) 다섯 개다. 굵기는 `fontWeight` 숫자 변수로만 바인딩하고 `fontStyle`(STRING)은 바인딩하지 않는다. Figma UI의 굵기 칸은 둘 중 어느 쪽 바인딩이든 받지만, 스타일 이름은 글꼴마다 달라서(`SemiBold`, `Semi Bold`) CSS 값으로 바꿀 수 없기 때문이다. `paragraphSpacing`과 `paragraphIndent`는 0으로 두고 내보내지 않는다.
+- 여러 값을 묶는 타이포그래피와 그림자는 Figma Text Style과 Effect Style로 만든다. Figma 변수에는 복합 타입이 없기 때문이다. Style의 필드는 모두 변수에 바인딩한다. 글자 필드는 Primitive를, 그림자 색은 Semantic `shadow` Role을 가리킨다 ([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
+  - Text Style에서 바인딩하는 필드는 `fontFamily`(STRING), `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`(FLOAT) 다섯 개다. 굵기는 `fontWeight` 숫자 변수로만 바인딩하고 `fontStyle`(STRING)은 바인딩하지 않는다. Figma UI의 굵기 입력란은 둘 중 어느 쪽 바인딩이든 받지만, 스타일 이름은 글꼴마다 달라서(`SemiBold`, `Semi Bold`) CSS 값으로 바꿀 수 없기 때문이다. `paragraphSpacing`과 `paragraphIndent`는 0으로 두고 내보내지 않는다.
   - 글꼴은 `font.family.sans`(Pretendard) 하나이고, 모든 Text Style이 이 변수를 가리킨다. gyeol-ui는 글꼴 파일을 배포하지 않는다. 사용자가 불러오고, README에 `pretendard` 패키지로 불러오는 방법을 적는다.
   - Effect Style은 그림자를 여러 겹 둘 수 있다(DTCG `shadow` 배열). inner shadow는 쓰지 않는다.
 - Phase 1의 토큰 범주는 색, 간격, 모서리, 타이포그래피, 그림자, 포커스 링, 모션이다. 다른 범주(z-index, opacity, breakpoint 등)는 필요해질 때 아래 "토큰 범주를 더하는 절차"로 더한다. control 높이 같은 크기는 새 범주 없이 `spacing`에 더한다.
 - 토큰 파일은 Figma 기본 DTCG export가 내는 형식 그대로 두고 Style Dictionary로 빌드한다 ([ADR-0006](./adr/0006-figma-native-dtcg-as-token-source.md)). collection의 mode 하나를 파일 하나로 두고(`packages/tokens/tokens/Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`), Color Scheme마다 따로 빌드한다.
-  - 예외로 Text Style과 Effect Style은 기본 export가 내보내지 않으므로, 플러그인이 DTCG 표준 복합 토큰(`typography`, `shadow`)으로 `Style/default.tokens.json`에 내보낸다. 칸은 변수를 가리키는 DTCG 참조(`{font.size.md}`)다. 이 파일은 플러그인으로만 바꿀 수 있다 ([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
+  - 예외로 Text Style과 Effect Style은 기본 export가 내보내지 않으므로, 플러그인이 DTCG 표준 복합 토큰(`typography`, `shadow`)으로 `Style/default.tokens.json`에 내보낸다. 필드는 변수를 가리키는 DTCG 참조(`{font.size.md}`)다. 이 파일은 플러그인으로만 바꿀 수 있다 ([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
     - `lineHeight`는 DTCG 표준과 다르다. 표준은 글자 크기의 배수(단위 없는 숫자)인데, 이 파일은 px Primitive를 가리키는 참조(`{font.line-height.md}`)를 적는다. Figma의 줄 높이 변수가 px이고, 이 파일은 우리 빌드만 읽기 때문이다.
   - 토큰 JSON은 손으로 편집하지 않는다. 플러그인이 연 PR이나 Figma 기본 export로만 바꾼다.
   - 빌드는 먼저 `com.figma.*` 확장을 읽어 원본을 Style Dictionary 입력으로 바꾼다. `com.figma.aliasData`는 참조로, `com.figma.composedColor`는 Composed Color로 바꾸고, `number`는 px dimension으로 바꾼다. 경로의 범주를 보고 `font.weight`만 단위 없는 숫자로 둔다. 글자 크기, 줄 높이, 자간도 px다(웹뷰 폰트 스케일 대응은 Phase 3에서 다시 본다). `duration`(TIMING)은 ms로, `easing`(EASING)은 CSS 문자열 그대로, `string`(글꼴 이름)은 `fontFamily`로 출력한다. Figma 변수에는 글꼴 이름 하나만 있으므로 빌드가 정해진 폴백 스택(`system-ui, -apple-system, …, sans-serif`)을 뒤에 붙인다.
@@ -74,7 +74,7 @@ tools/
   - 디렉터리와 파일은 정확히 `Primitive/default`, `Semantic/light`, `Semantic/dark`, `Style/default` 네 개다. 다른 collection이나 mode가 있으면 실패한다.
   - Primitive는 실제 값만 둔다. alias와 Composed Color를 쓰지 않는다. 색 값 자체의 `alpha`는 실제 값이므로 허용한다. 타입은 `color`, `number`, `string`, `duration`, `easing`이다. `string`은 범주가 `font`(글꼴 이름)일 때만 허용한다.
   - Semantic은 모든 칸이 Primitive나 다른 Semantic을 가리키는 alias나 Composed Color다. 타입은 색만 허용한다.
-  - Style은 `typography`와 `shadow` 복합 토큰만 둔다. 모든 칸이 변수를 가리키는 참조다. 모든 `typography`의 `fontFamily`는 `font.family.sans`를 가리킨다. `shadow`에는 `inset`이 없다. 플러그인도 바인딩해야 하는 칸이 바인딩되지 않은 Style, `fontStyle`이 바인딩된 Text Style, `paragraphSpacing`이나 `paragraphIndent`가 0이 아닌 Text Style, inner shadow가 있는 Effect Style은 오류를 낸다.
+  - Style은 `typography`와 `shadow` 복합 토큰만 둔다. 모든 필드가 변수를 가리키는 참조다. 모든 `typography`의 `fontFamily`는 `font.family.sans`를 가리킨다. `shadow`에는 `inset`이 없다. 플러그인도 바인딩해야 하는 필드가 바인딩되지 않은 Style, `fontStyle`이 바인딩된 Text Style, `paragraphSpacing`이나 `paragraphIndent`가 0이 아닌 Text Style, inner shadow가 있는 Effect Style은 오류를 낸다.
   - 경로는 최대 3단계, 이름은 kebab-case다. 모든 토큰의 CSS 변수 이름이 서로 다르다. 색은 `srgb`다. `number`는 범주가 `spacing`, `radius`, `font`, `shadow`, `outline`일 때만 허용한다. `easing`은 CSS에서 쓸 수 있는 값(cubic-bezier와 키워드)만 허용하고 `spring(...)`은 막는다. 참조 대상이 존재한다.
 - 토큰 원본은 플랫폼 중립으로 설계한다. 이름, 구조, 타입은 Figma와 DTCG 기준으로 정하고, 플랫폼 관례(CSS 변수 이름, Tailwind 네임스페이스 등)는 출력 변환에서만 다룬다.
   - 경로 규칙. Figma 변수 이름은 같은 경로를 `/`로 잇는다.
@@ -92,7 +92,7 @@ tools/
     | `fg` | 글자 | `--text-color-*` |
     | `border` | 테두리 | `--border-color-*` |
     | `outline` | 포커스 링 | `--outline-color-*` |
-    | `shadow` | 그림자(Effect Style의 색 칸) | 없음(Style 안에서만 쓴다) |
+    | `shadow` | 그림자(Effect Style의 색 필드) | 없음(Style 안에서만 쓴다) |
     | `alpha` 그룹 | 배경(`bg-surface`의 투명도 단계) | `--background-color-*` |
 
     지금 코드에 있는 `ring-offset` Role(포커스 링과 요소 사이, `--ring-offset-color-*`)은 토큰 스펙에서 지운다. 포커스 링을 `outline`으로 그리면 `outline-offset`의 틈이 투명해서 틈의 색이 필요 없다.
@@ -101,10 +101,10 @@ tools/
   - Semantic의 `alpha` 그룹은 `bg-surface`의 투명도 단계이고, 숫자는 불투명도다 (예: `alpha.90` = `bg-surface` 90%). 다른 색에 투명도를 건 토큰은 용도 이름을 붙인다.
   - Composed Color는 허용한다. 원본은 Figma 기본 export대로 `$value`에 계산한 색을, `com.figma.composedColor`에 참조 대상과 투명도(0–100)를 적는다. CSS에는 `color-mix(in srgb, var(--…) N%, transparent)`로 출력한다. 투명도 자리에 변수를 건 Composed Color는 지원하지 않는다.
 - CSS 변수는 `--gyeol-` 접두사를 붙인다 (예: `--gyeol-bg-surface`). Primitive는 `:root`에, Semantic은 Primitive를 `var()`로 가리키는 Color Scheme 블록에 출력한다.
-  - Style은 칸이 가리키는 변수를 `var()`로 참조하는 값으로 `:root`에 출력한다. 그래서 그림자 색은 Color Scheme을 따른다.
+  - Style은 필드가 가리키는 변수를 `var()`로 참조하는 값으로 `:root`에 출력한다. 그래서 그림자 색은 Color Scheme을 따른다.
   - 공개 API는 Semantic 변수, Style 변수, 색이 아닌 Primitive 변수(`--gyeol-spacing-*`, `--gyeol-radius-*`, `--gyeol-font-*` 등)다. Primitive 색 변수는 출력되지만 공개 API가 아니다. 컴포넌트는 색에 Semantic만 쓴다.
 - Color Scheme은 기본으로 `prefers-color-scheme`을 따르고, `<html>`에 `data-color-scheme` 속성이 있으면 그 값을 따른다. 속성은 `<html>`에서만 지원하고, 페이지 일부의 Color Scheme을 따로 바꾸는 것은 지원하지 않는다. 웹뷰에서는 네이티브 앱의 light/dark 설정이 `prefers-color-scheme`에 반영된다. Color Scheme 블록마다 CSS `color-scheme` 속성도 출력한다.
-- 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다.
+- 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다. 타입은 빌드가 바꾼 DTCG 타입(`color`, `dimension`, `fontFamily`, `fontWeight`, `typography`)이다. Text Style은 필드마다 CSS 변수가 있으므로 `cssVariable` 대신 필드 이름 → CSS 변수 이름인 `cssVariables`를 둔다.
 
 확인한 사실(2026-11):
 
@@ -152,10 +152,11 @@ tools/
 
 - Figma 변수 타입은 `COLOR`, `FLOAT`, `STRING`, `BOOLEAN`, `TIMING`, `EASING`이다(`TIMING`/`EASING`은 Plugin API Update 133, Motion API는 Beta). 여러 값을 묶는 타입은 없고 Text Style과 Effect Style이 그 일을 한다. Text Style의 글꼴, 크기, 굵기, 줄 높이, 자간과 그림자의 색, offset, blur, spread에 변수를 바인딩할 수 있다.
 - Figma 기본 export는 `STRING`을 `"$type": "string"`으로, `TIMING`을 `"$type": "duration"`(`{ value, unit: "ms" }`, Plugin API 값의 1000배)으로, `EASING`을 `"$type": "easing"`의 CSS 문자열(`cubic-bezier(0.2, 0, 0, 1)`, `ease-out`, `spring(100, 16, 1)`)로 낸다. DTCG 표준의 `fontFamily`, `cubicBezier`가 아니다. Text Style과 Effect Style은 내보내지 않고, 바인딩한 변수만 따로 나온다. Figma `FONT_WEIGHT` scope는 export에서 `FONT_STYLE`로 나온다.
-- Style Dictionary(5.8.0)의 `css` transformGroup은 `typography`, `shadow`를 CSS shorthand 문자열 하나로 바꾼다. `typography` shorthand에서는 `letterSpacing`이 경고와 함께 빠지고, `expand`로 펼치면 칸마다 CSS 변수가 생긴다.
+- Style Dictionary(5.8.0)의 `css` transformGroup은 `typography`, `shadow`를 CSS shorthand 문자열 하나로 바꾼다. `typography` shorthand에서는 `letterSpacing`이 경고와 함께 빠지고, `expand`로 펼치면 필드마다 CSS 변수가 생긴다.
 - Primer, Material, Carbon은 duration과 easing 토큰을 두고, Primer는 포커스 링 색과 `outline-width`/`outline-offset`, Spectrum은 `focus-indicator-thickness`/`-color`를 둔다.
 - Text Style에 바인딩할 수 있는 필드는 `fontFamily`, `fontStyle`(STRING)과 `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `paragraphSpacing`, `paragraphIndent`(FLOAT)다(`@figma/plugin-typings` 1.143). `fontStyle` 값은 그 글꼴에 있는 스타일 이름이어야 하고, `fontWeight`가 글꼴에 없는 굵기면 가장 가까운 굵기가 쓰인다. 자간 변수는 px로 해석된다(Figma 도움말). 줄 높이 변수도 px로 해석된다는 보고가 일관되지만 공식 문서에는 없다. 둘을 함께 바인딩했을 때의 우선순위와 바인딩 뒤 `style.lineHeight`가 읽히는 값은 토큰 스펙의 Figma 티켓에서 실측한다.
 - Effect Style은 drop shadow와 inner shadow 모두 `color`, `offsetX`, `offsetY`, `radius`, `spread`를 효과마다 바인딩할 수 있다(`setBoundVariableForEffect`가 복사본을 돌려주므로 `effects` 배열을 다시 대입한다). DTCG 2025.10 `shadow`는 배열과 `inset`을 지원하고, `typography.lineHeight`는 글자 크기의 배수다.
+- `pretendard`(1.3.9) 패키지의 static 판(`dist/web/static/pretendard-dynamic-subset.css`)은 `font-family: 'Pretendard'`를, variable 판(`dist/web/variable/…`)은 `'Pretendard Variable'`을 정의한다. 토큰 값 `Pretendard`와 맞는 것은 static 판이다(Storybook preview가 쓴다).
 - Pretendard는 Google Fonts에 없어서 Figma 기본 글꼴이 아니다. 로컬에 설치하거나 업로드해야 하고, 플러그인(`use_figma` 포함)도 에디터에서 보이는 글꼴만 쓸 수 있다.
 - Tailwind 4.3.5 기본 테마에는 `--font-*`(3), `--text-*`(13), `--font-weight-*`(9), `--tracking-*`(6), `--leading-*`(5), `--shadow-*`(7), `--inset-shadow-*`(3), `--drop-shadow-*`(6), `--text-shadow-*`(5), `--ease-*`(3), `--animate-*`(4)와 `--default-transition-*`, `--default-font-*`, `--default-mono-font-*`가 있다. `--default-transition-*`를 비우면 `transition`의 시간이 0초다. `@theme inline`에 `--default-font-family: var(--gyeol-…)`를 두면 Preflight가 `html`에 그 글꼴을 적용한다(직접 컴파일해 확인). `leading-6`은 `--spacing` 배수라서 `--spacing`이 있으면 생긴다.
 - 웹뷰의 글자 크기 설정: Android WebView는 시스템 글자 크기를 text zoom에 곱해 px와 rem 글꼴 모두 키운다(앱이 `setTextZoom(100)`을 강제하면 반영되지 않는다). iOS WKWebView는 px와 rem 모두 Dynamic Type을 따르지 않고 `-apple-system-body` 같은 시스템 글꼴만 따른다.
@@ -175,10 +176,10 @@ tools/
     - `--default-transition-duration`과 `--default-transition-timing-function`은 `motion.duration.normal`과 `motion.easing.standard`로 둔다. 비우면 `transition` 클래스의 시간이 0초가 되고, Tailwind 기본값(150ms)을 남기면 토큰에 없는 값이 된다.
     - `prefers-reduced-motion`은 토큰에서 다루지 않는다. 등장·퇴장이 있는 컴포넌트가 `motion-reduce:`로 직접 처리한다. duration을 0으로 바꾸면 `transitionend`에 기대는 퇴장 처리가 꼬일 수 있기 때문이다.
     - `outline.width` → `--outline-width-*`, `outline.offset` → `--outline-offset-*`. 색은 `outline` Role → `--outline-color-*`(`outline-focus outline-offset-focus outline-outline-focus`)
-    - Style의 칸이 되는 Primitive(`font.size`, `font.weight`, `font.line-height`, `shadow.offset-y` 등)는 Tailwind namespace에 넣지 않는다. 디자이너가 적용하는 단위가 Style이라서, 칸을 따로 쓰면 Figma에 없는 조합이 생긴다. 더하는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이므로 필요해질 때 더한다. CSS 변수(`--gyeol-font-*`)는 계속 공개한다.
+    - Style이 가리키는 Primitive(`font.size`, `font.weight`, `font.line-height`, `shadow.offset-y` 등)는 Tailwind namespace에 넣지 않는다. 디자이너가 적용하는 단위가 Style이라서, 필드를 따로 쓰면 Figma에 없는 조합이 생긴다. 더하는 것은 깨지는 변경이 아니지만 빼는 것은 깨지는 변경이므로 필요해질 때 더한다. CSS 변수(`--gyeol-font-*`)는 계속 공개한다.
     - 토큰과 대응하지 않는 이웃 namespace(`--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`, `--animate-*`)도 비운다. 디자인 시스템 밖의 그림자와 애니메이션이 들어오지 않게 하려는 것이다. `--default-mono-font-family`는 남겨 `code` 요소가 기본 mono 스택을 쓴다.
     - 테마를 비워도 숫자로 생기는 유틸리티(`outline-2`, `outline-offset-2`, `duration-150`, `ease-linear`), `*-none`, 임의값은 남는다. 막을지는 eslint-plugin에서 다룬다.
-  - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. 사용법은 "컴포넌트 스타일"에 있다.
+  - `tailwind-merge` 설정 객체도 같은 매핑(토큰 → namespace)으로 생성해 export한다. Tailwind 클래스 이름을 아는 곳이 이 패키지 하나라서, 범주나 값이 바뀔 때 설정이 테마와 함께 바뀐다. 평범한 객체라서 이 패키지는 `tailwind-merge`에 의존하지 않는다. `@gyeol-ui/tailwind/tailwind-merge` subpath의 `tailwindMergeConfig`로 내보낸다(JS와 `.d.ts`). 사용법은 "컴포넌트 스타일"에 있다.
   - `dark:` variant는 "스타일과 토큰"의 Color Scheme 규칙과 같게 다시 정의한다.
   - CSS export에는 `style`이나 `default` 조건을 둔다. `tailwindcss`는 peer(`^4`)다.
 
@@ -351,7 +352,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
   - 토큰 내보내기
     - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
     - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
-    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 칸이 변수에 바인딩되지 않은 Style이 있으면 오류를 낸다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
+    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 필드가 변수에 바인딩되지 않은 Style이 있으면 오류를 낸다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
     - 미리보기는 토큰 단위로 비교한다. PR 제목 기본값은 `feat(tokens): Figma 토큰을 동기화한다`다.
   - 아이콘 내보내기
     - `Icons` 페이지의 컴포넌트를 `exportAsync({ format: 'SVG_STRING' })`(기본 옵션)로 내보낸다. `Icons` 페이지 밖의 컴포넌트는 무시한다.

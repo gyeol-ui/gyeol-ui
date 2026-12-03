@@ -101,6 +101,90 @@
       }
     }
   },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "string",
+        "$value": "Pretendard",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:101",
+          "com.figma.scopes": ["FONT_FAMILY"]
+        }
+      }
+    },
+    "size": {
+      "sm": {
+        "$type": "number",
+        "$value": 14,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:102",
+          "com.figma.scopes": ["FONT_SIZE"]
+        }
+      },
+      "md": {
+        "$type": "number",
+        "$value": 16,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:103",
+          "com.figma.scopes": ["FONT_SIZE"]
+        }
+      }
+    },
+    "line-height": {
+      "sm": {
+        "$type": "number",
+        "$value": 20,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:104",
+          "com.figma.scopes": ["LINE_HEIGHT"]
+        }
+      },
+      "md": {
+        "$type": "number",
+        "$value": 24,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:105",
+          "com.figma.scopes": ["LINE_HEIGHT"]
+        }
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "number",
+        "$value": 400,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:106",
+          "com.figma.scopes": ["FONT_STYLE"]
+        }
+      },
+      "bold": {
+        "$type": "number",
+        "$value": 700,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:107",
+          "com.figma.scopes": ["FONT_STYLE"]
+        }
+      }
+    },
+    "letter-spacing": {
+      "tight": {
+        "$type": "number",
+        "$value": -0.2,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:108",
+          "com.figma.scopes": ["LETTER_SPACING"]
+        }
+      },
+      "normal": {
+        "$type": "number",
+        "$value": 0,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:109",
+          "com.figma.scopes": ["LETTER_SPACING"]
+        }
+      }
+    }
+  },
   "$extensions": {
     "com.figma.modeName": "default"
   }

@@ -1,9 +1,7 @@
-import {
-  type CSSProperties,
-  type ReactNode,
-  useLayoutEffect,
-  useState,
-} from "react";
+import { type ReactNode, useState } from "react";
+import { EmptyCategoryNotice } from "./@shared/EmptyCategoryNotice.tsx";
+import { useComputedValuesFollowingColorScheme } from "./@shared/use-computed-values-following-color-scheme.ts";
+import { CELL_STYLE, CODE_STYLE, TABLE_STYLE } from "./@shared/table-style.ts";
 import type {
   CategoryToken,
   TokenCategory,
@@ -26,27 +24,15 @@ export function TokenSection({
   );
   const [hovered, setHovered] = useState(false);
 
-  // 범주를 먼저 만들고 토큰은 Figma 동기화로 나중에 들어올 수 있다. 빈 표가 깨진 화면으로 보이지 않게 알린다
   if (tokens.length === 0) {
-    return (
-      <p style={EMPTY_STYLE}>
-        아직 이 범주의 토큰이 없습니다. Figma에서 동기화하면 나타납니다.
-      </p>
-    );
+    return <EmptyCategoryNotice />;
   }
 
   return (
     <table
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      style={{
-        width: "100%",
-        borderCollapse: "collapse",
-        fontFamily: "system-ui, sans-serif",
-        fontSize: 14,
-        color: "var(--gyeol-fg-default)",
-        background: "var(--gyeol-bg-surface)",
-      }}
+      style={TABLE_STYLE}
     >
       <thead>
         <tr>
@@ -80,57 +66,6 @@ export function TokenSection({
       </tbody>
     </table>
   );
-}
-
-/**
- * CSS 변수마다 `<html>`에서 계산된 값을 돌려준다. 키는 CSS 변수 이름이다.
- *
- * 페인트 전에 읽어 첫 화면에 빈 값이 보이지 않게 한다. color scheme이 바뀌면
- * (OS의 `prefers-color-scheme`, `<html>`의 `data-color-scheme`) 다시 읽는다.
- */
-function useComputedValuesFollowingColorScheme(
-  cssVariables: readonly string[],
-): Record<string, string> {
-  const [computedValues, setComputedValues] = useState<Record<string, string>>(
-    {},
-  );
-
-  // 호출할 때마다 새 배열이 와도 이름이 같으면 다시 구독하지 않도록 문자열로 비교한다
-  const cssVariablesKey = cssVariables.join("\n");
-
-  useLayoutEffect(() => {
-    const names = cssVariablesKey === "" ? [] : cssVariablesKey.split("\n");
-    const readAll = (): void => {
-      setComputedValues(
-        Object.fromEntries(
-          names.map((name) => [name, readComputedValue(name)]),
-        ),
-      );
-    };
-    readAll();
-
-    const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-    darkQuery.addEventListener("change", readAll);
-    const observer = new MutationObserver(readAll);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-color-scheme"],
-    });
-
-    return () => {
-      darkQuery.removeEventListener("change", readAll);
-      observer.disconnect();
-    };
-  }, [cssVariablesKey]);
-
-  return computedValues;
-}
-
-/** `<html>`에서 CSS 변수의 계산된 값을 읽는다 */
-function readComputedValue(cssVariable: string): string {
-  return getComputedStyle(document.documentElement)
-    .getPropertyValue(cssVariable)
-    .trim();
 }
 
 /**
@@ -277,23 +212,3 @@ const FOCUS_RING_PREVIEW_CSS = `
   outline-color: var(--preview-outline-color, currentColor);
 }
 `;
-
-const EMPTY_STYLE: CSSProperties = {
-  margin: 0,
-  padding: "12px 16px",
-  fontFamily: "system-ui, sans-serif",
-  fontSize: 14,
-  color: "var(--gyeol-fg-muted)",
-};
-
-const CELL_STYLE: CSSProperties = {
-  padding: "12px 16px",
-  borderBottom: "1px solid var(--gyeol-border-default)",
-  textAlign: "left",
-  verticalAlign: "middle",
-};
-
-const CODE_STYLE: CSSProperties = {
-  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-  fontSize: 13,
-};

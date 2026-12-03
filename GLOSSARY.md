@@ -32,11 +32,11 @@ _Avoid_: alias + 투명도
 특정 컴포넌트의 특정 부위에 한정된 Token (예: 기본 버튼의 배경). Semantic Token을 가리킨다.
 
 **Text Style**:
-글꼴, 크기, 굵기, 줄 높이, 자간을 묶은 타이포그래피 Token (예: `body/md`). 이름은 Figma의 Text Style에서 왔고, 칸마다 Primitive Token을 가리킨다.
+글꼴, 크기, 굵기, 줄 높이, 자간을 묶은 타이포그래피 Token (예: `body/md`). 이름은 Figma의 Text Style에서 왔고, 필드마다 Primitive Token을 가리킨다.
 _Avoid_: Typography token, 글자 스타일
 
 **Effect Style**:
-offset, blur, spread, 색을 묶은 그림자 Token (예: `raised`). 이름은 Figma의 Effect Style에서 왔고, 색 칸은 Semantic Token을 가리킨다.
+offset, blur, spread, 색을 묶은 그림자 Token (예: `raised`). 이름은 Figma의 Effect Style에서 왔고, 색 필드는 Semantic Token을 가리킨다.
 _Avoid_: Shadow token, Elevation
 
 **공개 토큰 목록**:

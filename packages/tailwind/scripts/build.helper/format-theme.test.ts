@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toTypographyToken } from "./__test__/typography-token.ts";
 import { compileClasses } from "./__test__/compile-classes.ts";
 import { findRules, findDeclarations } from "./__test__/css-rules.ts";
 import { formatTheme, type PublicToken } from "./format-theme.ts";
@@ -51,6 +52,33 @@ const FIXTURE: PublicToken[] = [
     type: "easing",
     cssVariable: "--gyeol-motion-easing-standard",
   },
+  {
+    path: "font.family.sans",
+    type: "fontFamily",
+    cssVariable: "--gyeol-font-family-sans",
+  },
+  {
+    path: "font.size.md",
+    type: "dimension",
+    cssVariable: "--gyeol-font-size-md",
+  },
+  {
+    path: "font.line-height.md",
+    type: "dimension",
+    cssVariable: "--gyeol-font-line-height-md",
+  },
+  {
+    path: "font.weight.regular",
+    type: "fontWeight",
+    cssVariable: "--gyeol-font-weight-regular",
+  },
+  {
+    path: "font.letter-spacing.normal",
+    type: "dimension",
+    cssVariable: "--gyeol-font-letter-spacing-normal",
+  },
+  toTypographyToken("body.md"),
+  toTypographyToken("body.sm"),
 ];
 
 /** 모션 토큰을 뺀 FIXTURE. 토큰이 없을 때의 기본값을 볼 때 쓴다 */
@@ -63,6 +91,7 @@ const FIXTURE_WITHOUT_MOTION = FIXTURE.filter(
  * 토큰 경로 패턴 → (유틸리티 접두어, 토큰 값을 받는 CSS 속성들) 목록.
  * dropSegments만큼 클래스 이름에서 경로 앞부분(범주)을 뗀다(`spacing.4` → `p-4`, `outline.width.focus` → `outline-focus`).
  * otherDeclarations는 토큰과 상관없이 그 유틸리티가 함께 내는 선언이다
+ * Text Style은 CSS 속성 하나가 아니라 크기, 줄 높이, 자간, 굵기를 함께 설정하므로 테스트에서 따로 만든다.
  */
 const EXPECTED_UTILITIES: {
   pattern: RegExp;
@@ -122,6 +151,17 @@ const EXPECTED_UTILITIES: {
     utilities: [["ease", "--tw-ease", "transition-timing-function"]],
     dropSegments: 2,
   },
+  {
+    pattern: /^font\.family\./,
+    utilities: [["font", "font-family"]],
+    dropSegments: 2,
+  },
+  // Text Style이 가리키는 글자 Primitive는 클래스가 없다
+  {
+    pattern: /^font\.(size|line-height|weight|letter-spacing)\./,
+    utilities: [],
+  },
+  { pattern: /^typography\./, utilities: [], dropSegments: 1 },
 ];
 
 describe(formatTheme.name, () => {
@@ -348,6 +388,77 @@ describe(formatTheme.name, () => {
     }
   });
 
+  it("Text Style은 text- 클래스 하나로 크기, 줄 높이, 자간, 굵기를 설정한다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["text-body-md"],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "text-body-md" })).toEqual({
+      "font-size": "var(--gyeol-typography-body-md-font-size)",
+      "line-height":
+        "var(--tw-leading, var(--gyeol-typography-body-md-line-height))",
+      "letter-spacing":
+        "var(--tw-tracking, var(--gyeol-typography-body-md-letter-spacing))",
+      "font-weight":
+        "var(--tw-font-weight, var(--gyeol-typography-body-md-font-weight))",
+    });
+  });
+
+  it("Text Style과 글자색 클래스를 함께 쓸 수 있다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["text-body-md", "text-fg-default"],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "text-fg-default" })).toEqual({
+      color: "var(--gyeol-fg-default)",
+    });
+    expect(findDeclarations({ css, className: "text-body-md" })).toHaveProperty(
+      "font-size",
+    );
+  });
+
+  it("font.family 토큰은 font- 클래스의 글꼴이 된다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["font-sans"],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "font-sans" })).toEqual({
+      "font-family": "var(--gyeol-font-family-sans)",
+    });
+  });
+
+  it("Tailwind 기본 글자 크기, 굵기, 줄 높이, 자간, 글꼴과 Text Style이 가리키는 글자 Primitive는 클래스가 없다", async () => {
+    // given
+    const classes = [
+      "text-sm",
+      "font-bold",
+      "leading-tight",
+      "tracking-tight",
+      "font-serif",
+      "font-mono",
+      "font-regular",
+      "leading-md",
+      "tracking-normal",
+    ];
+
+    // when
+    const css = await compileClasses({ theme: formatTheme(FIXTURE), classes });
+
+    // then
+    for (const className of classes) {
+      expect(findDeclarations({ css, className }), className).toBeUndefined();
+    }
+  });
+
   it("transition 클래스는 기본 시간과 easing으로 motion.duration.normal과 motion.easing.standard를 쓴다", async () => {
     // given, when
     const css = await compileClasses({
@@ -373,6 +484,19 @@ describe(formatTheme.name, () => {
     // then
     expect(theme).not.toContain("--default-transition-duration");
     expect(theme).not.toContain("--default-transition-timing-function");
+  });
+
+  it("Preflight가 html에 font.family.sans 글꼴을 적용한다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: [],
+    });
+
+    // then
+    expect(css).toMatch(
+      /html,\s*:host \{[^}]*font-family: var\(--gyeol-font-family-sans, /,
+    );
   });
 
   it('dark:는 OS가 dark이고 <html>에 data-color-scheme="light"가 없을 때 켜진다', async () => {
@@ -448,6 +572,22 @@ describe(formatTheme.name, () => {
         .split(".")
         .slice(entry.dropSegments ?? 0)
         .join("-");
+      if ("cssVariables" in token) {
+        const { fontSize, lineHeight, letterSpacing, fontWeight } =
+          token.cssVariables;
+        return [
+          {
+            path: token.path,
+            className: `text-${name}`,
+            declarations: {
+              "font-size": `var(${fontSize})`,
+              "line-height": `var(--tw-leading, var(${lineHeight}))`,
+              "letter-spacing": `var(--tw-tracking, var(${letterSpacing}))`,
+              "font-weight": `var(--tw-font-weight, var(${fontWeight}))`,
+            },
+          },
+        ];
+      }
       return entry.utilities.map(([prefix, ...properties]) => ({
         path: token.path,
         className: `${prefix}-${name}`,

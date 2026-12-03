@@ -24,4 +24,16 @@ describe(checkTokenFiles.name, () => {
       },
     ]);
   });
+
+  it("optional 파일은 없어도 되고 있어도 된다", () => {
+    // given, when
+    const violations = checkTokenFiles({
+      files: ["Primitive/default.tokens.json", "Style/default.tokens.json"],
+      expected: ["Primitive/default.tokens.json"],
+      optional: ["Style/default.tokens.json", "Style/other.tokens.json"],
+    });
+
+    // then
+    expect(violations).toEqual([]);
+  });
 });
