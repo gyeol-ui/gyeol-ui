@@ -145,7 +145,10 @@ export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 cn("text-body-md text-fg-muted"); // "text-body-md text-fg-muted"
 cn("text-body-md", "text-body-sm"); // "text-body-sm"
+cn("duration-fast", "duration-slow"); // "duration-slow"
 ```
+
+설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), duration(`duration-*`) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
 
 설정은 토큰과 함께 생성되는 평범한 객체라서, 이 패키지는 `tailwind-merge`에 의존하지 않습니다. `tailwind-merge` 3을 직접 설치합니다.
 

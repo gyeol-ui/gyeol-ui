@@ -8,15 +8,23 @@ import {
 
 /**
  * `tailwind-merge`의 `extendTailwindMerge`에 넘기는 설정 객체. 이 패키지가 `tailwind-merge`에 의존하지 않도록 평범한 객체로 둔다.
- * 키는 `tailwind-merge`의 theme 이름이고, 값은 클래스 이름에서 접두어(`text-`, `font-`)를 뗀 토큰 이름이다.
+ * 값은 클래스 이름에서 접두어(`text-`, `font-`)를 뗀 토큰 이름이다.
  */
 export interface TailwindMergeConfig {
   extend: {
+    /** `tailwind-merge`의 theme 이름 → 토큰 이름 */
     theme: {
       /** Text Style. `text-body-md`를 색이 아니라 글자 크기 그룹으로 알게 한다 */
       text: string[];
       /** 글꼴. `font-sans`를 글꼴 그룹으로 알게 한다 */
       font: string[];
+      /** easing. `ease-standard`를 easing 그룹으로 알게 한다 */
+      ease: string[];
+    };
+    /** theme이 없는 그룹. 기본 설정의 `duration` 그룹은 숫자(`duration-150`)만 받는다 */
+    classGroups: {
+      /** duration. `duration-fast duration-slow`에서 뒤만 남게 한다 */
+      duration: [{ duration: string[] }];
     };
   };
 }
@@ -29,7 +37,7 @@ export interface TailwindMergeConfig {
  *
  * @example
  * toTailwindMergeConfig([{ path: "typography.body.md", type: "typography", cssVariables: … }])
- * // { extend: { theme: { text: ["body-md"], font: [] } } }
+ * // { extend: { theme: { text: ["body-md"], font: [], ease: [] }, classGroups: { duration: [{ duration: [] }] } } }
  */
 export function toTailwindMergeConfig(
   tokens: readonly PublicToken[],
@@ -45,6 +53,20 @@ export function toTailwindMergeConfig(
           variables,
           namespace: CATEGORY_NAMESPACES["font.family"] ?? "",
         }),
+        ease: findNames({
+          variables,
+          namespace: CATEGORY_NAMESPACES["motion.easing"] ?? "",
+        }),
+      },
+      classGroups: {
+        duration: [
+          {
+            duration: findNames({
+              variables,
+              namespace: CATEGORY_NAMESPACES["motion.duration"] ?? "",
+            }),
+          },
+        ],
       },
     },
   };

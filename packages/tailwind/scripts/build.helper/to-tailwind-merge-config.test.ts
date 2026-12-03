@@ -18,16 +18,38 @@ const FIXTURE: PublicToken[] = [
   },
   toTypographyToken("body.md"),
   toTypographyToken("body.sm"),
+  {
+    path: "motion.duration.fast",
+    type: "duration",
+    cssVariable: "--gyeol-motion-duration-fast",
+  },
+  {
+    path: "motion.duration.slow",
+    type: "duration",
+    cssVariable: "--gyeol-motion-duration-slow",
+  },
+  {
+    path: "motion.easing.standard",
+    type: "easing",
+    cssVariable: "--gyeol-motion-easing-standard",
+  },
 ];
 
 describe(toTailwindMergeConfig.name, () => {
-  it("Text Style을 text theme에, 글꼴을 font theme에 넣는다", () => {
+  it("Text Style을 text theme에, 글꼴을 font theme에, easing을 ease theme에, duration을 duration 그룹에 넣는다", () => {
     // given, when
     const config = toTailwindMergeConfig(FIXTURE);
 
     // then
     expect(config).toEqual({
-      extend: { theme: { text: ["body-md", "body-sm"], font: ["sans"] } },
+      extend: {
+        theme: {
+          text: ["body-md", "body-sm"],
+          font: ["sans"],
+          ease: ["standard"],
+        },
+        classGroups: { duration: [{ duration: ["fast", "slow"] }] },
+      },
     });
   });
 
@@ -38,6 +60,12 @@ describe(toTailwindMergeConfig.name, () => {
     ["text-body-md text-body-sm", "text-body-sm"],
     // 글꼴과 굵기는 서로 지우지 않는다
     ["font-sans font-medium", "font-sans font-medium"],
+    // 같은 duration 그룹은 뒤만 남는다
+    ["duration-fast duration-slow", "duration-slow"],
+    // easing과 duration은 서로 지우지 않는다
+    ["ease-standard duration-fast", "ease-standard duration-fast"],
+    // 같은 easing 그룹은 뒤만 남는다
+    ["ease-linear ease-standard", "ease-standard"],
   ])("extendTailwindMerge에 넘기면 %s를 %s로 병합한다", (input, expected) => {
     // given
     const twMerge = extendTailwindMerge(toTailwindMergeConfig(FIXTURE));
