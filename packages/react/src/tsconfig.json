@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // 배포 코드는 브라우저에서 돈다. Node 타입을 넣지 않아 Node 전역을 쓰면 타입 검사가 실패하게 한다
+    "types": [],
+    "lib": ["es2023", "dom"],
+    "jsx": "react-jsx"
+  },
+  "include": ["."]
+}
