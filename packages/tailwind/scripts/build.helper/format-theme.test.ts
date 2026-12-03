@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { toTypographyToken } from "./__test__/typography-token.ts";
 import { compileClasses } from "./__test__/compile-classes.ts";
-import { findRules, findDeclarations } from "./__test__/css-rules.ts";
+import {
+  findDeclarations,
+  findKeyframes,
+  findRules,
+} from "./__test__/css-rules.ts";
 import { formatTheme, type PublicToken } from "./format-theme.ts";
 import { readPublicTokens } from "./read-public-tokens.ts";
 
@@ -382,21 +386,53 @@ describe(formatTheme.name, () => {
     });
   });
 
-  it("Tailwind 기본 easing과 애니메이션은 클래스가 없다", async () => {
+  it("Tailwind 기본 easing은 클래스가 없다", async () => {
     // given, when
     const css = await compileClasses({
       theme: formatTheme(FIXTURE),
-      classes: ["ease-in", "ease-out", "ease-in-out", "animate-spin"],
+      classes: ["ease-in", "ease-out", "ease-in-out"],
     });
 
     // then
-    for (const className of [
-      "ease-in",
-      "ease-out",
-      "ease-in-out",
-      "animate-spin",
-    ]) {
+    for (const className of ["ease-in", "ease-out", "ease-in-out"]) {
       expect(findDeclarations({ css, className }), className).toBeUndefined();
+    }
+  });
+
+  it("animate-spin은 Tailwind 기본값 그대로 1초에 한 바퀴씩 일정하게 계속 돈다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["animate-spin"],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "animate-spin" })).toEqual({
+      animation: "var(--animate-spin)",
+    });
+    expect(css).toContain("--animate-spin: spin 1s linear infinite;");
+    expect(findKeyframes({ css, name: "spin" })).toEqual([
+      { selector: "to", declarations: { transform: "rotate(360deg)" } },
+    ]);
+  });
+
+  it("animate-spin 말고 Tailwind 기본 애니메이션은 클래스가 없다", async () => {
+    // given
+    const names = ["ping", "pulse", "bounce"];
+
+    // when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: names.map((name) => `animate-${name}`),
+    });
+
+    // then
+    for (const name of names) {
+      expect(
+        findDeclarations({ css, className: `animate-${name}` }),
+        name,
+      ).toBeUndefined();
+      expect(findKeyframes({ css, name }), name).toEqual([]);
     }
   });
 

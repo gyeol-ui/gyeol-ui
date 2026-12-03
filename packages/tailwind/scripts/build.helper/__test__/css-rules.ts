@@ -64,3 +64,40 @@ export function findDeclarations({
   if (rules.length === 0) return undefined;
   return Object.assign({}, ...rules.map(({ declarations }) => declarations));
 }
+
+/** `@keyframes` 안의 단계 하나. 단계 선택자(`from`, `to`, `50%`)와 선언(속성 → 값) */
+export interface KeyframeStep {
+  selector: string;
+  declarations: Record<string, string>;
+}
+
+/**
+ * CSS에서 이름이 `name`인 `@keyframes`의 단계를 모두 찾는다. 같은 이름이 여러 번 나오면 차례로 이어 붙이고, 없으면 빈 배열이다.
+ *
+ * @example
+ * findKeyframes({
+ *   css: "@keyframes spin { to { transform: rotate(360deg); } }",
+ *   name: "spin",
+ * });
+ * // [{ selector: "to", declarations: { transform: "rotate(360deg)" } }]
+ */
+export function findKeyframes({
+  css,
+  name,
+}: {
+  css: string;
+  name: string;
+}): KeyframeStep[] {
+  const steps: KeyframeStep[] = [];
+  postcss.parse(css).walkAtRules("keyframes", (atRule) => {
+    if (atRule.params !== name) return;
+    atRule.walkRules((rule) => {
+      const declarations: Record<string, string> = {};
+      rule.walkDecls((decl) => {
+        declarations[decl.prop] = decl.value;
+      });
+      steps.push({ selector: rule.selector, declarations });
+    });
+  });
+  return steps;
+}
