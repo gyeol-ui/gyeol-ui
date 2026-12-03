@@ -14,7 +14,7 @@ const FOCUS_RING_TOKENS = [
 
 describe(findFocusRingVariables.name, () => {
   it.each(["outline-focus", "outline.width.focus", "outline.offset.focus"])(
-    "%s와 이름이 같은 width, offset, 색 토큰의 CSS 변수를 찾는다",
+    "%s를 넣어도 이름이 같은 width, offset, 색 세 토큰을 모두 찾는다",
     (path) => {
       // given, when, then
       expect(
