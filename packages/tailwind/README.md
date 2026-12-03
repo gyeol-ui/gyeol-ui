@@ -144,7 +144,7 @@ breakpoint는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
 
 ## `tailwind-merge`
 
-컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지우며, `shadow-raised`를 그림자 색으로 오인해 `shadow-none`과 함께 남깁니다.
+컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지우며, `shadow-raised`를 그림자 색으로 오인해 `shadow-none`과 함께 남깁니다. 포커스 링의 `outline-focus`(굵기)와 `outline-offset-focus`(틈)도 outline 색으로 오인해 `outline-outline-focus`와 함께 쓰면 지웁니다.
 
 ```ts
 import { clsx, type ClassValue } from "clsx";
@@ -159,9 +159,10 @@ cn("text-body-md text-fg-muted"); // "text-body-md text-fg-muted"
 cn("text-body-md", "text-body-sm"); // "text-body-sm"
 cn("duration-fast", "duration-slow"); // "duration-slow"
 cn("shadow-raised", "shadow-modal"); // "shadow-modal"
+cn("outline-focus outline-offset-focus outline-outline-focus"); // "outline-focus outline-offset-focus outline-outline-focus"
 ```
 
-설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), Effect Style(`shadow-*`), duration(`duration-*`) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
+설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), Effect Style(`shadow-*`), duration(`duration-*`), outline 굵기(`outline-focus` 등), outline 틈(`outline-offset-focus` 등) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
 
 설정은 토큰과 함께 생성되는 평범한 객체라서, 이 패키지는 `tailwind-merge`에 의존하지 않습니다. `tailwind-merge` 3을 직접 설치합니다.
 
