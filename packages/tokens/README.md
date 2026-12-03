@@ -231,7 +231,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `style-path` | Text Style의 경로는 `typography.<그룹>.<크기>`(예: `typography.body.md`)입니다. Figma의 Style 이름 `body/md` 앞에 플러그인이 범주를 붙입니다. |
 | `style-reference` | Text Style은 `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` 칸을 모두, 그 칸만 가지고, 모든 칸이 변수 참조(`{font.size.md}`)입니다. 가리키는 변수가 있는지는 `reference-exists`가 봅니다. |
 | `typography-font-family` | 모든 Text Style의 `fontFamily`는 `font.family.sans`를 가리킵니다. |
-| `typography-line-height` | `lineHeight`는 px Primitive(`font.weight` 밖의 `number`)를 가리킵니다. DTCG 표준(글자 크기의 배수)과 다릅니다. |
+| `typography-line-height` | `lineHeight`는 줄 높이 Primitive(`font.line-height.*`, px)를 가리킵니다. 값이 같아도 간격(`spacing.6`)이나 글자 크기는 안 됩니다. DTCG 표준(글자 크기의 배수)과 다릅니다. |
 | `reference-no-cycle` | 참조가 순환하면 안 됩니다(`fg-default` → `fg-muted` → `fg-default`). 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 나옵니다. |
 
 입력이 잘못된 경우는 모두 `TokenValidationError`로 실패합니다. 토큰 폴더가 없을 때처럼 입력 내용이 아니라 실행 환경이 문제일 때만 일반 오류로 실패합니다.
