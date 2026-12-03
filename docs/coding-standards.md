@@ -237,6 +237,12 @@ packages/react/src/
     export type State = BaseTabs.List.State;
   }
   ```
+- 공개 타입이 참조하는 값에는 타입을 직접 적는다. `isolatedDeclarations`가 켜져 있어 추론에 맡기면 TS9010으로 실패하기 때문이다. `cva` 결과는 variant 값을 함수 타입에 적는다. 값을 잘못 적으면 `cva` 결과와 맞지 않아 타입 오류가 난다. `forwardRef` 결과는 `ForwardRefExoticComponent<Props & RefAttributes<…>>`로 적는다.
+  ```tsx
+  const tabsListVariants: (props?: { size?: "sm" | "md" | null | undefined }) => string = cva("…", {
+    variants: { size: { sm: "…", md: "…" } },
+  });
+  ```
 - `className`은 `@shared/merge-class-name.ts`의 `mergeClassName(base, className)`으로 만든 함수를 Base UI에 넘긴다. 이 함수는 state를 받아 사용자의 `className`이 함수면 먼저 부르고, `cn(base, 사용자 클래스)`를 돌려준다. `cn(…, className)`에 그대로 넣으면 함수형 `className`이 타입 검사를 통과한 채 런타임에 사라지기 때문이다.
   ```tsx
   className={mergeClassName(tabsListVariants({ size }), className)}

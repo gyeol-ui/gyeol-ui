@@ -38,6 +38,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # react의 *.test.tsx는 Vitest 브라우저 모드(chromium)에서 돈다.
+      # 브라우저는 캐시하지 않는다. Playwright 문서가 권하지 않는다
+      - run: pnpm --filter @gyeol-ui/react exec playwright install --with-deps chromium
+
       # turbo 원격 캐시 대신 로컬 캐시(.turbo/cache)를 Actions 캐시에 보관한다
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
