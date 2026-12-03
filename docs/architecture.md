@@ -484,13 +484,18 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - `@storybook/addon-themes`(10.6)의 `withThemeByDataAttribute` API 문서에는 테마 이름과 속성 값의 대응만 있고, 속성을 지우는 선택지는 없다(직접 실행해 보지는 않았다).
 - `@storybook/addon-vitest`(10.6)는 Vitest 4와 5를 지원하고, 브라우저 모드(Playwright chromium)로 스토리를 테스트한다.
 
+확인한 사실(2026-12, Storybook 10.6.9, `@storybook/addon-vitest` 10.6.9, Vitest 5.1.2, 직접 실행):
+
+- `tags: ['!dev']`를 붙인 스토리는 dev 사이드바에 보이지 않고, `storybookTest()`의 기본 tags 설정(`include: ['test']`)에서 테스트된다. `index.json`에는 `dev` 없이 `test` 태그로 들어 있고, `iframe.html?id=...`로 직접 열 수 있다.
+- `vitest.setup.ts`(`setProjectAnnotations`) 없이도 `main.ts`의 `addons`에 `@storybook/addon-a11y`를 두면 `preview.ts`의 `a11y.test: 'error'`로 axe 위반 스토리가 실패한다(이름 없는 버튼으로 `button-name` 위반을 확인했다).
+
 ## 품질
 
 - 컴포넌트의 동작은 컴포넌트마다 `<컴포넌트>.test.tsx`에서 테스트한다. 스토리 `play`로 동작을 검증하지 않는다. 스토리가 문서이자 axe 검사 대상으로 남고, 테스트에서 `describe.each`, `rerender`, `unmount`, fake timer를 쓸 수 있게 하려는 것이다. 쓰는 규칙은 [코딩 규칙](./coding-standards.md)의 "컴포넌트 테스트와 스토리"를 따른다.
 - `.test.tsx`는 Vitest 브라우저 모드(Playwright chromium) 하나에서 돌린다. focus 이동, pointer, 위치 계산을 jsdom의 흉내가 아니라 실제 브라우저에서 보려는 것이다. 순수 함수 테스트(`*.test.ts`)는 node에서 돌리므로 `react`의 Vitest project는 node와 chromium 둘이다.
 - Storybook Vitest addon으로 모든 스토리를 chromium에서 그리고 axe를 돌린다. `apps/storybook`의 `test` 스크립트로 돌기 때문에 `pnpm check`에 들어간다. 이 addon과 `react`의 `.test.tsx`가 chromium을 쓰므로 CI의 check job은 `pnpm install` 다음에 `playwright install --with-deps chromium`을 실행하고, 브라우저는 캐시하지 않는다(Playwright 문서가 권하지 않는다). 로컬에서는 처음 한 번 직접 설치한다.
 - React 18은 `ci.yml`의 별도 job `react-18`에서 모든 PR마다 검사한다. `pnpm-workspace.yaml`의 `overrides`로 `react`, `react-dom`, `@types/react`, `@types/react-dom`을 18로 바꿔 lockfile 없이 설치한 뒤, `@gyeol-ui/react`의 `test`와 `typecheck`만 돌린다. 스토리(axe)는 React 19에서만 돈다. 접근성 트리는 React 버전과 상관없고, 버전마다 달라질 수 있는 것은 동작이기 때문이다. 로컬의 `pnpm check`는 React 19만 돌린다.
-- Vitest addon, axe 검사, `react-18` job은 Phase 1 컴포넌트 기반 스펙에서 추가한다.
+- `react-18` job은 Phase 1 컴포넌트 기반 스펙에서 추가한다.
 - 시각 회귀 테스트는 외부 SaaS 없이 Playwright 스크린샷을 GitHub Actions에서 직접 돌린다.
 - 접근성은 두 겹으로 자동 검증한다:
   - 개발 중에는 Storybook a11y addon으로 확인한다.

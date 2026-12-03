@@ -11,16 +11,23 @@
   },
   "dependencies": {
     "@gyeol-ui/icons": "workspace:*",
+    "@gyeol-ui/tailwind": "workspace:*",
     "@gyeol-ui/tokens": "workspace:*",
     "pretendard": "1.3.9"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "10.6.9",
+    "@storybook/addon-vitest": "10.6.9",
     "@storybook/react-vite": "10.6.9",
+    "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "10.6.9",
+    "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"

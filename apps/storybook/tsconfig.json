@@ -10,5 +10,5 @@
     "declaration": false,
     "isolatedDeclarations": false
   },
-  "include": ["src", ".storybook"]
+  "include": ["src", ".storybook", "vitest.config.ts"]
 }

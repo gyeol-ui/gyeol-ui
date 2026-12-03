@@ -19,7 +19,7 @@ http://localhost:6006 에서 봅니다.
 |---|---|
 | `dev` | 로컬 Storybook을 6006 포트로 띄운다 |
 | `build` | 정적 Storybook을 `storybook-static/`에 만든다 |
-| `test` | 토큰을 범주별로 나누는 함수의 Vitest 테스트를 돌린다 |
+| `test` | 토큰을 범주별로 나누는 함수의 테스트(node)와, 모든 스토리를 chromium에서 그려 axe를 돌리는 테스트를 Vitest로 돌린다 |
 | `typecheck` | 타입 검사 |
 
 ## 토큰 스토리
@@ -42,4 +42,20 @@ Token마다 이름(경로), CSS 변수, `getComputedStyle`로 읽은 계산된 �
 
 ## 스토리 위치
 
-앱 안의 `src/**/*.stories.tsx`와 모든 패키지의 `packages/*/src/**/*.stories.tsx`를 모읍니다.
+앱 안의 `src/**/*.stories.tsx`와 모든 패키지의 `packages/*/src/**/*.stories.tsx`, 컴포넌트 문서 `packages/*/src/**/*.mdx`를 모읍니다.
+
+## 접근성 검사(axe)
+
+`test`는 `@storybook/addon-vitest`로 모든 스토리를 chromium에서 그리고, `@storybook/addon-a11y`로 axe를 돌립니다. `.storybook/preview.ts`에 `a11y.test: 'error'`를 전역으로 두어, 위반이 하나라도 있으면 `test`가 실패하고 `pnpm check`와 CI가 실패합니다. 처음 한 번은 브라우저를 설치합니다.
+
+```sh
+pnpm --filter @gyeol-ui/storybook exec playwright install chromium
+```
+
+규칙을 꺼야 하는 스토리는 그 스토리의 `parameters.a11y.config.rules`에서 규칙 하나씩 `enabled: false`로 끄고 이유를 주석으로 남깁니다. `a11y.test: 'off'`로 스토리 전체를 빼지 않습니다.
+
+`tags: ['!dev']`를 붙인 스토리는 사이드바에 보이지 않지만 이 테스트에는 들어갑니다. `@gyeol-ui/react`의 임시 fixture 스토리가 그렇습니다.
+
+## 컴포넌트 클래스
+
+`@tailwindcss/vite`가 `.storybook/preview.css`에서 Tailwind와 `@gyeol-ui/tailwind`를 읽고, `packages/react/src`를 `@source`로 스캔해 컴포넌트 클래스를 생성합니다. `@gyeol-ui/react`를 빌드하지 않아도 dev에서 클래스를 고치면 바로 반영됩니다.
