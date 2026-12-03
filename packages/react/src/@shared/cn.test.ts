@@ -12,7 +12,7 @@ describe(cn.name, () => {
 
   it("겹치는 그림자 토큰은 뒤에 온 사용자 쪽만 남긴다", () => {
     // given, when
-    const className = cn("shadow-raised p-4", "shadow-modal");
+    const className = cn("p-4 shadow-raised", "shadow-modal");
 
     // then
     expect(className).toBe("p-4 shadow-modal");
