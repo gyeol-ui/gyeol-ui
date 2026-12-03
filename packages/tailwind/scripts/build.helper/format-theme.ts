@@ -34,7 +34,11 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --color-*: initial;",
     "  --spacing: initial;",
     "  --radius-*: initial;",
+    "  --ease-*: initial;",
+    // 토큰과 대응하지 않는 이웃 namespace다. 디자인 시스템 밖의 애니메이션이 들어오지 않게 비운다
+    "  --animate-*: initial;",
     "  --spacing-0: 0px;",
+    ...formatDefaultTransition(tokens),
     ...declarations,
     "}",
     "",
@@ -49,3 +53,22 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "",
   ].join("\n");
 }
+
+/**
+ * `transition` 클래스의 기본 시간과 easing을 토큰으로 둔다. 토큰이 없으면 두지 않아 Tailwind 기본값이 남는다.
+ * 비우면 `transition` 클래스의 시간이 0초가 되기 때문이다.
+ */
+function formatDefaultTransition(tokens: readonly PublicToken[]): string[] {
+  return DEFAULT_TRANSITION.flatMap(({ variable, path }) => {
+    const token = tokens.find((candidate) => candidate.path === path);
+    return token ? [`  ${variable}: var(${token.cssVariable});`] : [];
+  });
+}
+
+const DEFAULT_TRANSITION = [
+  { variable: "--default-transition-duration", path: "motion.duration.normal" },
+  {
+    variable: "--default-transition-timing-function",
+    path: "motion.easing.standard",
+  },
+] as const;

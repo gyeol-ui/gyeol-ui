@@ -30,3 +30,11 @@ export const Spacing: Story = {
 export const Radius: Story = {
   args: { category: "radius", tokens: groups.radius },
 };
+
+/**
+ * 모션(`motion.duration.*`, `motion.easing.*`). 표에 포인터를 올리면 막대가 함께 움직인다.
+ * duration은 linear로 그 시간 동안, easing은 1초 동안 그 곡선으로 움직인다
+ */
+export const Motion: Story = {
+  args: { category: "motion", tokens: groups.motion },
+};

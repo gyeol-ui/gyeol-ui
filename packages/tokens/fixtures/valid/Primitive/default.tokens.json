@@ -61,6 +61,46 @@
       }
     }
   },
+  "motion": {
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:6"
+        }
+      },
+      "normal": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:7"
+        }
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "easing",
+        "$value": "cubic-bezier(0.2, 0, 0, 1)",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:8"
+        }
+      },
+      "out": {
+        "$type": "easing",
+        "$value": "ease-out",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:1:9"
+        }
+      }
+    }
+  },
   "$extensions": {
     "com.figma.modeName": "default"
   }

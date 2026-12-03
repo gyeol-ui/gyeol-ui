@@ -7,6 +7,7 @@ import {
   type FigmaTokenFiles,
 } from "./index.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
+import { editTokenFile } from "../__test__/edit-token-file.ts";
 
 describe(parseFigmaTokens.name, () => {
   it("Figma 기본 export 세 파일을 그대로 넣으면 검증을 통과하고 파일마다 JSON을 돌려준다", async () => {
@@ -63,6 +64,61 @@ describe(parseFigmaTokens.name, () => {
     expect(parse).toThrow(TokenValidationError);
     expect(parse).toThrow(
       /^토큰 JSON이 규칙을 2곳에서 어겼다\.\n {2}Primitive\/default\.tokens\.json \[token-json\] 최상위가 객체가 아니다\n {2}Semantic\/dark\.tokens\.json \[token-json\] JSON을 읽지 못했다: /,
+    );
+  });
+
+  it("Primitive의 motion.duration과 motion.easing 토큰을 받는다", async () => {
+    // given: Figma 기본 export가 TIMING, EASING 변수를 내는 모양이다
+    const files = editTokenFile({
+      files: await readFigmaExportFixture(),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.motion = {
+          duration: {
+            fast: { $type: "duration", $value: { value: 100, unit: "ms" } },
+          },
+          easing: {
+            standard: { $type: "easing", $value: "cubic-bezier(0.2, 0, 0, 1)" },
+          },
+        };
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    expect(result.ok).toBe(true);
+  });
+
+  it("spring easing과 motion.duration 밖의 duration을 알린다", async () => {
+    // given
+    const files = editTokenFile({
+      files: await readFigmaExportFixture(),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.motion = {
+          easing: {
+            bouncy: { $type: "easing", $value: "spring(100, 16, 1)" },
+          },
+        };
+        json.spacing.fast = {
+          $type: "duration",
+          $value: { value: 100, unit: "ms" },
+        };
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(result.violations.map(({ path, rule }) => ({ path, rule }))).toEqual(
+      [
+        { path: "spacing.fast", rule: "primitive-type" },
+        { path: "motion.easing.bouncy", rule: "easing-css" },
+      ],
     );
   });
 });

@@ -134,7 +134,7 @@ describe(formatTsModule.name, () => {
         " * Do not edit directly, this file was auto-generated.",
         " */",
         "",
-        "/** CSS 변수 참조. Semantic 색과 spacing, radius를 담는다 */",
+        "/** CSS 변수 참조. Semantic 색과 색이 아닌 Primitive(spacing, radius, motion)를 담는다 */",
         "export const tokens = {",
         '  bgSurface: "var(--gyeol-bg-surface)",',
         "  alpha: {",
@@ -296,6 +296,42 @@ describe(toStyleDictionaryToken.name, () => {
       $type: "color",
       $value: "{color.gray.950}",
       $extensions: { "com.figma.aliasData": ALIAS_DATA },
+    });
+  });
+
+  it("duration은 ms를 붙인 CSS 문자열로 바꾼다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "duration",
+      $value: { value: 100, unit: "ms" },
+    });
+
+    // then
+    expect(token).toEqual({ $type: "duration", $value: "100ms" });
+  });
+
+  it("duration의 32비트 float 오차는 소수점 4자리로 반올림해 지운다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "duration",
+      $value: { value: 300.0000119, unit: "ms" },
+    });
+
+    // then
+    expect(token).toEqual({ $type: "duration", $value: "300ms" });
+  });
+
+  it("easing은 그대로 둔다", () => {
+    // given, when
+    const token = toStyleDictionaryToken({
+      $type: "easing",
+      $value: "cubic-bezier(0.2, 0, 0, 1)",
+    });
+
+    // then
+    expect(token).toEqual({
+      $type: "easing",
+      $value: "cubic-bezier(0.2, 0, 0, 1)",
     });
   });
 

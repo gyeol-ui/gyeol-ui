@@ -9,6 +9,7 @@ import type {
   PlatformConfig,
   TransformedToken,
 } from "style-dictionary/types";
+import { transformGroups, transforms } from "style-dictionary/enums";
 import { formattedVariables } from "style-dictionary/utils";
 import {
   formatColorMix,
@@ -41,13 +42,13 @@ export interface BuildResult {
 }
 
 /**
- * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부, `spacing`, `radius`.
+ * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부와 색이 아닌 Primitive(`spacing`, `radius`, `motion`).
  * 다른 패키지(예: `@gyeol-ui/tailwind`)는 이 목록으로만 토큰을 안다.
  */
 export interface PublicToken {
-  /** DTCG 경로. 예: `bg-surface`, `alpha.90`, `spacing.4` */
+  /** DTCG 경로. 예: `bg-surface`, `alpha.90`, `spacing.4`, `motion.duration.fast` */
   path: string;
-  type: "color" | "dimension";
+  type: (typeof PUBLIC_TOKEN_TYPES)[number];
   /** 예: `--gyeol-bg-surface` */
   cssVariable: string;
 }
@@ -200,13 +201,13 @@ const toTsValues: FormatFn = ({ dictionary }): TsEntry[] =>
 
 /** 공개 토큰 목록의 `type`으로 쓸 수 있는 값인지 판단한다 */
 const isPublicTokenType = (type: unknown): type is PublicToken["type"] =>
-  type === "color" || type === "dimension";
+  PUBLIC_TOKEN_TYPES.some((candidate) => candidate === type);
 
 /** 토큰마다 공개 토큰 목록의 항목을 만든다 */
 const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
   dictionary.allTokens.map((token) => {
     const path = token.path.join(".");
-    // 검증 규칙(semantic-color, number-category)으로 color나 dimension(number에서 바꾼 것)만 들어온다. 타입을 좁히는 가드다
+    // 검증 규칙(semantic-color, primitive-type)으로 PUBLIC_TOKEN_TYPES만 들어온다. 타입을 좁히는 가드다
     if (!isPublicTokenType(token.$type)) {
       throw new Error(
         `${path}: 공개 토큰 목록에 넣을 수 없는 $type ${String(token.$type)}`,
@@ -214,6 +215,14 @@ const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] =>
     }
     return { path, type: token.$type, cssVariable: `--${token.name}` };
   });
+
+/** 공개 토큰 목록의 `type`. `dimension`은 원본의 `number`를 바꾼 것이다 */
+const PUBLIC_TOKEN_TYPES = [
+  "color",
+  "dimension",
+  "duration",
+  "easing",
+] as const;
 
 /** TS 토큰 목록을 만드는 format의 등록 이름 */
 const TS_FORMAT = {
@@ -238,9 +247,18 @@ const configurePlatform = (files: File[]): PlatformConfig => ({
   // size/rem은 이름과 달리 px를 rem으로 바꾸지 않는다. unit이 적혀 있으면 그대로 붙이고
   // ({16, "px"} → "16px"), unit 없는 숫자에만 "rem"을 붙인다. 토큰은 모두 px로 쓰므로 px로 나온다.
   // size/px를 직접 고르지 않는 이유: size/px는 unit을 무시해 {1.5, "rem"}도 "1.5px"로 출력한다.
-  transformGroup: "css",
+  transforms: CSS_TRANSFORMS,
   files,
 });
+
+/**
+ * `css` transformGroup에서 time/seconds만 뺀 transform 목록.
+ * time/seconds는 duration을 초(`0.1s`)로 바꾸는데, 토큰은 Figma와 같은 ms로 출력한다.
+ * duration은 toStyleDictionaryTokens가 이미 `100ms` 문자열로 바꿔 둔다.
+ */
+const CSS_TRANSFORMS: string[] = (
+  StyleDictionary.hooks.transformGroups[transformGroups.css] ?? []
+).filter((name) => name !== transforms.timeSeconds);
 
 const formatOutputs = async (sd: StyleDictionary): Promise<string[]> => {
   const files = await sd.formatPlatform("css");
@@ -266,7 +284,7 @@ async function formatListOutputs<T>(
   });
 }
 
-/** 공개 API인 Primitive만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius)이다 */
+/** 공개 API인 Primitive만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, motion)이다 */
 const isPublicPrimitive = (token: TransformedToken): boolean =>
   token.$type !== "color";
 
