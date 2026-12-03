@@ -1,0 +1,72 @@
+{
+  "name": "@gyeol-ui/react",
+  "version": "0.0.0",
+  "description": "gyeol-ui의 React 컴포넌트",
+  "keywords": [
+    "design-system",
+    "react",
+    "components",
+    "tailwindcss",
+    "base-ui",
+    "gyeol-ui"
+  ],
+  "license": "MIT",
+  "homepage": "https://gyeol-ui.github.io/gyeol-ui/",
+  "bugs": {
+    "url": "https://github.com/gyeol-ui/gyeol-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gyeol-ui/gyeol-ui.git",
+    "directory": "packages/react"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "tailwind.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tailwind.css": {
+      "style": "./tailwind.css",
+      "default": "./tailwind.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.2"
+  },
+  "peerDependencies": {
+    "@gyeol-ui/tailwind": "workspace:^",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "tailwindcss": "^4"
+  },
+  "devDependencies": {
+    "@gyeol-ui/tailwind": "workspace:*",
+    "@types/node": "26.6.11",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // tsdown 설정은 Node에서 돈다. src/는 src/tsconfig.json이 따로 검사한다
+    "types": ["node"]
+  },
+  "include": ["tsdown.config.ts"]
+}
