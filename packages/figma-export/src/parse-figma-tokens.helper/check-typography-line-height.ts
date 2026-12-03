@@ -10,9 +10,8 @@ import {
 } from "../@shared/violation.ts";
 
 /**
- * Text Style의 `lineHeight`는 줄 높이 Primitive(`font.line-height.*`, px로 출력되는 `number`)를 가리킨다.
- * DTCG 표준은 글자 크기의 배수지만, Figma의 줄 높이 변수가 px라서 이 파일은 px 참조를 적는다.
- * 간격(`spacing.6`)이나 글자 크기처럼 값이 우연히 맞는 다른 범주를 가리키면, 그 범주가 바뀔 때 줄 높이도 함께 바뀌므로 막는다.
+ * 모든 Text Style의 `lineHeight`가 줄 높이 Primitive(`font.line-height.*`)를 가리키는지 검사한다.
+ * 값이 24px로 같더라도 간격(`spacing.6`)이나 글자 크기를 가리키면 위반이다. 간격을 바꿀 때 줄 높이까지 함께 바뀌기 때문이다.
  */
 export function checkTypographyLineHeight({
   tokenFile: { file, tokens },

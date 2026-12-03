@@ -5,7 +5,10 @@ import {
   type TokenViolation,
 } from "../@shared/violation.ts";
 
-/** 모든 Text Style의 `fontFamily`는 {@link FONT_FAMILY}를 가리킨다. 글꼴은 하나뿐이고 빌드가 그 뒤에 폴백 스택을 붙인다 */
+/**
+ * 모든 Text Style의 `fontFamily`가 `font.family.sans`를 가리키는지 검사한다.
+ * 디자인 시스템의 글꼴은 하나(Pretendard)뿐이라서, 다른 글꼴 토큰을 가리키면 실수다.
+ */
 export function checkTypographyFontFamily({
   file,
   tokens,
