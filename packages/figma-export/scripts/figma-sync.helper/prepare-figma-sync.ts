@@ -1,10 +1,11 @@
+// src/index.ts는 아이콘 검증(SVGO)까지 다시 내보낸다. figma-sync.ts는 의존성 없이 돌아야 하므로(ADR-0008) 토큰 모듈을 직접 import한다
+import { formatViolation } from "../../src/@shared/violation.ts";
+import { diffFigmaTokens } from "../../src/diff-figma-tokens.ts";
+import { decodeFileBundle } from "../../src/encode-file-bundle.ts";
 import {
-  decodeFileBundle,
-  diffFigmaTokens,
-  formatViolation,
   safeParseFigmaTokens,
   type FigmaTokenFiles,
-} from "../../src/index.ts";
+} from "../../src/parse-figma-tokens.ts";
 import { formatSyncPrBody } from "./prepare-figma-sync.helper.ts";
 
 /** {@link prepareFigmaSync}의 결과. 실패하면 PR을 만들지 않고 `errors`를 job 출력에 남긴다 */

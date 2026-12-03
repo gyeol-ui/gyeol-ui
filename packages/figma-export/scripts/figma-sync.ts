@@ -13,7 +13,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { COLOR_SCHEMES, FIGMA_TOKEN_FILES } from "../src/index.ts";
+// src/index.ts는 아이콘 검증(SVGO)까지 다시 내보낸다. 이 스크립트는 의존성 없이 돌아야 하므로(ADR-0008) 토큰 모듈을 직접 import한다
+import { COLOR_SCHEMES, FIGMA_TOKEN_FILES } from "../src/figma-token-files.ts";
 import { readEnv, reportSyncFailure } from "./@shared/workflow-io.ts";
 import { prepareFigmaSync } from "./figma-sync.helper/prepare-figma-sync.ts";
 

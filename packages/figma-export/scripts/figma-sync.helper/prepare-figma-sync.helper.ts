@@ -2,7 +2,7 @@ import type {
   FigmaTokenDiff,
   TokenLocation,
   TokenValue,
-} from "../../src/index.ts";
+} from "../../src/diff-figma-tokens.ts";
 
 /**
  * 토큰 단위 변경 목록을 동기화 PR 본문(Markdown)으로 쓴다.
