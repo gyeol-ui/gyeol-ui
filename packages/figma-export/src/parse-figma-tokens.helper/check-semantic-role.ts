@@ -11,8 +11,8 @@ const ROLES = ["bg", "fg", "border", "outline", "shadow"] as const;
 const ROLE_EXEMPT_GROUP = "alpha";
 
 /**
- * Semantic 이름의 첫 조각은 Role이다. 이름(경로를 `-`로 이은 것)이 Role과 같거나 `Role-`로 시작해야 한다.
- * `alpha` 그룹의 토큰(`alpha.90`)은 예외로 통과한다. Role만으로 된 이름도 된다.
+ * Semantic 이름의 첫 조각은 Role이다. 이름(경로를 `-`로 이은 것)은 `Role-`로 시작하고 그 뒤에 이름이 있어야 한다(`bg-surface`).
+ * `alpha` 그룹의 토큰(`alpha.90`)은 예외로 통과한다.
  */
 export function checkSemanticRole({
   file,
@@ -21,13 +21,13 @@ export function checkSemanticRole({
   return tokens.flatMap((token) => {
     if (token.path.length > 1 && token.path[0] === ROLE_EXEMPT_GROUP) return [];
     const name = token.path.join("-");
-    return ROLES.some((role) => name === role || name.startsWith(`${role}-`))
+    return ROLES.some((role) => name.startsWith(`${role}-`))
       ? []
       : toViolation({
           file,
           token,
           rule: "semantic-role",
-          detail: `Semantic 이름의 첫 조각은 Role(${ROLES.join(", ")})이어야 한다. ${ROLE_EXEMPT_GROUP} 그룹만 예외다`,
+          detail: `Semantic 이름은 Role(${ROLES.join(", ")}) 뒤에 -와 이름을 붙인 것이어야 한다. ${ROLE_EXEMPT_GROUP} 그룹만 예외다`,
         });
   });
 }

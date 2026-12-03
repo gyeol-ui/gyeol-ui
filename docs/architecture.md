@@ -84,7 +84,7 @@ tools/
     - 범주별 Primitive 예: `font.size.md`, `font.line-height.md`, `font.weight.semibold`, `font.family.sans`, `shadow.offset-y.md`, `outline.width.focus`, `outline.offset.focus`, `motion.duration.fast`, `motion.easing.standard`
     - 이름은 kebab-case다. 그룹은 한 단계까지만 둔다.
     - 모든 토큰의 CSS 변수 이름은 서로 달라야 한다.
-  - Semantic 이름의 첫 조각은 Role이고, 아래 표에 있는 값이어야 한다. `alpha` 그룹은 예외로 표에 따로 둔다. 토큰 빌드가 검사한다. Tailwind namespace는 Tailwind 테마에서만 쓴다.
+  - Semantic 이름의 첫 조각은 Role이고, 아래 표에 있는 값이어야 한다. 이름은 `Role-이름`(`bg-surface`)이고, Role만으로 된 이름(`outline`)은 두지 않는다. `alpha` 그룹은 예외로 표에 따로 둔다. 토큰 빌드가 검사한다. Tailwind namespace는 Tailwind 테마에서만 쓴다.
 
     | Role | 칠하는 자리 | Tailwind namespace |
     |---|---|---|

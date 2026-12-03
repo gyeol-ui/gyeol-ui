@@ -130,8 +130,8 @@ function toThemeVariable(
   if (first === "alpha" && rest.length > 0) {
     return `${ALPHA_GROUP_NAMESPACE}-${name}`;
   }
-  const role = Object.keys(ROLE_NAMESPACES).find(
-    (candidate) => name === candidate || name.startsWith(`${candidate}-`),
+  const role = Object.keys(ROLE_NAMESPACES).find((candidate) =>
+    name.startsWith(`${candidate}-`),
   );
   if (role === undefined) return undefined;
   const namespace = ROLE_NAMESPACES[role];

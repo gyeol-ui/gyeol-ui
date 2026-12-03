@@ -3,7 +3,7 @@ import { checkSemanticRole } from "./check-semantic-role.ts";
 import { toToken } from "../__test__/token-fixture.ts";
 
 describe(checkSemanticRole.name, () => {
-  it("이름이 Role이거나 Role-로 시작하지 않는 토큰(ring-offset 포함)을 알리고, alpha 그룹은 통과시킨다", () => {
+  it("이름이 Role-로 시작하지 않는 토큰을 알리고, alpha 그룹은 통과시킨다", () => {
     // given, when
     const violations = checkSemanticRole({
       file: "Semantic/light.tokens.json",
@@ -19,12 +19,13 @@ describe(checkSemanticRole.name, () => {
         toToken({ path: "background", value: "{color.white}" }),
         toToken({ path: "ring", value: "{color.white}" }),
         toToken({ path: "alpha-90", value: "{bg-surface}" }),
+        toToken({ path: "outline", value: "{color.white}" }),
       ],
     });
 
     // then
     const detail =
-      "Semantic 이름의 첫 조각은 Role(bg, fg, border, outline, shadow)이어야 한다. alpha 그룹만 예외다";
+      "Semantic 이름은 Role(bg, fg, border, outline, shadow) 뒤에 -와 이름을 붙인 것이어야 한다. alpha 그룹만 예외다";
     expect(violations).toEqual([
       {
         file: "Semantic/light.tokens.json",
@@ -53,6 +54,12 @@ describe(checkSemanticRole.name, () => {
       {
         file: "Semantic/light.tokens.json",
         path: "alpha-90",
+        rule: "semantic-role",
+        detail,
+      },
+      {
+        file: "Semantic/light.tokens.json",
+        path: "outline",
         rule: "semantic-role",
         detail,
       },

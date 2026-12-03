@@ -93,6 +93,8 @@ describe(toThemeDeclarations.name, () => {
     ["alpha", "color"],
     // 표에 없는 Role(포커스 링의 틈은 투명해서 색이 없다)
     ["ring-offset", "color"],
+    // Role 뒤에 이름이 없음
+    ["outline", "color"],
     // 표에 없는 범주
     ["size.4", "dimension"],
     // 범주만 있고 이름이 없음
