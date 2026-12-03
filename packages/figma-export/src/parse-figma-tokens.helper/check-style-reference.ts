@@ -10,8 +10,9 @@ import {
 } from "../@shared/violation.ts";
 
 /**
- * Text Style은 {@link TYPOGRAPHY_FIELDS}의 필드를 모두, 그 필드만 가지고, 모든 필드가 변수를 가리키는 참조(`{font.size.md}`)다.
- * 값이 Style 안에 숨지 않고 토큰 JSON diff에서 어떤 Primitive가 바뀌었는지 보이게 하려는 것이다.
+ * Text Style마다 다섯 필드({@link TYPOGRAPHY_FIELDS})가 빠짐없이 있고 그 밖의 필드는 없는지,
+ * 모든 필드 값이 숫자가 아니라 변수 참조(`"fontSize": "{font.size.md}"`)인지 검사한다.
+ * 숫자를 직접 적으면 Primitive를 바꿔도 그 Style만 따라 바뀌지 않는다.
  */
 export function checkStyleReference({
   file,
