@@ -99,13 +99,49 @@ describe(toTokenValue.name, () => {
     });
   });
 
-  it("색이나 숫자가 아닌 실제 값은 $value를 그대로 둔다", () => {
+  it("duration은 ms 값을 4자리로 반올림한다", () => {
     // given, when
     const value = toTokenValue(
-      toToken({ path: "font.family", type: "string", value: "Pretendard" }),
+      toToken({
+        path: "motion.duration.fast",
+        type: "duration",
+        value: { value: 100.00000149011612, unit: "ms" },
+      }),
     );
 
     // then
-    expect(value).toEqual({ kind: "other", value: "Pretendard" });
+    expect(value).toEqual({ kind: "duration", ms: 100 });
+  });
+
+  it("easing과 string은 문자열 값을 그대로 둔다", () => {
+    // given, when
+    const values = [
+      toToken({
+        path: "motion.easing.standard",
+        type: "easing",
+        value: "cubic-bezier(0.2, 0, 0, 1)",
+      }),
+      toToken({
+        path: "font.family.sans",
+        type: "string",
+        value: "Pretendard",
+      }),
+    ].map(toTokenValue);
+
+    // then
+    expect(values).toEqual([
+      { kind: "easing", value: "cubic-bezier(0.2, 0, 0, 1)" },
+      { kind: "string", value: "Pretendard" },
+    ]);
+  });
+
+  it("위에 해당하지 않는 값은 $value를 그대로 둔다", () => {
+    // given, when
+    const value = toTokenValue(
+      toToken({ path: "flag.on", type: "boolean", value: true }),
+    );
+
+    // then
+    expect(value).toEqual({ kind: "other", value: true });
   });
 });

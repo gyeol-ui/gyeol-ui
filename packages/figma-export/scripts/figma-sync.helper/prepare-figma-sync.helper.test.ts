@@ -105,6 +105,29 @@ describe(formatTokenValue.name, () => {
     ],
     [{ kind: "color", components: [0, 0, 0], alpha: 0.5 }, "#00000080"],
     [{ kind: "number", value: 16 }, "16"],
+    [{ kind: "duration", ms: 100 }, "100ms"],
+    [
+      { kind: "easing", value: "cubic-bezier(0.2, 0, 0, 1)" },
+      "cubic-bezier(0.2, 0, 0, 1)",
+    ],
+    [{ kind: "string", value: "Pretendard" }, "Pretendard"],
+    [
+      {
+        kind: "typography",
+        fields: { fontSize: "font.size.md", lineHeight: "font.line-height.md" },
+      },
+      "fontSize: {font.size.md}, lineHeight: {font.line-height.md}",
+    ],
+    [
+      {
+        kind: "shadow",
+        layers: [
+          { color: "shadow-default", offsetY: "shadow.offset-y.sm" },
+          { color: "shadow-default", offsetY: "shadow.offset-y.lg" },
+        ],
+      },
+      "color: {shadow-default}, offsetY: {shadow.offset-y.sm} / color: {shadow-default}, offsetY: {shadow.offset-y.lg}",
+    ],
     [{ kind: "other", value: "a|b" }, '"a|b"'],
   ] satisfies [TokenValue, string][])("%j → %s", (value, expected) => {
     // given, when

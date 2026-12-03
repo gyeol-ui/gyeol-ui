@@ -50,7 +50,7 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # 통과하면 packages/tokens/tokens/의 세 파일만 덮어쓰고 PR 본문을 쓴다
+      # 통과하면 packages/tokens/tokens/의 토큰 파일(세 파일과, input에 있으면 Style 파일)만 덮어쓰고 PR 본문을 쓴다
       - name: Validate tokens
         env:
           FIGMA_SYNC_TOKENS: ${{ inputs.tokens }}

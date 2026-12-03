@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { diffFigmaTokens, FIGMA_TOKEN_FILES } from "./index.ts";
 import { editTokenFile } from "../__test__/edit-token-file.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
+import { toComposedColor } from "./__test__/token-fixture.ts";
 
 describe(diffFigmaTokens.name, () => {
   it("같은 묶음 두 개를 넣으면 빈 결과를 돌려준다", async () => {
@@ -209,3 +210,151 @@ describe(diffFigmaTokens.name, () => {
     });
   });
 });
+
+describe(`${diffFigmaTokens.name}의 Style`, () => {
+  it("Style 하나에서 한 필드가 가리키는 변수가 바뀌면 그 Style 토큰의 값 변경으로 필드마다의 참조 대상을 돌려준다", async () => {
+    // given: body/md의 fontSize를 font.size.md에서 font.size.sm으로 바꾼다
+    const before = await readFilesWithStyle({
+      typography: { body: { md: toBodyMd("{font.size.md}") } },
+    });
+    const after = await readFilesWithStyle({
+      typography: { body: { md: toBodyMd("{font.size.sm}") } },
+    });
+
+    // when
+    const diff = diffFigmaTokens({ before, after });
+
+    // then
+    const fields = {
+      fontFamily: "font.family.sans",
+      fontWeight: "font.weight.regular",
+      lineHeight: "font.line-height.md",
+      letterSpacing: "font.letter-spacing.normal",
+    };
+    expect(diff).toEqual({
+      added: [],
+      removed: [],
+      changed: [
+        {
+          collection: "Style",
+          mode: "default",
+          path: "typography.body.md",
+          before: {
+            kind: "typography",
+            fields: { ...fields, fontSize: "font.size.md" },
+          },
+          after: {
+            kind: "typography",
+            fields: { ...fields, fontSize: "font.size.sm" },
+          },
+        },
+      ],
+    });
+  });
+
+  it("before에 Style 파일이 없으면 after의 Style 토큰을 모두 추가로 돌려준다", async () => {
+    // given: 첫 동기화 전의 main에는 Style 파일이 없다
+    const before = await readFilesWithStyle();
+    const after = await readFilesWithStyle({
+      shadow: {
+        raised: RAISED,
+        modal: { ...RAISED, $value: [RAISED.$value, RAISED.$value] },
+      },
+    });
+
+    // when
+    const diff = diffFigmaTokens({ before, after });
+
+    // then
+    const layer = {
+      color: "shadow-default",
+      offsetX: "shadow.offset-x.none",
+      offsetY: "shadow.offset-y.sm",
+      blur: "shadow.blur.sm",
+      spread: "shadow.spread.none",
+    };
+    expect(diff).toEqual({
+      added: [
+        {
+          collection: "Style",
+          mode: "default",
+          path: "shadow.raised",
+          value: { kind: "shadow", layers: [layer] },
+        },
+        {
+          collection: "Style",
+          mode: "default",
+          path: "shadow.modal",
+          value: { kind: "shadow", layers: [layer, layer] },
+        },
+      ],
+      removed: [],
+      changed: [],
+    });
+  });
+});
+
+/** 글자와 그림자 Primitive, Semantic `shadow-default`, Style 파일을 더한 묶음. Style 파일은 `style`이 있을 때만 더한다 */
+async function readFilesWithStyle(
+  style?: Record<string, unknown>,
+): Promise<Record<string, string>> {
+  let files = editTokenFile({
+    files: await readFigmaExportFixture(),
+    file: FIGMA_TOKEN_FILES.primitive,
+    edit: (json) => {
+      json.font = {
+        family: { sans: { $type: "string", $value: "Pretendard" } },
+        size: {
+          sm: { $type: "number", $value: 14 },
+          md: { $type: "number", $value: 16 },
+        },
+        "line-height": { md: { $type: "number", $value: 24 } },
+        weight: { regular: { $type: "number", $value: 400 } },
+        "letter-spacing": { normal: { $type: "number", $value: 0 } },
+      };
+      json.shadow = {
+        "offset-x": { none: { $type: "number", $value: 0 } },
+        "offset-y": { sm: { $type: "number", $value: 1 } },
+        blur: { sm: { $type: "number", $value: 2 } },
+        spread: { none: { $type: "number", $value: 0 } },
+      };
+    },
+  });
+  for (const file of Object.values(FIGMA_TOKEN_FILES.semantic)) {
+    files = editTokenFile({
+      files,
+      file,
+      edit: (json) => {
+        json["shadow-default"] = toComposedColor({
+          targetVariableName: "color/gray/950",
+          opacity: 10,
+        });
+      },
+    });
+  }
+  return style === undefined
+    ? files
+    : { ...files, [FIGMA_TOKEN_FILES.style]: JSON.stringify(style) };
+}
+
+const toBodyMd = (fontSize: string) => ({
+  $type: "typography",
+  $value: {
+    fontFamily: "{font.family.sans}",
+    fontSize,
+    fontWeight: "{font.weight.regular}",
+    lineHeight: "{font.line-height.md}",
+    letterSpacing: "{font.letter-spacing.normal}",
+  },
+});
+
+const RAISED = {
+  $type: "shadow",
+  $value: {
+    color: "{shadow-default}",
+    offsetX: "{shadow.offset-x.none}",
+    offsetY: "{shadow.offset-y.sm}",
+    blur: "{shadow.blur.sm}",
+    spread: "{shadow.spread.none}",
+  },
+};

@@ -1,5 +1,5 @@
 import type { ExportedIcon } from "./exported-icon.type.ts";
-import type { VariablesSnapshot } from "./variables-snapshot.type.ts";
+import type { TokenSourceSnapshot } from "./styles-snapshot.type.ts";
 
 /** manifest `menu`의 명령 id. 명령마다 다른 화면을 띄운다 */
 export type PluginCommand = "export-tokens" | "export-icons";
@@ -11,7 +11,7 @@ export type PluginCommand = "export-tokens" | "export-icons";
  */
 export type UiMessage =
   | { type: "read-command" }
-  | { type: "read-variables" }
+  | { type: "read-token-sources" }
   | { type: "read-icons" }
   | { type: "read-pat" }
   | { type: "save-pat"; pat: string }
@@ -20,7 +20,7 @@ export type UiMessage =
 /** main → UI 메시지. `pat`은 PAT를 읽거나, 저장하거나, 지운 뒤의 저장된 값이다. 없으면 `null`이다 */
 export type MainMessage =
   | { type: "command"; command: PluginCommand }
-  | { type: "variables"; snapshot: VariablesSnapshot }
+  | { type: "token-sources"; snapshot: TokenSourceSnapshot }
   | { type: "icons"; icons: ExportedIcon[] }
   | { type: "read-failed"; message: string }
   | { type: "pat"; pat: string | null };

@@ -4,8 +4,9 @@ import {
   checkCollections,
   toExportAliasData,
   toExportColor,
+  toExportDuration,
+  toExportEasing,
   toExportScope,
-  toTokenReference,
 } from "./to-figma-export.helper.ts";
 
 describe(checkCollections.name, () => {
@@ -40,6 +41,14 @@ describe(toExportScope.name, () => {
 
     // then
     expect(scope).toBe("STROKE");
+  });
+
+  it("FONT_WEIGHT를 FONT_STYLE로 바꾼다", () => {
+    // given, when
+    const scope = toExportScope("FONT_WEIGHT");
+
+    // then
+    expect(scope).toBe("FONT_STYLE");
   });
 
   it("나머지 scope는 그대로 둔다", () => {
@@ -102,16 +111,6 @@ describe(toExportAliasData.name, () => {
   });
 });
 
-describe(toTokenReference.name, () => {
-  it("변수 이름의 /를 .로 바꿔 중괄호로 감싼다", () => {
-    // given, when
-    const reference = toTokenReference("alpha/90");
-
-    // then
-    expect(reference).toBe("{alpha.90}");
-  });
-});
-
 describe(applyComposedOpacity.name, () => {
   it("투명도 0–100을 alpha에 곱하고 32비트 float로 쓴다", () => {
     // given, when
@@ -122,5 +121,49 @@ describe(applyComposedOpacity.name, () => {
 
     // then
     expect(color).toEqual({ r: 1, g: 1, b: 1, a: 0.10000000149011612 });
+  });
+});
+
+describe(toExportDuration.name, () => {
+  it("초 단위 32비트 float를 오차 없는 ms로 바꾼다", () => {
+    // given, when
+    const duration = toExportDuration(0.30000001192092896);
+
+    // then
+    expect(duration).toEqual({ value: 300, unit: "ms" });
+  });
+});
+
+describe(toExportEasing.name, () => {
+  it("cubic bezier를 32비트 float 오차를 지운 cubic-bezier()로 쓴다", () => {
+    // given, when
+    const easing = toExportEasing({
+      type: "CUSTOM_CUBIC_BEZIER",
+      easingFunctionCubicBezier: {
+        x1: 0.20000000298023224,
+        y1: 0,
+        x2: 0,
+        y2: 1,
+      },
+    });
+
+    // then
+    expect(easing).toBe("cubic-bezier(0.2, 0, 0, 1)");
+  });
+
+  it("CSS 키워드와 같은 프리셋은 키워드로 쓴다", () => {
+    // given, when
+    const easing = toExportEasing({ type: "EASE_IN_AND_OUT" });
+
+    // then
+    expect(easing).toBe("ease-in-out");
+  });
+
+  it("CSS로 옮길 수 없는 spring 프리셋은 undefined다", () => {
+    // given, when
+    const easing = toExportEasing({ type: "BOUNCY" });
+
+    // then
+    expect(easing).toBeUndefined();
   });
 });

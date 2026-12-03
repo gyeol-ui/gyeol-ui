@@ -12,6 +12,7 @@ export type MainFiles =
 /**
  * `main`에서 저장소 디렉터리 `dir` 아래의 파일을 `api.github.com`에서 PAT로 읽어 `dir` 기준 경로 → 내용 묶음으로 돌려준다. 실패해도 던지지 않고 이유를 돌려준다.
  * - `paths`를 주면 그 파일들만 읽는다. 하나라도 없으면 실패다
+ * - `optionalPaths`의 파일은 있으면 읽고, 없으면 묶음에서 뺀다
  * - `paths`를 생략하면 `dir` 바로 아래의 파일을 모두 읽는다(하위 디렉터리는 읽지 않는다). `dir`이 `main`에 없으면 빈 묶음이다. git은 빈 디렉터리를 담지 않으므로 첫 동기화 전에는 디렉터리가 없을 수 있다
  *
  * 동기화에 쓰는 PAT로 읽는다. 공개 저장소는 Actions 권한만 가진 PAT로도 읽히고, 비공개 저장소는 Contents 읽기 권한이 필요하다.
@@ -21,20 +22,37 @@ export async function readMainFiles({
   dir,
   pat,
   paths,
+  optionalPaths = [],
 }: {
   dir: string;
   pat: string;
   paths?: readonly string[];
+  optionalPaths?: readonly string[];
 }): Promise<MainFiles> {
   try {
     const names = paths ?? (await readDirectoryFileNames({ dir, pat }));
-    const entries = await Promise.all(
-      names.map(
-        async (path) =>
-          [path, await readFile({ repoPath: `${dir}/${path}`, pat })] as const,
+    const read = ({
+      path,
+      allowNotFound,
+    }: {
+      path: string;
+      allowNotFound: boolean;
+    }) =>
+      readFile({ repoPath: `${dir}/${path}`, pat, allowNotFound }).then(
+        (content) => [path, content] as const,
+      );
+    const entries = await Promise.all([
+      ...names.map((path) => read({ path, allowNotFound: false })),
+      ...optionalPaths.map((path) => read({ path, allowNotFound: true })),
+    ]);
+    return {
+      ok: true,
+      files: Object.fromEntries(
+        entries.filter(
+          (entry): entry is readonly [string, string] => entry[1] !== undefined,
+        ),
       ),
-    );
-    return { ok: true, files: Object.fromEntries(entries) };
+    };
   } catch (error) {
     if (error instanceof MainReadError) {
       return { ok: false, reason: error.message };
@@ -67,20 +85,24 @@ async function readDirectoryFileNames({
   return names;
 }
 
-/** 파일 하나를 읽는다 */
+/** 파일 하나를 읽는다. `allowNotFound`면 파일이 없을 때(404) `undefined`다 */
 async function readFile({
   repoPath,
   pat,
+  allowNotFound,
 }: {
   repoPath: string;
   pat: string;
-}): Promise<string> {
+  allowNotFound: boolean;
+}): Promise<string | undefined> {
   // raw 미디어 타입이면 base64로 감싼 JSON 대신 파일 내용을 그대로 받는다
   const response = await requestContents({
     repoPath,
     pat,
     accept: "application/vnd.github.raw+json",
+    allowNotFound,
   });
+  if (response.status === 404) return undefined;
   return response.text();
 }
 

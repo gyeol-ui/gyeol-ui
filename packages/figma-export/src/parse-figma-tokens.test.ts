@@ -381,7 +381,7 @@ describe(`${parseFigmaTokens.name}의 Effect Style`, () => {
     );
   });
 
-  it("Effect Style의 color가 아닌 칸과 Text Style의 칸이 Semantic을 가리키면 알린다", async () => {
+  it("Effect Style의 color가 아닌 필드와 Text Style의 필드가 Semantic을 가리키면 알린다", async () => {
     // given
     const files = editTokenFile({
       files: await addEffectStyle({

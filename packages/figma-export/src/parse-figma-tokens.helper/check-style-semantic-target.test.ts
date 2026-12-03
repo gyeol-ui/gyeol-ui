@@ -3,7 +3,7 @@ import { checkStyleSemanticTarget } from "./check-style-semantic-target.ts";
 import { toToken } from "../__test__/token-fixture.ts";
 
 describe(checkStyleSemanticTarget.name, () => {
-  it("Effect Style의 color가 Semantic을 가리키면 통과하고, 다른 칸이 Semantic을 가리키면 그 칸을 모아 알린다", () => {
+  it("Effect Style의 color가 Semantic을 가리키면 통과하고, 다른 필드가 Semantic을 가리키면 그 필드를 모아 알린다", () => {
     // given, when
     const violations = checkStyleSemanticTarget({
       tokenFile: {

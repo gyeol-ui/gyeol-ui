@@ -13,7 +13,8 @@ import {
   toFigmaExport,
   UnsupportedVariablesError,
 } from "./TokenExport.helper/to-figma-export.ts";
-import type { VariablesSnapshot } from "../../@shared/variables-snapshot.type.ts";
+import type { TokenSourceSnapshot } from "../../@shared/styles-snapshot.type.ts";
+import { UnsupportedStylesError } from "./TokenExport.helper/to-style-file.ts";
 import type { TokenExportState } from "./TokenExport.helper/token-export-state.type.ts";
 import { postToMain } from "../@shared/post-to-main.ts";
 import { useMainPreview } from "./@shared/helper/use-main-preview.ts";
@@ -21,7 +22,7 @@ import { useStoredPat } from "./@shared/helper/use-stored-pat.ts";
 import { toTokenExportPreview } from "./TokenExport.helper/to-token-export-preview.ts";
 import { TokenStateView } from "./TokenExport.sub/TokenStateView.tsx";
 
-/** "토큰 내보내기" 명령의 화면. Variables를 기본 export 파일로 바꿔 검증하고, PAT로 읽은 `main`과 비교해 보여 준 뒤 figma-sync workflow로 동기화한다 */
+/** "토큰 내보내기" 명령의 화면. Variables와 Style을 토큰 파일로 바꿔 검증하고, PAT로 읽은 `main`과 비교해 보여 준 뒤 figma-sync workflow로 동기화한다 */
 export function TokenExport() {
   const pat = useStoredPat();
   const [checked, setChecked] = useState<CheckedSnapshot>({
@@ -42,18 +43,18 @@ export function TokenExport() {
       const message = event.data.pluginMessage;
       if (message?.type === "read-failed") {
         setChecked({ status: "failed", problems: [message.message] });
-      } else if (message?.type === "variables") {
+      } else if (message?.type === "token-sources") {
         setChecked(checkSnapshot(message.snapshot));
       }
     };
     window.addEventListener("message", onMessage);
-    postToMain({ type: "read-variables" });
+    postToMain({ type: "read-token-sources" });
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
   const reread = () => {
     setChecked({ status: "reading" });
-    postToMain({ type: "read-variables" });
+    postToMain({ type: "read-token-sources" });
   };
 
   const busy = state.status === "reading" || state.status === "comparing";
@@ -80,7 +81,7 @@ export function TokenExport() {
   );
 }
 
-/** Variables를 읽어 검증한 결과. 통과하면(`valid`) PAT로 `main`을 읽어 비교한다 */
+/** Variables와 Style을 읽어 검증한 결과. 통과하면(`valid`) PAT로 `main`을 읽어 비교한다 */
 type CheckedSnapshot =
   | { status: "valid"; files: FigmaTokenFiles }
   | Extract<TokenExportState, { status: "reading" | "invalid" | "failed" }>;
@@ -98,6 +99,8 @@ const compareWithMain = async ({
       dir: MAIN_TOKENS_DIR,
       pat,
       paths: TOKEN_FILE_PATHS,
+      // 첫 동기화 전의 main에는 Style 파일이 없다
+      optionalPaths: [FIGMA_TOKEN_FILES.style],
     });
     return toTokenExportPreview({ files, main });
   } catch (error) {
@@ -108,9 +111,9 @@ const compareWithMain = async ({
   }
 };
 
-/** 스냅샷을 기본 export 파일로 바꾸고 `@gyeol-ui/figma-export`의 규칙으로 검증한다. 통과해야 `main`과 비교한다 */
+/** 스냅샷을 토큰 파일로 바꾸고 `@gyeol-ui/figma-export`의 규칙으로 검증한다. 통과해야 `main`과 비교한다 */
 function checkSnapshot(
-  snapshot: VariablesSnapshot,
+  snapshot: TokenSourceSnapshot,
 ):
   | { status: "valid"; files: FigmaTokenFiles }
   | Extract<TokenExportState, { status: "invalid" | "failed" }> {
@@ -120,7 +123,10 @@ function checkSnapshot(
     if (!parsed.ok) return { status: "invalid", violations: parsed.violations };
     return { status: "valid", files };
   } catch (error) {
-    if (error instanceof UnsupportedVariablesError) {
+    if (
+      error instanceof UnsupportedVariablesError ||
+      error instanceof UnsupportedStylesError
+    ) {
       return { status: "failed", problems: error.problems };
     }
     return {
@@ -133,7 +139,7 @@ function checkSnapshot(
 /** 저장소 루트 기준 토큰 원본 디렉터리. 토큰 파일 경로(`Primitive/default.tokens.json`)는 이 디렉터리 기준이다 */
 const MAIN_TOKENS_DIR = "packages/tokens/tokens";
 
-/** `main`에서 읽는 토큰 파일 세 개 */
+/** `main`에 반드시 있는 토큰 파일 세 개 */
 const TOKEN_FILE_PATHS = [
   FIGMA_TOKEN_FILES.primitive,
   FIGMA_TOKEN_FILES.semantic.light,

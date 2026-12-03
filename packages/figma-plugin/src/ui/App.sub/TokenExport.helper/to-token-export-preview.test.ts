@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFigmaExportFixture } from "../__test__/figma-fixture.ts";
+import {
+  readFigmaExportFixture,
+  readTokenSourceSnapshotFixture,
+} from "../__test__/figma-fixture.ts";
+import { toFigmaExport } from "./to-figma-export.ts";
 import { toTokenExportPreview } from "./to-token-export-preview.ts";
 
 describe(toTokenExportPreview.name, () => {
@@ -12,6 +16,55 @@ describe(toTokenExportPreview.name, () => {
 
     // then
     expect(preview).toEqual({ status: "unchanged" });
+  });
+
+  it("Style 하나에서 한 필드가 가리키는 변수가 바뀌면 그 Style 토큰의 값 변경으로 담는다", async () => {
+    // given: Figma에서 body/md의 fontSize를 font/size/md에서 font/size/sm으로 바꿨다
+    const snapshot = await readTokenSourceSnapshotFixture();
+    const main = toFigmaExport(snapshot);
+    const bodyMd = snapshot.textStyles.find((s) => s.name === "body/md")!;
+    bodyMd.boundVariables.fontSize = {
+      type: "VARIABLE_ALIAS",
+      id: "VariableID:58:4",
+    };
+    const files = toFigmaExport(snapshot);
+
+    // when
+    const preview = toTokenExportPreview({
+      files,
+      main: { ok: true, files: main },
+    });
+
+    // then
+    const fields = {
+      fontFamily: "font.family.sans",
+      fontWeight: "font.weight.regular",
+      lineHeight: "font.line-height.md",
+      letterSpacing: "font.letter-spacing.normal",
+    };
+    expect(preview).toEqual({
+      status: "changed",
+      files,
+      diff: {
+        added: [],
+        removed: [],
+        changed: [
+          {
+            collection: "Style",
+            mode: "default",
+            path: "typography.body.md",
+            before: {
+              kind: "typography",
+              fields: { ...fields, fontSize: "font.size.md" },
+            },
+            after: {
+              kind: "typography",
+              fields: { ...fields, fontSize: "font.size.sm" },
+            },
+          },
+        ],
+      },
+    });
   });
 
   it("main과 다르면 main을 전, 내보낸 파일을 후로 둔 추가, 삭제, 값 변경을 담는다", async () => {

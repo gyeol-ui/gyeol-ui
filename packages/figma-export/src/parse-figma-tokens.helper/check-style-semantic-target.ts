@@ -10,8 +10,8 @@ import {
 } from "../@shared/violation.ts";
 
 /**
- * Style의 칸 중 Semantic을 가리킬 수 있는 것은 Effect Style의 `color`뿐인지 검사한다.
- * 글자 크기나 blur 같은 칸이 Semantic 색(`{bg-surface}`)을 가리키면 `font-size: var(--gyeol-bg-surface)`처럼 깨진 CSS가 나온다.
+ * Style의 필드 중 Semantic을 가리킬 수 있는 것은 Effect Style의 `color`뿐인지 검사한다.
+ * 글자 크기나 blur 같은 필드가 Semantic 색(`{bg-surface}`)을 가리키면 `font-size: var(--gyeol-bg-surface)`처럼 깨진 CSS가 나온다.
  */
 export function checkStyleSemanticTarget({
   tokenFile: { file, tokens },
@@ -36,7 +36,7 @@ export function checkStyleSemanticTarget({
   });
 }
 
-/** Style의 칸 중 Effect Style의 `color`를 뺀 칸마다 필드 이름과 참조 대상 */
+/** Style의 필드 중 Effect Style의 `color`를 뺀 필드마다 필드 이름과 참조 대상 */
 const findNonColorFields = (
   token: Token,
 ): { field: string; target: string }[] =>

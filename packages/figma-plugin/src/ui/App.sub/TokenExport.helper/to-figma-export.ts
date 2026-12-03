@@ -7,20 +7,26 @@ import {
   checkCollections,
   toExportAliasData,
   toExportColor,
+  toExportDuration,
+  toExportEasing,
   toExportScope,
-  toTokenReference,
 } from "./to-figma-export.helper.ts";
 import type {
   SnapshotCollection,
   SnapshotVariable,
   VariablesSnapshot,
 } from "../../../@shared/variables-snapshot.type.ts";
+import type { TokenSourceSnapshot } from "../../../@shared/styles-snapshot.type.ts";
+import { toStyleFile } from "./to-style-file.ts";
+import { addTokenToGroup } from "./@shared/add-token-to-group.ts";
+import { toTokenReference } from "./@shared/to-token-reference.ts";
 
 /**
- * Plugin API로 읽은 Variables 스냅샷을 Figma 기본 export와 똑같은 파일 세 개(토큰 폴더 기준 경로 → JSON 텍스트)로 바꾼다.
- * 기본 export와 다른 Plugin API의 표기(scope 이름, alias id, 같은 collection 안의 alias)를 맞춘다.
+ * Plugin API로 읽은 Variables와 Style 스냅샷을 토큰 파일 네 개(토큰 폴더 기준 경로 → JSON 텍스트)로 바꾼다.
+ * - Variables는 Figma 기본 export와 똑같은 파일 세 개로 쓴다. 기본 export와 다른 Plugin API의 표기(scope 이름, alias id, 같은 collection 안의 alias)를 맞춘다
+ * - Text Style과 Effect Style은 기본 export에 없으므로 DTCG 복합 토큰으로 Style 파일에 쓴다(ADR-0012). 내보낼 수 없는 Style이 있으면 `UnsupportedStylesError`를 던진다
  */
-export function toFigmaExport(snapshot: VariablesSnapshot): FigmaTokenFiles {
+export function toFigmaExport(snapshot: TokenSourceSnapshot): FigmaTokenFiles {
   const problems = checkCollections(snapshot.collections);
   if (problems.length > 0) throw new UnsupportedVariablesError(problems);
 
@@ -43,6 +49,7 @@ export function toFigmaExport(snapshot: VariablesSnapshot): FigmaTokenFiles {
       collection: semantic,
       modeName: "dark",
     }),
+    [FIGMA_TOKEN_FILES.style]: toStyleFile(snapshot),
   };
 }
 
@@ -108,10 +115,10 @@ function formatModeFile({
   const group: Record<string, unknown> = {};
   for (const id of collection.variableIds) {
     const variable = findVariable({ index, id });
-    setAtPath({
+    addTokenToGroup({
       group,
       path: variable.name.split("/"),
-      value: toExportToken({ index, variable, modeId: mode.modeId }),
+      token: toExportToken({ index, variable, modeId: mode.modeId }),
     });
   }
   group["$extensions"] = { "com.figma.modeName": modeName };
@@ -132,30 +139,6 @@ function findVariable({
   return variable;
 }
 
-function setAtPath({
-  group,
-  path,
-  value,
-}: {
-  group: Record<string, unknown>;
-  path: readonly string[];
-  value: unknown;
-}): void {
-  const [head, ...rest] = path;
-  if (head === undefined) return;
-  if (rest.length === 0) {
-    group[head] = value;
-    return;
-  }
-  const existing = group[head];
-  const child: Record<string, unknown> = isGroup(existing) ? existing : {};
-  group[head] = child;
-  setAtPath({ group: child, path: rest, value });
-}
-
-const isGroup = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
 /** 변수 하나의 mode 하나를 기본 export의 토큰 객체로 바꾼다 */
 function toExportToken({
   index,
@@ -172,6 +155,10 @@ function toExportToken({
   };
   if (variable.scopes.length > 0) {
     extensions["com.figma.scopes"] = variable.scopes.map(toExportScope);
+  }
+  // 기본 export는 string에만 타입 확장을 더 붙인다(#146)
+  if (variable.resolvedType === "STRING") {
+    extensions["com.figma.type"] = "string";
   }
   const toToken = (exportValue: unknown) => ({
     $type: toExportType(variable),
@@ -209,7 +196,12 @@ function toExportToken({
       opacityArg: { type: "number", value: value.opacity },
     };
   }
-  return toToken(toExportValue(resolveValue({ index, variable, modeId })));
+  return toToken(
+    toExportValue({
+      variable,
+      value: resolveValue({ index, variable, modeId }),
+    }),
+  );
 }
 
 const isSameCollection = ({
@@ -234,24 +226,70 @@ const toAliasData = ({
   return toExportAliasData({ variable: target, collection });
 };
 
-function toExportType(variable: SnapshotVariable): "color" | "number" {
+/** 변수 타입 → 기본 export의 `$type`. BOOLEAN은 쓰지 않는다 */
+function toExportType(variable: SnapshotVariable): string {
+  const type = EXPORT_TYPES[variable.resolvedType];
+  if (type === undefined) {
+    throw new Error(
+      `${variable.name}: ${variable.resolvedType} 변수는 내보내지 않는다. ${Object.keys(EXPORT_TYPES).join(", ")}만 쓴다`,
+    );
+  }
+  return type;
+}
+
+const EXPORT_TYPES: Partial<Record<VariableResolvedDataType, string>> = {
+  COLOR: "color",
+  FLOAT: "number",
+  STRING: "string",
+  TIMING: "duration",
+  EASING: "easing",
+};
+
+/** 푼 값을 변수 타입에 맞는 기본 export의 `$value`로 바꾼다. 값이 타입과 맞지 않으면 던진다 */
+function toExportValue({
+  variable,
+  value,
+}: {
+  variable: SnapshotVariable;
+  value: ResolvedValue;
+}): unknown {
+  const mismatch = () =>
+    new Error(
+      `${variable.name}: ${variable.resolvedType} 변수의 값이 ${JSON.stringify(value)}다`,
+    );
   switch (variable.resolvedType) {
     case "COLOR":
-      return "color";
+      if (!isColor(value)) throw mismatch();
+      return toExportColor(toRgba(value));
     case "FLOAT":
-      return "number";
+      if (typeof value !== "number") throw mismatch();
+      return value;
+    case "STRING":
+      if (typeof value !== "string") throw mismatch();
+      return value;
+    case "TIMING":
+      if (typeof value !== "number") throw mismatch();
+      return toExportDuration(value);
+    case "EASING": {
+      if (!isEasing(value)) throw mismatch();
+      const easing = toExportEasing(value);
+      if (easing === undefined) {
+        throw new Error(
+          `${variable.name}: ${value.type} easing은 CSS로 옮길 수 없어 내보내지 않는다. cubic bezier나 LINEAR, EASE_IN, EASE_OUT, EASE_IN_AND_OUT을 쓴다`,
+        );
+      }
+      return easing;
+    }
     default:
-      throw new Error(
-        `${variable.name}: ${variable.resolvedType} 변수는 내보내지 않는다. 색과 숫자만 쓴다`,
-      );
+      throw mismatch();
   }
 }
 
-const toExportValue = (value: RGBA | number) =>
-  typeof value === "number" ? value : toExportColor(value);
+/** alias와 Composed Color를 따라가 푼 값 */
+type ResolvedValue = RGBA | number | string | MotionEasing;
 
 /**
- * 변수의 mode 하나를 실제 값(색이나 숫자)으로 푼다. alias와 Composed Color를 따라간다.
+ * 변수의 mode 하나를 실제 값(색, 숫자, 문자열, easing)으로 푼다. alias와 Composed Color를 따라간다.
  * 다른 collection의 변수는 그 collection의 기본 mode로 푼다.
  */
 function resolveValue({
@@ -264,7 +302,7 @@ function resolveValue({
   variable: SnapshotVariable;
   modeId: string;
   visited?: Set<string>;
-}): RGBA | number {
+}): ResolvedValue {
   if (visited.has(variable.id)) {
     throw new Error(`${variable.name}: alias가 순환한다`);
   }
@@ -287,7 +325,7 @@ function resolveValue({
   if (isAlias(value)) return follow(value);
   if (isComposedColor(value)) {
     const color = isAlias(value.color) ? follow(value.color) : value.color;
-    if (typeof color === "number" || isAlias(value.opacity)) {
+    if (!isColor(color) || isAlias(value.opacity)) {
       throw new Error(`${variable.name}: Composed Color를 풀 수 없다`);
     }
     return applyComposedOpacity({
@@ -295,9 +333,12 @@ function resolveValue({
       opacity: value.opacity,
     });
   }
-  if (typeof value === "number") return value;
+  if (typeof value === "number" || typeof value === "string") return value;
   if (isColor(value)) return toRgba(value);
-  throw new Error(`${variable.name}: 색이나 숫자가 아닌 값은 내보내지 않는다`);
+  if (isEasing(value)) return value;
+  throw new Error(
+    `${variable.name}: 색, 숫자, 문자열, easing이 아닌 값은 내보내지 않는다`,
+  );
 }
 
 function getModeValue({
@@ -332,5 +373,11 @@ const isColor = (value: unknown): value is RGB | RGBA =>
   "r" in value &&
   "g" in value &&
   "b" in value;
+
+const isEasing = (value: unknown): value is MotionEasing =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  value.type !== "VARIABLE_ALIAS";
 
 const toRgba = (color: RGB | RGBA): RGBA => ({ a: 1, ...color });

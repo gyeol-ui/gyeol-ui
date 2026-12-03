@@ -193,6 +193,18 @@ h3 {
   gap: 6px;
 }
 
+/* Style 값은 필드가 여러 줄이라 위로 맞춘다 */
+.field-references,
+.shadow-layer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.value:has(.field-references) {
+  align-items: flex-start;
+}
+
 .value-kind {
   padding: 0 4px;
   border: 1px solid var(--figma-color-border);
