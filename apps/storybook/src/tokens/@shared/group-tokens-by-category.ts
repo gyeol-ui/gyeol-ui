@@ -17,7 +17,12 @@ export type TokenCategory =
 
 export type TokensByCategory = Record<TokenCategory, CategoryToken[]>;
 
-/** 색이 아닌 토큰의 `type`마다, 경로 앞부분(범주나 범주.그룹) → 범주 */
+/**
+ * 색이 아닌 토큰이 어느 범주로 가는지 정한 표.
+ * 바깥 키는 토큰의 `type`이고, 안쪽은 "경로가 이 앞부분으로 시작하면 → 이 범주"다.
+ * 대부분 경로의 첫 조각(`spacing`)만 보지만, `outline`은 아래의 `width`와 `offset`을 포커스 링 범주로 보내야 해서 두 조각(`outline.width`)까지 본다.
+ * @example `dimension` + `spacing.4` → `spacing`, `dimension` + `outline.width.focus` → `focusRing`, `duration` + `motion.duration.fast` → `motion`
+ */
 const TYPE_CATEGORIES: Readonly<
   Record<string, Readonly<Record<string, TokenCategory>>>
 > = {
@@ -31,13 +36,18 @@ const TYPE_CATEGORIES: Readonly<
   easing: { motion: "motion" },
 };
 
-/** 포커스 링 색의 Role. width, offset과 함께 써야 포커스 링이 되므로 색 범주가 아니라 포커스 링 범주에 넣는다 */
+/**
+ * 포커스 링 색의 Role. 이 Role로 시작하는 색(`outline-focus`)은 색 범주가 아니라 포커스 링 범주에 넣는다.
+ * 포커스 링은 색, 두께(`outline.width`), 간격(`outline.offset`)이 함께 있어야 그려지므로, 셋을 한 스토리에서 같이 보여 주려는 것이다.
+ */
 const FOCUS_RING_ROLE = "outline";
 
 /**
- * 토큰 하나가 들어갈 범주를 찾는다.
- * `color`는 `outline` Role만 포커스 링이고 나머지는 색이다.
- * 나머지는 경로의 앞부분(`spacing.4` → `spacing`, `motion.duration.fast` → `motion`, `outline.width.focus` → 포커스 링)으로 나눈다.
+ * 토큰 하나가 들어갈 범주를 찾는다. 두 단계로 나눈다.
+ * 1. 색이면 이름이 `outline-`으로 시작할 때만 포커스 링이고, 나머지는 모두 색이다.
+ * 2. 색이 아니면 `TYPE_CATEGORIES`에서 `type`과 경로 앞부분이 맞는 범주를 찾는다. 맞는 것이 없으면 `undefined`다.
+ * 색 경로는 조각을 `-`로 잇고(`outline-focus`) 나머지는 `.`으로 이으므로(`outline.width.focus`), 두 단계에서 붙이는 구분자가 다르다.
+ * @example `bg-surface` → `color`, `outline-focus` → `focusRing`, `spacing.4` → `spacing`, `outline.width.focus` → `focusRing`
  */
 function findCategory(token: PublicToken): TokenCategory | undefined {
   if (token.type === "color") {
