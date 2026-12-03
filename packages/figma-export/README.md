@@ -41,7 +41,7 @@ try {
 
 | 이름 | 하는 일 |
 |---|---|
-| `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 토큰 JSON 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다(`{ primitive, semantic: { light, dark }, style }`. Style 파일이 없으면 `style`은 빈 객체). 위반이 있으면 `TokenValidationError`를 던집니다. 빌드처럼 검증 실패가 곧 멈춰야 할 상황인 곳에서 씁니다. |
+| `parseFigmaTokens(files)` | 파일 묶음의 파일 구성과 토큰 JSON 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려줍니다(`{ primitive, semantic: { light, dark }, style }`). 위반이 있으면 `TokenValidationError`를 던집니다. 빌드처럼 검증 실패가 곧 멈춰야 할 상황인 곳에서 씁니다. |
 | `safeParseFigmaTokens(files)` | `parseFigmaTokens`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, collections }`, 위반이 있으면 `{ ok: false, violations }`입니다. 플러그인 화면과 `figma-sync` workflow처럼 위반을 사용자에게 보여 주는 곳에서 씁니다. |
 | `diffFigmaTokens({ before, after })` | 파일 묶음 두 개를 토큰 단위로 비교해 추가(`added`), 삭제(`removed`), 값 변경(`changed`)을 돌려줍니다. 아래 "토큰 비교"를 참고하세요. 두 묶음 모두 `parseFigmaTokens`로 검사하므로 위반이 있으면 `TokenValidationError`를 던집니다. |
 | `encodeFileBundle(files)` | 파일 묶음(`FileBundle`, 경로 → 파일 내용 문자열)을 JSON 객체 하나로 쓰고 gzip으로 압축해 base64 문자열로 바꿉니다(`Promise<string>`). 토큰에 묶이지 않은 형식이라 토큰과 아이콘 묶음이 함께 씁니다. 플러그인이 동기화 workflow의 dispatch input으로 보냅니다. |
@@ -68,7 +68,7 @@ try {
 | `InputViolation` | `rule`(`dispatch-input`), `detail` | `decodeFileBundle` |
 
 ```txt
-Semantic/light.tokens.json ring-offset [reference-exists] 참조 대상 토큰이 없다: color.white
+Semantic/light.tokens.json bg-hover [reference-exists] 참조 대상 토큰이 없다: color.white
 Semantic/dark.tokens.json [token-files] 파일이 없다
 chevron-down.svg [icon-color] fill과 stroke에 쓰는 색은 하나여야 한다: #000, #fff
 [dispatch-input] base64가 아니다
@@ -130,7 +130,7 @@ diffFigmaIcons({ before: mainFiles, after: exportedFiles });
 
 ## 동기화 workflow 스크립트
 
-[`scripts/figma-sync.ts`](./scripts/figma-sync.ts)는 `figma-sync` workflow(`.github/workflows/figma-sync.yml`)가 의존성 설치 없이 Node로 바로 돌리는 스크립트입니다. 그래서 같은 패키지의 `src/`를 상대 경로로 읽고, Node 내장 모듈 말고는 import하지 않습니다. `src/index.ts`는 아이콘 검증(SVGO)까지 다시 내보내므로 import하지 않고 토큰 모듈을 직접 import합니다. [`scripts/figma-sync.test.ts`](./scripts/figma-sync.test.ts)가 `node_modules` 없는 폴더에서 스크립트를 실제로 돌려 이를 확인합니다. 검증과 PR 본문 계산은 [`scripts/figma-sync.helper/prepare-figma-sync.ts`](./scripts/figma-sync.helper/prepare-figma-sync.ts)의 `prepareFigmaSync`가 하고, 통과하면 `packages/tokens/tokens/` 아래 세 파일만 덮어씁니다.
+[`scripts/figma-sync.ts`](./scripts/figma-sync.ts)는 `figma-sync` workflow(`.github/workflows/figma-sync.yml`)가 의존성 설치 없이 Node로 바로 돌리는 스크립트입니다. 그래서 같은 패키지의 `src/`를 상대 경로로 읽고, Node 내장 모듈 말고는 import하지 않습니다. `src/index.ts`는 아이콘 검증(SVGO)까지 다시 내보내므로 import하지 않고 토큰 모듈을 직접 import합니다. [`scripts/figma-sync.test.ts`](./scripts/figma-sync.test.ts)가 `node_modules` 없는 폴더에서 스크립트를 실제로 돌려 이를 확인합니다. 검증과 PR 본문 계산은 [`scripts/figma-sync.helper/prepare-figma-sync.ts`](./scripts/figma-sync.helper/prepare-figma-sync.ts)의 `prepareFigmaSync`가 하고, 통과하면 `packages/tokens/tokens/` 아래 네 파일만 덮어씁니다.
 
 [`scripts/figma-sync-icons.ts`](./scripts/figma-sync-icons.ts)는 `figma-sync-icons` workflow(`.github/workflows/figma-sync-icons.yml`)가 Node로 바로 돌리는 스크립트입니다. 같은 패키지의 `src/`를 상대 경로로 읽지만, 아이콘 검증과 비교가 SVGO를 쓰므로 workflow가 이 패키지의 `dependencies`만 먼저 설치합니다. 검증과 PR 본문 계산은 [`scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts`](./scripts/figma-sync-icons.helper/prepare-figma-sync-icons.ts)의 `prepareFigmaSyncIcons`가 하고, 통과하면 `packages/icons/svg/`를 input의 Icon으로 맞춥니다. 묶음에 없는 SVG는 지웁니다. 다만 Icon이 하나도 없는 묶음은 `main`의 Icon을 모두 지우게 되므로 실패로 막습니다.
 
@@ -147,7 +147,7 @@ diffFigmaIcons({ before: mainFiles, after: exportedFiles });
 
 함수가 무엇을 받아 무엇을 돌려주는지는 각 파일 옆의 `*.test.ts`에서 볼 수 있습니다.
 
-[`fixtures/`](./fixtures/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트하고, tokens 빌드 테스트도 기본 export를 읽습니다. 두 패키지는 이 fixture를 파일 경로로 읽습니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 이 패키지, tokens 빌드, 변환기를 함께 고칩니다. Figma가 낸 그대로 두므로 Prettier가 건드리지 않습니다.
+[`fixtures/`](./fixtures/)에는 2026-11에 같은 Figma 상태에서 뜬 두 가지가 있습니다. 2026-12 토큰 스펙에서 Figma의 `ring-offset` 변수를 지웠을 때 두 가지에서 그 변수만 손으로 지웠습니다. `snapshot.json`은 Plugin API로 읽은 collection과 variable이고, `Primitive/`와 `Semantic/`은 그 순간의 기본 export입니다. 토큰 내보내기 플러그인의 변환기는 앞의 것을 입력으로, 뒤의 것을 기대값으로 테스트하고, tokens 빌드 테스트도 기본 export를 읽습니다. 두 패키지는 이 fixture를 파일 경로로 읽습니다. Figma가 export 형식을 바꾸면 이 fixture를 다시 떠서 이 패키지, tokens 빌드, 변환기를 함께 고칩니다. Figma가 낸 형식 그대로 두므로 Prettier가 건드리지 않습니다. 테스트 helper `readFigmaExportFixture`는 기본 export 세 파일에 빈 Style 파일(`{}`, Style이 없는 Figma에서 플러그인이 내는 것)을 더해 토큰 파일 네 개로 읽습니다.
 
 [`fixtures/style/`](./fixtures/style/)에는 토큰 내보내기 플러그인의 Style 변환을 테스트하는 입력과 기대값이 있습니다. Style은 Figma 기본 export에 나오지 않으므로, 기대값을 Figma에서 뜰 수 없어 손으로 썼습니다(ADR-0012).
 

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tokens:
-        description: '토큰 파일 세 개. 파일 경로(예: "Primitive/default.tokens.json") → 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것'
+        description: '토큰 파일 네 개(Primitive, Semantic 둘, Style). 파일 경로(예: "Primitive/default.tokens.json") → 내용(문자열) JSON 객체를 gzip으로 압축하고 base64로 바꾼 것'
         required: true
         type: string
       title:
@@ -50,7 +50,7 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # 통과하면 packages/tokens/tokens/의 토큰 파일(세 파일과, input에 있으면 Style 파일)만 덮어쓰고 PR 본문을 쓴다
+      # 통과하면 packages/tokens/tokens/의 토큰 파일 네 개만 덮어쓰고 PR 본문을 쓴다
       - name: Validate tokens
         env:
           FIGMA_SYNC_TOKENS: ${{ inputs.tokens }}

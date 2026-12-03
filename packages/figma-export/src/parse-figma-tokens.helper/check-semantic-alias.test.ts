@@ -19,7 +19,7 @@ describe(checkSemanticAlias.name, () => {
           value: WHITE,
           extensions: toCrossAlias("color/white").$extensions,
         }),
-        toToken({ path: "ring-offset", value: "{bg-surface}" }),
+        toToken({ path: "bg-hover", value: "{bg-surface}" }),
         toToken({
           path: "alpha.90",
           value: { ...WHITE, alpha: 0.9 },

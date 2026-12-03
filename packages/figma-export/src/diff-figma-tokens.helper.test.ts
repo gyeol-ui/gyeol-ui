@@ -70,7 +70,7 @@ describe(toTokenValue.name, () => {
   it("같은 collection 안의 alias는 참조 문자열의 중괄호 안을 토큰 경로로 둔다", () => {
     // given, when
     const value = toTokenValue(
-      toToken({ path: "ring-offset", value: "{bg-surface}" }),
+      toToken({ path: "bg-hover", value: "{bg-surface}" }),
     );
 
     // then

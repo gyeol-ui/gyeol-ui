@@ -97,7 +97,7 @@ describe(wrapInColorSchemeBlock.name, () => {
       selectors: [':root[data-color-scheme="dark"]'],
       variables: [
         "--gyeol-bg-surface: var(--gyeol-color-gray-900);",
-        "--gyeol-ring-offset: var(--gyeol-bg-surface);",
+        "--gyeol-bg-hover: var(--gyeol-bg-surface);",
       ].join("\n"),
     });
 
@@ -107,7 +107,7 @@ describe(wrapInColorSchemeBlock.name, () => {
         ':root[data-color-scheme="dark"] {',
         "  color-scheme: dark;",
         "  --gyeol-bg-surface: var(--gyeol-color-gray-900);",
-        "  --gyeol-ring-offset: var(--gyeol-bg-surface);",
+        "  --gyeol-bg-hover: var(--gyeol-bg-surface);",
         "}",
         "",
       ].join("\n"),
@@ -256,7 +256,6 @@ describe(toStyleDictionaryTokens.name, () => {
     });
     expect(tokens.semantic.dark).toMatchObject({
       "bg-surface": { $type: "color", $value: "{color.gray.950}" },
-      "ring-offset": { $type: "color", $value: "{bg-surface}" },
     });
   });
 

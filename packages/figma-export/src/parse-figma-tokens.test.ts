@@ -11,7 +11,7 @@ import { editTokenFile } from "../__test__/edit-token-file.ts";
 import { toComposedColor } from "./__test__/token-fixture.ts";
 
 describe(parseFigmaTokens.name, () => {
-  it("Figma 기본 export 세 파일을 그대로 넣으면 검증을 통과하고 파일마다 JSON을 돌려준다", async () => {
+  it("Figma 기본 export 세 파일과 빈 Style 파일을 넣으면 검증을 통과하고 파일마다 JSON을 돌려준다", async () => {
     // given
     const files = await readFigmaExportFixture();
 
@@ -24,7 +24,7 @@ describe(parseFigmaTokens.name, () => {
     expect(collections.semantic.dark).toHaveProperty(["border-default"]);
   });
 
-  it("파일이 세 개가 아니면 다른 규칙을 보기 전에 TokenValidationError를 던진다", async () => {
+  it("파일이 네 개가 아니면 다른 규칙을 보기 전에 TokenValidationError를 던진다", async () => {
     // given: dark가 빠지고, 내용이 JSON이 아닌 다른 mode가 있다
     const { [FIGMA_TOKEN_FILES.semantic.dark]: _dark, ...files } =
       await readFigmaExportFixture();
@@ -173,12 +173,21 @@ describe(`${parseFigmaTokens.name}의 Text Style`, () => {
     });
   });
 
-  it("Style 파일이 없으면 빈 Style을 돌려준다", async () => {
-    // given, when
-    const collections = parseFigmaTokens(await readFigmaExportFixture());
+  it("Style 파일이 없으면 다른 규칙을 보기 전에 TokenValidationError를 던진다", async () => {
+    // given: 기본 export 세 파일만 있다
+    const { [FIGMA_TOKEN_FILES.style]: _style, ...files } =
+      await readFigmaExportFixture();
+
+    // when
+    const parse = () => parseFigmaTokens(files);
 
     // then
-    expect(collections.style).toEqual({});
+    expect(parse).toThrow(
+      [
+        "토큰 JSON이 규칙을 1곳에서 어겼다.",
+        "  Style/default.tokens.json [token-files] 파일이 없다",
+      ].join("\n"),
+    );
   });
 
   it("참조가 아닌 필드, 빠진 필드, 다른 글꼴을 가리키는 fontFamily, px가 아닌 lineHeight, 없는 변수 참조를 알린다", async () => {

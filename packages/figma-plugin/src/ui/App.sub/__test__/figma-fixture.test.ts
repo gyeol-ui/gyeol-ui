@@ -20,7 +20,7 @@ describe(readSnapshotFixture.name, () => {
       "Primitive",
       "Semantic",
     ]);
-    expect(snapshot.variables).toHaveLength(31);
+    expect(snapshot.variables).toHaveLength(30);
   });
 });
 
@@ -58,7 +58,7 @@ describe(readTokenSourceSnapshotFixture.name, () => {
 
     // then
     const [primitive, semantic] = snapshot.collections;
-    expect(snapshot.variables).toHaveLength(31 + 30);
+    expect(snapshot.variables).toHaveLength(30 + 30);
     expect(primitive?.variableIds).toContain("VariableID:58:2");
     expect(semantic?.variableIds).toContain("VariableID:58:40");
     expect(snapshot.textStyles).toHaveLength(10);
@@ -77,7 +77,7 @@ describe(readExpectedStyleFileFixture.name, () => {
 });
 
 describe(readFigmaExportFixture.name, () => {
-  it("세 파일을 토큰 폴더 기준 경로로 묶어 텍스트로 읽는다", async () => {
+  it("기본 export 세 파일과 빈 Style 파일을 토큰 폴더 기준 경로로 묶어 텍스트로 읽는다", async () => {
     // given, when
     const files = await readFigmaExportFixture();
 
@@ -86,10 +86,12 @@ describe(readFigmaExportFixture.name, () => {
       FIGMA_TOKEN_FILES.primitive,
       FIGMA_TOKEN_FILES.semantic.light,
       FIGMA_TOKEN_FILES.semantic.dark,
+      FIGMA_TOKEN_FILES.style,
     ]);
     expect(files[FIGMA_TOKEN_FILES.semantic.dark]).toContain(
       '"com.figma.modeName": "dark"',
     );
+    expect(files[FIGMA_TOKEN_FILES.style]).toBe("{}");
   });
 });
 

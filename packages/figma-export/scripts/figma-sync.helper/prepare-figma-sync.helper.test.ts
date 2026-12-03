@@ -33,7 +33,7 @@ describe(formatSyncPrBody.name, () => {
         {
           collection: "Semantic",
           mode: "light",
-          path: "ring-offset",
+          path: "bg-hover",
           before: { kind: "alias", target: "bg-surface" },
           after: { kind: "alias", target: "bg-subtle" },
         },
@@ -61,7 +61,7 @@ describe(formatSyncPrBody.name, () => {
         "",
         "| collection | mode | 토큰 | 전 | 후 |",
         "| --- | --- | --- | --- | --- |",
-        "| Semantic | light | `ring-offset` | `{bg-surface}` | `{bg-subtle}` |",
+        "| Semantic | light | `bg-hover` | `{bg-surface}` | `{bg-subtle}` |",
         "",
       ].join("\n"),
     );

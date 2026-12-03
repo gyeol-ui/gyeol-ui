@@ -7,7 +7,6 @@ describe(toThemeDeclarations.name, () => {
     ["fg-on-accent", "--text-color-fg-on-accent"],
     ["border-default", "--border-color-border-default"],
     ["outline-focus", "--outline-color-outline-focus"],
-    ["ring-offset", "--ring-offset-color-ring-offset"],
     ["alpha.90", "--background-color-alpha-90"],
   ])("색 %s → %s", (path, variable) => {
     // given, when, then
@@ -92,6 +91,10 @@ describe(toThemeDeclarations.name, () => {
     ["background-muted", "color"],
     // 그룹이 아닌 alpha
     ["alpha", "color"],
+    // 표에 없는 Role(포커스 링의 틈은 투명해서 색이 없다)
+    ["ring-offset", "color"],
+    // Role 뒤에 이름이 없음
+    ["outline", "color"],
     // 표에 없는 범주
     ["size.4", "dimension"],
     // 범주만 있고 이름이 없음

@@ -6,14 +6,14 @@ describe(formatViolation.name, () => {
     // given, when
     const line = formatViolation({
       file: "Semantic/light.tokens.json",
-      path: "ring-offset",
+      path: "bg-hover",
       rule: "reference-exists",
       detail: "참조 대상 토큰이 없다: color.white",
     });
 
     // then
     expect(line).toBe(
-      "Semantic/light.tokens.json ring-offset [reference-exists] 참조 대상 토큰이 없다: color.white",
+      "Semantic/light.tokens.json bg-hover [reference-exists] 참조 대상 토큰이 없다: color.white",
     );
   });
 

@@ -36,13 +36,17 @@ const MINIMAL = {
   dark: {
     "bg-surface": toCrossAlias("color/black"),
   },
+  /** Style이 없는 Figma에서 플러그인이 내는 Style 파일 */
+  style: {},
 };
 
 /** MINIMAL의 키 → 토큰 폴더 기준 파일 경로 */
-const toTokenFilePath = (key: keyof typeof MINIMAL): string =>
-  key === "primitive"
-    ? FIGMA_TOKEN_FILES.primitive
-    : FIGMA_TOKEN_FILES.semantic[key];
+const TOKEN_FILE_PATHS: Record<keyof typeof MINIMAL, string> = {
+  primitive: FIGMA_TOKEN_FILES.primitive,
+  light: FIGMA_TOKEN_FILES.semantic.light,
+  dark: FIGMA_TOKEN_FILES.semantic.dark,
+  style: FIGMA_TOKEN_FILES.style,
+};
 
 /**
  * 임시 토큰 폴더를 만든다. 넘기지 않은 파일은 MINIMAL의 것을 쓴다.
@@ -54,8 +58,8 @@ async function createTokensDir(
   const contents = { ...MINIMAL, ...files };
   const tokensDir = await mkdtemp(join(tmpdir(), "gyeol-tokens-"));
   onTestFinished(() => rm(tokensDir, { recursive: true, force: true }));
-  for (const key of ["primitive", "light", "dark"] as const) {
-    const path = join(tokensDir, toTokenFilePath(key));
+  for (const key of ["primitive", "light", "dark", "style"] as const) {
+    const path = join(tokensDir, TOKEN_FILE_PATHS[key]);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, JSON.stringify(contents[key]));
   }
@@ -166,17 +170,6 @@ describe(buildTokens.name, () => {
       ]) {
         expect(root).toContain(line);
       }
-    });
-
-    it("Style 파일이 없으면 Text Style 없이 빌드한다", async () => {
-      // given
-      const tokensDir = await createTokensDir({});
-
-      // when
-      const { css } = await buildTokens(tokensDir);
-
-      // then
-      expect(css).not.toContain("--gyeol-typography-");
     });
   });
 
@@ -297,7 +290,7 @@ describe(buildTokens.name, () => {
       const { css } = await buildTokens(resolveFixturePath("valid"));
 
       // then
-      expect(css).toContain("--gyeol-ring-offset: var(--gyeol-bg-surface);");
+      expect(css).toContain("--gyeol-bg-hover: var(--gyeol-bg-surface);");
     });
 
     it("Composed Color가 Semantic을 가리키면 그 Semantic 변수를 color-mix()로 섞는다", async () => {
@@ -357,7 +350,7 @@ describe(buildTokens.name, () => {
 
       // then
       expect(tokens.bgSurface).toBe("var(--gyeol-bg-surface)");
-      expect(tokens.ringOffset).toBe("var(--gyeol-ring-offset)");
+      expect(tokens.bgHover).toBe("var(--gyeol-bg-hover)");
       expect(tokens.alpha[90]).toBe("var(--gyeol-alpha-90)");
       expect(tokens.spacing[4]).toBe("var(--gyeol-spacing-4)");
       expect(tokens.radius.md).toBe("var(--gyeol-radius-md)");
@@ -392,9 +385,9 @@ describe(buildTokens.name, () => {
 
       // then: Semantic → Semantic 참조도 실제 색으로 푼다
       expect(values.light.bgSurface).toBe("#ffffff");
-      expect(values.light.ringOffset).toBe("#ffffff");
+      expect(values.light.bgHover).toBe("#ffffff");
       expect(values.dark.bgSurface).toBe("#18181b");
-      expect(values.dark.ringOffset).toBe("#18181b");
+      expect(values.dark.bgHover).toBe("#18181b");
     });
 
     it("Composed Color는 원본에 적힌 계산된 색을 rgba()로 담는다", async () => {
@@ -442,9 +435,9 @@ describe(buildTokens.name, () => {
           cssVariable: "--gyeol-border-default",
         },
         {
-          path: "ring-offset",
+          path: "bg-hover",
           type: "color",
-          cssVariable: "--gyeol-ring-offset",
+          cssVariable: "--gyeol-bg-hover",
         },
         {
           path: "alpha.90",
@@ -686,7 +679,6 @@ describe(buildTokens.name, () => {
       expect(css).toMatch(/--gyeol-spacing-4: \d+px;/);
       expect(css).toMatch(/--gyeol-radius-md: \d+px;/);
       expect(css).toMatch(/--gyeol-bg-surface: var\(--gyeol-\S+\);/);
-      expect(css).toContain("--gyeol-ring-offset: var(--gyeol-bg-surface);");
       expect(css).toContain(
         "--gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);",
       );
@@ -721,7 +713,7 @@ describe(buildTokens.name, () => {
       await expect(result).rejects.toThrow("ENOENT");
     });
 
-    it("Semantic 파일이 없으면 빠진 파일마다 알린다", async () => {
+    it("Semantic 파일과 Style 파일이 없으면 빠진 파일마다 알린다", async () => {
       // given: Primitive 파일만 있는 토큰 폴더
       const tokensDir = await mkdtemp(join(tmpdir(), "gyeol-tokens-"));
       onTestFinished(() => rm(tokensDir, { recursive: true, force: true }));
@@ -740,6 +732,7 @@ describe(buildTokens.name, () => {
         violations: [
           { file: "Semantic/light.tokens.json", rule: "token-files" },
           { file: "Semantic/dark.tokens.json", rule: "token-files" },
+          { file: "Style/default.tokens.json", rule: "token-files" },
         ],
       });
     });
@@ -1206,7 +1199,7 @@ describe(buildTokens.name, () => {
         "bg-surface": toCrossAlias("color/white"),
         "fg-on-accent": toCrossAlias("color/black"),
         "border-default": toCrossAlias("color/black"),
-        "ring-offset": toSameAlias("{bg-surface}"),
+        "bg-hover": toSameAlias("{bg-surface}"),
         alpha: {
           "90": toComposedColor({
             targetVariableName: "bg-surface",
@@ -1493,11 +1486,11 @@ describe(buildTokens.name, () => {
     it("Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없다", async () => {
       // given: bg-accent는 dark에만 있는 토큰이 아니라, light 파일 안에서 찾는다
       const tokensDir = await createTokensDir({
-        light: { ...MINIMAL.light, "ring-offset": toSameAlias("{bg-accent}") },
+        light: { ...MINIMAL.light, "bg-hover": toSameAlias("{bg-accent}") },
         dark: {
           ...MINIMAL.dark,
           "bg-accent": toCrossAlias("color/white"),
-          "ring-offset": toSameAlias("{bg-accent}"),
+          "bg-hover": toSameAlias("{bg-accent}"),
         },
       });
 
@@ -1510,7 +1503,7 @@ describe(buildTokens.name, () => {
         violations: [
           {
             file: "Semantic/light.tokens.json",
-            path: "ring-offset",
+            path: "bg-hover",
             rule: "reference-exists",
           },
           {
@@ -1580,7 +1573,7 @@ describe(buildTokens.name, () => {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",
           borderDefault: "var(--gyeol-border-default)",
-          ringOffset: "var(--gyeol-ring-offset)",
+          bgHover: "var(--gyeol-bg-hover)",
           alpha: {
             90: "var(--gyeol-alpha-90)",
           },
@@ -1675,7 +1668,7 @@ describe(buildTokens.name, () => {
             bgSurface: "#ffffff",
             fgDefault: "#18181b",
             borderDefault: "#18181b",
-            ringOffset: "#ffffff",
+            bgHover: "#ffffff",
             alpha: {
               90: "rgba(255, 255, 255, 0.9)",
             },
@@ -1685,7 +1678,7 @@ describe(buildTokens.name, () => {
             bgSurface: "#18181b",
             fgDefault: "#ffffff",
             borderDefault: "rgba(255, 255, 255, 0.1)",
-            ringOffset: "#18181b",
+            bgHover: "#18181b",
             alpha: {
               90: "rgba(24, 24, 27, 0.9)",
             },
@@ -1757,7 +1750,7 @@ describe(buildTokens.name, () => {
           --gyeol-fg-default: var(--gyeol-color-gray-900);
           --gyeol-border-default: var(--gyeol-color-gray-900);
           --gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 10%, transparent);
-          --gyeol-ring-offset: var(--gyeol-bg-surface);
+          --gyeol-bg-hover: var(--gyeol-bg-surface);
           --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
         }
 
@@ -1768,7 +1761,7 @@ describe(buildTokens.name, () => {
             --gyeol-fg-default: var(--gyeol-color-white);
             --gyeol-border-default: color-mix(in srgb, var(--gyeol-color-white) 10%, transparent);
             --gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 40%, transparent);
-            --gyeol-ring-offset: var(--gyeol-bg-surface);
+            --gyeol-bg-hover: var(--gyeol-bg-surface);
             --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
           }
         }
@@ -1779,7 +1772,7 @@ describe(buildTokens.name, () => {
           --gyeol-fg-default: var(--gyeol-color-white);
           --gyeol-border-default: color-mix(in srgb, var(--gyeol-color-white) 10%, transparent);
           --gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 40%, transparent);
-          --gyeol-ring-offset: var(--gyeol-bg-surface);
+          --gyeol-bg-hover: var(--gyeol-bg-surface);
           --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
         }
         "

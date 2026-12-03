@@ -49,7 +49,7 @@ export type FigmaTokenFiles = FileBundle;
 export interface TokenCollections {
   primitive: Record<string, unknown>;
   semantic: Record<ColorScheme, Record<string, unknown>>;
-  /** Text Style과 Effect Style을 담은 DTCG 그룹. Style 파일이 없으면 빈 객체다 */
+  /** Text Style과 Effect Style을 담은 DTCG 그룹 */
   style: Record<string, unknown>;
 }
 
@@ -67,7 +67,7 @@ export type FigmaTokensParseResult =
   | { ok: false; violations: TokenViolation[] };
 
 /**
- * Figma 기본 export 파일 세 개와 Style 파일(있으면)을 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
+ * Figma 기본 export 파일 세 개와 Style 파일을 읽어 검증 규칙을 모두 검사하고, 파일마다 JSON 객체를 돌려준다.
  * 검사는 {@link safeParseFigmaTokens}와 같다. 위반이 있으면 모두 담은 `TokenValidationError`를 던진다.
  * 검증 실패가 곧 멈춰야 할 상황인 곳(빌드, 저장소의 파일 비교)에서 쓴다.
  */
@@ -80,8 +80,7 @@ export function parseFigmaTokens(files: FigmaTokenFiles): TokenCollections {
 /**
  * {@link parseFigmaTokens}와 같은 검사를 하고, 위반을 던지지 않고 결과로 돌려준다.
  * 실패를 사용자에게 보여 주는 경계(플러그인 화면, workflow 진입)에서 쓴다.
- * - 파일이 {@link FIGMA_TOKEN_FILES}의 Primitive, Semantic 세 개와 (있으면) Style이 아니면 다른 규칙을 보기 전에 그 위반만 돌려준다.
- *   Style은 첫 동기화 전까지 없어도 된다
+ * - 파일이 {@link FIGMA_TOKEN_FILES}의 네 개(Primitive, Semantic 둘, Style)가 아니면 다른 규칙을 보기 전에 그 위반만 돌려준다
  * - JSON이 아니거나 최상위가 객체가 아닌 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 돌려준다
  * - 나머지 규칙은 첫 위반에서 멈추지 않고 모두 모아 돌려준다
  */
@@ -93,8 +92,8 @@ export function safeParseFigmaTokens(
     expected: [
       FIGMA_TOKEN_FILES.primitive,
       ...COLOR_SCHEMES.map((c) => FIGMA_TOKEN_FILES.semantic[c]),
+      FIGMA_TOKEN_FILES.style,
     ],
-    optional: [FIGMA_TOKEN_FILES.style],
   });
   if (fileViolations.length > 0) {
     return { ok: false, violations: fileViolations };
@@ -109,10 +108,7 @@ export function safeParseFigmaTokens(
     file: FIGMA_TOKEN_FILES.semantic.light,
   });
   const dark = parseTokenJson({ files, file: FIGMA_TOKEN_FILES.semantic.dark });
-  const style =
-    files[FIGMA_TOKEN_FILES.style] === undefined
-      ? ({ ok: true, json: {} } as const)
-      : parseTokenJson({ files, file: FIGMA_TOKEN_FILES.style });
+  const style = parseTokenJson({ files, file: FIGMA_TOKEN_FILES.style });
   if (!primitive.ok || !light.ok || !dark.ok || !style.ok) {
     return {
       ok: false,

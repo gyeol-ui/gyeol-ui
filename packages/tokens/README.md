@@ -2,7 +2,7 @@
 
 gyeol-ui의 Design Token 패키지입니다.
 
-> 🚧 토큰은 Figma 라이브러리에서 내보낸 것이고, 값과 이름은 Figma에서 바뀔 수 있습니다. 지금은 Primitive Token(색, 간격, 모서리)과 Semantic Token만 있습니다. 글자 토큰(`--gyeol-font-*`, Text Style `--gyeol-typography-*`)과 그림자 토큰(`--gyeol-shadow-*`, Effect Style 포함)은 빌드가 지원하고, Figma에서 첫 동기화를 하면 들어옵니다.
+> 🚧 토큰은 Figma 라이브러리에서 내보낸 것이고, 값과 이름은 Figma에서 바뀔 수 있습니다.
 
 ## 설치
 
@@ -35,7 +35,7 @@ import "@gyeol-ui/tokens/tokens.css";
 
 | 범주 | 변수 | 공개 API |
 |---|---|---|
-| Semantic 색 | `--gyeol-bg-surface`, `--gyeol-bg-subtle`, `--gyeol-fg-default`, `--gyeol-fg-muted`, `--gyeol-border-default`, `--gyeol-bg-accent`, `--gyeol-fg-on-accent`, `--gyeol-ring-offset`, `--gyeol-alpha-90` | 예 |
+| Semantic 색 | `--gyeol-bg-surface`, `--gyeol-bg-subtle`, `--gyeol-fg-default`, `--gyeol-fg-muted`, `--gyeol-border-default`, `--gyeol-bg-accent`, `--gyeol-fg-on-accent`, `--gyeol-outline-focus`, `--gyeol-shadow-default`, `--gyeol-alpha-90` | 예 |
 | 간격 | `--gyeol-spacing-{1, 2, 3, 4, 6, 8}` (4px의 배수, `spacing-4` = 16px) | 예 |
 | 모서리 | `--gyeol-radius-{sm, md, full}` | 예 |
 | 모션 | `--gyeol-motion-duration-*` (ms, 예: `100ms`), `--gyeol-motion-easing-*` (CSS easing, 예: `cubic-bezier(0.2, 0, 0, 1)`) | 예 |
@@ -213,14 +213,14 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | 규칙 이름 | 규칙 |
 |---|---|
 | `dispatch-input` | 동기화 workflow가 받은 dispatch input은 base64로 바꾼 gzip이고, 압축을 풀면 파일 경로 → 파일 내용(문자열) JSON 객체입니다. `decodeFileBundle`이 검사하고, 다른 규칙을 보기 전에 실패합니다. input 전체의 위반이라 파일과 토큰 경로 없이 나옵니다. |
-| `token-files` | 토큰 폴더에는 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json` 세 파일과, 있으면 `Style/default.tokens.json`만 둡니다. Style 파일은 첫 동기화 전까지 없어도 됩니다. 다른 collection이나 mode의 파일이 있거나 하나라도 빠지면 다른 규칙을 보기 전에 실패합니다. 파일 자체의 위반이라 토큰 경로 없이 나옵니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 보지 않습니다. |
+| `token-files` | 토큰 폴더에는 `Primitive/default.tokens.json`, `Semantic/light.tokens.json`, `Semantic/dark.tokens.json`, `Style/default.tokens.json` 네 파일만 둡니다. 다른 collection이나 mode의 파일이 있거나 하나라도 빠지면 다른 규칙을 보기 전에 실패합니다. 파일 자체의 위반이라 토큰 경로 없이 나옵니다. `.`으로 시작하는 파일(`.DS_Store` 등)은 보지 않습니다. |
 | `token-json` | 세 파일은 모두 JSON이고 최상위가 객체입니다. 깨진 파일이 있으면 그런 파일을 모두 모아, 다른 규칙을 보기 전에 실패합니다. `token-files`처럼 토큰 경로 없이 나옵니다. |
 | `primitive-type` | Primitive의 `$type`은 `color`, `number`, `string`, `duration`, `easing` 중 하나입니다. `duration`은 `motion.duration.*`, `easing`은 `motion.easing.*`, `string`(글꼴 이름)은 `font.*` 경로에서만 됩니다(`motion.duration.fast`, `font.family.sans`). Tailwind 테마가 경로로 클래스를 정하므로, 엇갈리면 `ease-*` 클래스에 시간이 들어갑니다. |
 | `primitive-real-value` | Primitive는 실제 값만 둡니다. alias(`{…}`나 `com.figma.aliasData`)와 Composed Color를 쓰지 않습니다. 색 값 자체의 `alpha`는 실제 값이므로 됩니다. |
 | `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 alias이거나 Composed Color입니다. Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둡니다. |
 | `semantic-color` | Semantic의 `$type`은 `color`만 됩니다. |
 | `semantic-names-match` | `Semantic/light.tokens.json`과 `Semantic/dark.tokens.json`에 같은 이름의 토큰이 모두 있어야 합니다. 빠진 쪽 파일의 위반으로 나옵니다. |
-| `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `outline`, `shadow`, `ring-offset`) 중 하나입니다. 이름이 Role과 같거나(`ring-offset`) `Role-`로 시작해야 합니다(`bg-surface`, `fg-on-accent`). `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
+| `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `outline`, `shadow`) 중 하나입니다. 이름은 `Role-`로 시작하고 그 뒤에 이름이 있어야 합니다(`bg-surface`, `fg-on-accent`). Role만으로 된 이름(`outline`)은 안 됩니다. `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
 | `path-structure` | 경로는 최대 3단계입니다. Primitive는 `범주/(그룹)/이름`(2–3단계, 예: `spacing.4`, `color.gray.900`), Semantic은 `(그룹)/이름`(1–2단계, 예: `bg-surface`, `alpha.90`)입니다. Figma 변수 이름으로는 `color/gray/900`입니다. |
 | `kebab-case` | 경로의 모든 이름 칸은 kebab-case(소문자, 숫자, `-`)입니다. |
 | `css-name-unique` | 모든 토큰의 CSS 변수 이름이 서로 달라야 합니다. `bg/surface`와 `bg-surface`는 모두 `--gyeol-bg-surface`가 되어 겹칩니다. Semantic은 Primitive와도 겹치면 안 됩니다. |

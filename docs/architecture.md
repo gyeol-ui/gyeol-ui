@@ -84,7 +84,7 @@ tools/
     - 범주별 Primitive 예: `font.size.md`, `font.line-height.md`, `font.weight.semibold`, `font.family.sans`, `shadow.offset-y.md`, `outline.width.focus`, `outline.offset.focus`, `motion.duration.fast`, `motion.easing.standard`
     - 이름은 kebab-case다. 그룹은 한 단계까지만 둔다.
     - 모든 토큰의 CSS 변수 이름은 서로 달라야 한다.
-  - Semantic 이름의 첫 조각은 Role이고, 아래 표에 있는 값이어야 한다. `alpha` 그룹은 예외로 표에 따로 둔다. 토큰 빌드가 검사한다. Tailwind namespace는 Tailwind 테마에서만 쓴다.
+  - Semantic 이름의 첫 조각은 Role이고, 아래 표에 있는 값이어야 한다. 이름은 `Role-이름`(`bg-surface`)이고, Role만으로 된 이름(`outline`)은 두지 않는다. `alpha` 그룹은 예외로 표에 따로 둔다. 토큰 빌드가 검사한다. Tailwind namespace는 Tailwind 테마에서만 쓴다.
 
     | Role | 칠하는 자리 | Tailwind namespace |
     |---|---|---|
@@ -95,7 +95,7 @@ tools/
     | `shadow` | 그림자(Effect Style의 색 필드) | 없음(Style 안에서만 쓴다) |
     | `alpha` 그룹 | 배경(`bg-surface`의 투명도 단계) | `--background-color-*` |
 
-    지금 코드에 있는 `ring-offset` Role(포커스 링과 요소 사이, `--ring-offset-color-*`)은 토큰 스펙에서 지운다. 포커스 링을 `outline`으로 그리면 `outline-offset`의 틈이 투명해서 틈의 색이 필요 없다.
+    `ring-offset` Role(포커스 링과 요소 사이의 색, `--ring-offset-color-*`)은 두지 않는다. 포커스 링을 `outline`으로 그리면 `outline-offset`의 틈이 투명해서 틈의 색이 필요 없다.
   - 색은 `srgb`로 쓰고 Figma 파일의 color profile도 sRGB로 둔다. 간격과 모서리는 원본에서 단위 없는 `number`이고, 출력에서 `px`가 된다.
   - 간격의 단계 이름은 4px의 배수로 한다 (예: `spacing.4` = 16px). 모서리는 크기 단계로 이름 짓는다 (예: `radius.sm`, `radius.md`, `radius.full`).
   - Semantic의 `alpha` 그룹은 `bg-surface`의 투명도 단계이고, 숫자는 불투명도다 (예: `alpha.90` = `bg-surface` 90%). 다른 색에 투명도를 건 토큰은 용도 이름을 붙인다.
