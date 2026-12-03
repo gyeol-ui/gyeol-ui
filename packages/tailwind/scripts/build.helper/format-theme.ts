@@ -35,11 +35,6 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --spacing: initial;",
     "  --radius-*: initial;",
     "  --ease-*: initial;",
-    // 애니메이션은 토큰이 없다. 로딩 표시에 쓰는 회전(animate-spin)만 Tailwind 기본값 그대로 남기고 나머지를 지운다.
-    // namespace째(--animate-*) 비우면 spin도 사라진다
-    "  --animate-ping: initial;",
-    "  --animate-pulse: initial;",
-    "  --animate-bounce: initial;",
     // Tailwind 기본 글꼴, 글자 크기, 굵기, 자간, 줄 높이를 지운다. 글자는 Text Style과 글꼴 토큰으로만 쓴다
     "  --font-*: initial;",
     "  --text-*: initial;",

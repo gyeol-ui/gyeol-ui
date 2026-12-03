@@ -162,7 +162,7 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 - 토큰에 없는 모서리가 없습니다: `rounded-lg` 등.
 - Tailwind 기본 글자 크기, 글꼴, 굵기, 줄 높이, 자간이 없습니다: `text-sm`, `font-serif`, `font-bold`, `leading-tight`, `tracking-tight` 등. Text Style 클래스(`text-body-md`)를 씁니다.
 - Tailwind 기본 그림자와 이웃 그림자가 없습니다: `shadow-md`, `inset-shadow-sm`, `drop-shadow-md`, `text-shadow-sm` 등. Effect Style 클래스(`shadow-raised`)를 씁니다.
-- Tailwind 기본 easing과 애니메이션이 없습니다: `ease-in`, `ease-out`, `ease-in-out`, `animate-ping`, `animate-pulse`, `animate-bounce`. easing은 모션 토큰 클래스(`ease-standard`, `ease-enter`, `ease-exit`)를 씁니다. 로딩 표시에 쓰는 `animate-spin`(1초에 한 바퀴, Tailwind 기본값)만 남아 있습니다.
+- Tailwind 기본 easing이 없습니다: `ease-in`, `ease-out`, `ease-in-out`. 모션 토큰 클래스(`ease-standard`, `ease-enter`, `ease-exit`)를 씁니다.
 - `ring-offset-*` 색 클래스가 없습니다: 포커스 링은 `outline`으로 그리고 링과 요소 사이의 틈은 투명하므로 틈의 색이 필요 없습니다. `ring-offset-ring-offset` 대신 [포커스 링](#포커스-링)의 `outline-offset-focus`를 씁니다.
 
 이런 클래스를 쓰면 Tailwind가 CSS를 만들지 않으므로 스타일이 적용되지 않습니다. 필요한 값이 없으면 Figma에 토큰을 추가하도록 디자이너와 이야기하세요.
@@ -172,7 +172,7 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 - 임의값: `p-[13px]`, `bg-[#fff]`
 - 키워드: `bg-transparent`, `bg-current`, `w-full`, `p-px`
 
-breakpoint는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
+breakpoint와 애니메이션은 토큰이 없어 Tailwind 기본값을 그대로 씁니다(`animate-spin`, `animate-ping`, `animate-pulse`, `animate-bounce`).
 
 ## `tailwind-merge`
 
