@@ -185,7 +185,7 @@ PR마다:
 - 두 패키지 이상이 쓰는 개발 의존성은 `pnpm-workspace.yaml`의 `catalog`에 버전을 한 번 적고, 각 `package.json`에서는 `"catalog:"`로 받는다. 버전을 한 파일에서 올리고, 한쪽만 올려서 버전이 갈라지는 것을 막으려는 것이다. 갈라지면 깨지는 경우가 있고(예: `playwright`. CI가 한 패키지로만 chromium을 설치하고 여러 패키지가 그 브라우저를 함께 쓴다), 바로 깨지지 않아도 패키지마다 타입 검사와 테스트 동작이 조용히 달라진다(예: `typescript`, `vitest`).
 - 새 패키지에 의존성을 더할 때 그 이름이 `catalog`에 있으면 버전 숫자 대신 `"catalog:"`를 쓴다. 한 패키지만 쓰던 개발 의존성을 다른 패키지도 쓰게 되면 그때 `catalog`으로 옮긴다.
 - `private`이 아닌 배포 패키지의 `dependencies`와 `peerDependencies`는 `catalog`에 넣지 않는다. 범위와 고정 버전이 섞이지 않고, 배포되는 `package.json`에 무엇이 들어갔는지 그 파일만 보고 알 수 있게 하려는 것이다. `private` 패키지의 `dependencies`는 배포되지 않으므로 개발 의존성과 같이 다룬다.
-- CI의 `react-18` job은 `overrides`로 `react` 계열을 18로 바꿔 설치한다. `overrides`는 `catalog` 값을 덮는다.
+- `overrides`는 `catalog` 값을 덮는다. CI의 `react-18` job([`architecture.md`](./architecture.md) "품질")이 이것으로 `react` 계열을 18로 바꾼다.
 
 ## Phase를 마칠 때
 
