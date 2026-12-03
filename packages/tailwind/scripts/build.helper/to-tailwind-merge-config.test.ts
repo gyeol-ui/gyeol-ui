@@ -33,10 +33,21 @@ const FIXTURE: PublicToken[] = [
     type: "easing",
     cssVariable: "--gyeol-motion-easing-standard",
   },
+  {
+    path: "shadow-default",
+    type: "color",
+    cssVariable: "--gyeol-shadow-default",
+  },
+  {
+    path: "shadow.raised",
+    type: "shadow",
+    cssVariable: "--gyeol-shadow-raised",
+  },
+  { path: "shadow.modal", type: "shadow", cssVariable: "--gyeol-shadow-modal" },
 ];
 
 describe(toTailwindMergeConfig.name, () => {
-  it("Text Style을 text theme에, 글꼴을 font theme에, easing을 ease theme에, duration을 duration 그룹에 넣는다", () => {
+  it("Text Style을 text theme에, 글꼴을 font theme에, easing을 ease theme에, Effect Style을 shadow theme에, duration을 duration 그룹에 넣는다", () => {
     // given, when
     const config = toTailwindMergeConfig(FIXTURE);
 
@@ -47,6 +58,7 @@ describe(toTailwindMergeConfig.name, () => {
           text: ["body-md", "body-sm"],
           font: ["sans"],
           ease: ["standard"],
+          shadow: ["raised", "modal"],
         },
         classGroups: { duration: [{ duration: ["fast", "slow"] }] },
       },
@@ -66,6 +78,10 @@ describe(toTailwindMergeConfig.name, () => {
     ["ease-standard duration-fast", "ease-standard duration-fast"],
     // 같은 easing 그룹은 뒤만 남는다
     ["ease-linear ease-standard", "ease-standard"],
+    // 같은 Effect Style 그룹은 뒤만 남는다
+    ["shadow-raised shadow-modal", "shadow-modal"],
+    // Effect Style과 그림자 없애기는 같은 그룹이다
+    ["shadow-raised shadow-none", "shadow-none"],
   ])("extendTailwindMerge에 넘기면 %s를 %s로 병합한다", (input, expected) => {
     // given
     const twMerge = extendTailwindMerge(toTailwindMergeConfig(FIXTURE));

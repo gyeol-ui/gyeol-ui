@@ -40,6 +40,7 @@ describe(groupTokensByCategory.name, () => {
       motion: [],
       focusRing: [],
       typography: [],
+      shadow: [],
     });
   });
 
@@ -75,6 +76,7 @@ describe(groupTokensByCategory.name, () => {
       ],
       focusRing: [],
       typography: [],
+      shadow: [],
     });
   });
 
@@ -117,6 +119,7 @@ describe(groupTokensByCategory.name, () => {
         },
       ],
       typography: [],
+      shadow: [],
     });
   });
 
@@ -158,6 +161,54 @@ describe(groupTokensByCategory.name, () => {
       motion: [],
       focusRing: [],
       typography: [{ path: "typography.body.md", cssVariables }],
+      shadow: [],
+    });
+  });
+
+  it("Effect Style은 그림자 스토리에 넣고, Effect Style이 가리키는 그림자 Primitive는 어느 스토리에도 넣지 않는다. shadow Role 색은 색에 들어간다", () => {
+    // given, when
+    const groups = groupTokensByCategory([
+      {
+        path: "shadow-default",
+        type: "color",
+        cssVariable: "--gyeol-shadow-default",
+      },
+      {
+        path: "shadow.offset-y.sm",
+        type: "dimension",
+        cssVariable: "--gyeol-shadow-offset-y-sm",
+      },
+      {
+        path: "shadow.blur.sm",
+        type: "dimension",
+        cssVariable: "--gyeol-shadow-blur-sm",
+      },
+      {
+        path: "shadow.raised",
+        type: "shadow",
+        cssVariable: "--gyeol-shadow-raised",
+      },
+      {
+        path: "shadow.modal",
+        type: "shadow",
+        cssVariable: "--gyeol-shadow-modal",
+      },
+    ]);
+
+    // then
+    expect(groups).toEqual({
+      color: [
+        { path: "shadow-default", cssVariable: "--gyeol-shadow-default" },
+      ],
+      spacing: [],
+      radius: [],
+      motion: [],
+      focusRing: [],
+      typography: [],
+      shadow: [
+        { path: "shadow.raised", cssVariable: "--gyeol-shadow-raised" },
+        { path: "shadow.modal", cssVariable: "--gyeol-shadow-modal" },
+      ],
     });
   });
 
@@ -177,13 +228,16 @@ describe(groupTokensByCategory.name, () => {
       motion: [],
       focusRing: [],
       typography: [],
+      shadow: [],
     });
   });
 
   // 범주를 정할 수 없는 토큰을 조용히 빼면 스토리에서 사라진다. 실패해야 토큰 스토리를 고칠 수 있다
   it.each([
     // 모르는 type
-    ["shadow.md", "shadow"],
+    ["border.thin", "border"],
+    // shadow 범주 밖의 Effect Style
+    ["elevation.md", "shadow"],
     // 모르는 범주
     ["size.4", "dimension"],
     // motion 밖의 duration

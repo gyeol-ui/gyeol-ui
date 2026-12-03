@@ -130,12 +130,13 @@ export function findComposedColor(token: Token): ComposedColor | undefined {
   return { target, opacity };
 }
 
-/** 토큰이 가리키는 토큰 경로. alias의 대상, Composed Color의 대상, Text Style 필드의 참조 대상이다 */
+/** 토큰이 가리키는 토큰 경로. alias의 대상, Composed Color의 대상, Text Style과 Effect Style 필드의 참조 대상이다 */
 export const findReferences = (token: Token): string[] => [
   ...[findAliasTarget(token), findComposedColor(token)?.target].filter(
     (path) => path !== undefined,
   ),
   ...Object.values(findTypographyReferences(token)),
+  ...findShadowReferences(token).flatMap((layer) => Object.values(layer)),
 ];
 
 /** Text Style(`typography` 복합 토큰)의 필드. 모두 변수에 바인딩하고 참조로 적는다 */
@@ -166,6 +167,53 @@ export function findTypographyReferences(
       const fieldValue = value[field];
       return isReference(fieldValue) ? [[field, fieldValue.slice(1, -1)]] : [];
     }),
+  );
+}
+
+/** Effect Style(`shadow` 복합 토큰) 한 겹의 필드. 모두 변수에 바인딩하고 참조로 적는다. `blur`는 Figma의 `radius`다 */
+export const SHADOW_FIELDS = [
+  "color",
+  "offsetX",
+  "offsetY",
+  "blur",
+  "spread",
+] as const;
+
+export type ShadowField = (typeof SHADOW_FIELDS)[number];
+
+/**
+ * Effect Style의 그림자를 겹 목록으로 꺼낸다. 값이 객체 하나면 한 겹이고, 배열이면 배열의 순서대로 여러 겹이다.
+ * `shadow`가 아니거나, 값이 객체도 비어 있지 않은 객체 배열도 아니면 undefined다.
+ */
+export function findShadowLayers(
+  token: Token,
+): Record<string, unknown>[] | undefined {
+  if (token.type !== "shadow") return undefined;
+  const layers: unknown[] = Array.isArray(token.value)
+    ? token.value
+    : [token.value];
+  return layers.length > 0 && layers.every(isObject) ? layers : undefined;
+}
+
+/**
+ * Effect Style의 겹마다 참조 문자열인 필드의 참조 대상을 찾는다. 키는 필드 이름, 값은 토큰 경로다.
+ * `shadow`가 아니거나 겹을 꺼낼 수 없으면 빈 배열이다. 참조가 아닌 필드는 빠진다.
+ * @example
+ * findShadowReferences({ type: "shadow", value: { color: "{shadow-default}", blur: 2 }, … })
+ * // [{ color: "shadow-default" }]
+ */
+export function findShadowReferences(
+  token: Token,
+): Partial<Record<ShadowField, string>>[] {
+  return (findShadowLayers(token) ?? []).map((layer) =>
+    Object.fromEntries(
+      SHADOW_FIELDS.flatMap((field) => {
+        const fieldValue = layer[field];
+        return isReference(fieldValue)
+          ? [[field, fieldValue.slice(1, -1)]]
+          : [];
+      }),
+    ),
   );
 }
 

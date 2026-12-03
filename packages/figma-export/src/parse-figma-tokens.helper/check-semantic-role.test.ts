@@ -12,6 +12,7 @@ describe(checkSemanticRole.name, () => {
         toToken({ path: "fg-on-accent", value: "{color.white}" }),
         toToken({ path: "border-default", value: "{color.white}" }),
         toToken({ path: "outline-focus", value: "{color.white}" }),
+        toToken({ path: "shadow-default", value: "{color.black}" }),
         toToken({ path: "ring-offset", value: "{bg-surface}" }),
         toToken({ path: "alpha.90", value: "{bg-surface}" }),
         toToken({ path: "brand-primary", value: "{color.white}" }),
@@ -23,7 +24,7 @@ describe(checkSemanticRole.name, () => {
 
     // then
     const detail =
-      "Semantic 이름의 첫 조각은 Role(bg, fg, border, outline, ring-offset)이어야 한다. alpha 그룹만 예외다";
+      "Semantic 이름의 첫 조각은 Role(bg, fg, border, outline, shadow, ring-offset)이어야 한다. alpha 그룹만 예외다";
     expect(violations).toEqual([
       {
         file: "Semantic/light.tokens.json",

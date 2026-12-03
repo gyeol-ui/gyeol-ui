@@ -90,6 +90,17 @@ Role에 맞지 않는 조합(`text-bg-surface`, `bg-fg-default`)은 클래스가
 - `<html>`에는 `font.family.sans`가 자동으로 적용됩니다(Tailwind Preflight의 `--default-font-family`). 그래서 보통은 `font-sans`를 붙이지 않습니다.
 - Text Style이 가리키는 글자 Primitive(`font.size`, `font.weight`, `font.line-height`, `font.letter-spacing`)는 클래스가 없습니다. Figma에 없는 조합이 생기지 않게 하려는 것입니다. CSS 변수(`--gyeol-font-*`)는 그대로 씁니다.
 
+### 그림자
+
+그림자는 Figma의 Effect Style 단위로 씁니다.
+
+| 토큰 | 클래스 | 값 |
+|---|---|---|
+| `shadow.raised` (Figma Effect Style `raised`) | `shadow-raised` | `--tw-shadow: var(--gyeol-shadow-raised)` |
+
+- 그림자 색은 Semantic `shadow` Role(`shadow-default`)이라 Color Scheme을 따릅니다. `dark:`로 그림자를 따로 바꾸지 않아도 됩니다.
+- `shadow` Role 색과 Effect Style이 가리키는 그림자 Primitive(`shadow.offset-y`, `shadow.blur` 등)는 클래스가 없습니다. CSS 변수(`--gyeol-shadow-*`)는 그대로 씁니다.
+
 ## `dark:`
 
 Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래스만 쓰면 `dark:` 없이도 dark에서 맞는 색이 나옵니다. 토큰 밖의 스타일을 Color Scheme에 따라 바꿀 때 `dark:`를 씁니다.
@@ -114,12 +125,13 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 
 ## 토큰 밖의 값은 없습니다
 
-토큰이 있는 범주(색, 간격, 모서리, 글자)에서는 Tailwind 기본값을 비웠습니다. 디자인 언어 밖의 값을 실수로 쓰지 않게 하려는 것입니다.
+토큰이 있는 범주(색, 간격, 모서리, 글자, 그림자)에서는 Tailwind 기본값을 비웠습니다. 디자인 언어 밖의 값을 실수로 쓰지 않게 하려는 것입니다.
 
 - 기본 팔레트 색이 없습니다: `bg-red-500`, `bg-white`, `text-black` 등.
 - 토큰에 없는 간격 단계가 없습니다: `spacing.5` 토큰이 없으므로 `p-5`도 없습니다.
 - 토큰에 없는 모서리가 없습니다: `rounded-lg` 등.
 - Tailwind 기본 글자 크기, 글꼴, 굵기, 줄 높이, 자간이 없습니다: `text-sm`, `font-serif`, `font-bold`, `leading-tight`, `tracking-tight` 등. Text Style 클래스(`text-body-md`)를 씁니다.
+- Tailwind 기본 그림자와 이웃 그림자가 없습니다: `shadow-md`, `inset-shadow-sm`, `drop-shadow-md`, `text-shadow-sm` 등. Effect Style 클래스(`shadow-raised`)를 씁니다.
 
 이런 클래스를 쓰면 Tailwind가 CSS를 만들지 않으므로 스타일이 적용되지 않습니다. 필요한 값이 없으면 Figma에 토큰을 추가하도록 디자이너와 이야기하세요.
 
@@ -128,11 +140,11 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 - 임의값: `p-[13px]`, `bg-[#fff]`
 - 키워드: `bg-transparent`, `bg-current`, `w-full`, `p-px`
 
-그림자, breakpoint는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
+breakpoint는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
 
 ## `tailwind-merge`
 
-컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지웁니다.
+컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지우며, `shadow-raised`를 그림자 색으로 오인해 `shadow-none`과 함께 남깁니다.
 
 ```ts
 import { clsx, type ClassValue } from "clsx";
@@ -146,9 +158,10 @@ export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 cn("text-body-md text-fg-muted"); // "text-body-md text-fg-muted"
 cn("text-body-md", "text-body-sm"); // "text-body-sm"
 cn("duration-fast", "duration-slow"); // "duration-slow"
+cn("shadow-raised", "shadow-modal"); // "shadow-modal"
 ```
 
-설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), duration(`duration-*`) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
+설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), Effect Style(`shadow-*`), duration(`duration-*`) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
 
 설정은 토큰과 함께 생성되는 평범한 객체라서, 이 패키지는 `tailwind-merge`에 의존하지 않습니다. `tailwind-merge` 3을 직접 설치합니다.
 

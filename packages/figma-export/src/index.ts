@@ -37,12 +37,15 @@ export type { FileBundle } from "./@shared/file-bundle.type.ts";
 export {
   findAliasTarget,
   findComposedColor,
+  findShadowReferences,
   findTypographyReferences,
   isObject,
   isReference,
   roundToFourDigits,
+  SHADOW_FIELDS,
   TYPOGRAPHY_FIELDS,
   type ComposedColor,
+  type ShadowField,
   type Token,
   type TypographyField,
 } from "./read-figma-export.ts";

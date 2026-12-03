@@ -99,6 +99,31 @@
       }
     }
   },
+  "shadow-default": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0, 0, 0],
+      "alpha": 0.4,
+      "hex": "#000000"
+    },
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1:48",
+      "com.figma.scopes": ["EFFECT_COLOR"],
+      "com.figma.composedColor": {
+        "colorArg": {
+          "type": "alias",
+          "alias": {
+            "targetVariableName": "color/black"
+          }
+        },
+        "opacityArg": {
+          "type": "number",
+          "value": 40
+        }
+      }
+    }
+  },
   "$extensions": {
     "com.figma.modeName": "dark"
   }

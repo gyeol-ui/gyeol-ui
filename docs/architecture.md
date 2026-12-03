@@ -101,10 +101,10 @@ tools/
   - Semantic의 `alpha` 그룹은 `bg-surface`의 투명도 단계이고, 숫자는 불투명도다 (예: `alpha.90` = `bg-surface` 90%). 다른 색에 투명도를 건 토큰은 용도 이름을 붙인다.
   - Composed Color는 허용한다. 원본은 Figma 기본 export대로 `$value`에 계산한 색을, `com.figma.composedColor`에 참조 대상과 투명도(0–100)를 적는다. CSS에는 `color-mix(in srgb, var(--…) N%, transparent)`로 출력한다. 투명도 자리에 변수를 건 Composed Color는 지원하지 않는다.
 - CSS 변수는 `--gyeol-` 접두사를 붙인다 (예: `--gyeol-bg-surface`). Primitive는 `:root`에, Semantic은 Primitive를 `var()`로 가리키는 Color Scheme 블록에 출력한다.
-  - Style은 필드가 가리키는 변수를 `var()`로 참조하는 값으로 `:root`에 출력한다. 그래서 그림자 색은 Color Scheme을 따른다.
+  - Style은 필드가 가리키는 변수를 `var()`로 참조하는 값으로 `:root`에 출력한다. 그래서 그림자 색은 Color Scheme을 따른다. Text Style은 필드마다 CSS 변수로 펼치고, Effect Style은 `box-shadow` 값 하나(여러 겹은 쉼표로 이음)로 낸다.
   - 공개 API는 Semantic 변수, Style 변수, 색이 아닌 Primitive 변수(`--gyeol-spacing-*`, `--gyeol-radius-*`, `--gyeol-font-*` 등)다. Primitive 색 변수는 출력되지만 공개 API가 아니다. 컴포넌트는 색에 Semantic만 쓴다.
 - Color Scheme은 기본으로 `prefers-color-scheme`을 따르고, `<html>`에 `data-color-scheme` 속성이 있으면 그 값을 따른다. 속성은 `<html>`에서만 지원하고, 페이지 일부의 Color Scheme을 따로 바꾸는 것은 지원하지 않는다. 웹뷰에서는 네이티브 앱의 light/dark 설정이 `prefers-color-scheme`에 반영된다. Color Scheme 블록마다 CSS `color-scheme` 속성도 출력한다.
-- 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다. 타입은 빌드가 바꾼 DTCG 타입(`color`, `dimension`, `fontFamily`, `fontWeight`, `typography`)이다. Text Style은 필드마다 CSS 변수가 있으므로 `cssVariable` 대신 필드 이름 → CSS 변수 이름인 `cssVariables`를 둔다.
+- 토큰 패키지는 공개 토큰 목록(`tokens.json`, 토큰마다 경로·타입·CSS 변수 이름)을 함께 내보낸다. 다른 패키지는 이 목록으로 토큰을 안다. 타입은 빌드가 바꾼 DTCG 타입(`color`, `dimension`, `duration`, `easing`, `fontFamily`, `fontWeight`, `typography`, `shadow`)이다. Text Style은 필드마다 CSS 변수가 있으므로 `cssVariable` 대신 필드 이름 → CSS 변수 이름인 `cssVariables`를 둔다.
 
 확인한 사실(2026-11):
 

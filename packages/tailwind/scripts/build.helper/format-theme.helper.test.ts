@@ -35,8 +35,14 @@ describe(toThemeDeclarations.name, () => {
     ["font.line-height.md", "dimension"],
     ["font.letter-spacing.tight", "dimension"],
     ["font.weight.semibold", "fontWeight"],
+    ["shadow.offset-x.none", "dimension"],
+    ["shadow.offset-y.sm", "dimension"],
+    ["shadow.blur.sm", "dimension"],
+    ["shadow.spread.none", "dimension"],
+    // 그림자 색은 Effect Style 안에서만 쓴다
+    ["shadow-default", "color"],
   ] as const)(
-    "Text Style이 가리키는 글자 Primitive %s(%s) → 선언 없음",
+    "Style이 가리키는 Primitive와 shadow Role %s(%s) → 선언 없음",
     (path, type) => {
       // given, when, then
       expect(
@@ -44,6 +50,17 @@ describe(toThemeDeclarations.name, () => {
       ).toEqual([]);
     },
   );
+
+  it("Effect Style → --shadow-<이름>", () => {
+    // given, when, then
+    expect(
+      toThemeDeclarations({
+        path: "shadow.raised",
+        type: "shadow",
+        cssVariable: "--gyeol-shadow-raised",
+      }),
+    ).toEqual(["--shadow-raised: var(--gyeol-shadow-raised);"]);
+  });
 
   it("Text Style → --text-<그룹>-<크기>와 줄 높이, 자간, 굵기 보조 변수", () => {
     // given, when
@@ -70,7 +87,7 @@ describe(toThemeDeclarations.name, () => {
 
   it.each([
     // 표에 없는 Role
-    ["shadow-card", "color"],
+    ["brand-card", "color"],
     // Role로 시작하는 다른 단어
     ["background-muted", "color"],
     // 그룹이 아닌 alpha
@@ -84,6 +101,9 @@ describe(toThemeDeclarations.name, () => {
     ["outline.style.focus", "dimension"],
     ["outline.width", "dimension"],
     ["font.family", "fontFamily"],
+    // Effect Style은 shadow 범주 아래에 이름이 있어야 한다
+    ["shadow", "shadow"],
+    ["elevation.raised", "shadow"],
   ] as const)("%s(%s) → undefined", (path, type) => {
     // given, when, then
     expect(

@@ -2,7 +2,7 @@
 
 gyeol-ui의 Design Token 패키지입니다.
 
-> 🚧 토큰은 Figma 라이브러리에서 내보낸 것이고, 값과 이름은 Figma에서 바뀔 수 있습니다. 지금은 Primitive Token(색, 간격, 모서리)과 Semantic Token만 있습니다. 글자 토큰(`--gyeol-font-*`, Text Style `--gyeol-typography-*`)은 빌드가 지원하고, Figma에서 첫 동기화를 하면 들어옵니다.
+> 🚧 토큰은 Figma 라이브러리에서 내보낸 것이고, 값과 이름은 Figma에서 바뀔 수 있습니다. 지금은 Primitive Token(색, 간격, 모서리)과 Semantic Token만 있습니다. 글자 토큰(`--gyeol-font-*`, Text Style `--gyeol-typography-*`)과 그림자 토큰(`--gyeol-shadow-*`, Effect Style 포함)은 빌드가 지원하고, Figma에서 첫 동기화를 하면 들어옵니다.
 
 ## 설치
 
@@ -99,7 +99,7 @@ tokens.radius.md; // "var(--gyeol-radius-md)"
 <div style={{ background: tokens.bgSurface, padding: tokens.spacing[4] }} />;
 ```
 
-범위는 CSS의 공개 API와 같습니다: Semantic 색과 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`)와 Text Style의 필드. Primitive 색은 들어 있지 않습니다. 값은 리터럴 타입이라 `typeof tokens.bgSurface`는 `"var(--gyeol-bg-surface)"`입니다.
+범위는 CSS의 공개 API와 같습니다: Semantic 색과 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`, `shadow`)와 Text Style의 필드, Effect Style. Primitive 색은 들어 있지 않습니다. 값은 리터럴 타입이라 `typeof tokens.bgSurface`는 `"var(--gyeol-bg-surface)"`입니다.
 
 #### `values`: Color Scheme별 실제 색
 
@@ -143,18 +143,19 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
       "lineHeight": "--gyeol-typography-body-md-line-height",
       "letterSpacing": "--gyeol-typography-body-md-letter-spacing"
     }
-  }
+  },
+  { "path": "shadow.raised", "type": "shadow", "cssVariable": "--gyeol-shadow-raised" }
 ]
 ```
 
 | 필드 | 값 |
 |---|---|
 | `path` | DTCG 경로. 그룹은 `.`으로 잇습니다(`alpha.90`) |
-| `type` | `color`, `dimension`, `duration`, `easing`, `fontFamily`, `fontWeight`, `typography` |
+| `type` | `color`, `dimension`, `duration`, `easing`, `fontFamily`, `fontWeight`, `typography`, `shadow` |
 | `cssVariable` | `tokens.css`가 정의하는 CSS 변수 이름. `typography`에는 없습니다 |
 | `cssVariables` | `typography`만 있습니다. 필드 이름 → 그 필드의 CSS 변수 이름 |
 
-범위는 공개 API와 같습니다: Semantic 색 전부(`alpha` 그룹 포함), 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`), Text Style. Primitive 색은 들어 있지 않습니다.
+범위는 공개 API와 같습니다: Semantic 색 전부(`alpha` 그룹 포함), 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`, `shadow`), Text Style, Effect Style. Primitive 색은 들어 있지 않습니다.
 
 ## 토큰 원본
 
@@ -172,11 +173,12 @@ import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 | 같은 collection 안의 alias: `"$value": "{bg-surface}"` | 그대로 참조입니다. CSS에는 `var(--gyeol-bg-surface)`로 나옵니다. |
 | collection을 넘는 alias: `$value`에 계산한 색, `$extensions."com.figma.aliasData".targetVariableName`에 `color/gray/950` | `targetVariableName`의 `/`를 `.`으로 바꿔 참조(`{color.gray.950}`)를 복원합니다. |
 | Composed Color: `$value`에 계산한 색(alpha 포함), `$extensions."com.figma.composedColor"`에 `colorArg`(alias)와 `opacityArg`(0–100) | CSS에는 `color-mix(in srgb, var(--gyeol-…) N%, transparent)`로 나옵니다. TS `values`에는 계산한 색이 `rgba()`로 나옵니다. 참조 대상은 Primitive와 Semantic 모두 됩니다. |
-| 간격, 모서리, 포커스 링 굵기와 틈, 글자: 단위 없는 `"$type": "number"` | 범주(경로의 첫 칸)가 `spacing`, `radius`, `outline`, `font`이므로 px dimension으로 바꿉니다. CSS에는 `16px`처럼 나옵니다. `font.weight`만 단위 없는 숫자(`600`)로 둡니다. |
+| 간격, 모서리, 포커스 링 굵기와 틈, 글자, 그림자 필드: 단위 없는 `"$type": "number"` | 범주(경로의 첫 칸)가 `spacing`, `radius`, `outline`, `font`, `shadow`이므로 px dimension으로 바꿉니다. CSS에는 `16px`처럼 나옵니다. `font.weight`만 단위 없는 숫자(`600`)로 둡니다. |
 | 모션 시간: `"$type": "duration"`, `{ "value": 100, "unit": "ms" }` | CSS에 ms 그대로 `100ms`로 나옵니다. 32비트 float 오차는 소수점 4자리로 반올림해 지웁니다. Style Dictionary의 `time/seconds`(초로 바꾸는 transform)는 쓰지 않습니다. |
 | 모션 easing: `"$type": "easing"`, `"cubic-bezier(0.2, 0, 0, 1)"` | CSS에 문자열 그대로 나옵니다. |
 | 글꼴 이름: `"$type": "string"` (`font.family.*`) | 뒤에 폴백 스택을 붙입니다. CSS에는 `Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`로 나옵니다. |
 | Text Style: `Style/default.tokens.json`의 `"$type": "typography"` (플러그인이 만든다) | 필드마다 CSS 변수로 펼쳐 `:root`에 냅니다. 값은 필드가 가리키는 Primitive의 `var()`입니다(`--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`). |
+| Effect Style: `Style/default.tokens.json`의 `"$type": "shadow"` (플러그인이 만든다. 한 겹이면 객체, 여러 겹이면 배열) | `box-shadow` 값 하나로 `:root`에 냅니다. 필드는 가리키는 변수의 `var()`이고 순서는 `offsetX offsetY blur spread color`, 여러 겹은 쉼표로 잇습니다(`--gyeol-shadow-raised: var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-sm) var(--gyeol-shadow-blur-sm) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default)`). 색은 Semantic이라 `:root`의 Color Scheme 블록 값으로 풀려 Color Scheme을 따릅니다. |
 | 색: `{ "colorSpace": "srgb", "components": [0.980400025844574, …], "alpha": 1, "hex": "#FAFAFA" }` | Figma의 32비트 float 오차를 지우려고 components와 alpha를 소수점 4자리로 반올림합니다. CSS에는 hex로, alpha가 1보다 작으면 `rgba()`로 나옵니다. |
 
 Composed Color는 Figma에서 이렇게 나옵니다(`dark`의 `alpha.90`, 일부 속성 생략).
@@ -218,18 +220,21 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `semantic-alias` | Semantic은 모든 토큰이 Primitive나 같은 파일의 다른 Semantic을 가리키는 alias이거나 Composed Color입니다. Composed Color는 색 자리에 alias를, 투명도 자리에 숫자를 둡니다. |
 | `semantic-color` | Semantic의 `$type`은 `color`만 됩니다. |
 | `semantic-names-match` | `Semantic/light.tokens.json`과 `Semantic/dark.tokens.json`에 같은 이름의 토큰이 모두 있어야 합니다. 빠진 쪽 파일의 위반으로 나옵니다. |
-| `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `outline`, `ring-offset`) 중 하나입니다. 이름이 Role과 같거나(`ring-offset`) `Role-`로 시작해야 합니다(`bg-surface`, `fg-on-accent`). `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
+| `semantic-role` | Semantic 이름(경로를 `-`로 이은 것)의 첫 조각은 Role(`bg`, `fg`, `border`, `outline`, `shadow`, `ring-offset`) 중 하나입니다. 이름이 Role과 같거나(`ring-offset`) `Role-`로 시작해야 합니다(`bg-surface`, `fg-on-accent`). `background-muted`처럼 Role로 시작하는 다른 단어는 안 됩니다. `alpha` 그룹(`alpha.90`)만 예외입니다. Role은 색이 칠해지는 자리이고, Tailwind 테마는 Role에 따라 클래스를 정합니다. |
 | `path-structure` | 경로는 최대 3단계입니다. Primitive는 `범주/(그룹)/이름`(2–3단계, 예: `spacing.4`, `color.gray.900`), Semantic은 `(그룹)/이름`(1–2단계, 예: `bg-surface`, `alpha.90`)입니다. Figma 변수 이름으로는 `color/gray/900`입니다. |
 | `kebab-case` | 경로의 모든 이름 칸은 kebab-case(소문자, 숫자, `-`)입니다. |
 | `css-name-unique` | 모든 토큰의 CSS 변수 이름이 서로 달라야 합니다. `bg/surface`와 `bg-surface`는 모두 `--gyeol-bg-surface`가 되어 겹칩니다. Semantic은 Primitive와도 겹치면 안 됩니다. |
 | `color-srgb` | 색은 `srgb` 색 객체입니다. 다른 색 공간은 안 됩니다. alias와 Composed Color의 `$value`(계산한 색)도 검사합니다. Figma 파일의 color profile을 sRGB로 둡니다. |
-| `number-category` | `number`는 범주가 `spacing`, `radius`, `outline`, `font`일 때만 됩니다. 빌드가 이 범주를 보고 px를 붙입니다(`font.weight`만 단위 없음). |
+| `number-category` | `number`는 범주가 `spacing`, `radius`, `outline`, `font`, `shadow`일 때만 됩니다. 빌드가 이 범주를 보고 px를 붙입니다(`font.weight`만 단위 없음). |
 | `duration-ms` | `duration`은 Figma 기본 export의 모양 `{ "value": 숫자, "unit": "ms" }`이고 값은 0 이상입니다. |
 | `easing-css` | `easing`은 CSS에서 쓸 수 있는 `cubic-bezier(x1, y1, x2, y2)`(x는 0–1)나 키워드(`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`)입니다. Figma의 spring easing(`spring(…)`)은 CSS에 없는 함수라 안 됩니다. |
-| `reference-exists` | alias와 Composed Color가 가리키는 토큰이 있어야 합니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |
-| `style-type` | Style 파일에는 `typography` 복합 토큰(필드를 담은 객체)만 둡니다. |
-| `style-path` | Text Style의 경로는 `typography.<그룹>.<크기>`(예: `typography.body.md`)입니다. Figma의 Style 이름 `body/md` 앞에 플러그인이 범주를 붙입니다. |
-| `style-reference` | Text Style은 `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` 필드를 모두, 그 필드만 가지고, 모든 필드가 변수 참조(`{font.size.md}`)입니다. 가리키는 변수가 있는지는 `reference-exists`가 봅니다. |
+| `reference-exists` | alias, Composed Color, Style 필드가 가리키는 토큰이 있어야 합니다. Style은 Primitive와 Semantic을 가리킬 수 있습니다. 그룹은 토큰이 아니므로 가리킬 수 없고, Semantic은 다른 Color Scheme 파일의 Semantic을 가리킬 수 없습니다. |
+| `style-type` | Style 파일에는 `typography`와 `shadow` 복합 토큰(필드를 담은 객체)만 둡니다. `shadow`는 여러 겹을 담은 객체 배열도 됩니다. |
+| `style-path` | Text Style의 경로는 `typography.<그룹>.<크기>`(예: `typography.body.md`), Effect Style의 경로는 `shadow.<이름>`(예: `shadow.raised`)입니다. Figma의 Style 이름 `body/md`, `raised` 앞에 플러그인이 범주를 붙입니다. |
+| `style-reference` | Text Style은 `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` 필드를, Effect Style은 겹마다 `color`, `offsetX`, `offsetY`, `blur`, `spread` 필드를 모두, 그 필드만 가지고, 모든 필드가 변수 참조(`{font.size.md}`)입니다. 가리키는 변수가 있는지는 `reference-exists`가 봅니다. |
+| `shadow-inset` | Effect Style의 어느 겹에도 `inset`이 없습니다(값이 `false`여도 안 됩니다). inner shadow는 쓰지 않습니다. |
+| `style-semantic-target` | Style의 칸 중 Semantic을 가리킬 수 있는 것은 Effect Style의 `color`뿐입니다. 글자 크기나 blur가 Semantic 색을 가리키면 깨진 CSS가 나옵니다. |
+| `shadow-color` | Effect Style의 모든 겹의 `color`는 Semantic `shadow` Role(`shadow-default` 등)을 가리킵니다. 그래서 그림자 색이 Color Scheme을 따릅니다. |
 | `typography-font-family` | 모든 Text Style의 `fontFamily`는 `font.family.sans`를 가리킵니다. |
 | `typography-line-height` | `lineHeight`는 줄 높이 Primitive(`font.line-height.*`, px)를 가리킵니다. 값이 같아도 간격(`spacing.6`)이나 글자 크기는 안 됩니다. DTCG 표준(글자 크기의 배수)과 다릅니다. |
 | `reference-no-cycle` | 참조가 순환하면 안 됩니다(`fg-default` → `fg-muted` → `fg-default`). 순환에 든 토큰 중 파일에서 가장 앞의 토큰에서 나옵니다. |

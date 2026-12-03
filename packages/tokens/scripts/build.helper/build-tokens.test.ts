@@ -180,6 +180,71 @@ describe(buildTokens.name, () => {
     });
   });
 
+  describe("Effect Style", () => {
+    it(":root에 필드마다 var() 참조로 이은 box-shadow 값 하나로 출력하고, 여러 겹은 쉼표로 잇는다", async () => {
+      // given, when
+      const { css } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      const root = css.slice(0, css.indexOf("}"));
+      expect(root).toContain(
+        "--gyeol-shadow-raised: var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-sm) var(--gyeol-shadow-blur-sm) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default);",
+      );
+      expect(root).toContain(
+        "--gyeol-shadow-modal: var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-sm) var(--gyeol-shadow-blur-sm) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default), var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-lg) var(--gyeol-shadow-blur-lg) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default);",
+      );
+    });
+
+    it("그림자 색(shadow Role)은 :root가 아니라 Color Scheme 블록마다 출력해 Color Scheme을 따른다", async () => {
+      // given, when
+      const { css } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      const root = css.slice(0, css.indexOf("}"));
+      const light = css.slice(css.indexOf("}"), css.indexOf("@media"));
+      const dark = css.slice(css.indexOf("@media"));
+      expect(root).not.toContain("--gyeol-shadow-default:");
+      expect(light).toContain(
+        "--gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 10%, transparent);",
+      );
+      expect(dark).toContain(
+        "--gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 40%, transparent);",
+      );
+    });
+
+    it("공개 토큰 목록에 Effect Style을 타입 shadow로, 그림자 Primitive를 dimension으로 담는다", async () => {
+      // given, when
+      const { json } = await buildTokens(resolveFixturePath("valid"));
+
+      // then
+      const tokens: PublicToken[] = JSON.parse(json);
+      expect(tokens).toEqual(
+        expect.arrayContaining([
+          {
+            path: "shadow.raised",
+            type: "shadow",
+            cssVariable: "--gyeol-shadow-raised",
+          },
+          {
+            path: "shadow.modal",
+            type: "shadow",
+            cssVariable: "--gyeol-shadow-modal",
+          },
+          {
+            path: "shadow.blur.sm",
+            type: "dimension",
+            cssVariable: "--gyeol-shadow-blur-sm",
+          },
+          {
+            path: "shadow-default",
+            type: "color",
+            cssVariable: "--gyeol-shadow-default",
+          },
+        ]),
+      );
+    });
+  });
+
   describe("Semantic 블록", () => {
     it("light Semantic을 :root 블록에 color-scheme: light와 var() 참조로 출력한다", async () => {
       // given, when
@@ -355,7 +420,7 @@ describe(buildTokens.name, () => {
   });
 
   describe("공개 토큰 목록", () => {
-    it("Semantic 전부와 색이 아닌 Primitive, Text Style을 담고 Primitive 색은 담지 않는다", async () => {
+    it("Semantic 전부와 색이 아닌 Primitive, Text Style, Effect Style을 담고 Primitive 색은 담지 않는다", async () => {
       // given, when
       const { json } = await buildTokens(resolveFixturePath("valid"));
 
@@ -385,6 +450,11 @@ describe(buildTokens.name, () => {
           path: "alpha.90",
           type: "color",
           cssVariable: "--gyeol-alpha-90",
+        },
+        {
+          path: "shadow-default",
+          type: "color",
+          cssVariable: "--gyeol-shadow-default",
         },
         {
           path: "spacing.4",
@@ -460,6 +530,46 @@ describe(buildTokens.name, () => {
           path: "font.letter-spacing.normal",
           type: "dimension",
           cssVariable: "--gyeol-font-letter-spacing-normal",
+        },
+        {
+          path: "shadow.offset-x.none",
+          type: "dimension",
+          cssVariable: "--gyeol-shadow-offset-x-none",
+        },
+        {
+          path: "shadow.offset-y.sm",
+          type: "dimension",
+          cssVariable: "--gyeol-shadow-offset-y-sm",
+        },
+        {
+          path: "shadow.offset-y.lg",
+          type: "dimension",
+          cssVariable: "--gyeol-shadow-offset-y-lg",
+        },
+        {
+          path: "shadow.blur.sm",
+          type: "dimension",
+          cssVariable: "--gyeol-shadow-blur-sm",
+        },
+        {
+          path: "shadow.blur.lg",
+          type: "dimension",
+          cssVariable: "--gyeol-shadow-blur-lg",
+        },
+        {
+          path: "shadow.spread.none",
+          type: "dimension",
+          cssVariable: "--gyeol-shadow-spread-none",
+        },
+        {
+          path: "shadow.raised",
+          type: "shadow",
+          cssVariable: "--gyeol-shadow-raised",
+        },
+        {
+          path: "shadow.modal",
+          type: "shadow",
+          cssVariable: "--gyeol-shadow-modal",
         },
         {
           path: "typography.body.md",
@@ -1465,7 +1575,7 @@ describe(buildTokens.name, () => {
          * Do not edit directly, this file was auto-generated.
          */
 
-        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 필드를 담는다 */
+        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */
         export const tokens = {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",
@@ -1474,6 +1584,7 @@ describe(buildTokens.name, () => {
           alpha: {
             90: "var(--gyeol-alpha-90)",
           },
+          shadowDefault: "var(--gyeol-shadow-default)",
           spacing: {
             4: "var(--gyeol-spacing-4)",
           },
@@ -1510,6 +1621,24 @@ describe(buildTokens.name, () => {
               tight: "var(--gyeol-font-letter-spacing-tight)",
               normal: "var(--gyeol-font-letter-spacing-normal)",
             },
+          },
+          shadow: {
+            offsetX: {
+              none: "var(--gyeol-shadow-offset-x-none)",
+            },
+            offsetY: {
+              sm: "var(--gyeol-shadow-offset-y-sm)",
+              lg: "var(--gyeol-shadow-offset-y-lg)",
+            },
+            blur: {
+              sm: "var(--gyeol-shadow-blur-sm)",
+              lg: "var(--gyeol-shadow-blur-lg)",
+            },
+            spread: {
+              none: "var(--gyeol-shadow-spread-none)",
+            },
+            raised: "var(--gyeol-shadow-raised)",
+            modal: "var(--gyeol-shadow-modal)",
           },
           typography: {
             body: {
@@ -1550,6 +1679,7 @@ describe(buildTokens.name, () => {
             alpha: {
               90: "rgba(255, 255, 255, 0.9)",
             },
+            shadowDefault: "rgba(0, 0, 0, 0.1)",
           },
           dark: {
             bgSurface: "#18181b",
@@ -1559,6 +1689,7 @@ describe(buildTokens.name, () => {
             alpha: {
               90: "rgba(24, 24, 27, 0.9)",
             },
+            shadowDefault: "rgba(0, 0, 0, 0.4)",
           },
         } as const;
         "
@@ -1579,6 +1710,7 @@ describe(buildTokens.name, () => {
           --gyeol-color-white: #ffffff;
           --gyeol-color-gray-900: #18181b;
           --gyeol-color-overlay: rgba(0, 0, 0, 0.5);
+          --gyeol-color-black: #000000;
           --gyeol-spacing-4: 16px;
           --gyeol-radius-md: 6px;
           --gyeol-motion-duration-fast: 100ms;
@@ -1594,6 +1726,14 @@ describe(buildTokens.name, () => {
           --gyeol-font-weight-bold: 700;
           --gyeol-font-letter-spacing-tight: -0.2px;
           --gyeol-font-letter-spacing-normal: 0px;
+          --gyeol-shadow-offset-x-none: 0px;
+          --gyeol-shadow-offset-y-sm: 1px;
+          --gyeol-shadow-offset-y-lg: 12px;
+          --gyeol-shadow-blur-sm: 2px;
+          --gyeol-shadow-blur-lg: 32px;
+          --gyeol-shadow-spread-none: 0px;
+          --gyeol-shadow-raised: var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-sm) var(--gyeol-shadow-blur-sm) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default);
+          --gyeol-shadow-modal: var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-sm) var(--gyeol-shadow-blur-sm) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default), var(--gyeol-shadow-offset-x-none) var(--gyeol-shadow-offset-y-lg) var(--gyeol-shadow-blur-lg) var(--gyeol-shadow-spread-none) var(--gyeol-shadow-default);
           --gyeol-typography-body-md-font-family: var(--gyeol-font-family-sans);
           --gyeol-typography-body-md-font-size: var(--gyeol-font-size-md);
           --gyeol-typography-body-md-font-weight: var(--gyeol-font-weight-regular);
@@ -1616,6 +1756,7 @@ describe(buildTokens.name, () => {
           --gyeol-bg-surface: var(--gyeol-color-white);
           --gyeol-fg-default: var(--gyeol-color-gray-900);
           --gyeol-border-default: var(--gyeol-color-gray-900);
+          --gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 10%, transparent);
           --gyeol-ring-offset: var(--gyeol-bg-surface);
           --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
         }
@@ -1626,6 +1767,7 @@ describe(buildTokens.name, () => {
             --gyeol-bg-surface: var(--gyeol-color-gray-900);
             --gyeol-fg-default: var(--gyeol-color-white);
             --gyeol-border-default: color-mix(in srgb, var(--gyeol-color-white) 10%, transparent);
+            --gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 40%, transparent);
             --gyeol-ring-offset: var(--gyeol-bg-surface);
             --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
           }
@@ -1636,6 +1778,7 @@ describe(buildTokens.name, () => {
           --gyeol-bg-surface: var(--gyeol-color-gray-900);
           --gyeol-fg-default: var(--gyeol-color-white);
           --gyeol-border-default: color-mix(in srgb, var(--gyeol-color-white) 10%, transparent);
+          --gyeol-shadow-default: color-mix(in srgb, var(--gyeol-color-black) 40%, transparent);
           --gyeol-ring-offset: var(--gyeol-bg-surface);
           --gyeol-alpha-90: color-mix(in srgb, var(--gyeol-bg-surface) 90%, transparent);
         }

@@ -43,6 +43,12 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --font-weight-*: initial;",
     "  --tracking-*: initial;",
     "  --leading-*: initial;",
+    // Tailwind 기본 그림자를 지운다. 그림자는 Effect Style로만 쓴다.
+    // 토큰과 대응하지 않는 이웃 namespace(inset, drop, 글자 그림자)도 디자인 시스템 밖의 그림자가 들어오지 않게 비운다
+    "  --shadow-*: initial;",
+    "  --inset-shadow-*: initial;",
+    "  --drop-shadow-*: initial;",
+    "  --text-shadow-*: initial;",
     "  --spacing-0: 0px;",
     ...formatDefaults(tokens),
     ...declarations,

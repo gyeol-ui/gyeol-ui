@@ -6,7 +6,12 @@ describe(formatTailwindMergeModule.name, () => {
     // given, when
     const { js, dts } = formatTailwindMergeModule({
       extend: {
-        theme: { text: ["body-md"], font: ["sans"], ease: ["standard"] },
+        theme: {
+          text: ["body-md"],
+          font: ["sans"],
+          ease: ["standard"],
+          shadow: ["raised"],
+        },
         classGroups: { duration: [{ duration: ["fast"] }] },
       },
     });
@@ -15,7 +20,7 @@ describe(formatTailwindMergeModule.name, () => {
     expect(js).toBe(`/**
  * Do not edit directly, this file was auto-generated.
  *
- * \`tailwind-merge\`의 \`extendTailwindMerge\`에 넘기는 설정. gyeol-ui 토큰 클래스(\`text-body-md\`, \`duration-fast\` 등)를 올바른 그룹으로 병합하게 한다.
+ * \`tailwind-merge\`의 \`extendTailwindMerge\`에 넘기는 설정. gyeol-ui 토큰 클래스(\`text-body-md\`, \`shadow-raised\`, \`duration-fast\` 등)를 올바른 그룹으로 병합하게 한다.
  */
 export const tailwindMergeConfig = {
   "extend": {
@@ -28,6 +33,9 @@ export const tailwindMergeConfig = {
       ],
       "ease": [
         "standard"
+      ],
+      "shadow": [
+        "raised"
       ]
     },
     "classGroups": {
@@ -48,6 +56,7 @@ export const tailwindMergeConfig = {
       text: string[];
       font: string[];
       ease: string[];
+      shadow: string[];
     };
     classGroups: {
       duration: [{ duration: string[] }];

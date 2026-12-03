@@ -56,3 +56,11 @@ export const FocusRing: Story = {
 export const Typography: StoryObj = {
   render: () => <TypographySection tokens={groups.typography} />,
 };
+
+/**
+ * Effect Style(`shadow.*`). 상자의 그림자가 값이다.
+ * 그림자 색은 Semantic `shadow` Role이라, 툴바에서 Color Scheme을 바꾸면 그림자 색도 바뀐다
+ */
+export const Shadow: Story = {
+  args: { category: "shadow", tokens: groups.shadow },
+};

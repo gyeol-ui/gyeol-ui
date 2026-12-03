@@ -5,7 +5,7 @@ import type { TailwindMergeConfig } from "./to-tailwind-merge-config.ts";
  * JS에는 설정 값을 JSON으로 적고, `.d.ts`에는 값 대신 {@link TailwindMergeConfig}와 같은 모양의 타입을 적는다(토큰 이름이 바뀌어도 타입은 그대로다).
  *
  * @example
- * formatTailwindMergeModule({ extend: { theme: { text: ["body-md"], font: ["sans"], ease: [] }, classGroups: { duration: [{ duration: [] }] } } });
+ * formatTailwindMergeModule({ extend: { theme: { text: ["body-md"], font: ["sans"], ease: [], shadow: [] }, classGroups: { duration: [{ duration: [] }] } } });
  * // { js: "…export const tailwindMergeConfig = {…};\n", dts: "…export declare const tailwindMergeConfig: {…};\n" }
  */
 export function formatTailwindMergeModule(config: TailwindMergeConfig): {
@@ -26,6 +26,7 @@ export function formatTailwindMergeModule(config: TailwindMergeConfig): {
       "      text: string[];",
       "      font: string[];",
       "      ease: string[];",
+      "      shadow: string[];",
       "    };",
       "    classGroups: {",
       "      duration: [{ duration: string[] }];",
@@ -41,6 +42,6 @@ const HEADER = [
   "/**",
   " * Do not edit directly, this file was auto-generated.",
   " *",
-  " * `tailwind-merge`의 `extendTailwindMerge`에 넘기는 설정. gyeol-ui 토큰 클래스(`text-body-md`, `duration-fast` 등)를 올바른 그룹으로 병합하게 한다.",
+  " * `tailwind-merge`의 `extendTailwindMerge`에 넘기는 설정. gyeol-ui 토큰 클래스(`text-body-md`, `shadow-raised`, `duration-fast` 등)를 올바른 그룹으로 병합하게 한다.",
   " */",
 ].join("\n");
