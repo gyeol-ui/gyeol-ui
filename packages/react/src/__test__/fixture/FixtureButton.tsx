@@ -32,7 +32,6 @@ export namespace FixtureButton {
   export type State = BaseButton.State;
 }
 
-// 공개 타입(Props)이 이 변수의 타입을 참조하므로 isolatedDeclarations가 타입을 적게 한다. 값을 잘못 적으면 cva 결과와 맞지 않아 타입 오류가 난다
 const fixtureButtonVariants: (props?: {
   tone?: "accent" | "subtle" | null | undefined;
 }) => string = cva(

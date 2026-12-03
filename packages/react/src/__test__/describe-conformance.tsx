@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 /**
  * 모든 Part가 지키는 약속을 검사하는 `describe`와 `it`을 만든다. `.test.tsx`에서 Part마다 한 번 부른다.
- * Part의 바깥 요소는 그린 container의 첫 자식으로 찾는다.
+ * Part의 바깥 요소는 그린 container의 첫 자식으로 찾는다. 각 `it`이 끝나면 그린 것을 document에서 지운다(`afterEach(cleanup)`).
  *
  * @example
  * describeConformance(<FixtureButton />, { refInstanceof: HTMLButtonElement });
@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from "vitest";
  * //   it("나머지 props를 바깥 요소로 넘긴다")                 id, data-*가 DOM에 있다
  * //   it("문자열 className을 컴포넌트 클래스와 병합한다")      컴포넌트 클래스와 사용자 클래스가 함께 있다
  * //   it("함수형 className을 state로 풀어 병합한다")           state 객체를 받아 돌려준 클래스가 컴포넌트 클래스와 함께 있다
- * //   it("render prop으로 바깥 요소를 바꿔 그린다")            render가 그린 요소에 props와 컴포넌트 클래스가 있다
+ * //   it("render prop이 그린 요소에 props와 ref를 넘긴다")     render가 그린 요소에 컴포넌트 클래스와 ref가 있다
  */
 export function describeConformance(
   element: ReactElement<ConformanceProps>,
@@ -56,8 +56,7 @@ export function describeConformance(
 
     it("문자열 className을 컴포넌트 클래스와 병합한다", () => {
       // given
-      const baseClasses = readClasses(renderRoot(element));
-      cleanup();
+      const { classes: baseClasses } = readDefaultRoot(element);
 
       // when
       const root = renderRoot(
@@ -70,8 +69,7 @@ export function describeConformance(
 
     it("함수형 className을 state로 풀어 병합한다", () => {
       // given
-      const baseClasses = readClasses(renderRoot(element));
-      cleanup();
+      const { classes: baseClasses } = readDefaultRoot(element);
       const receivedStates: unknown[] = [];
 
       // when
@@ -97,25 +95,28 @@ export function describeConformance(
       ]);
     });
 
-    it("render prop으로 바깥 요소를 바꿔 그린다", () => {
+    // 태그는 기본과 같게 둔다. 다른 태그로 바꾸면 Part마다 필요한 prop(Button의 nativeButton 등)이 달라진다
+    it("render prop이 그린 요소에 props와 ref를 넘긴다", () => {
       // given
-      const defaultRoot = renderRoot(element);
-      const tagName = defaultRoot.localName;
-      const baseClasses = readClasses(defaultRoot);
-      cleanup();
+      const { localName, classes: baseClasses } = readDefaultRoot(element);
+      const ref = createRef<Element>();
 
       // when
       const root = renderRoot(
         cloneElement(element, {
+          ref,
           render: (props: object) =>
-            createElement(tagName, { ...props, "data-conformance-render": "" }),
+            createElement(localName, {
+              ...props,
+              "data-conformance-render": "",
+            }),
         }),
       );
 
       // then
-      expect(root.localName).toBe(tagName);
       expect(root.hasAttribute("data-conformance-render")).toBe(true);
       expect(readClasses(root)).toEqual(baseClasses);
+      expect(ref.current).toBe(root);
     });
   });
 }
@@ -145,6 +146,17 @@ function renderRoot(element: ReactElement): Element {
   if (root === null)
     throw new Error("Part가 container 안에 요소를 그리지 않았다");
   return root;
+}
+
+/** 아무 props 없이 그린 바깥 요소의 태그와 클래스를 읽고, 그린 것은 지운다 */
+function readDefaultRoot(element: ReactElement): {
+  localName: string;
+  classes: string[];
+} {
+  const root = renderRoot(element);
+  const defaultRoot = { localName: root.localName, classes: readClasses(root) };
+  cleanup();
+  return defaultRoot;
 }
 
 function readClasses(element: Element): string[] {
