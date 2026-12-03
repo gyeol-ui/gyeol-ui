@@ -75,6 +75,21 @@ Role에 맞지 않는 조합(`text-bg-surface`, `bg-fg-default`)은 클래스가
 
 `p-0`처럼 `0`은 토큰이 아니지만 `0px`로 들어 있습니다.
 
+### 테두리 두께
+
+테두리 두께는 `border.width` 토큰의 이름을 씁니다. 같은 `border-` 접두어를 `border` Role 색과 나눠 씁니다. 두께는 `border-<이름>`, 색은 `border-<Role 색 이름>`입니다.
+
+| 토큰 | 클래스 예 | 값 |
+|---|---|---|
+| `border.width.default` | `border-default`, `border-x-default`, `border-t-default`, `divide-y-default` | `border-width: var(--gyeol-border-width-default)` (`border-style`도 함께 켭니다) |
+| `border-default` (색) | `border-border-default` | `border-color: var(--gyeol-border-default)` |
+
+```html
+<div class="border-default border-border-default">…</div>
+```
+
+`border`, `border-2`, `border-0`처럼 값 없이 또는 숫자로 생기는 클래스는 Tailwind 동작상 남아 있지만 토큰 밖의 값이므로 쓰지 마세요.
+
 ### 포커스 링
 
 포커스 링은 굵기(`outline.width`), 링과 요소 사이의 틈(`outline.offset`), 색(`outline` Role) 세 토큰을 같은 이름으로 함께 씁니다. 틈은 투명하므로 틈의 색은 없습니다.
@@ -155,7 +170,7 @@ Semantic 색 토큰은 Color Scheme에 따라 값이 바뀌므로, 토큰 클래
 
 ## 토큰 밖의 값은 없습니다
 
-토큰이 있는 범주(색, 간격, 모서리, 글자, 그림자, 모션)에서는 Tailwind 기본값을 비웠습니다. 디자인 언어 밖의 값을 실수로 쓰지 않게 하려는 것입니다.
+토큰이 있는 범주(색, 간격, 모서리, 테두리 두께, 글자, 그림자, 모션)에서는 Tailwind 기본값을 비웠습니다. 디자인 언어 밖의 값을 실수로 쓰지 않게 하려는 것입니다.
 
 - 기본 팔레트 색이 없습니다: `bg-red-500`, `bg-white`, `text-black` 등.
 - 토큰에 없는 간격 단계가 없습니다: `spacing.5` 토큰이 없으므로 `p-5`도 없습니다.
@@ -176,7 +191,7 @@ breakpoint는 아직 토큰이 없어 Tailwind 기본값을 그대로 씁니다.
 
 ## `tailwind-merge`
 
-컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지우며, `shadow-raised`를 그림자 색으로 오인해 `shadow-none`과 함께 남깁니다. 포커스 링의 `outline-focus`(굵기)와 `outline-offset-focus`(틈)도 outline 색으로 오인해 `outline-outline-focus`와 함께 쓰면 지웁니다.
+컴포넌트처럼 클래스 문자열을 `tailwind-merge`로 병합할 때는 이 패키지의 설정 객체를 `extendTailwindMerge`에 넘깁니다. 기본 설정은 토큰 이름을 몰라서 `text-body-md`를 글자색으로 오인하고 `text-fg-default`를 지우며, `shadow-raised`를 그림자 색으로 오인해 `shadow-none`과 함께 남깁니다. 테두리 두께 `border-default`와 포커스 링의 `outline-focus`(굵기), `outline-offset-focus`(틈)도 색으로 오인해 `border-border-default`, `outline-outline-focus`와 함께 쓰면 지웁니다.
 
 ```ts
 import { clsx, type ClassValue } from "clsx";
@@ -191,10 +206,11 @@ cn("text-body-md text-fg-muted"); // "text-body-md text-fg-muted"
 cn("text-body-md", "text-body-sm"); // "text-body-sm"
 cn("duration-fast", "duration-slow"); // "duration-slow"
 cn("shadow-raised", "shadow-modal"); // "shadow-modal"
+cn("border-default border-border-default"); // "border-default border-border-default"
 cn("outline-focus outline-offset-focus outline-outline-focus"); // "outline-focus outline-offset-focus outline-outline-focus"
 ```
 
-설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), Effect Style(`shadow-*`), duration(`duration-*`), outline 굵기(`outline-focus` 등), outline 틈(`outline-offset-focus` 등) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
+설정에는 Text Style(`text-*`), 글꼴(`font-*`), easing(`ease-*`), Effect Style(`shadow-*`), duration(`duration-*`), 테두리 두께(`border-default`, `border-t-default`, `divide-y-default` 등), outline 굵기(`outline-focus` 등), outline 틈(`outline-offset-focus` 등) 토큰 이름이 들어 있습니다. 색, 간격, 모서리는 기본 설정이 아무 이름이나 받으므로 넣지 않습니다.
 
 설정은 토큰과 함께 생성되는 평범한 객체라서, 이 패키지는 `tailwind-merge`에 의존하지 않습니다. `tailwind-merge` 3을 직접 설치합니다.
 

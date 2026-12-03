@@ -116,7 +116,7 @@ export function formatTsModule({
     " * Do not edit directly, this file was auto-generated.",
     " */",
     "",
-    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */",
+    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, border, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */",
     `export const tokens = ${formatTsObject({ tree: toTsTree(tokens), depth: 0 })} as const;`,
     "",
     "/** Color Scheme별 Semantic의 실제 색. CSS 밖(예: 상태바 색을 브리지로 넘길 때)에서 쓴다 */",

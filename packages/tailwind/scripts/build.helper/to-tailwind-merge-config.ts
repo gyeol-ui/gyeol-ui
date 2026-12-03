@@ -24,8 +24,8 @@ export interface TailwindMergeConfig {
       /** Effect Style. `shadow-raised`를 그림자 색이 아니라 그림자 그룹으로 알게 한다 */
       shadow: string[];
     };
-    /** theme이 없는 그룹. 기본 설정의 `duration`, `outline-w`, `outline-offset` 그룹은 숫자(`duration-150`, `outline-2`)만 받는다 */
-    classGroups: {
+    /** theme이 없는 그룹. 기본 설정의 `duration`, 테두리 두께, `outline-w`, `outline-offset` 그룹은 숫자(`duration-150`, `border-2`, `outline-2`)만 받는다 */
+    classGroups: BorderWidthClassGroups & {
       /** duration. `duration-fast duration-slow`에서 뒤만 남게 한다 */
       duration: [{ duration: string[] }];
       /** outline 굵기. `outline-focus`를 outline 색이 아니라 굵기 그룹으로 알게 한다 */
@@ -44,7 +44,7 @@ export interface TailwindMergeConfig {
  *
  * @example
  * toTailwindMergeConfig([{ path: "typography.body.md", type: "typography", cssVariables: … }])
- * // { extend: { theme: { text: ["body-md"], font: [], ease: [], shadow: [] }, classGroups: { duration: [{ duration: [] }], "outline-w": [{ outline: [] }], "outline-offset": [{ "outline-offset": [] }] } } }
+ * // { extend: { theme: { text: ["body-md"], font: [], ease: [], shadow: [] }, classGroups: { duration: [{ duration: [] }], "border-w": [{ border: [] }], …, "outline-w": [{ outline: [] }], "outline-offset": [{ "outline-offset": [] }] } } }
  */
 export function toTailwindMergeConfig(
   tokens: readonly PublicToken[],
@@ -52,6 +52,10 @@ export function toTailwindMergeConfig(
   const variables = tokens.flatMap((token) =>
     (toThemeDeclarations(token) ?? []).map((line) => line.split(":")[0] ?? ""),
   );
+  const borderWidths = findNames({
+    variables,
+    namespace: CATEGORY_NAMESPACES["border.width"] ?? "",
+  });
   return {
     extend: {
       theme: {
@@ -75,6 +79,7 @@ export function toTailwindMergeConfig(
             }),
           },
         ],
+        ...toBorderWidthClassGroups(borderWidths),
         "outline-w": [
           {
             outline: findNames({
@@ -93,6 +98,59 @@ export function toTailwindMergeConfig(
         ],
       },
     },
+  };
+}
+
+/**
+ * 테두리 두께 그룹 → 그 그룹의 클래스 접두어. `tailwind-merge`(3.7) 기본 설정의 그룹 이름 그대로다.
+ * Tailwind는 `--border-width-*` 하나로 전체, 각 변, `divide-` 클래스를 모두 만들므로(`border-t-default`, `divide-y-default`) 모든 그룹에 같은 토큰 이름을 넣는다.
+ * 넣지 않으면 기본 설정이 `border-default`를 테두리 색으로 보고 `border-border-default`와 하나를 지운다.
+ */
+export const BORDER_WIDTH_CLASS_GROUPS = {
+  "border-w": "border",
+  "border-w-x": "border-x",
+  "border-w-y": "border-y",
+  "border-w-s": "border-s",
+  "border-w-e": "border-e",
+  "border-w-bs": "border-bs",
+  "border-w-be": "border-be",
+  "border-w-t": "border-t",
+  "border-w-r": "border-r",
+  "border-w-b": "border-b",
+  "border-w-l": "border-l",
+  "divide-x": "divide-x",
+  "divide-y": "divide-y",
+} as const;
+
+/** 테두리 두께 그룹마다 `[{ 접두어: 토큰 이름[] }]`. 예: `"border-w-t": [{ "border-t": ["default"] }]` */
+type BorderWidthClassGroups = {
+  -readonly [Group in keyof typeof BORDER_WIDTH_CLASS_GROUPS]: [
+    Record<(typeof BORDER_WIDTH_CLASS_GROUPS)[Group], string[]>,
+  ];
+};
+
+/**
+ * 모든 테두리 두께 그룹에 같은 토큰 이름 목록을 넣는다.
+ * 반환 타입이 {@link BORDER_WIDTH_CLASS_GROUPS}에서 만들어지므로, 표와 이 목록이 어긋나면 타입 검사가 실패한다
+ */
+function toBorderWidthClassGroups(
+  names: readonly string[],
+): BorderWidthClassGroups {
+  const copyNames = () => [...names];
+  return {
+    "border-w": [{ border: copyNames() }],
+    "border-w-x": [{ "border-x": copyNames() }],
+    "border-w-y": [{ "border-y": copyNames() }],
+    "border-w-s": [{ "border-s": copyNames() }],
+    "border-w-e": [{ "border-e": copyNames() }],
+    "border-w-bs": [{ "border-bs": copyNames() }],
+    "border-w-be": [{ "border-be": copyNames() }],
+    "border-w-t": [{ "border-t": copyNames() }],
+    "border-w-r": [{ "border-r": copyNames() }],
+    "border-w-b": [{ "border-b": copyNames() }],
+    "border-w-l": [{ "border-l": copyNames() }],
+    "divide-x": [{ "divide-x": copyNames() }],
+    "divide-y": [{ "divide-y": copyNames() }],
   };
 }
 

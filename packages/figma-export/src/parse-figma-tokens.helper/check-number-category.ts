@@ -28,6 +28,7 @@ export function checkNumberCategory({
 const NUMBER_CATEGORIES = [
   "spacing",
   "radius",
+  "border",
   "outline",
   "font",
   "shadow",
