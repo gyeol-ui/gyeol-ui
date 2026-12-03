@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/icons@0.1.0...@gyeol-ui/icons@0.1.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **icons:** typecheck와 lint가 build의 생성 결과를 기다려 생성 폴더 경합을 없앤다 ([#181](https://github.com/gyeol-ui/gyeol-ui/issues/181)) ([e28ccde](https://github.com/gyeol-ui/gyeol-ui/commit/e28ccde480250fc0b939e83ffc4d188c87870f75))
+
 ## 0.1.0 (2026-12-01)
 
 

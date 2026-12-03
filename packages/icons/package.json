@@ -1,6 +1,6 @@
 {
   "name": "@gyeol-ui/icons",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gyeol-ui의 Icon 컴포넌트(React)",
   "keywords": [
     "design-system",
