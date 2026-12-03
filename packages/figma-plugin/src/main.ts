@@ -135,7 +135,7 @@ async function readVariablesSnapshot(): Promise<VariablesSnapshot> {
 
 /**
  * 이 파일의 로컬 Text Style과 Effect Style을 직렬화할 수 있는 스냅샷으로 읽는다.
- * 칸의 값은 바인딩한 변수에서 오므로, 바인딩과 검사할 값(문단 간격·들여쓰기, 효과 종류)만 담는다
+ * 필드 값은 바인딩한 변수에서 오므로, 바인딩과 검사할 값(문단 간격·들여쓰기, 효과 종류)만 담는다
  */
 async function readStylesSnapshot(): Promise<StylesSnapshot> {
   const textStyles = await figma.getLocalTextStylesAsync();

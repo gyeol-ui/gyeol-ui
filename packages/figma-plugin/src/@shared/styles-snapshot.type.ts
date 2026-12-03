@@ -25,7 +25,7 @@ export interface SnapshotEffectStyle {
 
 export interface SnapshotEffect {
   type: Effect["type"];
-  /** 그림자가 아닌 효과(blur 등)는 바인딩할 칸이 달라 비어 있을 수 있다 */
+  /** 그림자가 아닌 효과(blur 등)는 바인딩할 필드가 달라 비어 있을 수 있다 */
   boundVariables: { [field in VariableBindableEffectField]?: VariableAlias };
 }
 

@@ -365,7 +365,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
     - Variables 스냅샷을 Figma 기본 export와 똑같은 파일로 바꾸는 변환기는 순수 함수다. 실제 Plugin API 스냅샷을 입력으로, 같은 순간의 기본 export를 기대값으로 두고 테스트한다.
     - `Primitive`(mode `default`)와 `Semantic`(mode `light`, `dark`)만 내보내고, 다른 collection이나 mode가 있으면 오류를 낸다.
     - `STRING`, `TIMING`, `EASING` 변수도 기본 export와 같은 모양(`string`, ms 단위 `duration`, CSS 문자열 `easing`)으로 쓴다. CSS 키워드가 없는 easing 프리셋(back, spring 계열, `HOLD`)은 오류를 낸다.
-    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 경로는 범주 뒤에 Style 이름을 붙이고, 칸은 바인딩한 변수 이름의 DTCG 참조로 적는다. 바인딩해야 하는 필드가 바인딩되지 않은 Style, `fontStyle`이 바인딩된 Text Style, `paragraphSpacing`이나 `paragraphIndent`가 0이 아닌 Text Style, drop shadow가 아닌 효과가 있는 Effect Style은 Style 이름과 칸 이름을 담은 오류를 내고 동기화를 막는다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
+    - 로컬 Text Style과 Effect Style을 읽어 `Style/default.tokens.json`(DTCG `typography`, `shadow`)으로 내보낸다. 경로는 범주 뒤에 Style 이름을 붙이고, 필드 값은 바인딩한 변수 이름의 DTCG 참조로 적는다. 바인딩해야 하는 필드가 바인딩되지 않은 Style, `fontStyle`이 바인딩된 Text Style, `paragraphSpacing`이나 `paragraphIndent`가 0이 아닌 Text Style, drop shadow가 아닌 효과가 있는 Effect Style은 Style 이름과 필드 이름을 담은 오류를 내고 동기화를 막는다. 이 파일은 기본 export에 대응하는 것이 없으므로, 기대값은 Style과 바인딩한 변수의 스냅샷으로 둔다([ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
     - 미리보기는 토큰 단위로 비교한다. PR 제목 기본값은 `feat(tokens): Figma 토큰을 동기화한다`다.
   - 아이콘 내보내기
     - `Icons` 페이지의 컴포넌트를 `exportAsync({ format: 'SVG_STRING' })`(기본 옵션)로 내보낸다. `Icons` 페이지 밖의 컴포넌트는 무시한다.

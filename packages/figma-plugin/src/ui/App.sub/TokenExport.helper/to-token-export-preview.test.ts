@@ -18,7 +18,7 @@ describe(toTokenExportPreview.name, () => {
     expect(preview).toEqual({ status: "unchanged" });
   });
 
-  it("Style 하나의 칸 참조가 바뀌면 그 Style 토큰의 값 변경으로 담는다", async () => {
+  it("Style 하나에서 한 필드가 가리키는 변수가 바뀌면 그 Style 토큰의 값 변경으로 담는다", async () => {
     // given: Figma에서 body/md의 fontSize를 font/size/md에서 font/size/sm으로 바꿨다
     const snapshot = await readTokenSourceSnapshotFixture();
     const main = toFigmaExport(snapshot);

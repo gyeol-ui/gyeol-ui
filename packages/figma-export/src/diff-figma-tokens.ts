@@ -43,7 +43,7 @@ export interface FigmaTokenDiff {
  * Figma 기본 export 파일 묶음 두 개를 토큰 단위로 비교해 추가, 삭제, 값 변경을 돌려준다.
  * - 토큰은 collection, mode, 토큰 경로로 구분한다. 이름 변경은 삭제 하나와 추가 하나로 나온다
  * - 값은 의미로 비교한다({@link TokenValue}). `com.figma.variableId`나 32비트 float 오차만 다르면 변경이 아니다
- * - Text Style과 Effect Style은 칸마다의 참조 대상으로 비교한다. 한 칸이라도 바뀌면 그 Style 토큰의 값 변경이다
+ * - Text Style과 Effect Style은 필드마다의 참조 대상으로 비교한다. 한 필드라도 바뀌면 그 Style 토큰의 값 변경이다
  * - 결과는 파일 순서(Primitive, light, dark, Style), 파일 안에서는 토큰이 나오는 순서다. 추가는 `after`, 삭제와 값 변경은 `before`의 순서를 따른다
  * - 두 묶음 모두 {@link parseFigmaTokens}로 검사한다. 위반이 있으면 `TokenValidationError`를 던진다
  */

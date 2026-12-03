@@ -172,7 +172,7 @@ function TokenLocationView({ location }: { location: TokenLocation }) {
 /**
  * 비교에 쓴 토큰의 의미를 종류 라벨과 함께 보여 준다. 실제 색이면 색 견본을 함께 그린다.
  * 숫자는 tokens 빌드처럼 `font.weight`만 단위 없이, 나머지는 px로 쓴다.
- * Text Style과 Effect Style은 칸마다 참조 대상을 한 줄씩 쓴다. 여러 겹 그림자는 겹마다 번호를 붙인다
+ * Text Style과 Effect Style은 필드마다 가리키는 변수를 한 줄씩 쓴다. 여러 겹 그림자는 겹마다 번호를 붙인다
  */
 function TokenValueView({
   value,
@@ -276,7 +276,7 @@ function TokenValueView({
   );
 }
 
-/** Style의 칸마다 `칸: 참조 대상(Figma 변수 이름)`을 한 줄씩 쓴다 */
+/** Style의 필드마다 `필드: 가리키는 변수(Figma 변수 이름)`를 한 줄씩 쓴다 */
 function FieldReferences({
   fields,
 }: {

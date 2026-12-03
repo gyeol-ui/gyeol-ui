@@ -233,7 +233,7 @@ TokenValidationError: 토큰 JSON이 규칙을 2곳에서 어겼다.
 | `style-path` | Text Style의 경로는 `typography.<그룹>.<크기>`(예: `typography.body.md`), Effect Style의 경로는 `shadow.<이름>`(예: `shadow.raised`)입니다. Figma의 Style 이름 `body/md`, `raised` 앞에 플러그인이 범주를 붙입니다. |
 | `style-reference` | Text Style은 `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` 필드를, Effect Style은 겹마다 `color`, `offsetX`, `offsetY`, `blur`, `spread` 필드를 모두, 그 필드만 가지고, 모든 필드가 변수 참조(`{font.size.md}`)입니다. 가리키는 변수가 있는지는 `reference-exists`가 봅니다. |
 | `shadow-inset` | Effect Style의 어느 겹에도 `inset`이 없습니다(값이 `false`여도 안 됩니다). inner shadow는 쓰지 않습니다. |
-| `style-semantic-target` | Style의 칸 중 Semantic을 가리킬 수 있는 것은 Effect Style의 `color`뿐입니다. 글자 크기나 blur가 Semantic 색을 가리키면 깨진 CSS가 나옵니다. |
+| `style-semantic-target` | Style의 필드 중 Semantic을 가리킬 수 있는 것은 Effect Style의 `color`뿐입니다. 글자 크기나 blur가 Semantic 색을 가리키면 깨진 CSS가 나옵니다. |
 | `shadow-color` | Effect Style의 모든 겹의 `color`는 Semantic `shadow` Role(`shadow-default` 등)을 가리킵니다. 그래서 그림자 색이 Color Scheme을 따릅니다. |
 | `typography-font-family` | 모든 Text Style의 `fontFamily`는 `font.family.sans`를 가리킵니다. |
 | `typography-line-height` | `lineHeight`는 줄 높이 Primitive(`font.line-height.*`, px)를 가리킵니다. 값이 같아도 간격(`spacing.6`)이나 글자 크기는 안 됩니다. DTCG 표준(글자 크기의 배수)과 다릅니다. |

@@ -31,7 +31,7 @@ describe(toFigmaExport.name, () => {
     });
   });
 
-  it("Text Style과 Effect Style을 칸마다 바인딩한 변수의 참조로 적은 Style 파일로 바꾼다", async () => {
+  it("Text Style과 Effect Style을 필드마다 바인딩한 변수의 참조로 적은 Style 파일로 바꾼다", async () => {
     // given
     const snapshot = await readTokenSourceSnapshotFixture();
     const expected = await readStyleExportFixture();
@@ -169,7 +169,7 @@ describe(toFigmaExport.name, () => {
     });
   });
 
-  it("Style에 바인딩해야 하는 칸이 바인딩되지 않았으면 Style 이름과 칸 이름을 담은 오류를 낸다", async () => {
+  it("Style에 바인딩해야 하는 필드가 바인딩되지 않았으면 Style 이름과 필드 이름을 담은 오류를 낸다", async () => {
     // given: body/md의 lineHeight, raised의 radius 바인딩을 푼다
     const snapshot = await readTokenSourceSnapshotFixture();
     delete findTextStyle({ snapshot, name: "body/md" }).boundVariables
@@ -183,8 +183,8 @@ describe(toFigmaExport.name, () => {
     // then
     expect(convert).toThrow(
       new UnsupportedStylesError([
-        "Text Style body/md: lineHeight 칸이 변수에 바인딩되지 않았다",
-        "Effect Style raised: 효과 1의 radius 칸이 변수에 바인딩되지 않았다",
+        "Text Style body/md: lineHeight 필드가 변수에 바인딩되지 않았다",
+        "Effect Style raised: 효과 1의 radius 필드가 변수에 바인딩되지 않았다",
       ]),
     );
   });
@@ -205,8 +205,8 @@ describe(toFigmaExport.name, () => {
     // then
     expect(convert).toThrow(
       new UnsupportedStylesError([
-        "Text Style heading/md: fontStyle 칸이 바인딩되어 있다. fontWeight 숫자 변수로 바인딩하세요",
-        "Text Style heading/md: fontWeight 칸이 변수에 바인딩되지 않았다",
+        "Text Style heading/md: fontStyle 필드가 바인딩되어 있다. fontWeight 숫자 변수로 바인딩하세요",
+        "Text Style heading/md: fontWeight 필드가 변수에 바인딩되지 않았다",
       ]),
     );
   });

@@ -18,8 +18,8 @@ import {
  * - `number`: 실제 숫자. 소수점 4자리로 반올림한다
  * - `duration`: ms 값. 소수점 4자리로 반올림한다
  * - `easing`, `string`: CSS easing 문자열과 글꼴 이름 같은 문자열 값 그대로
- * - `typography`: Text Style. 칸 이름 → 참조 대상의 토큰 경로
- * - `shadow`: Effect Style. 겹마다 칸 이름 → 참조 대상의 토큰 경로. 한 겹이어도 배열이다
+ * - `typography`: Text Style. 필드 이름 → 참조 대상의 토큰 경로
+ * - `shadow`: Effect Style. 겹마다 필드 이름 → 참조 대상의 토큰 경로. 한 겹이어도 배열이다
  * - `other`: 위에 해당하지 않는 값. `$value`를 그대로 둔다
  */
 export type TokenValue =

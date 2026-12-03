@@ -212,7 +212,7 @@ describe(diffFigmaTokens.name, () => {
 });
 
 describe(`${diffFigmaTokens.name}의 Style`, () => {
-  it("Style 하나의 칸 참조가 바뀌면 그 Style 토큰의 값 변경으로 칸마다의 참조 대상을 돌려준다", async () => {
+  it("Style 하나에서 한 필드가 가리키는 변수가 바뀌면 그 Style 토큰의 값 변경으로 필드마다의 참조 대상을 돌려준다", async () => {
     // given: body/md의 fontSize를 font.size.md에서 font.size.sm으로 바꾼다
     const before = await readFilesWithStyle({
       typography: { body: { md: toBodyMd("{font.size.md}") } },

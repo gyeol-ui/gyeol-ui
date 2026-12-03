@@ -6,9 +6,9 @@ gyeol-ui Figma 라이브러리의 Variables, Text Style, Effect Style과 Icon을
 
 ### 토큰 내보내기
 
-1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾸고, 로컬 Text Style과 Effect Style을 DTCG `typography`, `shadow` 토큰으로 `Style/default`에 쓴다. Style의 칸이 변수에 바인딩되지 않았거나, `fontStyle`이 바인딩됐거나, 문단 간격·들여쓰기가 0이 아니거나, drop shadow가 아닌 효과가 있으면 Style 이름과 칸 이름을 보여 주고 멈춘다.
+1. Variables를 Figma 기본 export와 똑같은 파일 세 개(`Primitive/default`, `Semantic/light`, `Semantic/dark`)로 바꾸고, 로컬 Text Style과 Effect Style을 DTCG `typography`, `shadow` 토큰으로 `Style/default`에 쓴다. Style의 필드가 변수에 바인딩되지 않았거나, `fontStyle`이 바인딩됐거나, 문단 간격·들여쓰기가 0이 아니거나, drop shadow가 아닌 효과가 있으면 Style 이름과 필드 이름을 보여 주고 멈춘다.
 2. `@gyeol-ui/figma-export`의 규칙으로 검증한다. 위반이 있으면 collection/mode, 토큰 경로, 이유를 보여 준다.
-3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 PAT로 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다. Style은 칸마다의 참조 대상을 보여 준다. `main`에 Style 파일이 아직 없으면 Style 토큰은 모두 추가로 보인다.
+3. 검증을 통과하면 `main`의 토큰 파일을 `api.github.com`에서 PAT로 읽어 토큰 단위로 비교하고, 추가, 삭제, 값 변경(전과 후)을 보여 준다. Style은 필드마다 가리키는 변수를 보여 준다. `main`에 Style 파일이 아직 없으면 Style 토큰은 모두 추가로 보인다.
 4. 변경이 없거나, 검증에 실패했거나, PAT가 없거나, `main`을 읽지 못했으면 동기화 버튼을 막고 이유를 보여 준다.
 5. PR 제목을 확인하고 동기화하면, 저장한 PAT로 `figma-sync` workflow를 실행시키고 실행 링크를 보여 준다. workflow가 다시 검증하고 토큰 파일 PR을 열거나 갱신한다([ADR-0007](../../docs/adr/0007-plugin-dispatches-sync-workflow.md)).
 

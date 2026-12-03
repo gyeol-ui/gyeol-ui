@@ -16,8 +16,8 @@ import { toTokenReference } from "./@shared/to-token-reference.ts";
 /**
  * 로컬 Text Style과 Effect Style을 Style 파일(JSON 텍스트)로 바꾼다(ADR-0012).
  * - 경로는 범주(`typography`, `shadow`) 뒤에 Figma의 Style 이름을 `/`에서 나눠 붙인다. 예: `body/md` → `typography.body.md`
- * - 칸은 바인딩한 변수 이름을 DTCG 참조로 적는다. 예: `{font.size.md}`. 그림자 한 겹이면 객체, 여러 겹이면 배열이다
- * - 바인딩하지 않은 칸, `fontStyle` 바인딩, 0이 아닌 문단 간격·들여쓰기, drop shadow가 아닌 효과가 있으면 문제를 모두 담은 {@link UnsupportedStylesError}를 던진다
+ * - 필드 값은 바인딩한 변수 이름을 DTCG 참조로 적는다. 예: `{font.size.md}`. 그림자 한 겹이면 객체, 여러 겹이면 배열이다
+ * - 바인딩하지 않은 필드, `fontStyle` 바인딩, 0이 아닌 문단 간격·들여쓰기, drop shadow가 아닌 효과가 있으면 문제를 모두 담은 {@link UnsupportedStylesError}를 던진다
  *
  * 다른 토큰 파일처럼 들여쓰기 2칸이고 끝에 줄바꿈이 없다.
  */
@@ -46,7 +46,7 @@ export function toStyleFile({
   return JSON.stringify(group, null, 2);
 }
 
-/** 내보낼 수 없는 Style이 있을 때 던지는 오류. 문제마다 Style 이름과 칸 이름을 담는다 */
+/** 내보낼 수 없는 Style이 있을 때 던지는 오류. 문제마다 Style 이름과 필드 이름을 담는다 */
 export class UnsupportedStylesError extends Error {
   readonly problems: readonly string[];
 
@@ -80,7 +80,7 @@ function toTypographyToken({
   const problems: string[] = [];
   if (style.boundVariables.fontStyle !== undefined) {
     problems.push(
-      `${label}: fontStyle 칸이 바인딩되어 있다. fontWeight 숫자 변수로 바인딩하세요`,
+      `${label}: fontStyle 필드가 바인딩되어 있다. fontWeight 숫자 변수로 바인딩하세요`,
     );
   }
   for (const field of ["paragraphSpacing", "paragraphIndent"] as const) {
@@ -166,7 +166,7 @@ function toShadowLayer({
   return { layer, problems };
 }
 
-/** DTCG `shadow` 칸 → 바인딩하는 Figma 효과 칸. 이름이 다른 것은 `blur`(Figma `radius`)뿐이다 */
+/** DTCG `shadow` 필드 → 바인딩하는 Figma 효과 필드. 이름이 다른 것은 `blur`(Figma `radius`)뿐이다 */
 const FIGMA_SHADOW_FIELDS: Record<ShadowField, VariableBindableEffectField> = {
   color: "color",
   offsetX: "offsetX",
@@ -175,7 +175,7 @@ const FIGMA_SHADOW_FIELDS: Record<ShadowField, VariableBindableEffectField> = {
   spread: "spread",
 };
 
-/** 칸에 바인딩한 변수를 DTCG 참조로 바꾼다. 바인딩하지 않았거나 이 파일에 없는 변수면 문제를 돌려준다 */
+/** 필드에 바인딩한 변수를 DTCG 참조로 바꾼다. 바인딩하지 않았거나 이 파일에 없는 변수면 문제를 돌려준다 */
 function toFieldReference({
   alias,
   names,
@@ -183,17 +183,17 @@ function toFieldReference({
 }: {
   alias: VariableAlias | undefined;
   names: VariableNames;
-  /** 문제 앞에 붙일 Style과 칸. 예: `Text Style body/md: fontSize` */
+  /** 문제 앞에 붙일 Style과 필드. 예: `Text Style body/md: fontSize` */
   label: string;
 }): { ok: true; value: string } | { ok: false; problem: string } {
   if (alias === undefined) {
-    return { ok: false, problem: `${label} 칸이 변수에 바인딩되지 않았다` };
+    return { ok: false, problem: `${label} 필드가 변수에 바인딩되지 않았다` };
   }
   const name = names.get(alias.id);
   if (name === undefined) {
     return {
       ok: false,
-      problem: `${label} 칸이 이 파일의 로컬 변수가 아닌 ${alias.id}에 바인딩되어 있다`,
+      problem: `${label} 필드가 이 파일의 로컬 변수가 아닌 ${alias.id}에 바인딩되어 있다`,
     };
   }
   return { ok: true, value: toTokenReference(name) };
