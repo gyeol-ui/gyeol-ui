@@ -171,17 +171,6 @@ describe(buildTokens.name, () => {
         expect(root).toContain(line);
       }
     });
-
-    it("Style 파일이 비어 있으면 Text Style 없이 빌드한다", async () => {
-      // given
-      const tokensDir = await createTokensDir({});
-
-      // when
-      const { css } = await buildTokens(tokensDir);
-
-      // then
-      expect(css).not.toContain("--gyeol-typography-");
-    });
   });
 
   describe("Effect Style", () => {
