@@ -36,7 +36,7 @@ tools/
 - Node 26(Active LTS), pnpm 12, Turborepo 2, TypeScript 7을 쓴다. Node는 `.node-version`, pnpm은 `packageManager` 필드로 고정한다.
 - lint는 oxlint, format은 Prettier를 쓴다.
   - oxlint는 `correctness`와 `suspicious` 범주를 error로 두고 타입 인식 lint를 켠다. 나머지 범주는 끄고, 필요한 규칙만 골라 error로 켠다. warn 단계는 두지 않는다.
-  - `react`와 `jsx-a11y` 플러그인은 Phase 1 컴포넌트 기반 스펙에서 켠다.
+  - `react`와 `jsx-a11y` 플러그인은 루트 설정의 `overrides`로 `packages/react/**`에만 켠다. 규칙은 `correctness`와 `suspicious` 범주에 들어가는 것을 쓰고, `react/rules-of-hooks`와 `react/exhaustive-deps`가 범주 밖이면 직접 error로 켠다. `icons`, `figma-plugin`, `apps/storybook`의 JSX에는 켜지 않는다.
 - TypeScript는 `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, `isolatedDeclarations`를 켠다.
 - TS 패키지 빌드는 tsdown으로 통일한다. `tokens`의 주 빌드는 Style Dictionary 스크립트다.
 - 배포 패키지는 ESM만 내보낸다.
@@ -216,7 +216,7 @@ tools/
   - 직접 만드는 Part(Text/Heading)도 `render`와 State Attribute를 Base UI와 같은 방식으로 처리하려고 `@base-ui/react/use-render`의 `useRender`와 `@base-ui/react/merge-props`의 `mergeProps`를 쓴다.
   - Menu와 Tooltip의 위치 계산은 Base UI에 내장된 Floating UI를 쓰고, `data-side`/`data-align`도 Base UI가 붙이는 값을 따른다.
   - Phase 2 이후에도 기본은 Base UI다. Base UI에 없거나 막히는 컴포넌트(날짜, 가상화, IME가 걸리는 Combobox)만 그 Phase를 시작할 때 컴포넌트마다 `react-aria` hooks 예외로 정하고 이유를 기록한다.
-- `react`의 peer는 `react >=18`이다. 개발과 Storybook은 React 19로 하고, React 18 검사는 CI의 별도 job에서 한다("품질"). 18을 지원하므로 Part는 `forwardRef`로 감싸고 19 전용 API는 쓰지 않는다.
+- `react`의 peer는 `react >=18`과 `react-dom >=18`이다. `react-dom`은 Base UI가 peer로 요구한다. 개발과 Storybook은 React 19로 하고, React 18 검사는 CI의 별도 job에서 한다("품질"). 18을 지원하므로 Part는 `forwardRef`로 감싸고 19 전용 API는 쓰지 않는다.
 
 확인한 사실(2026-11):
 
@@ -256,7 +256,9 @@ tools/
 
 ### `react`의 export
 
-- 공개 subpath는 `.`(모든 컴포넌트), `./<component>`(컴포넌트 하나, 예: `@gyeol-ui/react/dialog`, `@gyeol-ui/react/text-field`), `./package.json`이다. 컴포넌트 이름은 kebab-case로 쓰고 소스 폴더 이름과 같다. icons와 같은 관례다.
+- 공개 subpath는 `.`(모든 컴포넌트), `./<component>`(컴포넌트 하나, 예: `@gyeol-ui/react/dialog`, `@gyeol-ui/react/text-field`), `./tailwind.css`, `./package.json`이다. 컴포넌트 이름은 kebab-case로 쓰고 소스 폴더 이름과 같다. icons와 같은 관례다.
+- `exports`에는 컴포넌트 subpath를 하나씩 적고 와일드카드(`"./*"`)는 쓰지 않는다. 컴포넌트 코드 티켓이 한 줄씩 더한다. 공개 경로가 늘어나는 것이 `package.json` diff로 리뷰에 드러나고, `dist/@shared` 같은 내부 폴더가 subpath로 열리지 않게 하려는 것이다. icons는 Icon이 생성되므로 와일드카드를 쓴다.
+- 빌드는 tsdown `unbundle: true`로 모듈 하나를 파일 하나로 낸다. Part 파일마다 둔 `'use client'`가 파일 단위로 남게 하려는 것이다.
 - Part가 둘 이상인 컴포넌트는 네임스페이스로만 공개한다(`Dialog.Root`, `Dialog.Trigger`). `DialogRoot` 같은 평평한 이름의 값은 공개하지 않는다. import하는 방법을 하나로 두려는 것이다.
 - Part가 하나뿐인 컴포넌트는 네임스페이스 없이 평평하게 공개한다(`Button`). 나중에 Part가 늘어 `Button.Root`로 바꾸면 깨지는 변경이다. Part가 몇 개인지는 각 컴포넌트 스펙에서 정한다.
 - 타입은 `Dialog.Root.Props`, `Dialog.Root.State`처럼 네임스페이스 아래에 붙이고, 문서와 예제는 이 이름만 쓴다. `DialogRootProps` 같은 평평한 타입은 공개하지 않는다. 평평한 타입이 필요한 것은 gyeol-ui를 감싼 컴포넌트를 `declaration: true`로 빌드해 배포하는 경우뿐인데(네임스페이스로만 닿는 타입은 TS2742 "cannot be named without a reference to …"로 실패한다), 이 사용 방식은 지금 지원하지 않는다. 지원하게 되면 각 진입점에 Part마다 `export type *`를 더하고, 감싼 컴포넌트를 `declaration: true`로 검사하는 공개 타입 테스트(Base UI의 `test/public-types`)를 함께 만든다. export를 더하는 것이라 깨지는 변경이 아니다.
@@ -448,6 +450,7 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 
 - `apps/storybook`(private `@gyeol-ui/storybook`)에서 `@storybook/react-vite`로 구성한다. 스토리는 CSF 3으로 쓴다.
 - docgen은 기본값 `react-docgen`을 둔다(controls가 쓴다). `react-docgen-typescript`는 TypeScript 7.0에서 쓸 수 없다.
+- 컴포넌트 클래스는 `@tailwindcss/vite`로 생성한다. preview CSS는 `tailwindcss`와 `@gyeol-ui/tailwind`를 import하고, `packages/react`의 소스(`src`)를 `@source`로 스캔한다. 사용자처럼 `@gyeol-ui/react/tailwind.css`(`dist` 스캔)를 쓰지 않는 것은 `react`를 빌드하지 않아도 dev에서 클래스가 바로 반영되게 하려는 것이다. `dist` 경로는 Vite와 `@tailwindcss/postcss`에서 따로 확인한다("컴포넌트 스타일"의 확인한 사실).
 - 컴포넌트 사용법 문서는 배포된 Storybook에 둔다. 컴포넌트마다 MDX 한 장(`<컴포넌트>.mdx`)을 쓰고, 쓰는 규칙은 [코딩 규칙](./coding-standards.md)의 "컴포넌트 문서"를 따른다. 패키지 README는 설치와 설정만 맡는다("컴포넌트 문서의 위치").
 - autodocs는 켜지 않는다. 공개 props 타입이 `extends Base.Part.Props, VariantProps`라서, 다른 패키지의 타입과 유틸리티 타입을 풀지 못하는 `react-docgen`으로는 props 표가 거의 비거나 틀리게 나오고(컴포넌트가 생기기 전이라 직접 확인하지는 않았다), 페이지 순서도 고정되기 때문이다.
 - 토큰 스토리는 컴포넌트가 아니므로 `apps/storybook/src/tokens/`에 둔다. 공개 토큰 목록에서 생성하고, 공개 API가 아닌 Primitive 색은 보여주지 않는다.
