@@ -37,7 +37,7 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --ease-*: initial;",
     // 토큰과 대응하지 않는 이웃 namespace다. 디자인 시스템 밖의 애니메이션이 들어오지 않게 비운다
     "  --animate-*: initial;",
-    // 글자는 Text Style과 글꼴 토큰으로만 쓴다
+    // Tailwind 기본 글꼴, 글자 크기, 굵기, 자간, 줄 높이를 지운다. 글자는 Text Style과 글꼴 토큰으로만 쓴다
     "  --font-*: initial;",
     "  --text-*: initial;",
     "  --font-weight-*: initial;",

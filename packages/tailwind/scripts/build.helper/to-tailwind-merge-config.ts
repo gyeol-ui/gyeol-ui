@@ -30,10 +30,10 @@ export interface TailwindMergeConfig {
 }
 
 /**
- * 공개 토큰 목록으로 `tailwind-merge` 설정 객체를 만든다. Tailwind 테마(`formatTheme`)가 쓰는 {@link toThemeDeclarations}의 결과에서
- * namespace별 토큰 이름을 꺼내므로 테마와 같은 토큰 → 클래스 매핑을 쓴다.
- * 기본 설정은 크기 이름(`sm`, `md`)이 아닌 토큰 이름을 몰라서 `text-body-md`를 색으로 오인하고 `text-fg-*`를 지운다.
- * 색 토큰은 `color` theme이 아무 값이나 받으므로 넣지 않는다.
+ * 공개 토큰 목록으로 `tailwind-merge` 설정 객체를 만든다.
+ * 기본 설정은 토큰 이름(`body-md`, `fast`)을 몰라서, 예를 들어 `text-body-md text-fg-muted`에서 `text-body-md`를 글자색으로 보고 하나를 지운다.
+ * 토큰 이름을 알려 주어 이런 오인을 막는다. 이름은 Tailwind 테마와 같은 변환({@link toThemeDeclarations})으로 꺼내므로 테마의 클래스와 어긋나지 않는다.
+ * 색 토큰은 기본 설정이 아무 이름이나 색으로 받으므로 넣지 않는다.
  *
  * @example
  * toTailwindMergeConfig([{ path: "typography.body.md", type: "typography", cssVariables: … }])

@@ -37,10 +37,10 @@ export const ROLE_NAMESPACES: Readonly<Record<string, string>> = {
 const ALPHA_GROUP_NAMESPACE = "--background-color";
 
 /**
- * 색이 아닌 Primitive의 범주(경로 앞부분)마다 토큰을 넣을 Tailwind namespace. 이름에서 범주를 뗀다(`font.family.sans` → `--font-sans`).
- * 범주는 경로 한 칸(`spacing`)이거나 두 칸(`motion.duration`, `outline.width`)이다.
- * namespace가 `undefined`인 범주는 Text Style이 가리키는 글자 Primitive라 클래스를 만들지 않는다.
- * 디자이너가 적용하는 단위가 Style이라서, 필드를 따로 쓰면 Figma에 없는 조합이 생기기 때문이다.
+ * 색이 아닌 Primitive의 범주 → Tailwind namespace. 토큰 경로에서 범주를 떼고 namespace 뒤에 붙인다(`spacing.4` → `--spacing-4`, `font.family.sans` → `--font-sans`).
+ * 범주는 경로 한 조각(`spacing`)이거나 두 조각(`motion.duration`, `outline.width`)이다.
+ * namespace가 `undefined`인 범주(글자 크기, 줄 높이, 굵기, 자간)는 클래스를 만들지 않는다.
+ * 글자는 Figma처럼 Text Style 단위로만 쓰게 해서, Figma에 없는 크기·굵기 조합이 코드에 생기지 않게 하려는 것이다.
  */
 export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
   {
@@ -58,7 +58,10 @@ export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
     "font.letter-spacing": undefined,
   };
 
-/** Text Style → `--text-*`. 줄 높이, 자간, 굵기는 Tailwind `--text-*`의 보조 변수로 넣는다. 글꼴은 `--font-*`가 따로 낸다 */
+/**
+ * Text Style을 넣는 namespace. `--text-body-md`(글자 크기)와 그 보조 변수(`--text-body-md--line-height`, `--letter-spacing`, `--font-weight`)로 넣어
+ * `text-body-md` 하나가 네 가지를 함께 설정하게 한다. Tailwind의 `--text-*`에는 글꼴 보조 변수가 없어 글꼴은 넣지 않는다.
+ */
 export const TYPOGRAPHY_NAMESPACE = "--text";
 
 /**

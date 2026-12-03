@@ -219,10 +219,10 @@ const isPublicValueType = (type: unknown): type is PublicValueToken["type"] =>
 
 /**
  * 토큰마다 공개 토큰 목록의 항목을 만든다.
- * Text Style을 펼친 필드 토큰(`typography.body.md.font-size` 등)은 Style 하나(`typography.body.md`)로 다시 묶어, 첫 필드의 자리에 둔다.
+ * Text Style을 펼친 다섯 필드 토큰(`typography.body.md.font-size` 등)은 항목 하나(`typography.body.md`)로 합친다. 그 항목은 첫 필드 토큰이 있던 자리에 둔다.
  */
 const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] => {
-  // Text Style 경로 → 필드 이름 → CSS 변수. 목록에는 경로만 자리로 넣고, 필드를 다 모은 뒤 항목으로 바꾼다
+  // Text Style 경로 → 필드 이름 → CSS 변수. Text Style의 자리를 먼저 잡아 두고, 다섯 필드를 다 모은 뒤 항목으로 바꾼다
   const typographyFields = new Map<
     string,
     Partial<Record<TypographyField, string>>
@@ -241,7 +241,7 @@ const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] => {
       continue;
     }
     const path = token.path.join(".");
-    // 검증 규칙(primitive-type, semantic-color, number-category)과 빌드 변환으로 PUBLIC_TOKEN_TYPES만 들어온다. 타입을 좁히는 가드다
+    // 타입을 좁히는 가드다
     if (!isPublicValueType(token.$type)) {
       throw new Error(
         `${path}: 공개 토큰 목록에 넣을 수 없는 $type ${String(token.$type)}`,
@@ -260,8 +260,7 @@ const toPublicTokens: FormatFn = ({ dictionary }): PublicToken[] => {
 };
 
 /**
- * Text Style 하나의 필드별 CSS 변수를 공개 토큰 항목으로 만든다.
- * 검증 규칙(style-reference)으로 다섯 필드가 모두 펼쳐지므로 빠진 필드는 없다. 타입을 좁히는 가드다
+ * Text Style 하나의 필드별 CSS 변수를 공개 토큰 항목으로 만든다. 다섯 필드 중 하나라도 없으면 실패한다(타입을 좁히는 가드).
  */
 function toPublicTypographyToken({
   path,
@@ -384,7 +383,7 @@ async function buildRoot({
   publicTokens: PublicToken[];
 }> {
   const sd = new StyleDictionary({
-    // 검증 규칙(css-name-unique)으로 Primitive와 Style의 토큰 경로는 겹치지 않는다
+    // Primitive와 Style은 토큰 경로가 겹치지 않으므로(Style은 모두 `typography.*`) 한 덩어리로 합쳐도 된다
     tokens: toDesignTokens(
       mergeTokenGroups({ base: primitive, override: style }),
     ),

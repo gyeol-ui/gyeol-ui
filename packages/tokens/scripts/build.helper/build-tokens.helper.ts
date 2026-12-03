@@ -234,9 +234,9 @@ export function toStyleDictionaryGroup(
  * 기본 export의 토큰 하나를 Style Dictionary가 읽는 DTCG 토큰으로 바꾼다. 다른 속성(`$extensions` 등)은 그대로 둔다.
  * `path`는 토큰 경로이고, 범주에 따라 단위가 달라지는 `number`에만 쓴다.
  * - collection을 넘는 alias(`com.figma.aliasData`): `$value`를 참조 문자열(`{color.gray.950}`)로 바꾼다
- * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 검증 규칙으로 범주가 `spacing`, `radius`, `outline`, `font`인 것만 들어온다. `font.weight`만 단위 없는 `fontWeight`다
+ * - `number`: px dimension(`{ value, unit: "px" }`)으로 바꾼다. 굵기(`font.weight`)만 단위 없는 `fontWeight`다
  * - `duration`: `{ value, unit: "ms" }`를 CSS 문자열(`100ms`)로 바꾼다. 검증 규칙(duration-ms)으로 ms만 들어온다. 값은 소수점 4자리로 반올림한다
- * - `string`(글꼴 이름, 검증 규칙으로 `font` 범주만 들어온다): {@link FONT_FALLBACK_STACK}을 뒤에 붙인 `fontFamily`로 바꾼다
+ * - `string`(글꼴 이름): {@link FONT_FALLBACK_STACK}을 뒤에 붙인 `fontFamily`로 바꾼다
  * - 색 객체(Composed Color의 계산한 색 포함): components와 alpha를 소수점 4자리로 반올림하고 `hex`를 뺀다
  * - 같은 collection 안의 alias(`{bg-surface}`): 그대로 둔다
  */
@@ -309,12 +309,11 @@ const FONT_FALLBACK_STACK = [
 ];
 
 /**
- * Text Style(`typography` 복합 토큰) 하나를 필드마다 참조 토큰 하나를 담은 그룹으로 펼친다.
- * 필드 이름은 CSS 속성처럼 kebab-case로 쓴다(`fontSize` → `font-size`). 그래서 CSS 변수가
- * `--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`처럼 필드마다 나온다.
- * Tailwind 테마가 `--text-*`의 보조 변수에 필드를 따로 넣어야 하기 때문이다.
- * 필드 토큰의 `$extensions`에 필드 이름을 적어, 공개 토큰 목록을 만들 때 Style 하나로 다시 묶는다({@link findTypographyField}).
- * 검증 규칙(style-reference)으로 다섯 필드가 모두 참조다.
+ * Text Style 하나를 필드마다 토큰 하나로 펼친다. 각 토큰은 그 필드가 가리키던 Primitive를 그대로 참조한다.
+ * 예: `typography.body.md`의 `fontSize: "{font.size.md}"` → 토큰 `typography.body.md.font-size` = `{font.size.md}`
+ * → CSS `--gyeol-typography-body-md-font-size: var(--gyeol-font-size-md)`.
+ * CSS 값 하나(`font` shorthand)로 합치지 않는 것은 Tailwind가 크기, 줄 높이, 자간, 굵기를 각각 다른 변수로 받기 때문이다.
+ * 펼친 토큰의 `$extensions`에 원래 필드 이름(`fontSize`)을 적어 두어, 공개 토큰 목록에서 Style 하나로 다시 묶을 수 있게 한다.
  */
 export function expandTypography(
   token: Record<string, unknown>,

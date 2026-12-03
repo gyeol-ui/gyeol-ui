@@ -2,7 +2,7 @@ import type { TailwindMergeConfig } from "./to-tailwind-merge-config.ts";
 
 /**
  * `tailwind-merge` 설정 객체를 `@gyeol-ui/tailwind/tailwind-merge` subpath의 JS 모듈과 타입 선언으로 쓴다.
- * 값은 JSON으로 쓰고, 타입은 값과 상관없이 {@link TailwindMergeConfig}의 모양을 그대로 쓴다.
+ * JS에는 설정 값을 JSON으로 적고, `.d.ts`에는 값 대신 {@link TailwindMergeConfig}와 같은 모양의 타입을 적는다(토큰 이름이 바뀌어도 타입은 그대로다).
  *
  * @example
  * formatTailwindMergeModule({ extend: { theme: { text: ["body-md"], font: ["sans"], ease: [] }, classGroups: { duration: [{ duration: [] }] } } });
