@@ -789,19 +789,6 @@
             "ALL_SCOPES"
           ]
         }
-      },
-      "spin": {
-        "$type": "duration",
-        "$value": {
-          "value": 1000,
-          "unit": "ms"
-        },
-        "$extensions": {
-          "com.figma.variableId": "VariableID:86:9",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
       }
     },
     "easing": {
@@ -830,16 +817,6 @@
         "$value": "cubic-bezier(0.3, 0, 1, 1)",
         "$extensions": {
           "com.figma.variableId": "VariableID:58:38",
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
-      },
-      "linear": {
-        "$type": "easing",
-        "$value": "linear",
-        "$extensions": {
-          "com.figma.variableId": "VariableID:86:10",
           "com.figma.scopes": [
             "ALL_SCOPES"
           ]
