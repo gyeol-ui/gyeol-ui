@@ -13,18 +13,18 @@ const CONFIG: TailwindMergeConfig = {
     classGroups: {
       duration: [{ duration: ["fast"] }],
       "border-w": [{ border: ["default"] }],
-      "border-w-x": [{ "border-x": ["default"] }],
-      "border-w-y": [{ "border-y": ["default"] }],
-      "border-w-s": [{ "border-s": ["default"] }],
-      "border-w-e": [{ "border-e": ["default"] }],
-      "border-w-bs": [{ "border-bs": ["default"] }],
-      "border-w-be": [{ "border-be": ["default"] }],
-      "border-w-t": [{ "border-t": ["default"] }],
-      "border-w-r": [{ "border-r": ["default"] }],
-      "border-w-b": [{ "border-b": ["default"] }],
-      "border-w-l": [{ "border-l": ["default"] }],
-      "divide-x": [{ "divide-x": ["default"] }],
-      "divide-y": [{ "divide-y": ["default"] }],
+      "border-w-x": [{ "border-x": [] }],
+      "border-w-y": [{ "border-y": [] }],
+      "border-w-s": [{ "border-s": [] }],
+      "border-w-e": [{ "border-e": [] }],
+      "border-w-bs": [{ "border-bs": [] }],
+      "border-w-be": [{ "border-be": [] }],
+      "border-w-t": [{ "border-t": [] }],
+      "border-w-r": [{ "border-r": [] }],
+      "border-w-b": [{ "border-b": [] }],
+      "border-w-l": [{ "border-l": [] }],
+      "divide-x": [{ "divide-x": [] }],
+      "divide-y": [{ "divide-y": [] }],
       "outline-w": [{ outline: ["focus"] }],
       "outline-offset": [{ "outline-offset": ["focus"] }],
     },
@@ -32,16 +32,125 @@ const CONFIG: TailwindMergeConfig = {
 };
 
 describe(formatTailwindMergeModule.name, () => {
-  it("설정 객체를 JS 모듈의 tailwindMergeConfig로 쓴다", async () => {
+  it("설정 객체를 JS 모듈의 tailwindMergeConfig로 쓴다", () => {
     // given, when
     const { js } = formatTailwindMergeModule(CONFIG);
-    const module = await import(
-      `data:text/javascript,${encodeURIComponent(js)}`
-    );
 
     // then
-    expect(js).toMatch(/^\/\*\*\n \* Do not edit directly/);
-    expect(module.tailwindMergeConfig).toEqual(CONFIG);
+    expect(js).toBe(`/**
+ * Do not edit directly, this file was auto-generated.
+ *
+ * \`tailwind-merge\`의 \`extendTailwindMerge\`에 넘기는 설정. gyeol-ui 토큰 클래스(\`text-body-md\`, \`shadow-raised\`, \`duration-fast\`, \`outline-focus\` 등)를 올바른 그룹으로 병합하게 한다.
+ */
+export const tailwindMergeConfig = {
+  "extend": {
+    "theme": {
+      "text": [
+        "body-md"
+      ],
+      "font": [
+        "sans"
+      ],
+      "ease": [
+        "standard"
+      ],
+      "shadow": [
+        "raised"
+      ]
+    },
+    "classGroups": {
+      "duration": [
+        {
+          "duration": [
+            "fast"
+          ]
+        }
+      ],
+      "border-w": [
+        {
+          "border": [
+            "default"
+          ]
+        }
+      ],
+      "border-w-x": [
+        {
+          "border-x": []
+        }
+      ],
+      "border-w-y": [
+        {
+          "border-y": []
+        }
+      ],
+      "border-w-s": [
+        {
+          "border-s": []
+        }
+      ],
+      "border-w-e": [
+        {
+          "border-e": []
+        }
+      ],
+      "border-w-bs": [
+        {
+          "border-bs": []
+        }
+      ],
+      "border-w-be": [
+        {
+          "border-be": []
+        }
+      ],
+      "border-w-t": [
+        {
+          "border-t": []
+        }
+      ],
+      "border-w-r": [
+        {
+          "border-r": []
+        }
+      ],
+      "border-w-b": [
+        {
+          "border-b": []
+        }
+      ],
+      "border-w-l": [
+        {
+          "border-l": []
+        }
+      ],
+      "divide-x": [
+        {
+          "divide-x": []
+        }
+      ],
+      "divide-y": [
+        {
+          "divide-y": []
+        }
+      ],
+      "outline-w": [
+        {
+          "outline": [
+            "focus"
+          ]
+        }
+      ],
+      "outline-offset": [
+        {
+          "outline-offset": [
+            "focus"
+          ]
+        }
+      ]
+    }
+  }
+};
+`);
   });
 
   it("설정 객체의 모양을 타입 선언으로 쓴다", () => {

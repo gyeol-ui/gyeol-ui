@@ -189,7 +189,7 @@ tools/
 - Tailwind 테마(`packages/tailwind`)는 공개 토큰 목록에서 생성하고 손으로 쓰지 않는다.
   - `@gyeol-ui/tokens/tokens.css`를 맨 앞에서 `@import`하고, `@theme inline`을 쓴다. 공개 CSS 변수는 `--gyeol-*` 한 벌이다.
   - 공개 토큰만 넣는다. Semantic은 Role별 namespace에 토큰 이름 그대로 넣고(예: `bg-bg-surface`, `text-fg-default`), `--color-*`에는 아무것도 넣지 않는다 ([ADR-0005](./adr/0005-tailwind-utilities-keep-token-names.md)).
-  - 토큰이 있는 범주(`--color-*`, `--spacing`, `--radius-*`)의 Tailwind 기본값은 비운다. 간격은 토큰 이름으로만 쓰고(`p-4` = `var(--gyeol-spacing-4)`), `--spacing-0: 0px`만 직접 둔다. 토큰이 없는 범주(breakpoint 등)는 해당 토큰이 생길 때 비운다.
+  - 토큰이 있는 범주(`--color-*`, `--spacing`, `--radius-*`, `--border-width-*`)의 Tailwind 기본값은 비운다. 간격은 토큰 이름으로만 쓰고(`p-4` = `var(--gyeol-spacing-4)`), `--spacing-0: 0px`만 직접 둔다. 토큰이 없는 범주(breakpoint 등)는 해당 토큰이 생길 때 비운다.
   - 타이포그래피, 그림자, 테두리 두께, 포커스 링, 모션 범주의 namespace는 아래와 같다. 이 namespace들의 Tailwind 기본값은 비운다.
     - Text Style → `--text-*`. 줄 높이, 자간, 굵기는 보조 변수(`--text-body-md--line-height`, `--letter-spacing`, `--font-weight`)로 넣는다(`text-body-md`). Tailwind의 `--text-*` 보조 변수에는 글꼴이 없으므로 글꼴은 `--font-*`로 따로 낸다(`font-sans`).
     - 컴포넌트는 글꼴 클래스를 붙이지 않는다. `--default-font-family`를 `var(--gyeol-font-family-sans)`로 두어 Preflight가 `html`에 글꼴을 적용하고, 컴포넌트는 그 글꼴을 물려받는다.
