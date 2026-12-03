@@ -79,6 +79,22 @@ const FIXTURE: PublicToken[] = [
   },
   toTypographyToken("body.md"),
   toTypographyToken("body.sm"),
+  {
+    path: "shadow-default",
+    type: "color",
+    cssVariable: "--gyeol-shadow-default",
+  },
+  {
+    path: "shadow.blur.sm",
+    type: "dimension",
+    cssVariable: "--gyeol-shadow-blur-sm",
+  },
+  {
+    path: "shadow.raised",
+    type: "shadow",
+    cssVariable: "--gyeol-shadow-raised",
+  },
+  { path: "shadow.modal", type: "shadow", cssVariable: "--gyeol-shadow-modal" },
 ];
 
 /** 모션 토큰을 뺀 FIXTURE. 토큰이 없을 때의 기본값을 볼 때 쓴다 */
@@ -91,7 +107,7 @@ const FIXTURE_WITHOUT_MOTION = FIXTURE.filter(
  * 토큰 경로 패턴 → (유틸리티 접두어, 토큰 값을 받는 CSS 속성들) 목록.
  * dropSegments만큼 클래스 이름에서 경로 앞부분(범주)을 뗀다(`spacing.4` → `p-4`, `outline.width.focus` → `outline-focus`).
  * otherDeclarations는 토큰과 상관없이 그 유틸리티가 함께 내는 선언이다
- * Text Style은 CSS 속성 하나가 아니라 크기, 줄 높이, 자간, 굵기를 함께 설정하므로 테스트에서 따로 만든다.
+ * Text Style은 CSS 속성 하나가 아니라 크기, 줄 높이, 자간, 굵기를 함께 설정하고, Effect Style은 `--tw-shadow`를 거쳐 box-shadow를 설정하므로 테스트에서 따로 만든다.
  */
 const EXPECTED_UTILITIES: {
   pattern: RegExp;
@@ -162,7 +178,21 @@ const EXPECTED_UTILITIES: {
     utilities: [],
   },
   { pattern: /^typography\./, utilities: [], dropSegments: 1 },
+  // 그림자 색과 Effect Style이 가리키는 그림자 Primitive는 클래스가 없다
+  { pattern: /^shadow-/, utilities: [] },
+  {
+    pattern: /^shadow\.(offset-x|offset-y|blur|spread)\./,
+    utilities: [],
+  },
+  { pattern: /^shadow\./, utilities: [], dropSegments: 1 },
 ];
+
+/** `shadow-<이름>` 클래스가 내는 선언. Tailwind는 값을 `--tw-shadow`에 넣고 inset 그림자, ring과 함께 box-shadow로 겹친다 */
+const SHADOW_DECLARATIONS = (cssVariable: string): Record<string, string> => ({
+  "--tw-shadow": `var(${cssVariable})`,
+  "box-shadow":
+    "var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)",
+});
 
 describe(formatTheme.name, () => {
   it("bg Role 토큰은 bg- 클래스의 배경색이 된다", async () => {
@@ -459,6 +489,41 @@ describe(formatTheme.name, () => {
     }
   });
 
+  it("Effect Style은 shadow- 클래스의 그림자가 된다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["shadow-raised"],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "shadow-raised" })).toEqual(
+      SHADOW_DECLARATIONS("--gyeol-shadow-raised"),
+    );
+  });
+
+  it("Tailwind 기본 그림자, inset 그림자, drop shadow, 글자 그림자와 shadow Role, 그림자 Primitive는 클래스가 없다", async () => {
+    // given
+    const classes = [
+      "shadow-md",
+      "shadow-sm",
+      "inset-shadow-sm",
+      "drop-shadow-md",
+      "text-shadow-sm",
+      "shadow-shadow-default",
+      "bg-shadow-default",
+      "shadow-blur-sm",
+    ];
+
+    // when
+    const css = await compileClasses({ theme: formatTheme(FIXTURE), classes });
+
+    // then
+    for (const className of classes) {
+      expect(findDeclarations({ css, className }), className).toBeUndefined();
+    }
+  });
+
   it("transition 클래스는 기본 시간과 easing으로 motion.duration.normal과 motion.easing.standard를 쓴다", async () => {
     // given, when
     const css = await compileClasses({
@@ -549,13 +614,13 @@ describe(formatTheme.name, () => {
       formatTheme([
         ...FIXTURE,
         {
-          path: "shadow-card",
+          path: "brand-card",
           type: "color",
-          cssVariable: "--gyeol-shadow-card",
+          cssVariable: "--gyeol-brand-card",
         },
         { path: "size.4", type: "dimension", cssVariable: "--gyeol-size-4" },
       ]),
-    ).toThrow(/shadow-card[\s\S]*size\.4/);
+    ).toThrow(/brand-card[\s\S]*size\.4/);
   });
 
   it("실제 공개 토큰 목록의 모든 토큰이 기대한 클래스로 나온다", async () => {
@@ -572,6 +637,15 @@ describe(formatTheme.name, () => {
         .split(".")
         .slice(entry.dropSegments ?? 0)
         .join("-");
+      if (token.type === "shadow") {
+        return [
+          {
+            path: token.path,
+            className: `shadow-${name}`,
+            declarations: SHADOW_DECLARATIONS(token.cssVariable),
+          },
+        ];
+      }
       if ("cssVariables" in token) {
         const { fontSize, lineHeight, letterSpacing, fontWeight } =
           token.cssVariables;

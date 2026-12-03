@@ -1,6 +1,7 @@
 import publicTokens from "@gyeol-ui/tokens/tokens.json" with { type: "json" };
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TokenSection } from "./Tokens.sub/TokenSection.tsx";
+import { ShadowSection } from "./Tokens.sub/ShadowSection.tsx";
 import { TypographySection } from "./Tokens.sub/TypographySection.tsx";
 import { groupTokensByCategory } from "./@shared/group-tokens-by-category.ts";
 
@@ -55,4 +56,12 @@ export const FocusRing: Story = {
 /** Text Style(`typography.*`). 필드의 계산된 값과, 그 Style로 쓴 한국어·영어 예문이다. 글꼴은 Pretendard다 */
 export const Typography: StoryObj = {
   render: () => <TypographySection tokens={groups.typography} />,
+};
+
+/**
+ * Effect Style(`shadow.*`). 툴바의 Color Scheme과 관계없이 light와 dark 상자를 나란히 보인다.
+ * 그림자 색은 Semantic `shadow` Role이라 Color Scheme마다 다르다
+ */
+export const Shadow: StoryObj = {
+  render: () => <ShadowSection tokens={groups.shadow} />,
 };

@@ -44,14 +44,14 @@ export interface BuildResult {
 }
 
 /**
- * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부, 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`), Text Style.
+ * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부, 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`, `shadow`), Text Style, Effect Style.
  * 다른 패키지(예: `@gyeol-ui/tailwind`)는 이 목록으로만 토큰을 안다.
  */
 export type PublicToken = PublicValueToken | PublicTypographyToken;
 
 /** CSS 변수 하나에 값이 담긴 토큰 */
 export interface PublicValueToken {
-  /** DTCG 경로. 예: `bg-surface`, `alpha.90`, `spacing.4`, `motion.duration.fast`, `font.family.sans` */
+  /** DTCG 경로. 예: `bg-surface`, `alpha.90`, `spacing.4`, `motion.duration.fast`, `font.family.sans`, `shadow.raised` */
   path: string;
   type: (typeof PUBLIC_TOKEN_TYPES)[number];
   /** 예: `--gyeol-bg-surface` */
@@ -293,7 +293,10 @@ function toPublicTypographyToken({
   };
 }
 
-/** CSS 변수 하나짜리 공개 토큰의 `type`. `dimension`은 원본의 `number`를, `fontFamily`는 `string`을, `fontWeight`는 `font.weight`의 `number`를 바꾼 것이다 */
+/**
+ * CSS 변수 하나짜리 공개 토큰의 `type`. `dimension`은 원본의 `number`를, `fontFamily`는 `string`을, `fontWeight`는 `font.weight`의 `number`를 바꾼 것이다.
+ * `shadow`는 Effect Style이고, CSS 변수 하나에 `box-shadow` 값 전체가 담긴다
+ */
 const PUBLIC_TOKEN_TYPES = [
   "color",
   "dimension",
@@ -301,6 +304,7 @@ const PUBLIC_TOKEN_TYPES = [
   "easing",
   "fontFamily",
   "fontWeight",
+  "shadow",
 ] as const;
 
 /** TS 토큰 목록을 만드는 format의 등록 이름 */
@@ -363,36 +367,53 @@ async function formatListOutputs<T>(
   });
 }
 
-/** 공개 API인 Primitive와 Style만 고른다. Primitive 색은 공개 API가 아니므로 색이 아닌 것(spacing, radius, outline, motion, font)이다 */
-const isPublicRootToken = (token: TransformedToken): boolean =>
-  token.$type !== "color";
-
 /**
- * Primitive를 실제 값으로, Style을 필드마다 Primitive를 가리키는 `var()` 참조로 `:root`에 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
+ * Primitive를 실제 값으로, Style을 필드마다 가리키는 변수의 `var()` 참조로 `:root`에 출력한다. 파일 맨 위의 자동 생성 헤더도 여기서 나온다.
  * TS `tokens`와 공개 토큰 목록에는 공개 API인 Primitive와 Style만 넣는다.
+ *
+ * Effect Style의 색은 Semantic(`shadow-default`)을 가리키므로, 참조를 풀 대상으로 light Semantic을 함께 넘기고 filter로 출력에서 뺀다.
+ * Semantic 이름은 light와 dark가 같으므로(semantic-names-match) 어느 쪽이든 `var()` 이름은 같다.
+ * `:root`에서 정의한 `--gyeol-shadow-raised`는 같은 `:root`의 Color Scheme 블록이 정한 `--gyeol-shadow-default`로 풀리므로 Color Scheme을 따른다.
  */
 async function buildRoot({
   primitive,
   style,
+  semantic,
 }: {
   primitive: Record<string, unknown>;
   style: Record<string, unknown>;
+  /** 참조를 풀 대상으로만 쓰는 Semantic. 출력하지 않는다 */
+  semantic: Record<string, unknown>;
 }): Promise<{
   css: string;
   tsReferences: TsEntry[];
   publicTokens: PublicToken[];
 }> {
+  // 공개 API인 Primitive와 Style만 고른다. Semantic은 참조를 풀 대상으로만 넘긴 것이라 뺀다.
+  // Primitive 색도 공개 API가 아니므로 Primitive는 색이 아닌 것(spacing, radius, outline, motion, font, shadow)이다
+  const isRootToken = (token: TransformedToken): boolean =>
+    !hasTokenAtPath({ group: semantic, path: token.path });
+  const isPublicRootToken = (token: TransformedToken): boolean =>
+    isRootToken(token) && token.$type !== "color";
+
   const sd = new StyleDictionary({
-    // Primitive와 Style은 토큰 경로가 겹치지 않으므로(Style은 모두 `typography.*`) 한 덩어리로 합쳐도 된다
+    // 검증 규칙(css-name-unique)으로 Primitive, Style, Semantic의 토큰 경로는 겹치지 않는다. 그룹 이름(`shadow`)만 겹칠 수 있어 깊게 합친다
     tokens: toDesignTokens(
-      mergeTokenGroups({ base: primitive, override: style }),
+      mergeTokenGroups({
+        base: mergeTokenGroups({ base: primitive, override: style }),
+        override: semantic,
+      }),
     ),
     log: { verbosity: "silent" },
     hooks: { formats: LIST_FORMATS },
     platforms: {
       css: configurePlatform([
         // Primitive는 참조가 없어 실제 값이, Style 필드는 var() 참조가 나온다
-        { format: "css/variables", options: { outputReferences: true } },
+        {
+          format: "css/variables",
+          filter: isRootToken,
+          options: { outputReferences: true },
+        },
       ]),
       ts: configurePlatform([
         { format: TS_FORMAT.references, filter: isPublicRootToken },
@@ -507,6 +528,7 @@ export async function buildTokens(tokensDir: string): Promise<BuildResult> {
   const primitive = await buildRoot({
     primitive: tokens.primitive,
     style: tokens.style,
+    semantic: tokens.semantic.light,
   });
   const semantic = {
     light: await buildSemantic({ tokens, colorScheme: "light" }),

@@ -54,6 +54,7 @@ try {
 | `TokenViolation`, `IconViolation`, `InputViolation` | 위반 하나의 타입입니다. 검증 대상마다 따로 두고, 위반에 없는 위치는 필드도 없습니다. 아래 "위반의 모양"을 참고하세요. |
 | `formatViolation(violation)` | 위반 하나를 `파일 토큰경로 [규칙] 설명` 한 줄로 씁니다. 위반에 없는 파일과 토큰 경로는 뺍니다. 세 위반 타입을 모두 받습니다. 오류 메시지, 플러그인 화면, 동기화 workflow의 job 출력이 같은 모양을 씁니다. |
 | `findTypographyReferences`, `TYPOGRAPHY_FIELDS` | Text Style의 필드 이름 목록과, 필드마다 가리키는 토큰 경로를 꺼내는 함수입니다. tokens 빌드가 Text Style을 필드마다 펼칠 때 씁니다. |
+| `findShadowReferences`, `SHADOW_FIELDS` | Effect Style 한 겹의 필드 이름 목록과, 겹마다 필드가 가리키는 토큰 경로를 꺼내는 함수입니다. tokens 빌드가 Effect Style을 `box-shadow` 값으로 바꿀 때 씁니다. |
 | `findAliasTarget`, `findComposedColor`, `isObject`, `isReference`, `roundToFourDigits` | 검증한 토큰에서 참조 대상, Composed Color를 꺼내는 등의 작은 함수입니다. tokens 빌드가 Style Dictionary 입력을 만들 때 씁니다. |
 
 ### 위반의 모양

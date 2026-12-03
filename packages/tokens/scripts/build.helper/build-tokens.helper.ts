@@ -2,12 +2,14 @@ import { camelCase } from "change-case";
 import {
   COLOR_SCHEMES,
   findAliasTarget,
+  findShadowReferences,
   findTypographyReferences,
   isObject,
   isReference,
   roundToFourDigits,
   TYPOGRAPHY_FIELDS,
   type ColorScheme,
+  type ShadowField,
   type Token,
   type TokenCollections,
   type TypographyField,
@@ -114,7 +116,7 @@ export function formatTsModule({
     " * Do not edit directly, this file was auto-generated.",
     " */",
     "",
-    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 필드를 담는다 */",
+    "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */",
     `export const tokens = ${formatTsObject({ tree: toTsTree(tokens), depth: 0 })} as const;`,
     "",
     "/** Color Scheme별 Semantic의 실제 색. CSS 밖(예: 상태바 색을 브리지로 넘길 때)에서 쓴다 */",
@@ -186,7 +188,8 @@ export function mergeTokenGroups({
 /**
  * 검증한 collection을 Style Dictionary가 읽는 DTCG로 바꾼다.
  * collection을 넘는 alias는 참조 문자열로, `number`는 px dimension(`font.weight`만 단위 없는 숫자)으로, `duration`은 `100ms` 문자열로,
- * 글꼴 이름은 폴백 스택을 붙인 `fontFamily`로 바꾸고, 색은 소수점 4자리로 반올림한다. Text Style은 필드마다 토큰 하나로 펼친다({@link expandTypography}).
+ * 글꼴 이름은 폴백 스택을 붙인 `fontFamily`로 바꾸고, 색은 소수점 4자리로 반올림한다. Text Style은 필드마다 토큰 하나로 펼치고({@link expandTypography}),
+ * Effect Style은 참조를 이은 `box-shadow` 문자열 하나로 바꾼다({@link toShadowToken}).
  * Composed Color는 `$value`(계산한 색)와 `com.figma.composedColor`를 그대로 두므로, 출력할 때 `findComposedColor`로 읽는다.
  */
 export function toStyleDictionaryTokens(
@@ -223,7 +226,9 @@ export function toStyleDictionaryGroup(
           key,
           child.$type === "typography"
             ? expandTypography(child)
-            : toStyleDictionaryToken(child, { path: childPath }),
+            : child.$type === "shadow"
+              ? toShadowToken(child)
+              : toStyleDictionaryToken(child, { path: childPath }),
         ],
       ];
     }),
@@ -335,6 +340,42 @@ export function expandTypography(
     ]),
   );
 }
+
+/**
+ * Effect Style 하나를 CSS `box-shadow` 값 모양의 문자열 토큰으로 바꾼다. 필드마다 가리키던 토큰의 참조를 그대로 두고, 여러 겹은 쉼표로 잇는다.
+ * 예: `{ offsetX: "{shadow.offset-x.none}", …, color: "{shadow-default}" }`
+ * → `$value` `{shadow.offset-x.none} {shadow.offset-y.sm} {shadow.blur.sm} {shadow.spread.none} {shadow-default}`
+ * → CSS `--gyeol-shadow-raised: var(--gyeol-shadow-offset-x-none) … var(--gyeol-shadow-default)`.
+ * Text Style과 달리 펼치지 않는 것은 Tailwind가 `--shadow-*` 값 하나를 그대로 `box-shadow`에 쓰기 때문이다.
+ * Style Dictionary의 shadow transform은 이미 문자열인 값을 그대로 두므로, 참조만 `var()`로 바뀐다.
+ */
+export function toShadowToken(
+  token: Record<string, unknown>,
+): Record<string, unknown> {
+  const layers = findShadowReferences({
+    path: [],
+    type: token.$type,
+    value: token.$value,
+    extensions: token.$extensions,
+  });
+  return {
+    $type: "shadow",
+    $value: layers
+      .map((layer) =>
+        SHADOW_CSS_ORDER.map((field) => `{${layer[field]}}`).join(" "),
+      )
+      .join(", "),
+  };
+}
+
+/** `box-shadow` 값에서 필드가 놓이는 순서. 색은 앞이나 뒤에 둘 수 있고 뒤에 둔다 */
+const SHADOW_CSS_ORDER: readonly ShadowField[] = [
+  "offsetX",
+  "offsetY",
+  "blur",
+  "spread",
+  "color",
+];
 
 /** 필드 토큰의 경로 이름. CSS 속성 이름과 같다 */
 const TYPOGRAPHY_FIELD_NAMES: Record<TypographyField, string> = {

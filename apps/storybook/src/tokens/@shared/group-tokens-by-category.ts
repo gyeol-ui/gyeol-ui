@@ -1,6 +1,6 @@
 /**
  * `@gyeol-ui/tokens/tokens.json`의 항목 하나. 모르는 `type`을 걸러 내려고 `type`을 문자열로 받는다.
- * Text Style(`typography`)은 `cssVariable` 대신 필드마다 CSS 변수를 담은 `cssVariables`가 있다.
+ * Text Style(`typography`)은 `cssVariable` 대신 필드마다 CSS 변수를 담은 `cssVariables`가 있다. Effect Style(`shadow`)은 `cssVariable` 하나에 `box-shadow` 값이 담긴다.
  */
 export interface PublicToken {
   path: string;
@@ -27,6 +27,8 @@ export type TokenCategory =
 
 export type TokensByCategory = Record<TokenCategory, CategoryToken[]> & {
   typography: TypographyToken[];
+  /** Effect Style(`shadow.*`). Color Scheme마다 상자를 따로 그려야 해서 표 범주와 따로 둔다 */
+  shadow: CategoryToken[];
 };
 
 /**
@@ -75,7 +77,7 @@ function findCategory(token: PublicToken): TokenCategory | undefined {
 
 /**
  * 공개 토큰 목록을 범주별로 나눈다. 범주 안의 순서는 공개 토큰 목록의 순서를 따른다.
- * 글자 Primitive(`font.*`)는 Text Style의 필드 값으로 보여주므로 따로 넣지 않는다.
+ * 글자 Primitive(`font.*`)는 Text Style의 필드 값으로 보여주므로 따로 넣지 않는다. 그림자 Primitive(`shadow.*`의 `dimension`)도 Effect Style 안에서만 쓰므로 넣지 않는다.
  * 범주를 정할 수 없는 토큰(모르는 `type`이나 범주)이 있으면, 그런 토큰을 모두 담아 실패한다.
  */
 export function groupTokensByCategory(
@@ -88,6 +90,7 @@ export function groupTokensByCategory(
     motion: [],
     focusRing: [],
     typography: [],
+    shadow: [],
   };
   const unknownTokens: string[] = [];
   for (const token of tokens) {
@@ -96,7 +99,15 @@ export function groupTokensByCategory(
       groups.typography.push({ path, cssVariables });
       continue;
     }
-    if (isFontPrimitive(token)) continue;
+    if (
+      type === "shadow" &&
+      path.startsWith(`${SHADOW_CATEGORY}.`) &&
+      cssVariable !== undefined
+    ) {
+      groups.shadow.push({ path, cssVariable });
+      continue;
+    }
+    if (isFontPrimitive(token) || isShadowPrimitive(token)) continue;
     const category = findCategory(token);
     if (category === undefined || cssVariable === undefined) {
       unknownTokens.push(`${path}(${type})`);
@@ -106,7 +117,7 @@ export function groupTokensByCategory(
   }
   if (unknownTokens.length > 0) {
     throw new Error(
-      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color나 typography이거나, ${Object.entries(
+      `토큰 스토리의 범주를 정할 수 없는 토큰이 있다. type이 color나 typography이거나, 경로가 ${SHADOW_CATEGORY}.*인 shadow이거나, ${Object.entries(
         TYPE_CATEGORIES,
       )
         .map(
@@ -117,7 +128,7 @@ export function groupTokensByCategory(
         )
         .join(
           ", ",
-        )}이거나, 글자 Primitive(font.*)여야 한다: ${unknownTokens.join(", ")}`,
+        )}이거나, 글자 Primitive(font.*)나 그림자 Primitive(${SHADOW_CATEGORY}.*의 dimension)여야 한다: ${unknownTokens.join(", ")}`,
     );
   }
   return groups;
@@ -128,3 +139,10 @@ const isFontPrimitive = ({ path, type }: PublicToken) =>
   path.startsWith("font.") && FONT_PRIMITIVE_TYPES.includes(type);
 
 const FONT_PRIMITIVE_TYPES = ["fontFamily", "dimension", "fontWeight"];
+
+/** Effect Style과 그림자 Primitive의 경로 첫 조각 */
+const SHADOW_CATEGORY = "shadow";
+
+/** 그림자 Primitive(`shadow.offset-y.sm`, `shadow.blur.sm` 등)인지 판단한다 */
+const isShadowPrimitive = ({ path, type }: PublicToken) =>
+  path.startsWith(`${SHADOW_CATEGORY}.`) && type === "dimension";

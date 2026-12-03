@@ -9,6 +9,7 @@ import {
   mergeTokenGroups,
   toStyleDictionaryGroup,
   toStyleDictionaryToken,
+  toShadowToken,
   toStyleDictionaryTokens,
   wrapInColorSchemeBlock,
 } from "./build-tokens.helper.ts";
@@ -137,7 +138,7 @@ describe(formatTsModule.name, () => {
         " * Do not edit directly, this file was auto-generated.",
         " */",
         "",
-        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font), Text Style의 필드를 담는다 */",
+        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */",
         "export const tokens = {",
         '  bgSurface: "var(--gyeol-bg-surface)",',
         "  alpha: {",
@@ -538,6 +539,42 @@ describe(expandTypography.name, () => {
 });
 
 // 펼친 필드 토큰에서 필드 이름을 찾는다
+/** Effect Style 한 겹. offsetY와 blur는 `size` 단계를 가리킨다 */
+const layer = (size: string) => ({
+  color: "{shadow-default}",
+  offsetX: "{shadow.offset-x.none}",
+  offsetY: `{shadow.offset-y.${size}}`,
+  blur: `{shadow.blur.${size}}`,
+  spread: "{shadow.spread.none}",
+});
+
+describe(toShadowToken.name, () => {
+  it("한 겹 그림자를 box-shadow 순서(offsetX offsetY blur spread color)의 참조 문자열로 바꾼다", () => {
+    // given, when
+    const token = toShadowToken({ $type: "shadow", $value: layer("sm") });
+
+    // then
+    expect(token).toEqual({
+      $type: "shadow",
+      $value:
+        "{shadow.offset-x.none} {shadow.offset-y.sm} {shadow.blur.sm} {shadow.spread.none} {shadow-default}",
+    });
+  });
+
+  it("여러 겹 그림자는 겹의 순서대로 쉼표로 잇는다", () => {
+    // given, when
+    const token = toShadowToken({
+      $type: "shadow",
+      $value: [layer("sm"), layer("lg")],
+    });
+
+    // then
+    expect(token.$value).toBe(
+      "{shadow.offset-x.none} {shadow.offset-y.sm} {shadow.blur.sm} {shadow.spread.none} {shadow-default}, {shadow.offset-x.none} {shadow.offset-y.lg} {shadow.blur.lg} {shadow.spread.none} {shadow-default}",
+    );
+  });
+});
+
 describe(findTypographyField.name, () => {
   it("필드 토큰의 $extensions에서 필드 이름을 돌려준다", () => {
     // given, when

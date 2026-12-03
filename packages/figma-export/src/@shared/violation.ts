@@ -22,6 +22,9 @@ export type TokenRuleName =
   | "style-type"
   | "style-path"
   | "style-reference"
+  | "shadow-inset"
+  | "shadow-color"
+  | "style-semantic-target"
   | "typography-font-family"
   | "typography-line-height";
 

@@ -1,4 +1,4 @@
-/** `@gyeol-ui/tokens/tokens.json`의 항목 하나. Text Style은 필드마다 CSS 변수가 따로 있다 */
+/** `@gyeol-ui/tokens/tokens.json`의 항목 하나. Text Style은 필드마다 CSS 변수가 따로 있고, Effect Style(`shadow`)은 CSS 변수 하나에 `box-shadow` 값이 담긴다 */
 export type PublicToken =
   | {
       path: string;
@@ -8,7 +8,8 @@ export type PublicToken =
         | "duration"
         | "easing"
         | "fontFamily"
-        | "fontWeight";
+        | "fontWeight"
+        | "shadow";
       cssVariable: string;
     }
   | {
@@ -24,12 +25,16 @@ export type PublicToken =
       >;
     };
 
-/** Semantic의 Role마다 토큰을 넣을 Tailwind namespace */
-export const ROLE_NAMESPACES: Readonly<Record<string, string>> = {
+/**
+ * Semantic의 Role마다 토큰을 넣을 Tailwind namespace.
+ * namespace가 `undefined`인 Role(`shadow`)은 클래스를 만들지 않는다. 그림자 색은 Effect Style 안에서만 쓰기 때문이다.
+ */
+export const ROLE_NAMESPACES: Readonly<Record<string, string | undefined>> = {
   bg: "--background-color",
   fg: "--text-color",
   border: "--border-color",
   outline: "--outline-color",
+  shadow: undefined,
   "ring-offset": "--ring-offset-color",
 };
 
@@ -39,8 +44,8 @@ const ALPHA_GROUP_NAMESPACE = "--background-color";
 /**
  * 색이 아닌 Primitive의 범주 → Tailwind namespace. 토큰 경로에서 범주를 떼고 namespace 뒤에 붙인다(`spacing.4` → `--spacing-4`, `font.family.sans` → `--font-sans`).
  * 범주는 경로 한 조각(`spacing`)이거나 두 조각(`motion.duration`, `outline.width`)이다.
- * namespace가 `undefined`인 범주(글자 크기, 줄 높이, 굵기, 자간)는 클래스를 만들지 않는다.
- * 글자는 Figma처럼 Text Style 단위로만 쓰게 해서, Figma에 없는 크기·굵기 조합이 코드에 생기지 않게 하려는 것이다.
+ * namespace가 `undefined`인 범주(글자 크기, 줄 높이, 굵기, 자간, 그림자 필드)는 클래스를 만들지 않는다.
+ * 글자와 그림자는 Figma처럼 Text Style, Effect Style 단위로만 쓰게 해서, Figma에 없는 조합이 코드에 생기지 않게 하려는 것이다.
  */
 export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
   {
@@ -56,6 +61,10 @@ export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
     "font.line-height": undefined,
     "font.weight": undefined,
     "font.letter-spacing": undefined,
+    "shadow.offset-x": undefined,
+    "shadow.offset-y": undefined,
+    "shadow.blur": undefined,
+    "shadow.spread": undefined,
   };
 
 /**
@@ -64,9 +73,12 @@ export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
  */
 export const TYPOGRAPHY_NAMESPACE = "--text";
 
+/** Effect Style을 넣는 namespace. `shadow.raised` → `--shadow-raised`(`shadow-raised`) */
+export const SHADOW_NAMESPACE = "--shadow";
+
 /**
  * 토큰 하나를 `@theme`의 선언(`--text-body-md: var(…)`) 목록으로 바꾼다.
- * Text Style이 가리키는 글자 Primitive는 빈 목록이고, 표에 없는 Role이나 범주라 namespace를 정할 수 없으면 undefined를 돌려준다.
+ * Style이 가리키는 Primitive와 `shadow` Role은 빈 목록이고, 표에 없는 Role이나 범주라 namespace를 정할 수 없으면 undefined를 돌려준다.
  */
 export function toThemeDeclarations(token: PublicToken): string[] | undefined {
   if (token.type === "typography") {
@@ -97,6 +109,12 @@ function toThemeVariable(
   token: Exclude<PublicToken, { type: "typography" }>,
 ): string | null | undefined {
   const segments = token.path.split(".");
+  if (token.type === "shadow") {
+    const [category, ...rest] = segments;
+    return category === "shadow" && rest.length > 0
+      ? `${SHADOW_NAMESPACE}-${rest.join("-")}`
+      : undefined;
+  }
   if (token.type !== "color") {
     // 범주가 긴 것(`font.family`)부터 맞춰 본다
     for (const depth of [2, 1]) {
@@ -116,5 +134,7 @@ function toThemeVariable(
   const role = Object.keys(ROLE_NAMESPACES).find(
     (candidate) => name === candidate || name.startsWith(`${candidate}-`),
   );
-  return role && `${ROLE_NAMESPACES[role]}-${name}`;
+  if (role === undefined) return undefined;
+  const namespace = ROLE_NAMESPACES[role];
+  return namespace === undefined ? null : `${namespace}-${name}`;
 }

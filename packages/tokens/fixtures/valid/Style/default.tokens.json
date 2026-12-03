@@ -34,5 +34,36 @@
         }
       }
     }
+  },
+  "shadow": {
+    "raised": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{shadow-default}",
+        "offsetX": "{shadow.offset-x.none}",
+        "offsetY": "{shadow.offset-y.sm}",
+        "blur": "{shadow.blur.sm}",
+        "spread": "{shadow.spread.none}"
+      }
+    },
+    "modal": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "{shadow-default}",
+          "offsetX": "{shadow.offset-x.none}",
+          "offsetY": "{shadow.offset-y.sm}",
+          "blur": "{shadow.blur.sm}",
+          "spread": "{shadow.spread.none}"
+        },
+        {
+          "color": "{shadow-default}",
+          "offsetX": "{shadow.offset-x.none}",
+          "offsetY": "{shadow.offset-y.lg}",
+          "blur": "{shadow.blur.lg}",
+          "spread": "{shadow.spread.none}"
+        }
+      ]
+    }
   }
 }

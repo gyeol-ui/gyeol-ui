@@ -32,6 +32,9 @@ import { checkSemanticColor } from "./parse-figma-tokens.helper/check-semantic-c
 import { checkSemanticNamesMatch } from "./parse-figma-tokens.helper/check-semantic-names-match.ts";
 import { checkSemanticRole } from "./parse-figma-tokens.helper/check-semantic-role.ts";
 import { checkTokenFiles } from "./parse-figma-tokens.helper/check-token-files.ts";
+import { checkShadowColor } from "./parse-figma-tokens.helper/check-shadow-color.ts";
+import { checkShadowInset } from "./parse-figma-tokens.helper/check-shadow-inset.ts";
+import { checkStyleSemanticTarget } from "./parse-figma-tokens.helper/check-style-semantic-target.ts";
 import { checkStylePath } from "./parse-figma-tokens.helper/check-style-path.ts";
 import { checkStyleReference } from "./parse-figma-tokens.helper/check-style-reference.ts";
 import { checkStyleType } from "./parse-figma-tokens.helper/check-style-type.ts";
@@ -46,7 +49,7 @@ export type FigmaTokenFiles = FileBundle;
 export interface TokenCollections {
   primitive: Record<string, unknown>;
   semantic: Record<ColorScheme, Record<string, unknown>>;
-  /** Text Style을 담은 DTCG 그룹. Style 파일이 없으면 빈 객체다 */
+  /** Text Style과 Effect Style을 담은 DTCG 그룹. Style 파일이 없으면 빈 객체다 */
   style: Record<string, unknown>;
 }
 
@@ -226,16 +229,24 @@ function checkCollections(collections: TokenCollections): TokenViolation[] {
     ...checkStyleType(style),
     ...checkStylePath(style),
     ...checkKebabCase(style),
+    ...checkShadowInset(style),
     ...checkStyleReference(style),
     ...checkTypographyFontFamily(style),
     ...checkTypographyLineHeight({
       tokenFile: style,
       referable: primitive.tokens,
     }),
-    // Style은 Primitive만 가리킨다. 그림자 색(Semantic)은 Effect Style을 더할 때 넓힌다
+    ...checkShadowColor(style),
+    ...checkStyleSemanticTarget({
+      tokenFile: style,
+      semantic: new Set(semantic.light.tokens.map(joinTokenPath)),
+    }),
+    // Style은 Primitive와, 그림자 색으로 Semantic을 가리킨다. Semantic 이름은 light와 dark가 같으므로(semantic-names-match) light에서 찾는다
     ...checkReferenceExists({
       tokenFile: style,
-      targets: new Set(primitive.tokens.map(joinTokenPath)),
+      targets: new Set(
+        [...primitive.tokens, ...semantic.light.tokens].map(joinTokenPath),
+      ),
     }),
     // Style은 Primitive, light Semantic과 함께 :root에 나온다
     ...checkCssNameUnique({

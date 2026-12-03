@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findAliasTarget,
   findComposedColor,
+  findShadowReferences,
   findTypographyReferences,
   flattenTokenGroup,
   roundToFourDigits,
@@ -181,6 +182,43 @@ describe(findTypographyReferences.name, () => {
 
     // then
     expect(references).toEqual({});
+  });
+});
+
+describe(findShadowReferences.name, () => {
+  it("한 겹 그림자는 겹 하나, 여러 겹 그림자는 겹마다 참조인 필드의 참조 대상을 돌려준다. 참조가 아닌 필드와 모르는 필드는 뺀다", () => {
+    // given
+    const layer = { color: "{shadow-default}", blur: 2, inset: true };
+
+    // when
+    const single = findShadowReferences(
+      toToken({ path: "shadow.raised", type: "shadow", value: layer }),
+    );
+    const multiple = findShadowReferences(
+      toToken({
+        path: "shadow.modal",
+        type: "shadow",
+        value: [layer, { offsetY: "{shadow.offset-y.lg}" }],
+      }),
+    );
+
+    // then
+    expect(single).toEqual([{ color: "shadow-default" }]);
+    expect(multiple).toEqual([
+      { color: "shadow-default" },
+      { offsetY: "shadow.offset-y.lg" },
+    ]);
+  });
+
+  it("shadow가 아니거나 겹이 객체가 아니면 빈 배열이다", () => {
+    // given, when
+    const references = [
+      toToken({ path: "bg-surface", value: "{color.white}" }),
+      toToken({ path: "shadow.text", type: "shadow", value: ["0 1px"] }),
+    ].map(findShadowReferences);
+
+    // then
+    expect(references).toEqual([[], []]);
   });
 });
 

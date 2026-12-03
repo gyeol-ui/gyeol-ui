@@ -2,6 +2,7 @@ import {
   CATEGORY_NAMESPACES,
   type PublicToken,
   ROLE_NAMESPACES,
+  SHADOW_NAMESPACE,
   toThemeDeclarations,
   TYPOGRAPHY_NAMESPACE,
 } from "./format-theme.helper.ts";
@@ -20,6 +21,8 @@ export interface TailwindMergeConfig {
       font: string[];
       /** easing. `ease-standard`를 easing 그룹으로 알게 한다 */
       ease: string[];
+      /** Effect Style. `shadow-raised`를 그림자 색이 아니라 그림자 그룹으로 알게 한다 */
+      shadow: string[];
     };
     /** theme이 없는 그룹. 기본 설정의 `duration` 그룹은 숫자(`duration-150`)만 받는다 */
     classGroups: {
@@ -37,7 +40,7 @@ export interface TailwindMergeConfig {
  *
  * @example
  * toTailwindMergeConfig([{ path: "typography.body.md", type: "typography", cssVariables: … }])
- * // { extend: { theme: { text: ["body-md"], font: [], ease: [] }, classGroups: { duration: [{ duration: [] }] } } }
+ * // { extend: { theme: { text: ["body-md"], font: [], ease: [], shadow: [] }, classGroups: { duration: [{ duration: [] }] } } }
  */
 export function toTailwindMergeConfig(
   tokens: readonly PublicToken[],
@@ -57,6 +60,7 @@ export function toTailwindMergeConfig(
           variables,
           namespace: CATEGORY_NAMESPACES["motion.easing"] ?? "",
         }),
+        shadow: findNames({ variables, namespace: SHADOW_NAMESPACE }),
       },
       classGroups: {
         duration: [
@@ -84,7 +88,9 @@ function findNames({
   namespace: string;
 }): string[] {
   const prefix = `${namespace}-`;
-  const rolePrefixes = Object.values(ROLE_NAMESPACES).map((role) => `${role}-`);
+  const rolePrefixes = Object.values(ROLE_NAMESPACES).flatMap((role) =>
+    role === undefined ? [] : [`${role}-`],
+  );
   return variables.flatMap((variable) => {
     const name = variable.slice(prefix.length);
     return variable.startsWith(prefix) &&

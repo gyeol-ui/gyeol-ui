@@ -25,4 +25,10 @@ export function checkNumberCategory({
 }
 
 /** 단위 없는 `number`를 px dimension으로 바꿀 수 있는 범주 */
-const NUMBER_CATEGORIES = ["spacing", "radius", "outline", "font"] as const;
+const NUMBER_CATEGORIES = [
+  "spacing",
+  "radius",
+  "outline",
+  "font",
+  "shadow",
+] as const;

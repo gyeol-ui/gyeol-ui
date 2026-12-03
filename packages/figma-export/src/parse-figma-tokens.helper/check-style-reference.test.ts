@@ -45,4 +45,47 @@ describe(checkStyleReference.name, () => {
       },
     ]);
   });
+
+  it("Effect Style은 겹마다 다섯 필드를 참조로 두어야 하고, 어느 겹이든 어긴 필드를 모아 알린다. inset은 건너뛴다", () => {
+    // given
+    const layer = {
+      color: "{shadow-default}",
+      offsetX: "{shadow.offset-x.none}",
+      offsetY: "{shadow.offset-y.sm}",
+      blur: "{shadow.blur.sm}",
+      spread: "{shadow.spread.none}",
+    };
+
+    // when
+    const violations = checkStyleReference({
+      file: "Style/default.tokens.json",
+      tokens: [
+        toToken({ path: "shadow.raised", type: "shadow", value: layer }),
+        toToken({
+          path: "shadow.inner",
+          type: "shadow",
+          value: { ...layer, inset: true },
+        }),
+        toToken({
+          path: "shadow.modal",
+          type: "shadow",
+          value: [
+            { ...layer, blur: 2 },
+            { ...layer, spread: undefined, radius: "{shadow.blur.sm}" },
+          ],
+        }),
+      ],
+    });
+
+    // then
+    expect(violations).toEqual([
+      {
+        file: "Style/default.tokens.json",
+        path: "shadow.modal",
+        rule: "style-reference",
+        detail:
+          "Effect Style은 겹마다 color, offsetX, offsetY, blur, spread 필드를 모두 변수 참조로 둔다. 변수 참조가 아닌 필드: blur, spread. 쓰지 않는 필드: radius",
+      },
+    ]);
+  });
 });

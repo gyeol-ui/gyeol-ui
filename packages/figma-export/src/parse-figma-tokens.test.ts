@@ -8,6 +8,7 @@ import {
 } from "./index.ts";
 import { readFigmaExportFixture } from "../__test__/figma-export-fixture.ts";
 import { editTokenFile } from "../__test__/edit-token-file.ts";
+import { toComposedColor } from "./__test__/token-fixture.ts";
 
 describe(parseFigmaTokens.name, () => {
   it("Figma 기본 export 세 파일을 그대로 넣으면 검증을 통과하고 파일마다 JSON을 돌려준다", async () => {
@@ -283,6 +284,151 @@ describe(`${parseFigmaTokens.name}의 Text Style`, () => {
     expect(result.violations.map(({ path, rule }) => ({ path, rule }))).toEqual(
       [{ path: "radius.label", rule: "primitive-type" }],
     );
+  });
+});
+
+describe(`${parseFigmaTokens.name}의 Effect Style`, () => {
+  /** Figma 기본 export가 그림자 변수를 내는 모양의 Primitive `shadow` 범주 */
+  const SHADOW = {
+    "offset-x": { none: { $type: "number", $value: 0 } },
+    "offset-y": { sm: { $type: "number", $value: 1 } },
+    blur: { sm: { $type: "number", $value: 2 } },
+    spread: { none: { $type: "number", $value: 0 } },
+  };
+
+  /** 그림자 한 겹. 필드는 모두 Primitive `shadow`와 Semantic `shadow-default`를 가리킨다 */
+  const LAYER = {
+    color: "{shadow-default}",
+    offsetX: "{shadow.offset-x.none}",
+    offsetY: "{shadow.offset-y.sm}",
+    blur: "{shadow.blur.sm}",
+    spread: "{shadow.spread.none}",
+  };
+
+  /** 기본 export fixture에 `shadow` Primitive, Semantic `shadow-default`, `style`을 내용으로 하는 Style 파일을 더한다 */
+  async function addEffectStyle(
+    style: Record<string, unknown>,
+  ): Promise<FigmaTokenFiles> {
+    let files = editTokenFile({
+      files: await readFigmaExportFixture(),
+      file: FIGMA_TOKEN_FILES.primitive,
+      edit: (json) => {
+        json.shadow = SHADOW;
+      },
+    });
+    for (const file of Object.values(FIGMA_TOKEN_FILES.semantic)) {
+      files = editTokenFile({
+        files,
+        file,
+        edit: (json) => {
+          json["shadow-default"] = toComposedColor({
+            targetVariableName: "color/gray/950",
+            opacity: 10,
+          });
+        },
+      });
+    }
+    return { ...files, [FIGMA_TOKEN_FILES.style]: JSON.stringify(style) };
+  }
+
+  it("한 겹 그림자와 여러 겹 그림자(배열)를 shadow 복합 토큰 그대로 돌려준다", async () => {
+    // given
+    const style = {
+      shadow: {
+        raised: { $type: "shadow", $value: LAYER },
+        modal: { $type: "shadow", $value: [LAYER, LAYER] },
+      },
+    };
+
+    // when
+    const collections = parseFigmaTokens(await addEffectStyle(style));
+
+    // then
+    expect(collections.style).toEqual(style);
+  });
+
+  it("inset이 있는 그림자, 참조가 아닌 필드, shadow Role이 아닌 색, 없는 변수 참조, shadow.<이름>이 아닌 경로를 알린다", async () => {
+    // given
+    const files = await addEffectStyle({
+      shadow: {
+        inner: { $type: "shadow", $value: { ...LAYER, inset: true } },
+        literal: { $type: "shadow", $value: [LAYER, { ...LAYER, blur: 2 }] },
+        tinted: {
+          $type: "shadow",
+          $value: { ...LAYER, color: "{bg-surface}" },
+        },
+        ghost: {
+          $type: "shadow",
+          $value: { ...LAYER, offsetY: "{shadow.offset-y.xl}" },
+        },
+        overlay: { md: { $type: "shadow", $value: LAYER } },
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(result.violations.map(({ path, rule }) => ({ path, rule }))).toEqual(
+      [
+        { path: "shadow.overlay.md", rule: "style-path" },
+        { path: "shadow.inner", rule: "shadow-inset" },
+        { path: "shadow.literal", rule: "style-reference" },
+        { path: "shadow.tinted", rule: "shadow-color" },
+        { path: "shadow.ghost", rule: "reference-exists" },
+      ],
+    );
+  });
+
+  it("Effect Style의 color가 아닌 칸과 Text Style의 칸이 Semantic을 가리키면 알린다", async () => {
+    // given
+    const files = editTokenFile({
+      files: await addEffectStyle({
+        shadow: {
+          blurry: {
+            $type: "shadow",
+            $value: { ...LAYER, blur: "{shadow-default}" },
+          },
+        },
+      }),
+      file: FIGMA_TOKEN_FILES.style,
+      edit: (json) => {
+        json.typography = {
+          body: {
+            md: {
+              $type: "typography",
+              $value: {
+                fontFamily: "{font.family.sans}",
+                fontSize: "{bg-surface}",
+                fontWeight: "{font.weight.regular}",
+                lineHeight: "{font.line-height.md}",
+                letterSpacing: "{font.letter-spacing.normal}",
+              },
+            },
+          },
+        };
+      },
+    });
+
+    // when
+    const result = safeParseFigmaTokens(files);
+
+    // then
+    if (result.ok) expect.fail("위반이 있어야 한다");
+    expect(
+      result.violations
+        .filter(({ rule }) => rule === "style-semantic-target")
+        .map(({ path }) => path),
+    ).toEqual(["shadow.blurry", "typography.body.md"]);
+  });
+
+  it("Primitive의 number를 shadow 범주에서 받고, Semantic의 shadow Role을 받는다", async () => {
+    // given, when
+    const result = safeParseFigmaTokens(await addEffectStyle({}));
+
+    // then
+    expect(result.ok).toBe(true);
   });
 });
 
