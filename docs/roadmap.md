@@ -43,7 +43,7 @@
 순서대로 진행한다. 1과 2는 서로 막지 않아 동시에 진행할 수 있고, 3은 둘 다에 막힌다. 컴포넌트 스펙은 단순한 것에서 복잡한 것으로, 스펙마다 새로 배울 거리를 하나씩 연다. 규칙은 [아키텍처](./architecture.md)와 [코딩 규칙](./coding-standards.md)을 따르고, 각 스펙의 인터뷰는 그 컴포넌트의 API와 동작만 정한다.
 
 1. **토큰** (완료, spec: [#167](https://github.com/gyeol-ui/gyeol-ui/issues/167), 첫 동기화 PR: [#189](https://github.com/gyeol-ui/gyeol-ui/pull/189)): 타이포그래피, 그림자, 포커스 링, 모션 토큰을 더한다. 플러그인이 Text·Effect Style을 읽는 것부터 검증, 빌드, Tailwind 테마, `tailwind-merge` 설정 생성, Storybook까지의 경로와 Figma 초기 값, `ring-offset` Role 삭제, Tailwind 기본값 비우기다([아키텍처](./architecture.md)의 "토큰 범주를 더하는 절차", [ADR-0012](./adr/0012-plugin-exports-styles-as-composite-tokens.md)).
-2. **컴포넌트 기반**: 공개 컴포넌트 없이 `packages/react`와 검사 도구를 만든다. 검증은 Base UI `Button`을 얇게 감싼 임시 fixture로 한다. fixture는 테스트와 스토리 안에만 두고 export하지 않으며, Button 스펙에서 지운다.
+2. **컴포넌트 기반** (완료, spec: [#195](https://github.com/gyeol-ui/gyeol-ui/issues/195)): 공개 컴포넌트 없이 `packages/react`와 검사 도구를 만든다. 검증은 Base UI `Button`을 얇게 감싼 임시 fixture로 한다. fixture는 테스트와 스토리 안에만 두고 export하지 않으며, Button 스펙에서 지운다.
    - `packages/react` 껍데기(tsdown, subpath export, `'use client'`가 빌드 결과에 남는지 확인)
    - `tailwind.css`(`@source "./dist"`). Vite(`@tailwindcss/vite`)와 `@tailwindcss/postcss`에서 컴포넌트 클래스가 생성되는지 임시 fixture 앱으로 한 번 확인하고 결과를 [아키텍처](./architecture.md)에 적는다. CI에 상시 두지 않는다.
    - `@shared`의 `cn`, `mergeClassName`
