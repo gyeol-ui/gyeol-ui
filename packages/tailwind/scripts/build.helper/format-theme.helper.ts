@@ -42,7 +42,7 @@ const ALPHA_GROUP_NAMESPACE = "--background-color";
 
 /**
  * 색이 아닌 Primitive의 범주 → Tailwind namespace. 토큰 경로에서 범주를 떼고 namespace 뒤에 붙인다(`spacing.4` → `--spacing-4`, `font.family.sans` → `--font-sans`).
- * 범주는 경로 한 조각(`spacing`)이거나 두 조각(`motion.duration`, `outline.width`)이다.
+ * 범주는 경로 한 조각(`spacing`)이거나 두 조각(`motion.duration`, `border.width`, `outline.width`)이다.
  * namespace가 `undefined`인 범주(글자 크기, 줄 높이, 굵기, 자간, 그림자 필드)는 클래스를 만들지 않는다.
  * 글자와 그림자는 Figma처럼 Text Style, Effect Style 단위로만 쓰게 해서, Figma에 없는 조합이 코드에 생기지 않게 하려는 것이다.
  */
@@ -50,6 +50,8 @@ export const CATEGORY_NAMESPACES: Readonly<Record<string, string | undefined>> =
   {
     spacing: "--spacing",
     radius: "--radius",
+    // border- 접두어를 border Role 색(`--border-color-*`)과 나눠 쓴다: `border-default`는 두께, `border-border-default`는 색
+    "border.width": "--border-width",
     "outline.width": "--outline-width",
     "outline.offset": "--outline-offset",
     // --duration-*로는 클래스가 생기지 않는다

@@ -664,6 +664,58 @@ describe(buildTokens.name, () => {
     });
   });
 
+  describe("테두리 두께", () => {
+    /** border.width Primitive와 border Role 색을 함께 둔 파일들. 범주 `border`와 Role `border`가 같은 이름이다 */
+    const BORDER = {
+      primitive: {
+        ...MINIMAL.primitive,
+        border: { width: { default: { $type: "number", $value: 1 } } },
+      },
+      light: {
+        ...MINIMAL.light,
+        "border-default": toCrossAlias("color/black"),
+      },
+      dark: { ...MINIMAL.dark, "border-default": toCrossAlias("color/white") },
+    };
+
+    it("border.width를 :root에 px로 출력하고, border Role 색과 따로 출력한다", async () => {
+      // given
+      const tokensDir = await createTokensDir(BORDER);
+
+      // when
+      const { css } = await buildTokens(tokensDir);
+
+      // then
+      expect(css).toContain("--gyeol-border-width-default: 1px;");
+      expect(css).toContain(
+        "--gyeol-border-default: var(--gyeol-color-black);",
+      );
+      expect(css).toContain(
+        "--gyeol-border-default: var(--gyeol-color-white);",
+      );
+    });
+
+    it("공개 토큰 목록과 TS tokens에 border.width를 dimension으로 담는다", async () => {
+      // given
+      const tokensDir = await createTokensDir(BORDER);
+
+      // when
+      const { json, ts } = await buildTokens(tokensDir);
+      const { tokens } = await importTsModule(ts);
+
+      // then
+      expect(JSON.parse(json)).toContainEqual({
+        path: "border.width.default",
+        type: "dimension",
+        cssVariable: "--gyeol-border-width-default",
+      });
+      expect(tokens.border.width.default).toBe(
+        "var(--gyeol-border-width-default)",
+      );
+      expect(tokens.borderDefault).toBe("var(--gyeol-border-default)");
+    });
+  });
+
   describe("토큰 폴더", () => {
     it("실제 토큰 폴더로 빌드가 성공한다", async () => {
       // given
@@ -1568,7 +1620,7 @@ describe(buildTokens.name, () => {
          * Do not edit directly, this file was auto-generated.
          */
 
-        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */
+        /** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, border, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */
         export const tokens = {
           bgSurface: "var(--gyeol-bg-surface)",
           fgDefault: "var(--gyeol-fg-default)",

@@ -34,6 +34,8 @@ export function formatTheme(tokens: readonly PublicToken[]): string {
     "  --color-*: initial;",
     "  --spacing: initial;",
     "  --radius-*: initial;",
+    // Tailwind 4.3.5 기본 테마에는 이 namespace의 값이 없다. 나중에 생겨도 토큰 밖의 두께가 들어오지 않게 비운다
+    "  --border-width-*: initial;",
     "  --ease-*: initial;",
     // 토큰과 대응하지 않는 이웃 namespace다. 디자인 시스템 밖의 애니메이션이 들어오지 않게 비운다
     "  --animate-*: initial;",

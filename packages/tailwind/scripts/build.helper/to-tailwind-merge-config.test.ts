@@ -45,6 +45,16 @@ const FIXTURE: PublicToken[] = [
   },
   { path: "shadow.modal", type: "shadow", cssVariable: "--gyeol-shadow-modal" },
   {
+    path: "border-default",
+    type: "color",
+    cssVariable: "--gyeol-border-default",
+  },
+  {
+    path: "border.width.default",
+    type: "dimension",
+    cssVariable: "--gyeol-border-width-default",
+  },
+  {
     path: "outline-focus",
     type: "color",
     cssVariable: "--gyeol-outline-focus",
@@ -62,7 +72,7 @@ const FIXTURE: PublicToken[] = [
 ];
 
 describe(toTailwindMergeConfig.name, () => {
-  it("Text Style을 text theme에, 글꼴을 font theme에, easing을 ease theme에, Effect Style을 shadow theme에, duration·outline 굵기·outline 틈을 각 그룹에 넣는다", () => {
+  it("Text Style을 text theme에, 글꼴을 font theme에, easing을 ease theme에, Effect Style을 shadow theme에, duration·테두리 두께·outline 굵기·outline 틈을 각 그룹에 넣는다", () => {
     // given, when
     const config = toTailwindMergeConfig(FIXTURE);
 
@@ -77,6 +87,19 @@ describe(toTailwindMergeConfig.name, () => {
         },
         classGroups: {
           duration: [{ duration: ["fast", "slow"] }],
+          "border-w": [{ border: ["default"] }],
+          "border-w-x": [{ "border-x": ["default"] }],
+          "border-w-y": [{ "border-y": ["default"] }],
+          "border-w-s": [{ "border-s": ["default"] }],
+          "border-w-e": [{ "border-e": ["default"] }],
+          "border-w-bs": [{ "border-bs": ["default"] }],
+          "border-w-be": [{ "border-be": ["default"] }],
+          "border-w-t": [{ "border-t": ["default"] }],
+          "border-w-r": [{ "border-r": ["default"] }],
+          "border-w-b": [{ "border-b": ["default"] }],
+          "border-w-l": [{ "border-l": ["default"] }],
+          "divide-x": [{ "divide-x": ["default"] }],
+          "divide-y": [{ "divide-y": ["default"] }],
           "outline-w": [{ outline: ["focus"] }],
           "outline-offset": [{ "outline-offset": ["focus"] }],
         },
@@ -101,6 +124,26 @@ describe(toTailwindMergeConfig.name, () => {
     ["shadow-raised shadow-modal", "shadow-modal"],
     // Effect Style과 그림자 없애기는 같은 그룹이다
     ["shadow-raised shadow-none", "shadow-none"],
+    // 테두리 두께와 색은 서로 지우지 않는다
+    [
+      "border-default border-border-default",
+      "border-default border-border-default",
+    ],
+    [
+      "border-t-default border-t-border-default",
+      "border-t-default border-t-border-default",
+    ],
+    [
+      "divide-y-default divide-border-default",
+      "divide-y-default divide-border-default",
+    ],
+    // 같은 테두리 두께 그룹은 뒤만 남는다
+    ["border-default border-2", "border-2"],
+    ["border-2 border-default", "border-default"],
+    ["border-x-0 border-x-default", "border-x-default"],
+    ["divide-y divide-y-default", "divide-y-default"],
+    // 전체 두께는 앞선 변의 두께를 지운다
+    ["border-t-0 border-default", "border-default"],
     // 포커스 링의 굵기, 틈, 색은 서로 지우지 않는다
     [
       "outline-focus outline-offset-focus outline-outline-focus",

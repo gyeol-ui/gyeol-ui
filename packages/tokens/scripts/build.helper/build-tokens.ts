@@ -44,7 +44,7 @@ export interface BuildResult {
 }
 
 /**
- * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부, 색이 아닌 Primitive(`spacing`, `radius`, `outline`, `motion`, `font`, `shadow`), Text Style, Effect Style.
+ * 공개 토큰 목록(`tokens.json`)의 항목 하나. 범위는 공개 API와 같다: Semantic 전부, 색이 아닌 Primitive(`spacing`, `radius`, `border`, `outline`, `motion`, `font`, `shadow`), Text Style, Effect Style.
  * 다른 패키지(예: `@gyeol-ui/tailwind`)는 이 목록으로만 토큰을 안다.
  */
 export type PublicToken = PublicValueToken | PublicTypographyToken;
@@ -390,7 +390,7 @@ async function buildRoot({
   publicTokens: PublicToken[];
 }> {
   // 공개 API인 Primitive와 Style만 고른다. Semantic은 참조를 풀 대상으로만 넘긴 것이라 뺀다.
-  // Primitive 색도 공개 API가 아니므로 Primitive는 색이 아닌 것(spacing, radius, outline, motion, font, shadow)이다
+  // Primitive 색도 공개 API가 아니므로 Primitive는 색이 아닌 것(spacing, radius, border, outline, motion, font, shadow)이다
   const isRootToken = (token: TransformedToken): boolean =>
     !hasTokenAtPath({ group: semantic, path: token.path });
   const isPublicRootToken = (token: TransformedToken): boolean =>

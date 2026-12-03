@@ -27,6 +27,11 @@ const FIXTURE: PublicToken[] = [
     cssVariable: "--gyeol-radius-full",
   },
   {
+    path: "border.width.default",
+    type: "dimension",
+    cssVariable: "--gyeol-border-width-default",
+  },
+  {
     path: "outline.width.focus",
     type: "dimension",
     cssVariable: "--gyeol-outline-width-focus",
@@ -142,6 +147,12 @@ const EXPECTED_UTILITIES: {
     dropSegments: 1,
   },
   {
+    pattern: /^border\.width\./,
+    utilities: [["border", "border-width"]],
+    dropSegments: 2,
+    otherDeclarations: { "border-style": "var(--tw-border-style)" },
+  },
+  {
     pattern: /^outline\.width\./,
     utilities: [["outline", "outline-width"]],
     dropSegments: 2,
@@ -246,6 +257,68 @@ describe(formatTheme.name, () => {
     expect(
       findDeclarations({ css, className: "divide-border-default" }),
     ).toEqual({ "border-color": "var(--gyeol-border-default)" });
+  });
+
+  it("border.width 토큰은 테두리 전체, 각 변, divide- 클래스의 두께가 된다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: [
+        "border-default",
+        "border-x-default",
+        "border-t-default",
+        "divide-y-default",
+      ],
+    });
+
+    // then
+    expect(findDeclarations({ css, className: "border-default" })).toEqual({
+      "border-style": "var(--tw-border-style)",
+      "border-width": "var(--gyeol-border-width-default)",
+    });
+    expect(findDeclarations({ css, className: "border-x-default" })).toEqual({
+      "border-inline-style": "var(--tw-border-style)",
+      "border-inline-width": "var(--gyeol-border-width-default)",
+    });
+    expect(findDeclarations({ css, className: "border-t-default" })).toEqual({
+      "border-top-style": "var(--tw-border-style)",
+      "border-top-width": "var(--gyeol-border-width-default)",
+    });
+    expect(
+      findDeclarations({ css, className: "divide-y-default" }),
+    ).toMatchObject({
+      "border-top-width":
+        "calc(var(--gyeol-border-width-default) * var(--tw-divide-y-reverse))",
+    });
+  });
+
+  it("border.width 토큰과 border Role 토큰은 서로의 클래스가 되지 않는다", async () => {
+    // given, when
+    const css = await compileClasses({
+      theme: formatTheme(FIXTURE),
+      classes: ["border-default", "border-border-default"],
+    });
+
+    // then
+    expect(
+      findDeclarations({ css, className: "border-default" }),
+    ).not.toHaveProperty("border-color");
+    expect(
+      findDeclarations({ css, className: "border-border-default" }),
+    ).toEqual({ "border-color": "var(--gyeol-border-default)" });
+  });
+
+  it("토큰이 없는 이름의 테두리 두께는 클래스가 없다", async () => {
+    // given
+    const classes = ["border-sm", "border-thin", "border-md", "border-x-thin"];
+
+    // when
+    const css = await compileClasses({ theme: formatTheme(FIXTURE), classes });
+
+    // then
+    for (const className of classes) {
+      expect(findDeclarations({ css, className }), className).toBeUndefined();
+    }
   });
 
   it("outline.width, outline.offset, outline Role 토큰은 포커스 링 클래스가 된다", async () => {

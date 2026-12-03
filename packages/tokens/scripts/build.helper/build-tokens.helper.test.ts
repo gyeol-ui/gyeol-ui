@@ -138,7 +138,7 @@ describe(formatTsModule.name, () => {
         " * Do not edit directly, this file was auto-generated.",
         " */",
         "",
-        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */",
+        "/** CSS 변수 참조. Semantic 색, 색이 아닌 Primitive(spacing, radius, border, outline, motion, font, shadow), Text Style의 필드, Effect Style을 담는다 */",
         "export const tokens = {",
         '  bgSurface: "var(--gyeol-bg-surface)",',
         "  alpha: {",
