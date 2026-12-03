@@ -18,12 +18,12 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p src"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "dependencies": {
-    "svgo": "4.1.0"
+    "svgo": "catalog:"
   }
 }
