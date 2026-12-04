@@ -25,6 +25,7 @@
     "!(*.{js,jsx,mjs,cjs,ts,tsx,mts,cts})": "prettier --write --ignore-unknown"
   },
   "devDependencies": {
+    "@figma/code-connect": "2.1.1",
     "husky": "9.1.7",
     "lint-staged": "17.6.3",
     "oxlint": "1.95.0",

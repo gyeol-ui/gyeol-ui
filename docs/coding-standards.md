@@ -212,7 +212,8 @@ packages/react/src/
 ├── @shared/                 # 여러 컴포넌트가 함께 쓴다(cn, mergeClassName 등)
 ├── button/                  # Part가 하나뿐: index.parts.ts 없이
 │   ├── index.ts
-│   └── Button.tsx
+│   ├── Button.tsx
+│   └── Button.figma.ts      # Code Connect template(architecture "Code Connect")
 └── dialog/                  # 폴더 이름 = subpath 이름(kebab-case)
     ├── index.ts             # subpath 진입점: export * as Dialog from "./index.parts"
     ├── index.parts.ts       # export { DialogRoot as Root } from "./DialogRoot"; …

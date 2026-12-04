@@ -6,5 +6,7 @@
     "lib": ["es2023", "dom"],
     "jsx": "react-jsx"
   },
-  "include": ["."]
+  "include": ["."],
+  // Code Connect template은 Figma에서 돈다. tsconfig.figma.json이 따로 검사한다
+  "exclude": ["**/*.figma.ts"]
 }

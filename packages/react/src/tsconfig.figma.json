@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // Code Connect template은 Node나 브라우저가 아니라 Figma에서 돈다. figma 가상 module 타입만 넣는다.
+    // 기본 entry(figma-types)는 전역 require를 선언해 @types/node와 부딪치므로 no-require를 쓴다
+    "types": ["@figma/code-connect/figma-types-no-require"],
+    // Code Connect template은 빌드하지 않으므로 선언 파일을 만들 일이 없다
+    "declaration": false,
+    "isolatedDeclarations": false
+  },
+  "include": ["**/*.figma.ts"]
+}

@@ -38,6 +38,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Code Connect template을 읽을 수 없으면 실패한다. 무엇을 잡고 무엇을 안 잡는지는 docs/architecture.md "Code Connect"의 "PR 검사"에 있다.
+      # stdout의 parse 결과 JSON은 버린다
+      - name: Code Connect template 읽기 검사
+        run: pnpm exec figma connect parse --exit-on-unreadable-files --skip-update-check > /dev/null
+
       # react의 *.test.tsx와 storybook의 스토리 테스트(axe)는 Vitest 브라우저 모드(chromium)에서 돈다.
       # 두 패키지의 playwright는 pnpm-workspace.yaml의 catalog으로 같은 버전이라, 한 번 설치하면 함께 쓴다.
       # 브라우저는 캐시하지 않는다. Playwright 문서가 권하지 않는다.

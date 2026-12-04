@@ -81,6 +81,14 @@ Figma 컴포넌트가 있는 컴포넌트 스펙(Text/Heading 제외)은 Figma �
 - 닫는 댓글에는 property 목록과 spec 대조, 스크린샷, Figma 노드 링크, variant 행렬에서 뺀 조합과 그 이유를 남긴다.
 - 코드 티켓에서 `interaction` 상태의 모양이나 토큰이 바뀌면 같은 티켓에서 Figma도 고친다.
 
+#### Code Connect template을 고치는 코드 티켓
+
+컴포넌트 코드 티켓이 Code Connect template을 더하거나 고치면 다음을 지킨다. 쓰는 규칙은 [`architecture.md`](./architecture.md)의 "Code Connect"를 따른다. PR CI는 Code Connect template을 읽을 수 있는지만 보고 출력이 맞는지는 보지 않기 때문이다.
+
+- 에이전트가 로컬에서 `figma connect preview <파일> --props …`로 대표 조합(기본, 기본이 아닌 variant, 켤 수 있는 VARIANT와 BOOLEAN, `interaction`이 출력에 영향이 없는 것)의 출력을 뽑아 PR 본문에 붙인다. `preview`는 Figma 토큰(`FIGMA_ACCESS_TOKEN`)이 필요하다.
+- fork 기여자가 토큰이 없어 `preview`를 돌리지 못하면 관리자가 대신 돌려 PR 댓글로 붙인다.
+- merge 뒤 publish되면 사람이 Dev Mode에서 그 컴포넌트 instance를 한 번 선택해 예시를 확인한다. 로컬 `preview`는 component set의 숨겨진 레이어를 켜서 그리지 못하고, 중첩 instance를 publish된 연결로만 잇기 때문이다. 숨겨진 레이어(켜는 Icon 등)를 꼭 봐야 하면 그 레이어를 켠 instance를 Figma에 임시로 만들어 `// url=`을 바꾼 사본으로 `preview`하고, 확인 뒤 instance를 지운다.
+
 ### 4. 구현
 
 - `main`에서 티켓 브랜치 `ticket/<이슈 번호>-<이름>`(예: `ticket/12-token-build`)을 만들고 그 위에서 작업한다.

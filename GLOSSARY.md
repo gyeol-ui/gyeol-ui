@@ -55,6 +55,10 @@ _Avoid_: Theme
 **Drift**:
 Figma의 디자인 언어와 코드가 서로 어긋난 상태.
 
+**Code Connect template**:
+Figma 컴포넌트 하나를 Dev Mode에서 보일 gyeol-ui 코드 예시로 바꾸는 규칙. Figma 컴포넌트 하나에 하나씩 짝을 이룬다. 다른 template(이슈 template, 문자열 template)과 헷갈리지 않게 줄이지 않고 부른다.
+_Avoid_: template, Code Connect 파일, 매핑
+
 ## 컴포넌트 API
 
 **Part**:

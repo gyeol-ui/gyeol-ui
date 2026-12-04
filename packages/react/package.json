@@ -49,7 +49,7 @@
   "scripts": {
     "build": "tsdown",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src && tsc --noEmit -p src/tsconfig.figma.json",
     "test": "vitest run"
   },
   "dependencies": {

@@ -176,10 +176,8 @@ tools/
 - Effect Style은 drop shadow와 inner shadow 모두 `color`, `offsetX`, `offsetY`, `radius`, `spread`를 효과마다 바인딩할 수 있다(`setBoundVariableForEffect`가 복사본을 돌려주므로 `effects` 배열을 다시 대입한다). DTCG 2025.10 `shadow`는 배열과 `inset`을 지원하고, `typography.lineHeight`는 글자 크기의 배수다.
 - `pretendard`(1.3.9) 패키지의 static 판(`dist/web/static/pretendard-dynamic-subset.css`)은 `font-family: 'Pretendard'`를, variable 판(`dist/web/variable/…`)은 `'Pretendard Variable'`을 정의한다. 토큰 값 `Pretendard`와 맞는 것은 static 판이다(Storybook preview가 쓴다).
 - Pretendard는 Google Fonts에 없어서 Figma 기본 글꼴이 아니다. 로컬에 설치하거나 업로드해야 하고, 플러그인도 에디터에서 보이는 글꼴만 쓸 수 있다.
-- `use_figma` 런타임의 `listAvailableFontsAsync()`는 Google Fonts만 돌려주고 Pretendard가 없다. 사람이 Figma 데스크톱 앱에서 Pretendard를 쓸 수 있는 상태에서도 그렇다(로컬 글꼴이 보이지 않는다). 그래서 에이전트는 Pretendard를 불러올 수 없고, 아래처럼 우회한다(#168에서 확인).
-  - 에이전트가 `font/family/sans`를 임시 글꼴(예: `Noto Sans KR`)로 두고 Text Style이나 텍스트 레이어의 `fontFamily`를 바인딩한다. 그 뒤 사람이 Variables 패널에서 변수 값을 `Pretendard`로 바꾸면 바인딩한 곳이 모두 따라간다.
-  - Text Style 편집 창에서 글꼴을 직접 고르면 `fontFamily` 바인딩이 풀린다. 글꼴은 변수 값으로만 바꾼다.
-  - 바꾼 뒤 Text Style의 `fontName.style`은 굵기에 따라 `Regular`(400), `Medium`(500), `SemiBold`(600), `Bold`(700)로 읽힌다.
+- Text Style 편집 창에서 글꼴을 직접 고르면 `fontFamily` 바인딩이 풀린다. 글꼴은 변수 값으로만 바꾼다.
+- `font/family/sans`가 `Pretendard`일 때 Text Style의 `fontName.style`은 굵기에 따라 `Regular`(400), `Medium`(500), `SemiBold`(600), `Bold`(700)로 읽힌다.
 - Tailwind 4.3.5 기본 테마에는 `--font-*`(3), `--text-*`(13), `--font-weight-*`(9), `--tracking-*`(6), `--leading-*`(5), `--shadow-*`(7), `--inset-shadow-*`(3), `--drop-shadow-*`(6), `--text-shadow-*`(5), `--ease-*`(3), `--animate-*`(4)와 `--default-transition-*`, `--default-font-*`, `--default-mono-font-*`가 있다. `--default-transition-*`를 비우면 `transition`의 시간이 0초다. `@theme inline`에 `--default-font-family: var(--gyeol-…)`를 두면 Preflight가 `html`에 그 글꼴을 적용한다(직접 컴파일해 확인). `leading-6`은 `--spacing` 배수라서 `--spacing`이 있으면 생긴다.
 - 웹뷰의 글자 크기 설정: Android WebView는 시스템 글자 크기를 text zoom에 곱해 px와 rem 글꼴 모두 키운다(앱이 `setTextZoom(100)`을 강제하면 반영되지 않는다). iOS WKWebView는 px와 rem 모두 Dynamic Type을 따르지 않고 `-apple-system-body` 같은 시스템 글꼴만 따른다.
 
@@ -365,9 +363,8 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - `spinner`의 위치는 바인딩 예외가 아니다. `spinner`는 절대 위치에 constraints Center/Center로 놓이고 크기는 변수에 바인딩돼 있어, x·y는 constraints가 계산한 결과일 뿐 손으로 맞춘 값이 아니고 이어진 토큰도 없다(2026-12 Figma에서 loading variant 9개 확인). 포커스 링 offset과 달리 토큰을 바꿔도 손으로 고칠 곳이 없다.
 - 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
 - variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
-- Text가 들어간 컴포넌트를 `use_figma`로 만들 때는 "확인한 사실(2026-12)"의 Pretendard 우회를 쓴다. 에이전트는 `font/family/sans`를 임시 글꼴로 두고 만들어 바인딩하고, 사람이 변수 값을 `Pretendard`로 되돌린다. `use_figma` 런타임은 Pretendard를 불러올 수 없기 때문이다.
 - Text/Heading은 Figma 컴포넌트로 만들지 않는다. 디자이너는 Text Style을 텍스트 레이어에 그대로 쓴다. 컴포넌트로 감싸면 글자를 고칠 때마다 instance 안으로 들어가야 하기 때문이다. 그래서 Text/Heading에는 Code Connect template도 없다.
-- Code Connect는 Button 스펙 다음의 Figma ④ 스펙에서 도입하고 Button template을 첫 예로 만든다. 그 뒤 스펙부터는 코드 티켓이 컴포넌트의 template(`.figma.ts`)을 함께 더한다.
+- Code Connect template은 Button이 첫 예다. Button 다음 스펙부터는 코드 티켓이 컴포넌트의 Code Connect template(`<컴포넌트>.figma.ts`)을 함께 더한다. 쓰는 규칙은 "Code Connect"를 따른다.
 
 ## Figma
 
@@ -424,6 +421,47 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 
 - Figma REST API의 파일과 이미지 export(`/v1/images`)는 Professional에서도 쓸 수 있다. 하지만 Figma PAT가 최대 90일 후 만료되므로(위의 확인한 사실) 아이콘 동기화는 REST가 아니라 플러그인으로 한다.
 - Plugin API `exportAsync`의 SVG 옵션 기본값은 `svgOutlineText: true`(텍스트를 `<text>`가 아니라 path로 내보냄), `svgIdAttribute: false`(레이어 이름을 id로 넣지 않음, mask와 gradient는 항상 id가 붙음), `svgSimplifyStroke: true`(inside/outside stroke를 center stroke로 근사)다(`@figma/plugin-typings` 1.143.0). 그래서 기본 옵션으로 내보내면 텍스트 레이어는 `<text>`가 아니라 path로 나와 텍스트 검사에 걸리지 않는다.
+
+### Code Connect
+
+Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드 예시가 보이게 한다. Figma 컴포넌트마다 짝을 이루는 Code Connect template(GLOSSARY)을 저장소에 둔다.
+
+- 방식
+  - Code Connect UI가 아니라 CLI(`@figma/code-connect`)와 프레임워크와 무관한 Code Connect template 파일(`.figma.ts`)로 publish한다. UI는 property 매핑을 지원하지 않고, 프레임워크별 parser(`.figma.tsx`)는 2026-08부터 유지보수가 끝났기 때문이다.
+  - `@figma/code-connect`는 루트 `devDependencies`다.
+- config
+  - `figma.config.json`은 저장소 루트에 하나 둔다. Professional은 active framework가 하나이고, 공식 문서도 config를 project root에 두라고 한다.
+  - `label`은 `React`, `language`는 `tsx`다. `parser`는 지정하지 않는다(Code Connect template만 쓴다).
+  - `include`는 `@gyeol-ui/react` 컴포넌트 폴더의 `*.figma.ts`와, `@gyeol-ui/icons` 소스의 Icon batch template(`*.figma.batch.ts`)과 batch JSON(`*.figma.batch.json`)이다. batch 파일을 쓰려면 batch JSON도 `include`에 넣어야 한다(공식 문서).
+- Code Connect template의 위치
+  - 주인 패키지에 둔다. 컴포넌트의 Code Connect template은 Part 파일, 스토리, 테스트와 같은 컴포넌트 폴더에 `<컴포넌트>.figma.ts`로 둔다(`packages/react/src/button/Button.figma.ts`). Figma property를 고칠 때 함께 고칠 곳을 바로 찾게 하려는 것이다.
+  - 빌드 entry가 아니고 어디서도 import하지 않으므로 `dist`와 npm 패키지에 들어가지 않는다.
+  - `figma` 가상 module의 타입은 `@figma/code-connect/figma-types-no-require`로 준다. 기본 entry(`figma-types`)는 전역 `require`를 선언해 `@types/node`와 부딪친다. `react`의 `src/tsconfig.json`은 `*.figma.ts`를 빼고, `src/tsconfig.figma.json`이 이 타입만 넣어 따로 검사한다(`typecheck` 스크립트). Code Connect template은 빌드하지 않으므로 이 tsconfig에서는 `isolatedDeclarations`를 끈다.
+  - oxlint는 다른 소스와 같은 설정으로 검사한다. 따로 바꾼 설정은 없다.
+- 예시를 만드는 규칙(모든 Code Connect template 공통)
+  - import는 컴포넌트 subpath에서 한다(`import { Button } from "@gyeol-ui/react/button"`). Icon도 subpath(`@gyeol-ui/icons/<name>`)다.
+    - 사용자가 예시를 복사한 코드가 개발 중에 컴포넌트 하나의 모듈만 불러오게 하려는 것이다. Vite dev 서버처럼 번들하지 않는 환경에서는 루트 진입점이 모든 컴포넌트 모듈을 불러와 시작과 HMR이 느려진다. 배포 빌드는 ESM과 `sideEffects`로 tree-shaking되므로 번들 크기에는 차이가 없다.
+    - 화면 하나에 컴포넌트를 여러 개 조립할 때(Figma ⑤) import가 컴포넌트마다 한 줄씩 생기는 것은 받아들인다. spec #234는 이 이유로 루트 import를 정했지만 #236 구현 중에 바꿨다.
+  - `cva`의 `defaultVariants`와 같은 값은 예시에서 뺀다. Figma의 기본 variant가 `defaultVariants`와 같다는 규칙("Figma 컴포넌트 이름")에 기댄다. `getEnum`에서 기본값을 `undefined`로 매핑한다.
+  - 값이 `true`/`false`인 VARIANT(`disabled`, `loading`)는 `true`이면 prop 이름만 쓰고(`disabled`), `false`이면 뺀다. `getEnum(name, { true: true, false: undefined })`로 읽고 `figma.helpers.react.renderProp`으로 쓴다.
+  - `interaction`은 읽지 않는다("Figma 컴포넌트 이름").
+  - Figma에 없는 prop(`loadingLabel`, 이벤트 핸들러, `className` 등)은 적지 않는다.
+  - Figma 전용이 아닌데 Code Connect template에서 읽지 않는 property가 있으면 Code Connect template 위에 이유를 주석으로 적는다.
+  - 자식 Icon은 그 Icon instance의 Code Connect 예시를 `executeTemplate().example`로 끼워 넣는다. Icon import는 Code Connect가 위로 모으고 중복을 없앤다. Icon instance에 Code Connect가 없으면 Code Connect 기본 출력을 따르고 따로 fallback을 만들지 않는다.
+- PR 검사
+  - CI의 check job이 `figma connect parse --exit-on-unreadable-files`를 돌린다. 읽을 수 없는 Code Connect template(지원하지 않는 import, `// url=` 주석 없음 등)이 있으면 실패한다. 토큰과 네트워크가 필요 없어 fork PR에서도 돈다.
+  - 출력이 맞는지는 잡지 않는다. `publish --dry-run`과 `preview`는 Figma 서버를 불러 토큰이 필요하므로 PR CI에 두지 않는다. Code Connect template을 더하거나 고친 PR의 출력 확인은 [`workflow.md`](./workflow.md)의 "Code Connect template을 고치는 코드 티켓"을 따른다.
+  - `parse`는 문법 오류를 잡지 않는다. 문법 오류는 typecheck가 잡는다.
+
+확인한 사실(2026-12, `@figma/code-connect` 2.1.1, 직접 실행):
+
+- 값이 `true`/`false`인 VARIANT는 `getEnum("disabled", { true: true, false: undefined })`로 읽힌다. `preview --props disabled=true`에서 `<Button disabled>`, `false`에서 prop 없음으로 나왔다. `preview --inspect`는 이 property를 Type `Variant`, Options `false | true`로 보여 준다.
+- `figma connect parse --exit-on-unreadable-files`는 토큰(`FIGMA_ACCESS_TOKEN`) 없이, 바깥 네트워크 연결을 막은 상태(macOS `sandbox-exec`, `curl`이 연결 실패하는 것을 함께 확인)에서 exit 0으로 끝났다. Code Connect template에 `react`의 named import를 더하면 "Exiting due to unreadable files"로 exit 1이었다. `export default {{`처럼 문법이 틀린 파일은 exit 0이었다(TypeScript `transpileModule`로만 바꾸기 때문이다).
+- config에 `parser`가 없으면 CLI가 `Using "html" parser as package.json containing no other supported web frameworks was found`를 출력하지만, Code Connect template 파일은 parser와 상관없이 읽힌다.
+- `preview`는 토큰이 필요하고 Figma 서버의 노드 정보로 그린다. `--props`는 property 값만 바꾸고 레이어 보이기는 다시 계산하지 않는다. 그래서 component set(Icon 레이어가 숨겨진 기본 variant)을 가리킨 채 `showStartIcon=true`를 줘도 `getInstanceSwap("startIcon")`은 값이 없고, `findInstance("startIcon")`은 `CHILD_LAYER_NOT_FOUND`였다.
+- 양쪽 Icon을 켠 Button instance를 Figma에 임시로 만들고 `// url=`을 그 instance로 바꾼 사본으로 `preview`하면 `getInstanceSwap`이 Icon instance(`plus`, `chevron-right`)를 찾았다. Icon에 Code Connect가 없어 `<Button>{/* startIcon — no Code Connect template found */}Button{/* endIcon — no Code Connect template found */}</Button>`로 나왔다. 같은 명령에 `plus`를 가리키는 로컬 Code Connect template을 함께 넘겨도 결과는 같았다. 로컬 `preview`는 중첩 instance를 publish된 연결로만 잇는다. 그래서 Button 안에 Icon 예시가 끼워지는 모습은 Icon을 publish한 뒤 Dev Mode에서 확인한다.
+- oxlint(1.95)는 설정을 바꾸지 않아도 `Button.figma.ts`를 검사한다. 떠다니는 Promise를 일부러 넣으면 타입 인식 규칙 `typescript/no-floating-promises`가 error를 냈고, `import figma from "figma"`에는 아무것도 내지 않았다.
+- `preview`의 출력 표에는 `imports`가 나오지 않는다. `parse` 결과의 Code Connect template에는 그대로 들어 있다.
 
 ## 아이콘
 
