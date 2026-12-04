@@ -2,7 +2,6 @@
 import figma from "figma";
 
 // 예시를 만드는 규칙은 docs/architecture.md "Code Connect"를 따른다.
-// interaction은 Figma 전용 VARIANT라 읽지 않는다.
 const button = figma.selectedInstance;
 
 // 기본값(cva의 defaultVariants)은 undefined로 매핑해 예시에서 뺀다
