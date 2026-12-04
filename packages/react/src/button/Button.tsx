@@ -25,7 +25,7 @@ export const Button: ForwardRefExoticComponent<
     variant,
     size,
     loading = false,
-    loadingLabel = "로딩중",
+    loadingLabel = "로딩 중",
     className,
     children,
     ...props
@@ -45,7 +45,7 @@ export const Button: ForwardRefExoticComponent<
       })}
     >
       <span className={buttonContentVariants({ size })}>{children}</span>
-      {/* 공백 글자는 이름이 "저장로딩중"으로 붙지 않게 한다. 이름 계산은 요소의 display로 띄어 쓸지 정하므로 CSS에 기대지 않으려는 것이다.
+      {/* 공백 글자는 이름이 "저장로딩 중"으로 붙지 않게 한다. 이름 계산은 요소의 display로 띄어 쓸지 정하므로 CSS에 기대지 않으려는 것이다.
           flex 컨테이너는 공백만 있는 글자를 그리지 않아 너비에 영향이 없다 */}
       {loading && (
         <>
@@ -66,14 +66,14 @@ export namespace Button {
     extends BaseButton.Props, VariantProps<typeof buttonVariants> {
     /** 진행 중. 클릭을 막고 포커스는 유지하며, 너비를 그대로 둔 채 가운데에 스피너를 보여 준다. `disabled`와 함께 켜면 loading이 이긴다 */
     loading?: boolean;
-    /** loading 중 라벨 뒤에 붙어 스크린 리더가 읽는 문구. 기본값 `"로딩중"` */
+    /** loading 중 라벨 뒤에 붙어 스크린 리더가 읽는 문구. 기본값 `"로딩 중"` */
     loadingLabel?: string;
   }
   export type State = BaseButton.State;
 }
 
 // hover·active 색은 비활성(loading 포함)에서 걸리지 않게 `not-data-disabled:`로 묶는다.
-// 비활성 색은 loading에서 걸리지 않게 `not-data-loading:`으로 묶는다. loading에는 `data-disabled`도 붙지만 variant 색으로 보인다.
+// 비활성 색과 `not-allowed` 커서는 loading에서 걸리지 않게 `not-data-loading:`으로 묶는다. loading 커서는 `progress`다. loading에는 `data-disabled`도 붙지만 variant 색으로 보인다.
 // Icon과 스피너 크기는 Button의 size가 정한다. 사용자가 Icon에 준 크기 클래스(`size-6`)보다 명시도가 높은 자손 선택자(`[&_svg]:`)로 준다.
 // 스피너는 variant의 글자색(currentColor)을 쓴다.
 // 모든 variant에 같은 두께의 테두리를 두어(secondary 말고는 투명) variant가 바뀌어도 크기가 같게 한다
@@ -81,7 +81,7 @@ const buttonVariants: (props?: {
   variant?: "primary" | "secondary" | "ghost" | undefined;
   size?: "sm" | "md" | "lg" | undefined;
 }) => string = cva(
-  "group/button relative inline-flex cursor-pointer items-center justify-center rounded-md border-default border-transparent transition-colors select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus data-disabled:cursor-not-allowed [&_svg]:shrink-0",
+  "group/button relative inline-flex cursor-pointer items-center justify-center rounded-md border-default border-transparent transition-colors select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus data-disabled:not-data-loading:cursor-not-allowed data-loading:cursor-progress [&_svg]:shrink-0",
   {
     variants: {
       variant: {

@@ -210,12 +210,12 @@ describe("Button", () => {
       expect(button.getAttribute("data-loading")).toBe("");
     });
 
-    it('접근 가능한 이름이 "라벨 로딩중"이다', () => {
+    it('접근 가능한 이름이 "라벨 로딩 중"이다', () => {
       // given, when
       render(<Button loading>저장</Button>);
 
       // then
-      expect(screen.getByRole("button", { name: "저장 로딩중" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "저장 로딩 중" })).toBeTruthy();
     });
 
     it("loadingLabel을 주면 그 문구가 라벨 뒤에 붙는다", () => {
@@ -249,7 +249,7 @@ describe("Button", () => {
       await user.click(screen.getByRole("button", { name: "저장" }));
 
       // then
-      const button = screen.getByRole("button", { name: "저장 로딩중" });
+      const button = screen.getByRole("button", { name: "저장 로딩 중" });
       expect(document.activeElement).toBe(button);
     });
 
