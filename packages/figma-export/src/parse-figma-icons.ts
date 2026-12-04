@@ -1,4 +1,5 @@
-import { ValidationError, type IconViolation } from "./@shared/violation.ts";
+import type { IconViolation } from "./@shared/violation.ts";
+import { IconValidationError } from "./@shared/icon-validation-error.ts";
 import type { FileBundle } from "./@shared/file-bundle.type.ts";
 import { checkIconName } from "./parse-figma-icons.helper/check-icon-name.ts";
 import { checkIconColor } from "./parse-figma-icons.helper/check-icon-color.ts";
@@ -19,13 +20,7 @@ export interface FigmaIcon {
   svg: string;
 }
 
-/** 아이콘 SVG가 규칙을 어겼을 때 던지는 오류. 위반을 모두 담는다 */
-export class IconValidationError extends ValidationError<IconViolation> {
-  constructor(violations: readonly IconViolation[]) {
-    super({ subject: "아이콘 SVG가", violations });
-    this.name = "IconValidationError";
-  }
-}
+export { IconValidationError };
 
 /** {@link safeParseFigmaIcons}의 결과 */
 export type FigmaIconsParseResult =

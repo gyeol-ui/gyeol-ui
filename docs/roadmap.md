@@ -52,7 +52,7 @@
    - CI `react-18` job
    - `@gyeol-ui/react` README의 설치·설정 부분, Storybook `main.ts`에 `packages/*/src/**/*.mdx` 추가
 3. **Button** (완료, spec: [#210](https://github.com/gyeol-ui/gyeol-ui/issues/210)): 첫 컴포넌트. 스펙 마지막에 `@gyeol-ui/react`를 `0.1.0`으로 처음 배포한다([아키텍처](./architecture.md)의 "릴리스").
-4. **Figma ④ Code Connect** (spec: [#234](https://github.com/gyeol-ui/gyeol-ui/issues/234)): Button Code Connect template을 첫 예로 만든다(아래 "Figma 연동 단계").
+4. **Figma ④ Code Connect** (완료, spec: [#234](https://github.com/gyeol-ui/gyeol-ui/issues/234)): Button Code Connect template을 첫 예로 만든다(아래 "Figma 연동 단계").
 5. **IconButton**: Base UI `Button` 위에 만든다. Icon만 있는 컨트롤의 접근 가능한 이름.
 6. **Text/Heading**: Base UI 없이 `useRender`로 직접 만든다. Figma 컴포넌트는 없다.
 7. **Checkbox**: 첫 폼 컨트롤.
@@ -70,6 +70,6 @@
 1. **토큰 내보내기 플러그인**: Variables를 DTCG JSON으로 바꾸고, PR을 여는 workflow를 실행한다([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md)).
 2. ~~**Drift 검사**: CI에서 Figma와 코드를 비교한다(플러그인이 내보낸 스냅샷 기준).~~ 취소: 토큰 JSON이 곧 플러그인이 내보낸 스냅샷이라 비교할 대상이 따로 없다(Phase 0 스펙 7 참고).
 3. ~~**컴포넌트 명세 일치 검사**: Figma 컴포넌트의 property/variant와 React props 타입을 비교한다.~~ 보류: 필요해지면 다시 본다. prop은 자주 바뀌지 않고, Figma property 이름을 코드와 글자 그대로 맞추므로 이름이 어긋나면 ④의 template에서 드러난다. Figma 컴포넌트의 property를 고칠 때 그 컴포넌트의 template도 함께 고친다([아키텍처](./architecture.md)의 "Figma 컴포넌트 이름").
-4. **Code Connect**: Dev Mode에서 gyeol-ui 컴포넌트 코드가 보이게 한다. Professional은 라이브러리 1개, 프레임워크 1개로 제한된다. Button 스펙 다음 스펙(Phase 1 스펙 4)에서 도입하고 Button template을 첫 예로 만든다. 그 뒤 스펙부터는 코드 티켓이 template을 함께 더한다.
+4. **Code Connect** (완료, spec: [#234](https://github.com/gyeol-ui/gyeol-ui/issues/234)): Dev Mode에서 gyeol-ui 컴포넌트 코드가 보이게 한다. Professional은 라이브러리 1개, 프레임워크 1개로 제한된다. Button 스펙 다음 스펙(Phase 1 스펙 4)에서 도입하고 Button template을 첫 예로 만든다. 그 뒤 스펙부터는 코드 티켓이 template을 함께 더한다.
 5. **MCP + Claude Code 코드 생성**: Figma 화면을 gyeol-ui 컴포넌트로 조립한 코드로 만들고, 그 결과를 검증한다.
 6. **`LIBRARY_PUBLISH` webhook**: Figma에서 라이브러리를 배포하면 동기화 작업이 자동으로 시작된다.

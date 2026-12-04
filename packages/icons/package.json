@@ -43,7 +43,7 @@
     "build": "node scripts/build.ts && tsdown",
     "lint": "oxlint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src && tsc --noEmit -p src/tsconfig.figma.json"
   },
   "peerDependencies": {
     "react": ">=18"

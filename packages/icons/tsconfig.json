@@ -6,5 +6,7 @@
     "lib": ["es2023", "dom"],
     "jsx": "react-jsx"
   },
-  "include": ["scripts", "src", "tsdown.config.ts"]
+  "include": ["scripts", "src", "tsdown.config.ts"],
+  // Icon batch template은 Figma에서 돈다. src/tsconfig.figma.json이 따로 검사한다
+  "exclude": ["src/**/*.figma.batch.ts"]
 }

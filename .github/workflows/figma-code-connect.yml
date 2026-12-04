@@ -8,7 +8,13 @@ on:
     branches: [main]
     paths:
       - "packages/react/src/**/*.figma.ts"
+      - "packages/icons/src/**/*.figma.batch.ts"
       - "figma.config.json"
+      # 아이콘 동기화 PR이 merge되면 새 Icon도 연결한다. Icon batch JSON은 publish할 때 Figma REST로 만든다
+      - "packages/icons/svg/**"
+      # Icon batch JSON을 만드는 스크립트와 함수
+      - "packages/figma-export/scripts/figma-code-connect-icons.ts"
+      - "packages/figma-export/src/to-icon-code-connect-batch.ts"
       # 이 workflow가 바뀌어도 다시 publish한다
       - ".github/workflows/figma-code-connect.yml"
   # Figma에서 라이브러리만 다시 publish했을 때 손으로 실행한다
@@ -57,6 +63,15 @@ jobs:
       - name: Install Code Connect CLI
         run: pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts
 
+      # Figma REST로 Icons 페이지의 publish된 컴포넌트를 읽어 Icon batch JSON(packages/icons/src/icons.figma.batch.json)을 쓴다.
+      # 커밋하지 않는다. 변환과 검증은 @gyeol-ui/figma-export의 toIconCodeConnectBatch가 하고, Icon이 없거나 이름이 틀리면 publish하지 않는다
+      - name: Generate Icon batch JSON
+        env:
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+          FIGMA_FILE_KEY: dXV2PHLnvNOd0h2pJwh2Db
+          LOG_FILE: ${{ runner.temp }}/icon-batch.log
+        run: node packages/figma-export/scripts/figma-code-connect-icons.ts 2>&1 | tee "$LOG_FILE"
+
       # label과 language는 figma.config.json에서 읽는다
       - name: Publish
         env:
@@ -73,16 +88,25 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # 토큰 만료(403 Invalid token), 읽을 수 없는 Code Connect template 같은 실패 이유를 summary에 남긴다
+      # 토큰 만료(403 Invalid token), 읽을 수 없는 Code Connect template, Icon batch JSON을 만들지 못한 것 같은 실패 이유를 summary에 남긴다
       - name: Report failure
         if: ${{ failure() }}
         env:
           LOG_FILE: ${{ runner.temp }}/publish.log
+          ICON_BATCH_LOG_FILE: ${{ runner.temp }}/icon-batch.log
         run: |
           {
             echo "## Code Connect publish 실패"
             echo
-            if [ -f "$LOG_FILE" ]; then
+            if [ -f "$ICON_BATCH_LOG_FILE" ] && [ ! -f "$LOG_FILE" ]; then
+              echo 'Icon batch JSON을 만들지 못해 publish하지 않았다.'
+              echo
+              echo '```text'
+              cat "$ICON_BATCH_LOG_FILE"
+              echo '```'
+              echo
+              echo "403 Invalid token이면 docs/architecture.md \"Code Connect\"의 토큰 갱신 절차를 따른다."
+            elif [ -f "$LOG_FILE" ]; then
               echo '```text'
               cat "$LOG_FILE"
               echo '```'

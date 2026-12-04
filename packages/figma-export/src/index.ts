@@ -62,3 +62,8 @@ export {
   type FigmaIconDiff,
   type IconChange,
 } from "./diff-figma-icons.ts";
+export {
+  toIconCodeConnectBatch,
+  type IconCodeConnectBatch,
+  type IconCodeConnectEntry,
+} from "./to-icon-code-connect-batch.ts";

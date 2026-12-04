@@ -39,3 +39,6 @@ playwright-report/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# figma-code-connect workflow가 publish 전에 Figma REST로 만드는 Icon batch JSON (docs/architecture.md "Code Connect")
+packages/icons/src/icons.figma.batch.json

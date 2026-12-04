@@ -1,0 +1,324 @@
+{
+  "error": false,
+  "status": 200,
+  "meta": {
+    "components": [
+      {
+        "key": "0000000000000000000000000000000000000000",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:5",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "check",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000001",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:8",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "minus",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000002",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:12",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "x",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000003",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:15",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-down",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000004",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:18",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-up",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000005",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:21",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-left",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000006",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:24",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-right",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000007",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:28",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "search",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000008",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:32",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "plus",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000009",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:37",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "info",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000010",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:42",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "circle-alert",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000011",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:46",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "circle-check",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000012",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "86:16",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "loader-circle",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000100",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:54",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "node_id": "94:462",
+          "name": "Button",
+          "backgroundColor": "#FFFFFF",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "containingComponentSet": "94:462"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000101",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:156",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=sm, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "node_id": "94:462",
+          "name": "Button",
+          "backgroundColor": "#FFFFFF",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "containingComponentSet": "94:462"
+        }
+      },
+      {
+        "key": "0000000000000000000000000000000000000102",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:452",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=lg, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "created_at": "2026-12-01T00:00:00Z",
+        "updated_at": "2026-12-01T00:00:00Z",
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        },
+        "containing_frame": {
+          "node_id": "94:462",
+          "name": "Button",
+          "backgroundColor": "#FFFFFF",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "containingComponentSet": "94:462"
+        }
+      }
+    ]
+  }
+}

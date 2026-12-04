@@ -432,11 +432,12 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
 - config
   - `figma.config.json`은 저장소 루트에 하나 둔다. Professional은 active framework가 하나이고, 공식 문서도 config를 project root에 두라고 한다.
   - `label`은 `React`, `language`는 `tsx`다. `parser`는 지정하지 않는다(Code Connect template만 쓴다).
-  - `include`는 `@gyeol-ui/react` 컴포넌트 폴더의 `*.figma.ts`와, `@gyeol-ui/icons` 소스의 Icon batch template(`*.figma.batch.ts`)과 batch JSON(`*.figma.batch.json`)이다. batch 파일을 쓰려면 batch JSON도 `include`에 넣어야 한다(공식 문서).
+  - `include`는 `@gyeol-ui/react` 컴포넌트 폴더의 `*.figma.ts`와 `@gyeol-ui/icons` 소스의 batch JSON(`*.figma.batch.json`)이다. Icon batch template(`*.figma.batch.ts`)은 batch JSON의 `templateFile`이 가리키므로 `include`에 넣지 않는다. 넣으면 CLI가 template으로 알아보지 못한 파일로 보고 `parse`와 `publish`가 실패한다(아래 확인한 사실).
 - Code Connect template의 위치
   - 주인 패키지에 둔다. 컴포넌트의 Code Connect template은 Part 파일, 스토리, 테스트와 같은 컴포넌트 폴더에 `<컴포넌트>.figma.ts`로 둔다(`packages/react/src/button/Button.figma.ts`). Figma property를 고칠 때 함께 고칠 곳을 바로 찾게 하려는 것이다.
+  - Icon batch template은 `packages/icons/src/icon.figma.batch.ts` 하나다. 아래 "Icon batch"를 따른다.
   - 빌드 entry가 아니고 어디서도 import하지 않으므로 `dist`와 npm 패키지에 들어가지 않는다.
-  - `figma` 가상 module의 타입은 `@figma/code-connect/figma-types-no-require`로 준다. 기본 entry(`figma-types`)는 전역 `require`를 선언해 `@types/node`와 부딪친다. `react`의 `src/tsconfig.json`은 `*.figma.ts`를 빼고, `src/tsconfig.figma.json`이 이 타입만 넣어 따로 검사한다(`typecheck` 스크립트). Code Connect template은 빌드하지 않으므로 이 tsconfig에서는 `isolatedDeclarations`를 끈다.
+  - `figma` 가상 module의 타입은 `@figma/code-connect/figma-types-no-require`로 준다. 기본 entry(`figma-types`)는 전역 `require`를 선언해 `@types/node`와 부딪친다. `react`의 `src/tsconfig.json`은 `*.figma.ts`를 빼고, `src/tsconfig.figma.json`이 이 타입만 넣어 따로 검사한다(`typecheck` 스크립트). `icons`도 같은 방식으로 `*.figma.batch.ts`를 `tsconfig.json`과 `src/tsconfig.json`에서 빼고 `src/tsconfig.figma.json`이 검사한다. Code Connect template은 빌드하지 않으므로 이 tsconfig에서는 `isolatedDeclarations`를 끈다.
   - oxlint는 다른 소스와 같은 설정으로 검사한다. 따로 바꾼 설정은 없다.
 - 예시를 만드는 규칙(모든 Code Connect template 공통)
   - import는 컴포넌트 subpath에서 한다(`import { Button } from "@gyeol-ui/react/button"`). Icon도 subpath(`@gyeol-ui/icons/<name>`)다.
@@ -448,24 +449,37 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
   - Figma에 없는 prop(`loadingLabel`, 이벤트 핸들러, `className` 등)은 적지 않는다.
   - Figma 전용이 아닌데 Code Connect template에서 읽지 않는 property가 있으면 Code Connect template 위에 이유를 주석으로 적는다.
   - 자식 Icon은 그 Icon instance의 Code Connect 예시를 `executeTemplate().example`로 끼워 넣는다. Icon import는 Code Connect가 위로 모으고 중복을 없앤다. Icon instance에 Code Connect가 없으면 Code Connect 기본 출력을 따르고 따로 fallback을 만들지 않는다.
+- Icon batch
+  - Icon마다 Code Connect를 둔다. Icon batch template 하나(`icon.figma.batch.ts`)와 Icon 목록인 batch JSON(`icons.figma.batch.json`)을 쓰는 Code Connect batch 방식이다. Icon을 단독으로 선택했을 때와 Figma MCP(Figma ⑤)에서도 Icon 예시가 나오게 하려는 것이다.
+  - 예시는 `import { PlusIcon } from "@gyeol-ui/icons/plus"`와 `<PlusIcon />`이다. Figma의 Icon에는 property가 없으므로 `size`, `label`, `className`은 적지 않는다. Button 안에서는 Button이 Icon 크기를 정하고 Icon은 `label`이 없으면 장식용이라 맞다. `metadata.nestable: true`로 부모 예시 안에 그대로 끼워 넣는다.
+  - batch JSON의 Icon 하나는 `url`(Icon 컴포넌트(Figma)의 노드 URL), `name`(`plus`), `component`(`PlusIcon`), `importPath`(`@gyeol-ui/icons/plus`)다. Icon batch template은 `figma.batch`로 `component`와 `importPath`를 읽기만 한다. 이름 변환은 batch JSON을 만들 때 한다.
+  - batch JSON은 커밋하지 않고(gitignore) publish할 때 만든다. `figma-code-connect` workflow가 Figma REST `GET /v1/files/:file_key/components`로 라이브러리 파일의 publish된 컴포넌트를 읽고, `@gyeol-ui/figma-export`의 `toIconCodeConnectBatch`가 `Icons` 페이지의 컴포넌트만 골라 이름 순 batch JSON으로 바꾼다. 스크립트(`packages/figma-export/scripts/figma-code-connect-icons.ts`)는 REST 호출과 파일 쓰기만 한다.
+    - 손으로 쓰지 않는 이유: Figma에서 온 것은 손으로 편집하지 않는다([ADR-0001](./adr/0001-figma-as-source-of-truth.md)).
+    - 아이콘 내보내기 플러그인이 노드 id를 보내 동기화 PR에 커밋하는 방법은 고르지 않았다. workflow 하나가 쓰는 경로는 하나라는 규칙([ADR-0007](./adr/0007-plugin-dispatches-sync-workflow.md))을 깨거나 SVG 폴더에 JSON을 섞어야 하고, 플러그인도 고쳐야 한다. Icon 목록의 변화는 이미 아이콘 동기화 PR의 SVG diff로 리뷰된다.
+    - 이 결정은 되돌리기 어렵지 않아 ADR로 남기지 않는다.
+  - REST는 publish된 컴포넌트만 돌려준다. 그래서 Figma에서 Icon을 더했지만 라이브러리를 publish하지 않았으면 그 Icon은 연결되지 않는다. 이름이 `.`이나 `_`로 시작해 publish에서 숨긴 컴포넌트도 빠진다.
+  - `toIconCodeConnectBatch`는 응답 모양이 다르거나, `Icons` 페이지의 컴포넌트가 하나도 없거나, Icon 이름이 아이콘 이름 규칙("아이콘")을 어기면 던진다. 빈 목록이나 잘못된 목록으로 publish해 기존 연결을 덮지 않게 하려는 것이다. 이름 검사는 아이콘 원본 SVG 검사와 같은 함수를 `<Icon 이름>.svg`에 쓴다.
+  - publish job은 루트 의존성만 설치하므로 스크립트는 SVGO를 불러오는 `src/index.ts` 대신 `src/to-icon-code-connect-batch.ts`를 직접 import한다. 그래서 이 파일과 그것이 부르는 파일은 SVGO에 의존하지 않는다(`IconValidationError`가 `src/@shared/`에 따로 있는 이유).
 - PR 검사
-  - CI의 check job이 `figma connect parse --exit-on-unreadable-files`를 돌린다. 읽을 수 없는 Code Connect template(지원하지 않는 import, `// url=` 주석 없음 등)이 있으면 실패한다. 토큰과 네트워크가 필요 없어 fork PR에서도 돈다.
+  - CI의 check job이 REST 응답 fixture(`packages/figma-export/fixtures/figma-components.json`)로 batch JSON을 만든 뒤 `figma connect parse --exit-on-unreadable-files`를 돌린다. 토큰 없이 Icon batch template도 읽게 하려는 것이다. 읽을 수 없는 Code Connect template(지원하지 않는 import, `// url=` 주석 없음 등)이 있으면 실패한다. 토큰과 네트워크가 필요 없어 fork PR에서도 돈다.
   - 출력이 맞는지는 잡지 않는다. `publish --dry-run`과 `preview`는 Figma 서버를 불러 토큰이 필요하므로 PR CI에 두지 않는다. Code Connect template을 더하거나 고친 PR의 출력 확인은 [`workflow.md`](./workflow.md)의 "Code Connect template을 고치는 코드 티켓"을 따른다.
   - `parse`는 문법 오류를 잡지 않는다. 문법 오류는 typecheck가 잡는다.
 - publish workflow
   - `figma-code-connect` workflow가 `main`의 Code Connect template을 `figma connect publish --exit-on-unreadable-files`로 publish한다. label과 language는 config에서 읽는다.
   - 다음에 돈다.
-    - `main` push 중 `packages/react/src/**/*.figma.ts`, `figma.config.json`, 이 workflow 파일이 바뀐 경우
+    - `main` push 중 `packages/react/src/**/*.figma.ts`, Icon batch template, `figma.config.json`, 이 workflow 파일, batch JSON을 만드는 스크립트와 함수가 바뀐 경우
+    - `main` push 중 아이콘 원본 SVG(`packages/icons/svg/`)가 바뀐 경우. 아이콘 동기화 PR이 merge되면 새 Icon도 연결하려는 것이다
     - 수동 `workflow_dispatch`. Figma에서 라이브러리만 다시 publish했을 때 쓴다. 동기화 workflow처럼 `main` ref가 아니면 실패한다.
   - concurrency group 하나로 하나씩 돈다. 대기 중인 실행은 새 실행으로 바뀐다.
   - 루트 의존성만 lockfile 그대로 설치한다(`pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts`). CLI는 루트 devDependency이고, Figma 토큰을 쓰는 job이라 받는 코드를 줄이려는 것이다.
+  - publish 전에 batch JSON을 만든다("Icon batch"). 만들지 못하면 publish하지 않는다.
   - CLI 출력을 job 로그와 job summary에 남긴다. 실패하면 summary 제목이 "Code Connect publish 실패"다.
   - 0.x 동안 Dev Mode는 `main`의 코드를 보여 준다. 그래서 아직 npm에 배포되지 않은 prop이 잠시 보일 수 있다. 릴리스에 맞춰 publish하면 release-please 흐름에 단계가 하나 더 붙어 고르지 않았다.
 - Figma access token
   - secret `FIGMA_ACCESS_TOKEN`은 저장소 관리자(Figma 팀 admin)의 Figma personal access token(Figma PAT)이다. Professional 플랜에서는 Figma CLI plan access token(PLANT)을 발급할 수 없다(Admin → Settings → Resources → Code Connect에 발급 항목이 없다).
-  - scope는 `file_content:read`와 `file_code_connect:write` 둘뿐이다.
+  - scope는 `file_content:read`, `library_content:read`, `file_code_connect:write` 셋뿐이다. `library_content:read`는 Icon batch를 만드는 REST `GET /v1/files/:file_key/components`가 요구한다(Figma REST 문서).
   - Figma PAT는 최대 90일 후 만료된다("Figma"의 확인한 사실). 지금 토큰은 2027-03-04에 만료된다.
-  - 갱신: 만료 전에(publish가 `403 Invalid token`으로 실패하면 바로) 같은 계정으로 Figma Settings → Security → Personal access tokens에서 위 두 scope, 만료 90일로 새 Figma PAT를 만들고, 저장소 Settings → Secrets and variables → Actions의 `FIGMA_ACCESS_TOKEN`을 덮어쓴다. `figma-code-connect`를 수동 실행해 성공하는지 보고, 옛 Figma PAT를 지운 뒤 이 문서의 만료일을 고친다.
+  - 갱신: 만료 전에(publish가 `403 Invalid token`으로 실패하면 바로) 같은 계정으로 Figma Settings → Security → Personal access tokens에서 위 세 scope, 만료 90일로 새 Figma PAT를 만들고, 저장소 Settings → Secrets and variables → Actions의 `FIGMA_ACCESS_TOKEN`을 덮어쓴다. `figma-code-connect`를 수동 실행해 성공하는지 보고, 옛 Figma PAT를 지운 뒤 이 문서의 만료일을 고친다.
 - Professional 플랜
   - Professional 플랜은 Code Connect의 active library와 active framework가 하나씩이다. 관리자가 Admin → Settings → Resources → Code Connect에서 고른다. Library는 `gyeol-ui`(`dXV2PHLnvNOd0h2pJwh2Db`), Framework는 `React`로 지정했다.
   - publish는 label `React`로만 한다. 다른 label로 시험 publish하지 않는다. active framework가 아닌 label의 연결은 Dev Mode에 보이지 않는다.
@@ -479,6 +493,8 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
 - `preview`는 토큰이 필요하고 Figma 서버의 노드 정보로 그린다. `--props`는 property 값만 바꾸고 레이어 보이기는 다시 계산하지 않는다. 그래서 component set(Icon 레이어가 숨겨진 기본 variant)을 가리킨 채 `showStartIcon=true`를 줘도 `getInstanceSwap("startIcon")`은 값이 없고, `findInstance("startIcon")`은 `CHILD_LAYER_NOT_FOUND`였다.
 - 양쪽 Icon을 켠 Button instance를 Figma에 임시로 만들고 `// url=`을 그 instance로 바꾼 사본으로 `preview`하면 `getInstanceSwap`이 Icon instance(`plus`, `chevron-right`)를 찾았다. Icon에 Code Connect가 없어 `<Button>{/* startIcon — no Code Connect template found */}Button{/* endIcon — no Code Connect template found */}</Button>`로 나왔다. 같은 명령에 `plus`를 가리키는 로컬 Code Connect template을 함께 넘겨도 결과는 같았다. 로컬 `preview`는 중첩 instance를 publish된 연결로만 잇는다. 그래서 Button 안에 Icon 예시가 끼워지는 모습은 Icon을 publish한 뒤 Dev Mode에서 확인한다.
 - oxlint(1.95)는 설정을 바꾸지 않아도 `Button.figma.ts`를 검사한다. 떠다니는 Promise를 일부러 넣으면 타입 인식 규칙 `typescript/no-floating-promises`가 error를 냈고, `import figma from "figma"`에는 아무것도 내지 않았다.
+- config `include`에 `*.figma.batch.ts`를 넣으면 `parse`가 "These matched files were not recognized as template files: packages/icons/src/icon.figma.batch.ts"로 exit 1이었다. `parser`가 없어 CLI가 `html` parser를 고르고, batch template은 template 파일 목록(`.figma.ts` 등)에 들지 않기 때문이다. `include`에서 빼고 batch JSON만 두면 batch JSON의 `templateFile`로 template을 찾아 Icon마다 Code Connect를 만들었다(`icons.figma.batch.json (13 components)`). batch JSON이 없으면 Icon batch template은 읽지 않는다.
+- batch JSON의 Icon 하나는 parse 결과에서 `component`가 batch의 `component`(`PlusIcon`), `figmaNode`가 `url`, `templateData.nestable`이 `true`인 Code Connect 하나가 되고, template 앞에 `globalThis['__FIGMA_BATCH'] = <그 Icon의 값>`이 붙는다.
 - `preview`의 출력 표에는 `imports`가 나오지 않는다. `parse` 결과의 Code Connect template에는 그대로 들어 있다.
 - `publish --dry-run`도 Figma 서버에서 노드 정보를 읽어 검증한다. 잘못된 토큰이면 `Failed to to fetch node info (403): 403 Invalid token`, 토큰이 없으면 `Couldn't find a Figma access token`을 출력하고 둘 다 exit 1이다. 그래서 `publish`도 토큰 문제로 실패하면 exit 1로 job이 실패한다.
 - `pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts`는 루트 `devDependencies`만 설치하고 워크스페이스 패키지의 `node_modules`는 만들지 않는다. 이 상태에서 `parse`와 `publish --dry-run`이 돈다(새 clone에서 확인).

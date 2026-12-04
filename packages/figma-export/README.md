@@ -49,6 +49,7 @@ try {
 | `parseFigmaIcons(files)` | 아이콘 SVG 묶음(파일 이름 → SVG 문자열)의 아이콘 규칙을 모두 검사하고, Icon(`{ name, svg }`)을 이름 순으로 돌려줍니다. 위반이 있으면 `IconValidationError`를 던집니다. 아래 "아이콘 검사와 비교"를 참고하세요. |
 | `safeParseFigmaIcons(files)` | `parseFigmaIcons`와 같은 검사를 하고, 던지지 않고 결과로 돌려줍니다. 통과하면 `{ ok: true, icons }`, 위반이 있으면 `{ ok: false, violations }`입니다. |
 | `diffFigmaIcons({ before, after })` | 아이콘 SVG 묶음 두 개를 Icon 단위로 비교해 추가(`added`), 삭제(`removed`), 변경(`changed`)을 원본 SVG와 함께 돌려줍니다. 두 묶음 모두 `parseFigmaIcons`로 검사하므로 위반이 있으면 `IconValidationError`를 던집니다. |
+| `toIconCodeConnectBatch({ response, fileKey })` | Figma REST `GET /v1/files/:file_key/components` 응답에서 `Icons` 페이지의 컴포넌트만 골라 Code Connect Icon batch JSON(`{ templateFile, components: [{ url, name, component, importPath }] }`)을 Icon 이름 순으로 만듭니다. 응답 모양이 다르거나 Icon이 없으면 `Error`를, Icon 이름이 아이콘 이름 규칙을 어기면 `IconValidationError`를 던집니다. `figma-code-connect` workflow가 publish 전에 씁니다([아키텍처](../../docs/architecture.md)의 "Code Connect"). |
 | `FIGMA_TOKEN_FILES` | 토큰 파일(Primitive, Semantic light·dark, Style)의 토큰 폴더 기준 경로입니다. Style 파일은 플러그인이 만들고, 첫 동기화 전까지 없어도 됩니다. |
 | `TokenValidationError`, `IconValidationError` | 위반을 모두 `violations`에 담은 오류입니다. 메시지 첫 줄의 대상(`토큰 JSON이`, `아이콘 SVG가`)만 다르고 구현은 같습니다. |
 | `TokenViolation`, `IconViolation`, `InputViolation` | 위반 하나의 타입입니다. 검증 대상마다 따로 두고, 위반에 없는 위치는 필드도 없습니다. 아래 "위반의 모양"을 참고하세요. |
@@ -178,3 +179,11 @@ fixture는 실제 토큰의 사본이 아니라 변환기와 빌드의 정답지
    ```
 
 2. 돌려받은 객체의 값마다 `fixtures/icons/<키>.svg`에 그대로 씁니다. 끝의 줄바꿈까지 바꾸지 않습니다. Figma에서 지운 Icon의 파일은 지웁니다.
+
+[`fixtures/figma-components.json`](./fixtures/figma-components.json)은 Figma REST `GET /v1/files/:file_key/components` 응답입니다. `toIconCodeConnectBatch` 테스트와, CI가 토큰 없이 Icon batch JSON을 만들어 `figma connect parse`를 돌리는 데 씁니다. 테스트에서는 [`__test__/figma-components-fixture.ts`](./__test__/figma-components-fixture.ts)의 `readFigmaComponentsFixture`로 읽습니다.
+
+이 fixture는 REST에서 받은 것이 아니라 2026-12에 만든 것입니다. 노드 id와 이름은 Figma MCP `get_metadata`로 읽은 라이브러리 파일의 실제 값(`Icons` 페이지의 Icon 13개와 `Button` 페이지의 variant 3개)이고, 응답 모양은 Figma REST 문서의 "Return value"와 `FrameInfo`를 따랐습니다. `key`, `thumbnail_url`, `user`, 날짜는 함수가 읽지 않아 자리만 채운 값입니다. 토큰이 있으면 실제 응답으로 바꿀 수 있습니다.
+
+```sh
+curl -H "X-Figma-Token: $FIGMA_ACCESS_TOKEN" https://api.figma.com/v1/files/dXV2PHLnvNOd0h2pJwh2Db/components > fixtures/figma-components.json
+```

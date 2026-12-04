@@ -4,7 +4,6 @@
     "language": "tsx",
     "include": [
       "packages/react/src/**/*.figma.ts",
-      "packages/icons/src/**/*.figma.batch.ts",
       "packages/icons/src/**/*.figma.batch.json"
     ]
   }
