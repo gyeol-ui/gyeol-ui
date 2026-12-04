@@ -27,17 +27,21 @@ export const Default: Story = {};
 
 /** Figma `Button`의 `variant` × `size` 조합이다 */
 export const Variants: Story = {
+  // 조합을 나란히 보여 주는 스토리는 children, size 같은 값을 직접 정해 controls가 거의 듣지 않으므로 끈다. 바꿔 보는 것은 Default에서 한다
+  parameters: { controls: { disable: true } },
   render: (args) => <VariantGrid {...args} />,
 };
 
 /** 비활성 색은 opacity가 아니라 `bg-disabled`, `fg-disabled` 토큰으로 그린다 */
 export const Disabled: Story = {
   args: { disabled: true },
+  parameters: { controls: { disable: true } },
   render: (args) => <VariantGrid {...args} />,
 };
 
 /** Icon은 children에 라벨과 함께 넣는다. 크기와 간격은 `size`가 정한다 */
 export const WithIcon: Story = {
+  parameters: { controls: { disable: true } },
   render: (args) => (
     <div className="flex flex-col gap-4">
       {SIZES.map((size) => (
