@@ -4,321 +4,1940 @@
   "meta": {
     "components": [
       {
-        "key": "0000000000000000000000000000000000000000",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:5",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "check",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000001",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:8",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "minus",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000002",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:12",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "x",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000003",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:15",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "chevron-down",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000004",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:18",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "chevron-up",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000005",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:21",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "chevron-left",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000006",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:24",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "chevron-right",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000007",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:28",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "search",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000008",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:32",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "plus",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000009",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:37",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "info",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000010",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "46:42",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "circle-alert",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000011",
+        "key": "513a980e14d588123f611f2115a12ab9f30cfb73",
         "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
         "node_id": "46:46",
         "thumbnail_url": "https://example.com/thumbnail.png",
         "name": "circle-check",
         "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.673Z",
+        "updated_at": "2026-12-01T07:27:39.673Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
         "user": {
           "id": "0",
           "handle": "gyeol-ui",
           "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "pageId": "46:2",
-          "pageName": "Icons"
         }
       },
       {
-        "key": "0000000000000000000000000000000000000012",
+        "key": "0952a895190d23a111bfe877181eca42339354c0",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:42",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "circle-alert",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.682Z",
+        "updated_at": "2026-12-01T07:27:39.682Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "3ace9f50a00aefa1f04ed5e59c769d7203634096",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:12",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "x",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.686Z",
+        "updated_at": "2026-12-01T07:27:39.686Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "2d8692347f55d971996bbacc15dda4aa15fa00eb",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:28",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "search",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.691Z",
+        "updated_at": "2026-12-01T07:27:39.691Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "fcfd0e710dd0b0d9eae64c8af76a449bb39e443c",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:37",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "info",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.697Z",
+        "updated_at": "2026-12-01T07:27:39.697Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "071a8da1f459c7950ecd4b3b94a1310143224047",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:24",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-right",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.702Z",
+        "updated_at": "2026-12-01T07:27:39.702Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "244087cad1d59014d3b8e00b54b6dd7e379d867f",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:21",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-left",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.707Z",
+        "updated_at": "2026-12-01T07:27:39.707Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "eb2f014cc9ff29b4799b532bb7d7060cc9235f81",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:15",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-down",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.712Z",
+        "updated_at": "2026-12-01T07:27:39.712Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "14f432823c7bba66b596c9fd7818b9beb8824f97",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:32",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "plus",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.717Z",
+        "updated_at": "2026-12-01T07:27:39.717Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "d88797510ea94e11cf4e80a0b9398957d16b0d99",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:18",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "chevron-up",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.721Z",
+        "updated_at": "2026-12-01T07:27:39.721Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "064651e4ff9f4536aae4d73638d6c19e3dc68d03",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:8",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "minus",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.726Z",
+        "updated_at": "2026-12-01T07:27:39.726Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "f3a26e6a26bed5cf742d0f45a0dd053ad049e09e",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "46:5",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "check",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-01T07:27:39.730Z",
+        "updated_at": "2026-12-01T07:27:39.730Z",
+        "containing_frame": {
+          "pageId": "46:2",
+          "pageName": "Icons"
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "bd6dc9d82fb34acd840cd0935c644ae218a6f71e",
         "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
         "node_id": "86:16",
         "thumbnail_url": "https://example.com/thumbnail.png",
         "name": "loader-circle",
         "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
-        "user": {
-          "id": "0",
-          "handle": "gyeol-ui",
-          "img_url": "https://example.com/avatar.png"
-        },
+        "description_rt": "",
+        "created_at": "2026-12-03T15:32:39.852Z",
+        "updated_at": "2026-12-03T15:32:39.852Z",
         "containing_frame": {
           "pageId": "46:2",
           "pageName": "Icons"
-        }
-      },
-      {
-        "key": "0000000000000000000000000000000000000100",
-        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
-        "node_id": "94:54",
-        "thumbnail_url": "https://example.com/thumbnail.png",
-        "name": "variant=primary, size=md, disabled=false, loading=false, interaction=default",
-        "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
+        },
         "user": {
           "id": "0",
           "handle": "gyeol-ui",
           "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "node_id": "94:462",
-          "name": "Button",
-          "backgroundColor": "#FFFFFF",
-          "pageId": "94:2",
-          "pageName": "Button",
-          "containingComponentSet": "94:462"
         }
       },
       {
-        "key": "0000000000000000000000000000000000000101",
+        "key": "099183f10eb194d2eabdb581b18edd13651fcf72",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:78",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.845Z",
+        "updated_at": "2026-12-03T17:45:07.623Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "0bcb062e216c3de6a9abb1a0ae881acd0d6a703a",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:3",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=sm, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.802Z",
+        "updated_at": "2026-12-03T17:45:07.628Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "104ede18fef1b8606bef10ae6569d9671402d30e",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:146",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=lg, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.866Z",
+        "updated_at": "2026-12-03T17:45:07.632Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "1379de0b94fed1c8fc223a792e4763a5f39522c2",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:138",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=lg, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.858Z",
+        "updated_at": "2026-12-03T17:45:07.637Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "14dd752522bb4b49ad5ac5120d02afa1caa161b3",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:248",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=md, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.778Z",
+        "updated_at": "2026-12-03T17:45:07.641Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "1798785268b5be059419ab8025e56eba9e8fa9d4",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:360",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=md, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.821Z",
+        "updated_at": "2026-12-03T17:45:07.645Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "18f11c7393e1cea47e3550dd0123afe51f9d980f",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:309",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=sm, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.892Z",
+        "updated_at": "2026-12-03T17:45:07.649Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "2007980d2877ef04889eeae3e1d15a41a526bf82",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:325",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=sm, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.940Z",
+        "updated_at": "2026-12-03T17:45:07.652Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "201b3ce0b7170fca225d14eafb839cdc40287922",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:342",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=sm, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.966Z",
+        "updated_at": "2026-12-03T17:45:07.656Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "287837e3eefa14d91d0ebd86864dcc2e42564ab1",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:215",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=md, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.854Z",
+        "updated_at": "2026-12-03T17:45:07.660Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "28c6b1447f3e4c9894ad9c3f30731bbfcaba2131",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:44",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=sm, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.792Z",
+        "updated_at": "2026-12-03T17:45:07.663Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "355a2f961b8820029bb4d0a07623d094ea830b59",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:393",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=md, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.874Z",
+        "updated_at": "2026-12-03T17:45:07.667Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "3ba5d976206bb9ccdf1a5d07a1f037137120c518",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:70",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.812Z",
+        "updated_at": "2026-12-03T17:45:07.671Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "3cc5111238e89d619177ccb3bba643b31d05dc30",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:368",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=md, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.974Z",
+        "updated_at": "2026-12-03T17:45:07.675Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "3fb4720c4bc95f1aa060696353bcae2042f82fc3",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:350",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=sm, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.783Z",
+        "updated_at": "2026-12-03T17:45:07.679Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "408236efb9e677f2de1564ae0f68b6b43ff332ab",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:401",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=md, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.979Z",
+        "updated_at": "2026-12-03T17:45:07.682Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "40be9f49d6a0d121696de96300163b58537e02aa",
         "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
         "node_id": "94:156",
         "thumbnail_url": "https://example.com/thumbnail.png",
         "name": "variant=secondary, size=sm, disabled=false, loading=false, interaction=default",
         "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.841Z",
+        "updated_at": "2026-12-03T17:45:07.687Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
         "user": {
           "id": "0",
           "handle": "gyeol-ui",
           "img_url": "https://example.com/avatar.png"
-        },
-        "containing_frame": {
-          "node_id": "94:462",
-          "name": "Button",
-          "backgroundColor": "#FFFFFF",
-          "pageId": "94:2",
-          "pageName": "Button",
-          "containingComponentSet": "94:462"
         }
       },
       {
-        "key": "0000000000000000000000000000000000000102",
+        "key": "42605f8e497ceac568258217f67e3d8c0095b95e",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:274",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=lg, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.760Z",
+        "updated_at": "2026-12-03T17:45:07.690Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "461db94e6ae8c256c60f6f006526eb785ea455d0",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:240",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=md, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.836Z",
+        "updated_at": "2026-12-03T17:45:07.694Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "4cb1ffc8d806cf5d1e5bc10721e4259ded6a1736",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:129",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=lg, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.909Z",
+        "updated_at": "2026-12-03T17:45:07.699Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "4ef9865f5343e63e51359cc2ed9f1bbc3ab7c700",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:376",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=md, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.961Z",
+        "updated_at": "2026-12-03T17:45:07.703Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "543d2b4c37c38044162a5d01efe5237b0633f1cc",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:164",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=sm, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.870Z",
+        "updated_at": "2026-12-03T17:45:07.707Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "571270cefbbf46509461a1c8cebfb98914ea4938",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:19",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=sm, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.957Z",
+        "updated_at": "2026-12-03T17:45:07.711Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "57d99f7c428dd4ce06f86b5088e4aa5ee2091834",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:384",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=md, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.970Z",
+        "updated_at": "2026-12-03T17:45:07.715Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "5b65a34d0e8f11510f79293a2f79279b558a4e70",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:27",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=sm, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.765Z",
+        "updated_at": "2026-12-03T17:45:07.720Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "644b47c60a48a6cffc10c1c80b1c5ddeef400a73",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:87",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.807Z",
+        "updated_at": "2026-12-03T17:45:07.724Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "688019bb1d0c4da628c56ecb16a675ff9df7fae5",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:419",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=lg, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.985Z",
+        "updated_at": "2026-12-03T17:45:07.729Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "6fe65d60e6f038b21567badc78ff69f0b62e546c",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:189",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=sm, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.928Z",
+        "updated_at": "2026-12-03T17:45:07.733Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "728f4cc6c5a1c0301773463e99d7d7efdb05a658",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:62",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.798Z",
+        "updated_at": "2026-12-03T17:45:07.737Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "72c72b3330d1379ab58c59e9b8a7212b81a9fea6",
         "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
         "node_id": "94:452",
         "thumbnail_url": "https://example.com/thumbnail.png",
         "name": "variant=ghost, size=lg, disabled=false, loading=true, interaction=default",
         "description": "",
-        "created_at": "2026-12-01T00:00:00Z",
-        "updated_at": "2026-12-01T00:00:00Z",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:30.006Z",
+        "updated_at": "2026-12-03T17:45:07.741Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
         "user": {
           "id": "0",
           "handle": "gyeol-ui",
           "img_url": "https://example.com/avatar.png"
-        },
+        }
+      },
+      {
+        "key": "7516732def95775fb74cb0cf7698d0d24b16ce08",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:317",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=sm, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.936Z",
+        "updated_at": "2026-12-03T17:45:07.745Z",
         "containing_frame": {
-          "node_id": "94:462",
           "name": "Button",
-          "backgroundColor": "#FFFFFF",
+          "nodeId": "94:462",
           "pageId": "94:2",
           "pageName": "Button",
-          "containingComponentSet": "94:462"
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "904e4e643ddf2a5b6ce104276d1a6fe998920394",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:231",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=md, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.904Z",
+        "updated_at": "2026-12-03T17:45:07.749Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "90bdbbac9e7b51f2c6e090d91c4a288b77ca9e05",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:11",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=sm, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.769Z",
+        "updated_at": "2026-12-03T17:45:07.753Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "978b79937231767e22a900f47e99e1873481a1ad",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:299",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=lg, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.923Z",
+        "updated_at": "2026-12-03T17:45:07.758Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "9d146e4cb6143d963cdda87a3eaa86eeb44acb5b",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:36",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=sm, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.953Z",
+        "updated_at": "2026-12-03T17:45:07.762Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "a23491214c345a97c3193bb4f3e67537a0cfa410",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:444",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=lg, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.831Z",
+        "updated_at": "2026-12-03T17:45:07.766Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "a527302b42c764a3eaaaf4b8011a204162293cd3",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:223",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=md, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.862Z",
+        "updated_at": "2026-12-03T17:45:07.770Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "a8107e1f66fcc3400db9df886693dd9a49585c1b",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:333",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=sm, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.949Z",
+        "updated_at": "2026-12-03T17:45:07.776Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "afcad810cf18e768984a86501879bd687f4d55cc",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:105",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=lg, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.826Z",
+        "updated_at": "2026-12-03T17:45:07.781Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "b69a26728cfd6e355671598afaa2e7676884a692",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:258",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=lg, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.888Z",
+        "updated_at": "2026-12-03T17:45:07.786Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "bda2274727b056fe22c4c97f03c27c81e6693bc2",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:113",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=lg, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.879Z",
+        "updated_at": "2026-12-03T17:45:07.792Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "c8f5f54484d80d11ca9ce58379387dcc1567dd7a",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:435",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=lg, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.998Z",
+        "updated_at": "2026-12-03T17:45:07.797Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "ce6549692d83292b1aa8558adbb550343ef1a4c4",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:427",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=lg, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.816Z",
+        "updated_at": "2026-12-03T17:45:07.802Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "d8c3b4c96096c2684cda814940c9a6d7b3da5640",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:180",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=sm, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.896Z",
+        "updated_at": "2026-12-03T17:45:07.807Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "dc5b26af5e244e0e73b1f8c01d7f51d2b3dd6ed4",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:121",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=lg, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.945Z",
+        "updated_at": "2026-12-03T17:45:07.811Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "ea937f1ab3af581a8cb97dd7f8f3a3a0d94e7d40",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:266",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=lg, disabled=false, loading=false, interaction=hover",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.900Z",
+        "updated_at": "2026-12-03T17:45:07.815Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "f10855bd8ed0e6964655e99105937604f350cc86",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:207",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=md, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.884Z",
+        "updated_at": "2026-12-03T17:45:07.820Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "f1bfe26db31a9ecc18c2a98146ee6bd385dd85a0",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:411",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=ghost, size=lg, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.849Z",
+        "updated_at": "2026-12-03T17:45:07.825Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "f4572c1afa5289da45e124367fd8a3fd3afe6ef1",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:291",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=lg, disabled=true, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.918Z",
+        "updated_at": "2026-12-03T17:45:07.829Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "f604bfac7d57818eb6368d510fdcee88d15ba7d9",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:54",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=false, loading=false, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.753Z",
+        "updated_at": "2026-12-03T17:45:07.834Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "fb34ac83c45a9f47628fa6850f60a40feaa7f867",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:197",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=sm, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.932Z",
+        "updated_at": "2026-12-03T17:45:07.839Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "fb758e5de3a82660667cf9d821f15b1473455975",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:95",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=primary, size=md, disabled=false, loading=true, interaction=default",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.774Z",
+        "updated_at": "2026-12-03T17:45:07.843Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "ff1cb9977dd597c8d63d22812167c467eec18444",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:282",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=lg, disabled=false, loading=false, interaction=focus-visible",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.914Z",
+        "updated_at": "2026-12-03T17:45:07.848Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
+        }
+      },
+      {
+        "key": "ff51a255ac2c6323c2c574577212934abce99381",
+        "file_key": "dXV2PHLnvNOd0h2pJwh2Db",
+        "node_id": "94:172",
+        "thumbnail_url": "https://example.com/thumbnail.png",
+        "name": "variant=secondary, size=sm, disabled=false, loading=false, interaction=active",
+        "description": "",
+        "description_rt": "",
+        "created_at": "2026-12-03T15:46:29.787Z",
+        "updated_at": "2026-12-03T17:45:07.852Z",
+        "containing_frame": {
+          "name": "Button",
+          "nodeId": "94:462",
+          "pageId": "94:2",
+          "pageName": "Button",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "containingStateGroup": {
+            "name": "Button",
+            "nodeId": "94:462"
+          },
+          "containingComponentSet": {
+            "name": "Button",
+            "nodeId": "94:462"
+          }
+        },
+        "user": {
+          "id": "0",
+          "handle": "gyeol-ui",
+          "img_url": "https://example.com/avatar.png"
         }
       }
     ]
-  }
+  },
+  "i18n": null
 }

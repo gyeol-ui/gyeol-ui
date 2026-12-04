@@ -40,7 +40,7 @@ describe(toIconCodeConnectBatch.name, () => {
   });
 
   it("Icons 페이지 밖의 컴포넌트(Button의 variant)는 뺀다", async () => {
-    // given: fixture에는 Button 페이지의 variant 3개가 함께 있다
+    // given: fixture에는 Button 페이지의 variant 54개가 함께 있다
     const response = await readFigmaComponentsFixture();
 
     // when

@@ -182,7 +182,9 @@ fixture는 실제 토큰의 사본이 아니라 변환기와 빌드의 정답지
 
 [`fixtures/figma-components.json`](./fixtures/figma-components.json)은 Figma REST `GET /v1/files/:file_key/components` 응답입니다. `toIconCodeConnectBatch` 테스트와, CI가 토큰 없이 Icon batch JSON을 만들어 `figma connect parse`를 돌리는 데 씁니다. 테스트에서는 [`__test__/figma-components-fixture.ts`](./__test__/figma-components-fixture.ts)의 `readFigmaComponentsFixture`로 읽습니다.
 
-이 fixture는 REST에서 받은 것이 아니라 2026-12에 만든 것입니다. 노드 id와 이름은 Figma MCP `get_metadata`로 읽은 라이브러리 파일의 실제 값(`Icons` 페이지의 Icon 13개와 `Button` 페이지의 variant 3개)이고, 응답 모양은 Figma REST 문서의 "Return value"와 `FrameInfo`를 따랐습니다. `key`, `thumbnail_url`, `user`, 날짜는 함수가 읽지 않아 자리만 채운 값입니다. 토큰이 있으면 실제 응답으로 바꿀 수 있습니다.
+2026-12에 라이브러리 파일에서 받은 실제 응답입니다(`Icons` 페이지의 Icon 13개와 `Button` 페이지의 variant 54개). 공개 저장소에 두므로 `user`와 `thumbnail_url`만 자리 값으로 바꿨습니다. 함수가 읽지 않는 필드입니다. 실제 응답은 REST 문서와 조금 달라서, `containing_frame`의 노드 id가 `nodeId`이고 `containingStateGroup`이 객체입니다.
+
+Figma가 응답 형식을 바꾸거나 `Icons` 페이지의 Icon이 바뀌어 테스트 기대값을 고칠 때 다시 받습니다. scope `library_content:read`가 있는 Figma PAT가 필요합니다. 받은 뒤 위의 두 필드를 다시 자리 값으로 바꿉니다.
 
 ```sh
 curl -H "X-Figma-Token: $FIGMA_ACCESS_TOKEN" https://api.figma.com/v1/files/dXV2PHLnvNOd0h2pJwh2Db/components > fixtures/figma-components.json
