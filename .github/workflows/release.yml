@@ -65,7 +65,7 @@ jobs:
       # paths_released(예: ["packages/tokens","packages/tailwind"])를 turbo와 pnpm의 --filter 인자 배열로 바꾼다.
       # 출력값은 run에 직접 넣지 않고 env로 넘긴다.
       # 테스트는 다시 돌리지 않는다. 릴리스 PR이 이미 필수 CI를 통과했다.
-      # build가 publint로 배포 형태를 검사한다(tailwind는 build 스크립트, tokens, icons, react는 tsdown 설정)
+      # build가 publint로 배포 형태를 검사한다(tailwind는 build 스크립트, 나머지는 tsdown 설정)
       - name: Build released packages
         env:
           PATHS_RELEASED: ${{ needs.release.outputs.paths_released }}
