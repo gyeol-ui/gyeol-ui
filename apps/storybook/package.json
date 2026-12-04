@@ -28,6 +28,7 @@
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "remark-gfm": "4.0.1",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

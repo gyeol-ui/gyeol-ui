@@ -1,5 +1,6 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
+import remarkGfm from "remark-gfm";
 
 const config: StorybookConfig = {
   // 앱 안의 토큰 스토리와, 모든 패키지의 컴포넌트 스토리와 컴포넌트 문서(<컴포넌트>.mdx)를 모은다
@@ -10,8 +11,14 @@ const config: StorybookConfig = {
   ],
   // addon-docs는 MDX를 읽는다. 없으면 MDX를 JS로 읽어 빌드가 실패한다. autodocs는 켜지 않는다(tags에 'autodocs'를 두지 않는다).
   // addon-vitest는 모든 스토리를 chromium에서 그리고, addon-a11y는 그 렌더링에 axe를 돌린다
+  // MDX는 표(GFM)를 기본으로 읽지 않아, remark-gfm이 없으면 표가 `|`가 섞인 문단으로 보인다
   addons: [
-    "@storybook/addon-docs",
+    {
+      name: "@storybook/addon-docs",
+      options: {
+        mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } },
+      },
+    },
     "@storybook/addon-a11y",
     "@storybook/addon-vitest",
   ],
