@@ -8,7 +8,7 @@
   "include-component-in-tag": true,
   "tag-separator": "@",
   "include-v-in-tag": false,
-  "plugins": ["node-workspace"],
+  "plugins": [{ "type": "node-workspace", "updatePeerDependencies": true }],
   "packages": {
     "packages/tokens": {
       "component": "@gyeol-ui/tokens"
@@ -18,6 +18,9 @@
     },
     "packages/icons": {
       "component": "@gyeol-ui/icons"
+    },
+    "packages/react": {
+      "component": "@gyeol-ui/react"
     }
   }
 }
