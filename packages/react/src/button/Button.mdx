@@ -50,7 +50,7 @@ import { PlusIcon } from "@gyeol-ui/icons/plus";
 
 `loading`을 켜면 클릭과 Enter·Space로 실행되지 않지만 포커스는 버튼에 남습니다. 너비를 그대로 둔 채 라벨을 숨기고 가운데에 회전하는 스피너를 보여 줍니다. `disabled`를 따로 켤 필요가 없고, 함께 켜도 loading 동작과 모양이 됩니다. 그래서 `disabled={isSubmitting} loading={isSubmitting}`처럼 써도 됩니다.
 
-커서는 작업 중이라 누를 수 없음을 뜻하는 `wait`로 보입니다. 스크린 리더는 loading 중 이름을 "라벨 + `loadingLabel`"(예: "저장 로딩 중")로 읽습니다. 문구는 `loadingLabel`로 바꿉니다(예: `loadingLabel="저장하는 중"`).
+커서는 작업 중이라 누를 수 없음을 뜻하는 `wait`로 보입니다. 스크린 리더는 loading 중 이름을 라벨 뒤에 "로딩 중"을 붙여 읽습니다(예: "저장 로딩 중"). `loadingLabel`을 주면 라벨 대신 그 문구만 읽습니다(예: `loadingLabel="저장하는 중"`이면 "저장하는 중").
 
 <Canvas of={Stories.Loading} />
 
@@ -70,12 +70,12 @@ Base UI와 다른 점은 DOM 하나입니다. Button은 children을 항상 `<spa
 
 gyeol-ui가 더한 props입니다.
 
-| prop           | 타입                                  | 기본값      | 설명                                                      |
-| -------------- | ------------------------------------- | ----------- | --------------------------------------------------------- |
-| `variant`      | `"primary" \| "secondary" \| "ghost"` | `"primary"` | 동작의 위계                                               |
-| `size`         | `"sm" \| "md" \| "lg"`                | `"md"`      | 높이 32, 40, 48px                                         |
-| `loading`      | `boolean`                             | `false`     | 진행 중. 실행을 막고 포커스를 유지하며 스피너를 보여 준다 |
-| `loadingLabel` | `string`                              | `"로딩 중"` | loading 중 라벨 뒤에 붙어 스크린 리더가 읽는 문구         |
+| prop           | 타입                                  | 기본값      | 설명                                                                                          |
+| -------------- | ------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
+| `variant`      | `"primary" \| "secondary" \| "ghost"` | `"primary"` | 동작의 위계                                                                                   |
+| `size`         | `"sm" \| "md" \| "lg"`                | `"md"`      | 높이 32, 40, 48px                                                                             |
+| `loading`      | `boolean`                             | `false`     | 진행 중. 실행을 막고 포커스를 유지하며 스피너를 보여 준다                                     |
+| `loadingLabel` | `string`                              | 없음        | loading 중 스크린 리더가 읽는 이름. 주면 라벨을 대신하고, 없으면 라벨 뒤에 "로딩 중"을 붙인다 |
 
 State Attribute입니다.
 

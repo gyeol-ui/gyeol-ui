@@ -218,7 +218,7 @@ describe("Button", () => {
       expect(screen.getByRole("button", { name: "저장 로딩 중" })).toBeTruthy();
     });
 
-    it("loadingLabel을 주면 그 문구가 라벨 뒤에 붙는다", () => {
+    it("loadingLabel을 주면 라벨 없이 그 문구만 이름이 된다", () => {
       // given, when
       render(
         <Button loading loadingLabel="보내는 중">
@@ -227,9 +227,7 @@ describe("Button", () => {
       );
 
       // then
-      expect(
-        screen.getByRole("button", { name: "저장 보내는 중" }),
-      ).toBeTruthy();
+      expect(screen.getByRole("button", { name: "보내는 중" })).toBeTruthy();
     });
 
     it("loading이 아니면 loadingLabel이 이름에 붙지 않는다", () => {

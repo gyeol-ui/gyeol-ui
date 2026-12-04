@@ -25,7 +25,7 @@ export const Button: ForwardRefExoticComponent<
     variant,
     size,
     loading = false,
-    loadingLabel = "로딩 중",
+    loadingLabel,
     className,
     children,
     ...props
@@ -44,7 +44,13 @@ export const Button: ForwardRefExoticComponent<
         "data-loading": "",
       })}
     >
-      <span className={buttonContentVariants({ size })}>{children}</span>
+      {/* loadingLabel을 주면 그 문구가 라벨을 대신하므로 라벨을 이름 계산에서 뺀다. 기본 문구 "로딩 중"은 라벨 뒤에 붙는다 */}
+      <span
+        className={buttonContentVariants({ size })}
+        aria-hidden={loading && loadingLabel !== undefined ? true : undefined}
+      >
+        {children}
+      </span>
       {/* 공백 글자는 이름이 "저장로딩 중"으로 붙지 않게 한다. 이름 계산은 요소의 display로 띄어 쓸지 정하므로 CSS에 기대지 않으려는 것이다.
           flex 컨테이너는 공백만 있는 글자를 그리지 않아 너비에 영향이 없다 */}
       {loading && (
@@ -53,7 +59,7 @@ export const Button: ForwardRefExoticComponent<
           <span className="absolute inset-0 flex items-center justify-center">
             {/* 진행 중을 알리는 데 필요한 움직임이라 reduced motion에서도 돈다(WCAG 2.3.3의 essential) */}
             <LoaderCircleIcon className="animate-spin" />
-            <span className="sr-only">{loadingLabel}</span>
+            <span className="sr-only">{loadingLabel ?? "로딩 중"}</span>
           </span>
         </>
       )}
@@ -66,7 +72,7 @@ export namespace Button {
     extends BaseButton.Props, VariantProps<typeof buttonVariants> {
     /** 진행 중. 클릭을 막고 포커스는 유지하며, 너비를 그대로 둔 채 가운데에 스피너를 보여 준다. `disabled`와 함께 켜면 loading이 이긴다 */
     loading?: boolean;
-    /** loading 중 라벨 뒤에 붙어 스크린 리더가 읽는 문구. 기본값 `"로딩 중"` */
+    /** loading 중 스크린 리더가 읽는 이름. 주면 라벨 대신 이 문구만 읽는다(예: `"저장하는 중"`). 주지 않으면 라벨 뒤에 "로딩 중"을 붙여 읽는다 */
     loadingLabel?: string;
   }
   export type State = BaseButton.State;
