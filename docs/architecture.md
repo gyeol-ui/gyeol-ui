@@ -555,3 +555,8 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - 의존 대상이 올라서 함께 오르는 패키지는 의존 대상의 변경 종류와 상관없이 patch로 오른다. 자기 커밋으로 이미 릴리스 후보면 그 버전을 쓴다.
 - `workspace:` 같은 프로토콜 버전은 고쳐 쓰지 않는다(v16.12.0부터). pnpm이 publish할 때 `peerDependencies`의 `workspace:^`도 `^<그 시점 버전>`으로 바꾼다.
 - `updatePeerDependencies`가 `false`여도 peer가 CHANGELOG의 "workspace dependencies were updated"에 찍히는 열린 이슈가 있다(googleapis/release-please#2610).
+
+확인한 사실(2026-12, release-please 17, 직접 `--dry-run`, #212):
+
+- 지금 `react`는 `tailwind`를 `devDependencies`(`workspace:*`)에도 두어서, `updatePeerDependencies`가 `false`여도 tailwind가 릴리스되면 react가 patch로 오른다. devDependency를 뺀 브랜치에서는 `true`일 때만 오른다. 그래서 `true`는 devDependency가 빠져도 함께 릴리스되게 하는 장치다.
+- 함께 오르는 버전은 manifest가 아니라 그 패키지 `package.json`의 버전에서 patch를 올린 값이다.
