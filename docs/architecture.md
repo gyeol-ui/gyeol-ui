@@ -461,11 +461,11 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
   - 루트 의존성만 lockfile 그대로 설치한다(`pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts`). CLI는 루트 devDependency이고, Figma 토큰을 쓰는 job이라 받는 코드를 줄이려는 것이다.
   - CLI 출력을 job 로그와 job summary에 남긴다. 실패하면 summary 제목이 "Code Connect publish 실패"다.
   - 0.x 동안 Dev Mode는 `main`의 코드를 보여 준다. 그래서 아직 npm에 배포되지 않은 prop이 잠시 보일 수 있다. 릴리스에 맞춰 publish하면 release-please 흐름에 단계가 하나 더 붙어 고르지 않았다.
-- 토큰
-  - secret `FIGMA_ACCESS_TOKEN`은 저장소 관리자(Figma 팀 admin)의 Figma personal access token(PAT)이다. Professional 플랜에서는 Figma CLI plan access token(PLANT)을 발급할 수 없다(Admin → Settings → Resources → Code Connect에 발급 항목이 없다).
+- Figma access token
+  - secret `FIGMA_ACCESS_TOKEN`은 저장소 관리자(Figma 팀 admin)의 Figma personal access token(Figma PAT)이다. Professional 플랜에서는 Figma CLI plan access token(PLANT)을 발급할 수 없다(Admin → Settings → Resources → Code Connect에 발급 항목이 없다).
   - scope는 `file_content:read`와 `file_code_connect:write` 둘뿐이다.
-  - PAT는 최대 90일 후 만료된다. 지금 토큰은 2027-03-04에 만료된다.
-  - 갱신: 만료 전에(publish가 `403 Invalid token`으로 실패하면 바로) 같은 계정으로 Figma Settings → Security → Personal access tokens에서 위 두 scope, 만료 90일로 새 PAT를 만들고, 저장소 Settings → Secrets and variables → Actions의 `FIGMA_ACCESS_TOKEN`을 덮어쓴다. `figma-code-connect`를 수동 실행해 성공하는지 보고, 옛 PAT를 지운 뒤 이 문서의 만료일을 고친다.
+  - Figma PAT는 최대 90일 후 만료된다("Figma"의 확인한 사실). 지금 토큰은 2027-03-04에 만료된다.
+  - 갱신: 만료 전에(publish가 `403 Invalid token`으로 실패하면 바로) 같은 계정으로 Figma Settings → Security → Personal access tokens에서 위 두 scope, 만료 90일로 새 Figma PAT를 만들고, 저장소 Settings → Secrets and variables → Actions의 `FIGMA_ACCESS_TOKEN`을 덮어쓴다. `figma-code-connect`를 수동 실행해 성공하는지 보고, 옛 Figma PAT를 지운 뒤 이 문서의 만료일을 고친다.
 - Professional 플랜
   - Professional 플랜은 Code Connect의 active library와 active framework가 하나씩이다. 관리자가 Admin → Settings → Resources → Code Connect에서 고른다. Library는 `gyeol-ui`(`dXV2PHLnvNOd0h2pJwh2Db`), Framework는 `React`로 지정했다.
   - publish는 label `React`로만 한다. 다른 label로 시험 publish하지 않는다. active framework가 아닌 label의 연결은 Dev Mode에 보이지 않는다.

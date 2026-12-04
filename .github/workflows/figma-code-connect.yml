@@ -9,7 +9,7 @@ on:
     paths:
       - "packages/react/src/**/*.figma.ts"
       - "figma.config.json"
-      # 이 workflow가 바뀌어도 다시 publish한다. 이 workflow를 더하는 PR이 merge되면 첫 publish가 돈다
+      # 이 workflow가 바뀌어도 다시 publish한다
       - ".github/workflows/figma-code-connect.yml"
   # Figma에서 라이브러리만 다시 publish했을 때 손으로 실행한다
   workflow_dispatch:
@@ -56,10 +56,11 @@ jobs:
       - name: Install Code Connect CLI
         run: pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts
 
-      # label과 language는 figma.config.json에서 읽는다(React, tsx)
+      # label과 language는 figma.config.json에서 읽는다
       - name: Publish
         env:
           FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+          # job env에서는 runner context를 쓸 수 없어 step마다 적는다
           LOG_FILE: ${{ runner.temp }}/publish.log
         run: |
           pnpm exec figma connect publish --exit-on-unreadable-files --skip-update-check 2>&1 | tee "$LOG_FILE"
