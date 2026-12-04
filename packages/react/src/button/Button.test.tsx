@@ -8,22 +8,25 @@ afterEach(cleanup);
 
 describe("Button", () => {
   // APG Button 패턴의 Keyboard Interaction 표: Enter와 Space가 버튼을 실행한다
-  it.each(["{Enter}", " "])("포커스한 뒤 %j 키로 실행된다", async (key) => {
-    // given
-    const user = userEvent.setup();
-    const onClick = vi.fn();
-    render(<Button onClick={onClick}>저장</Button>);
-    await user.tab();
+  it.each(["{Enter}", "[Space]"])(
+    "포커스한 뒤 %s 키로 실행된다",
+    async (key) => {
+      // given
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      render(<Button onClick={onClick}>저장</Button>);
+      await user.tab();
 
-    // when
-    await user.keyboard(key);
+      // when
+      await user.keyboard(key);
 
-    // then
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "저장" }),
-    );
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
+      // then
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "저장" }),
+      );
+      expect(onClick).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("폼 안에서 눌러도 기본으로 제출하지 않는다", async () => {
     // given
@@ -107,8 +110,8 @@ describe("Button", () => {
     });
 
     // disabled만 주면 포커스를 받지 않아 키가 닿지 않는다(위 탭 테스트). 키 경로는 포커스를 남기는 focusableWhenDisabled로 확인한다
-    it.each(["{Enter}", " "])(
-      "포커스가 있어도 %j 키로 실행되지 않는다",
+    it.each(["{Enter}", "[Space]"])(
+      "포커스가 있어도 %s 키로 실행되지 않는다",
       async (key) => {
         // given
         const user = userEvent.setup();
@@ -159,26 +162,29 @@ describe("Button", () => {
       );
     });
 
-    it.each(["{Enter}", " "])("포커스한 뒤 %j 키로 실행된다", async (key) => {
-      // given
-      const user = userEvent.setup();
-      const onClick = vi.fn();
-      render(
-        <Button render={<div />} nativeButton={false} onClick={onClick}>
-          저장
-        </Button>,
-      );
-      await user.tab();
+    it.each(["{Enter}", "[Space]"])(
+      "포커스한 뒤 %s 키로 실행된다",
+      async (key) => {
+        // given
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+        render(
+          <Button render={<div />} nativeButton={false} onClick={onClick}>
+            저장
+          </Button>,
+        );
+        await user.tab();
 
-      // when
-      await user.keyboard(key);
+        // when
+        await user.keyboard(key);
 
-      // then
-      expect(document.activeElement).toBe(
-        screen.getByRole("button", { name: "저장" }),
-      );
-      expect(onClick).toHaveBeenCalledTimes(1);
-    });
+        // then
+        expect(document.activeElement).toBe(
+          screen.getByRole("button", { name: "저장" }),
+        );
+        expect(onClick).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 });
 
