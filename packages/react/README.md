@@ -2,8 +2,6 @@
 
 gyeol-ui의 React 컴포넌트 패키지입니다. 동작은 [Base UI](https://base-ui.com/)를 따르고, 스타일은 Tailwind CSS v4 클래스로 씁니다.
 
-> 🚧 아직 배포하지 않았습니다. 첫 컴포넌트(Button)와 함께 `0.1.0`으로 배포합니다.
-
 ## 설치
 
 ```sh
