@@ -50,12 +50,6 @@ import { PlusIcon } from "@gyeol-ui/icons/plus";
 
 `loading`을 켜면 클릭과 Enter·Space로 실행되지 않지만 포커스는 버튼에 남습니다. 너비를 그대로 둔 채 라벨을 숨기고 가운데에 회전하는 스피너를 보여 줍니다. `disabled`를 따로 켤 필요가 없고, 함께 켜도 loading 동작과 모양이 됩니다. 그래서 `disabled={isSubmitting} loading={isSubmitting}`처럼 써도 됩니다.
 
-```tsx
-<Button type="submit" loading={isSubmitting}>
-  저장
-</Button>
-```
-
 스크린 리더는 loading 중 이름을 "라벨 + `loadingLabel`"(예: "저장 로딩중")로 읽습니다. 문구는 `loadingLabel`로 바꿉니다(예: `loadingLabel="저장하는 중"`).
 
 <Canvas of={Stories.Loading} />
@@ -70,7 +64,7 @@ Icon은 라벨 앞, 뒤, 양쪽 어디에 넣어도 됩니다. **Icon 크기와 
 
 Base UI `Button`의 props를 모두 받습니다. 설명은 [Base UI Button API](https://base-ui.com/react/components/button#api-reference)에 있습니다. 동작은 Base UI와 같습니다. native `<button>`에는 `type="button"`이 붙어 폼 안에서 기본으로 제출하지 않으므로, 제출 버튼은 `type="submit"`을 줍니다.
 
-Base UI와 다른 점은 DOM 하나입니다. Button은 children을 항상 `<span>` 하나로 감싸고, Icon 크기와 간격을 그 span에서 정합니다.
+Base UI와 다른 점은 DOM 하나입니다. Button은 children을 항상 `<span>` 하나로 감싸고, 라벨과 Icon의 간격을 그 span에서 정합니다. loading 중에는 이 span을 숨기고 스피너를 그립니다.
 
 전체 너비 같은 레이아웃 prop은 없습니다. `className`(예: `w-full`)으로 정하고, 사용자 클래스가 겹치는 컴포넌트 클래스를 이깁니다. 함수형 `className`(`(state) => …`)도 받습니다.
 
