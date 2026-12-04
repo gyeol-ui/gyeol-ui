@@ -40,8 +40,13 @@ jobs:
 
       # react의 *.test.tsx와 storybook의 스토리 테스트(axe)는 Vitest 브라우저 모드(chromium)에서 돈다.
       # 두 패키지의 playwright는 pnpm-workspace.yaml의 catalog으로 같은 버전이라, 한 번 설치하면 함께 쓴다.
-      # 브라우저는 캐시하지 않는다. Playwright 문서가 권하지 않는다
-      - run: pnpm --filter @gyeol-ui/react exec playwright install --with-deps chromium
+      # 브라우저는 캐시하지 않는다. Playwright 문서가 권하지 않는다.
+      # --with-deps는 붙이지 않는다. chromium이 쓰는 시스템 라이브러리는 runner 이미지에 이미 있고,
+      # --with-deps가 apt로 더 받는 것은 다국어 폰트와 mesa 업그레이드뿐인데 apt 미러가 가끔 수십 kB/s로 느려져 이 단계가 17분까지 걸렸다.
+      # runner 이미지에서 라이브러리가 빠지면 브라우저가 missing dependencies 에러로 바로 실패한다.
+      # timeout-minutes는 다운로드가 다른 이유로 막혀도 오래 기다리지 않게 하려는 것이다. 평소에는 10초 안팎에 끝난다
+      - run: pnpm --filter @gyeol-ui/react exec playwright install chromium
+        timeout-minutes: 5
 
       # turbo 원격 캐시 대신 로컬 캐시(.turbo/cache)를 Actions 캐시에 보관한다
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -98,6 +103,8 @@ jobs:
             if (!versions.every((version) => version.startsWith("18."))) process.exit(1);
           '
 
-      - run: pnpm --filter @gyeol-ui/react exec playwright install --with-deps chromium
+      # --with-deps를 붙이지 않는 이유는 check job의 같은 단계에 적었다
+      - run: pnpm --filter @gyeol-ui/react exec playwright install chromium
+        timeout-minutes: 5
 
       - run: pnpm turbo run typecheck test --filter=@gyeol-ui/react
