@@ -73,7 +73,7 @@ export namespace Button {
 }
 
 // hover·active 색은 비활성(loading 포함)에서 걸리지 않게 `not-data-disabled:`로 묶는다.
-// 비활성 색과 `not-allowed` 커서는 loading에서 걸리지 않게 `not-data-loading:`으로 묶는다. loading 커서는 `progress`다. loading에는 `data-disabled`도 붙지만 variant 색으로 보인다.
+// 비활성 색과 `not-allowed` 커서는 loading에서 걸리지 않게 `not-data-loading:`으로 묶는다. loading 커서는 `wait`다. loading에는 `data-disabled`도 붙지만 variant 색으로 보인다.
 // Icon과 스피너 크기는 Button의 size가 정한다. 사용자가 Icon에 준 크기 클래스(`size-6`)보다 명시도가 높은 자손 선택자(`[&_svg]:`)로 준다.
 // 스피너는 variant의 글자색(currentColor)을 쓴다.
 // 모든 variant에 같은 두께의 테두리를 두어(secondary 말고는 투명) variant가 바뀌어도 크기가 같게 한다
@@ -81,7 +81,7 @@ const buttonVariants: (props?: {
   variant?: "primary" | "secondary" | "ghost" | undefined;
   size?: "sm" | "md" | "lg" | undefined;
 }) => string = cva(
-  "group/button relative inline-flex cursor-pointer items-center justify-center rounded-md border-default border-transparent transition-colors select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus data-disabled:not-data-loading:cursor-not-allowed data-loading:cursor-progress [&_svg]:shrink-0",
+  "group/button relative inline-flex cursor-pointer items-center justify-center rounded-md border-default border-transparent transition-colors select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus data-disabled:not-data-loading:cursor-not-allowed data-loading:cursor-wait [&_svg]:shrink-0",
   {
     variants: {
       variant: {
