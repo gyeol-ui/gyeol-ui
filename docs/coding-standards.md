@@ -289,6 +289,10 @@ packages/react/src/
 - 상태에 따른 스타일은 prop으로 분기하지 않고 State Attribute variant(`data-checked:`, `data-disabled:`)로 쓴다.
 - 사용자의 `className`은 `cn`의 마지막 인자로 넘긴다. 뒤에 오는 클래스가 겹치는 앞 클래스를 지운다. Part에서는 `mergeClassName`이 이 순서로 합친다("Base UI 위의 컴포넌트").
 - 포커스 표시는 `focus-visible:` variant에서 `outline`과 포커스 링 토큰으로 그린다(`focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus`). `ring`(box-shadow)은 Windows 고대비 모드(forced-colors)에서 사라지므로 쓰지 않는다.
+- 커서와 글자 선택은 아래처럼 맞춘다. 컴포넌트마다 따로 정하면 같은 화면에서 커서가 제각각이 되기 때문이다.
+  - 누르면 동작을 실행하는 컨트롤(Button, 탭, 메뉴 항목처럼)에는 `select-none`을 둔다. 연달아 누를 때 라벨 글자가 선택되지 않게 하려는 것이다. 글자를 입력하거나 고르는 컴포넌트(텍스트 입력)에는 두지 않는다.
+  - 비활성 상태에는 `data-disabled:cursor-not-allowed`를 둔다.
+  - 활성 상태의 커서는 브라우저 기본값을 따르고 `cursor-pointer`를 붙이지 않는다. Tailwind v4 preflight도 v3와 달리 버튼에 `cursor: pointer`를 주지 않는다(4.3.5 `preflight.css`에서 확인).
 - 글자, 그림자, 전환 시간과 easing은 토큰 클래스(`text-body-md`, `shadow-raised`, `duration-fast`, `ease-standard`)로만 쓴다. 필요한 값이 없으면 임의값을 쓰지 않고 Figma에 토큰을 더한다.
 
 ## 다른 패키지 import
