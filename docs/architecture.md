@@ -176,10 +176,8 @@ tools/
 - Effect Style은 drop shadow와 inner shadow 모두 `color`, `offsetX`, `offsetY`, `radius`, `spread`를 효과마다 바인딩할 수 있다(`setBoundVariableForEffect`가 복사본을 돌려주므로 `effects` 배열을 다시 대입한다). DTCG 2025.10 `shadow`는 배열과 `inset`을 지원하고, `typography.lineHeight`는 글자 크기의 배수다.
 - `pretendard`(1.3.9) 패키지의 static 판(`dist/web/static/pretendard-dynamic-subset.css`)은 `font-family: 'Pretendard'`를, variable 판(`dist/web/variable/…`)은 `'Pretendard Variable'`을 정의한다. 토큰 값 `Pretendard`와 맞는 것은 static 판이다(Storybook preview가 쓴다).
 - Pretendard는 Google Fonts에 없어서 Figma 기본 글꼴이 아니다. 로컬에 설치하거나 업로드해야 하고, 플러그인도 에디터에서 보이는 글꼴만 쓸 수 있다.
-- `use_figma` 런타임의 `listAvailableFontsAsync()`는 Google Fonts만 돌려주고 Pretendard가 없다. 사람이 Figma 데스크톱 앱에서 Pretendard를 쓸 수 있는 상태에서도 그렇다(로컬 글꼴이 보이지 않는다). 그래서 에이전트는 Pretendard를 불러올 수 없고, 아래처럼 우회한다(#168에서 확인).
-  - 에이전트가 `font/family/sans`를 임시 글꼴(예: `Noto Sans KR`)로 두고 Text Style이나 텍스트 레이어의 `fontFamily`를 바인딩한다. 그 뒤 사람이 Variables 패널에서 변수 값을 `Pretendard`로 바꾸면 바인딩한 곳이 모두 따라간다.
-  - Text Style 편집 창에서 글꼴을 직접 고르면 `fontFamily` 바인딩이 풀린다. 글꼴은 변수 값으로만 바꾼다.
-  - 바꾼 뒤 Text Style의 `fontName.style`은 굵기에 따라 `Regular`(400), `Medium`(500), `SemiBold`(600), `Bold`(700)로 읽힌다.
+- Text Style 편집 창에서 글꼴을 직접 고르면 `fontFamily` 바인딩이 풀린다. 글꼴은 변수 값으로만 바꾼다.
+- `font/family/sans`가 `Pretendard`일 때 Text Style의 `fontName.style`은 굵기에 따라 `Regular`(400), `Medium`(500), `SemiBold`(600), `Bold`(700)로 읽힌다.
 - Tailwind 4.3.5 기본 테마에는 `--font-*`(3), `--text-*`(13), `--font-weight-*`(9), `--tracking-*`(6), `--leading-*`(5), `--shadow-*`(7), `--inset-shadow-*`(3), `--drop-shadow-*`(6), `--text-shadow-*`(5), `--ease-*`(3), `--animate-*`(4)와 `--default-transition-*`, `--default-font-*`, `--default-mono-font-*`가 있다. `--default-transition-*`를 비우면 `transition`의 시간이 0초다. `@theme inline`에 `--default-font-family: var(--gyeol-…)`를 두면 Preflight가 `html`에 그 글꼴을 적용한다(직접 컴파일해 확인). `leading-6`은 `--spacing` 배수라서 `--spacing`이 있으면 생긴다.
 - 웹뷰의 글자 크기 설정: Android WebView는 시스템 글자 크기를 text zoom에 곱해 px와 rem 글꼴 모두 키운다(앱이 `setTextZoom(100)`을 강제하면 반영되지 않는다). iOS WKWebView는 px와 rem 모두 Dynamic Type을 따르지 않고 `-apple-system-body` 같은 시스템 글꼴만 따른다.
 
@@ -365,7 +363,6 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - `spinner`의 위치는 바인딩 예외가 아니다. `spinner`는 절대 위치에 constraints Center/Center로 놓이고 크기는 변수에 바인딩돼 있어, x·y는 constraints가 계산한 결과일 뿐 손으로 맞춘 값이 아니고 이어진 토큰도 없다(2026-12 Figma에서 loading variant 9개 확인). 포커스 링 offset과 달리 토큰을 바꿔도 손으로 고칠 곳이 없다.
 - 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
 - variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
-- Text가 들어간 컴포넌트를 `use_figma`로 만들 때는 "확인한 사실(2026-12)"의 Pretendard 우회를 쓴다. 에이전트는 `font/family/sans`를 임시 글꼴로 두고 만들어 바인딩하고, 사람이 변수 값을 `Pretendard`로 되돌린다. `use_figma` 런타임은 Pretendard를 불러올 수 없기 때문이다.
 - Text/Heading은 Figma 컴포넌트로 만들지 않는다. 디자이너는 Text Style을 텍스트 레이어에 그대로 쓴다. 컴포넌트로 감싸면 글자를 고칠 때마다 instance 안으로 들어가야 하기 때문이다. 그래서 Text/Heading에는 Code Connect template도 없다.
 - Code Connect template은 Button이 첫 예다. Button 다음 스펙부터는 코드 티켓이 컴포넌트의 Code Connect template(`<컴포넌트>.figma.ts`)을 함께 더한다. 쓰는 규칙은 "Code Connect"를 따른다.
 
