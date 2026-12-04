@@ -38,6 +38,14 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Icon batch JSON은 커밋하지 않고 publish할 때 Figma REST로 만든다. PR에는 토큰이 없으므로 REST 응답 fixture로 만들어
+      # 아래 parse가 Icon batch template도 읽게 한다. 만든 파일은 gitignore다
+      - name: Icon batch JSON 만들기(fixture)
+        env:
+          FIGMA_FILE_KEY: dXV2PHLnvNOd0h2pJwh2Db
+          FIGMA_COMPONENTS_FILE: packages/figma-export/fixtures/figma-components.json
+        run: node packages/figma-export/scripts/figma-code-connect-icons.ts
+
       # Code Connect template을 읽을 수 없으면 실패한다. 무엇을 잡고 무엇을 안 잡는지는 docs/architecture.md "Code Connect"의 "PR 검사"에 있다.
       # stdout의 parse 결과 JSON은 버린다
       - name: Code Connect template 읽기 검사

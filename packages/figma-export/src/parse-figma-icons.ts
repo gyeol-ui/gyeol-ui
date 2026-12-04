@@ -1,11 +1,12 @@
-import { ValidationError, type IconViolation } from "./@shared/violation.ts";
+import type { IconViolation } from "./@shared/violation.ts";
+import { IconValidationError } from "./@shared/icon-validation-error.ts";
 import type { FileBundle } from "./@shared/file-bundle.type.ts";
-import { checkIconName } from "./parse-figma-icons.helper/check-icon-name.ts";
+import { checkIconNames } from "./@shared/check-icon-names.ts";
+import { compareText } from "./@shared/compare-text.ts";
 import { checkIconColor } from "./parse-figma-icons.helper/check-icon-color.ts";
 import { checkIconElement } from "./parse-figma-icons.helper/check-icon-element.ts";
-import { checkIconNameUnique } from "./parse-figma-icons.helper/check-icon-name-unique.ts";
 import { checkIconSize } from "./parse-figma-icons.helper/check-icon-size.ts";
-import { toIconName } from "./parse-figma-icons.helper/to-icon-name.ts";
+import { toIconName } from "./@shared/to-icon-name.ts";
 import { parseIconSvg } from "./parse-figma-icons.helper/parse-icon-svg.ts";
 
 /** 아이콘 SVG 폴더 기준 파일 경로 → SVG 문자열. 예: `{ "chevron-down.svg": "<svg …" }` */
@@ -17,14 +18,6 @@ export interface FigmaIcon {
   name: string;
   /** Figma에서 내보낸 SVG 문자열 그대로 */
   svg: string;
-}
-
-/** 아이콘 SVG가 규칙을 어겼을 때 던지는 오류. 위반을 모두 담는다 */
-export class IconValidationError extends ValidationError<IconViolation> {
-  constructor(violations: readonly IconViolation[]) {
-    super({ subject: "아이콘 SVG가", violations });
-    this.name = "IconValidationError";
-  }
 }
 
 /** {@link safeParseFigmaIcons}의 결과 */
@@ -52,14 +45,8 @@ export function safeParseFigmaIcons(
   const entries = Object.entries(files)
     .filter(([file]) => !isHiddenFile(file))
     .toSorted(([a], [b]) => compareText({ a, b }));
-  const nameViolations = entries.flatMap(([file]) => checkIconName(file));
   const violations = [
-    ...nameViolations,
-    ...checkIconNameUnique(
-      entries
-        .map(([file]) => file)
-        .filter((file) => !nameViolations.some((v) => v.file === file)),
-    ),
+    ...checkIconNames(entries.map(([file]) => file)),
     ...entries.flatMap(([file, svg]) => checkIconSvg({ file, svg })),
   ].toSorted((a, b) => compareText({ a: a.file, b: b.file }));
   if (violations.length > 0) return { ok: false, violations };
@@ -90,7 +77,3 @@ function checkIconSvg({
 /** 마지막 경로 칸이 `.`으로 시작하는 파일(`.DS_Store`, `.gitkeep` 등)은 Icon으로 보지 않는다 */
 const isHiddenFile = (file: string): boolean =>
   (file.split("/").at(-1) ?? "").startsWith(".");
-
-/** locale에 상관없이 UTF-16 코드 순서로 비교한다. 플러그인과 Node에서 순서가 같게 하려는 것이다 */
-const compareText = ({ a, b }: { a: string; b: string }): number =>
-  a < b ? -1 : a > b ? 1 : 0;

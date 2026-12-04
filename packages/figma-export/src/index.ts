@@ -49,8 +49,8 @@ export {
   type Token,
   type TypographyField,
 } from "./read-figma-export.ts";
+export { IconValidationError } from "./@shared/icon-validation-error.ts";
 export {
-  IconValidationError,
   parseFigmaIcons,
   safeParseFigmaIcons,
   type FigmaIcon,
@@ -62,3 +62,8 @@ export {
   type FigmaIconDiff,
   type IconChange,
 } from "./diff-figma-icons.ts";
+export {
+  toIconCodeConnectBatch,
+  type IconCodeConnectBatch,
+  type IconCodeConnectEntry,
+} from "./to-icon-code-connect-batch.ts";

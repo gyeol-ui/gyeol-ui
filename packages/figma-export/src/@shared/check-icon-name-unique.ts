@@ -1,4 +1,4 @@
-import type { IconViolation } from "../@shared/violation.ts";
+import type { IconViolation } from "./violation.ts";
 import { toIconName } from "./to-icon-name.ts";
 
 /**

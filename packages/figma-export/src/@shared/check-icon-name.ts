@@ -1,4 +1,4 @@
-import type { IconViolation } from "../@shared/violation.ts";
+import type { IconViolation } from "./violation.ts";
 
 /**
  * 파일 이름은 폴더 없이 영문 소문자로 시작하는 kebab-case에 `.svg`를 붙인 것이다. Figma 컴포넌트 이름이 곧 파일 이름이다.
