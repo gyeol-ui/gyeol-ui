@@ -292,6 +292,7 @@ packages/react/src/
 - 커서와 글자 선택은 아래처럼 맞춘다. 컴포넌트마다 따로 정하면 같은 화면에서 커서가 제각각이 되기 때문이다.
   - 누르면 동작을 실행하는 컨트롤(Button, 탭, 메뉴 항목처럼)에는 `select-none`을 둔다. 연달아 누를 때 라벨 글자가 선택되지 않게 하려는 것이다. 글자를 입력하거나 고르는 컴포넌트(텍스트 입력)에는 두지 않는다.
   - 비활성 상태에는 `data-disabled:cursor-not-allowed`를 둔다.
+  - 진행 중 상태(Button의 `loading`)에는 `data-loading:cursor-wait`를 둔다. 진행 중에도 `data-disabled`가 함께 붙으므로 비활성 커서는 `data-disabled:not-data-loading:cursor-not-allowed`로 쓴다. 커서는 포인터가 그 컨트롤 위에 있을 때만 보이므로 그 컨트롤을 기준으로 고른다. CSS 명세에서 `wait`는 작업 중이라 쓸 수 없고, `progress`는 작업 중이지만 쓸 수 있다는 뜻이다. 진행 중인 컨트롤은 누를 수 없으므로 `wait`이고, 바빠서 못 쓰는 상태라 `not-allowed`(쓸 수 없음)와도 구분된다.
   - 활성 상태에는 `cursor-pointer`를 둔다. 누를 수 있다는 신호로 손가락 커서를 기대하는 웹 사용자가 많기 때문이다. Tailwind v4 preflight는 v3와 달리 버튼에 `cursor: pointer`를 주지 않으므로 컴포넌트가 직접 붙인다. Tailwind는 CSS 명세가 `pointer`를 링크 커서로 정의한다는 이유로 기본값에서 뺐다([tailwindcss#8962](https://github.com/tailwindlabs/tailwindcss/pull/8962), v4 업그레이드 가이드). 기본값은 바꾸지 않고 컴포넌트 클래스로만 붙여, 사용자가 `className`으로 덮을 수 있게 한다.
 - 글자, 그림자, 전환 시간과 easing은 토큰 클래스(`text-body-md`, `shadow-raised`, `duration-fast`, `ease-standard`)로만 쓴다. 필요한 값이 없으면 임의값을 쓰지 않고 Figma에 토큰을 더한다.
 

@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { describeConformance } from "../__test__/describe-conformance.tsx";
 import { Button } from "./index.ts";
@@ -147,6 +148,152 @@ describe("Button", () => {
     });
   });
 
+  describe("loading", () => {
+    it("탭으로 포커스를 받는다", async () => {
+      // given
+      const user = userEvent.setup();
+      render(<Button loading>저장</Button>);
+
+      // when
+      await user.tab();
+
+      // then
+      expect(document.activeElement).toBe(screen.getByRole("button"));
+    });
+
+    it("클릭해도 실행되지 않는다", async () => {
+      // given
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      render(
+        <Button loading onClick={onClick}>
+          저장
+        </Button>,
+      );
+
+      // when
+      await user.click(screen.getByRole("button"));
+
+      // then
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it.each(["{Enter}", "[Space]"])(
+      "포커스가 있어도 %s 키로 실행되지 않는다",
+      async (key) => {
+        // given
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+        render(
+          <Button loading onClick={onClick}>
+            저장
+          </Button>,
+        );
+        await user.tab();
+
+        // when
+        await user.keyboard(key);
+
+        // then
+        expect(document.activeElement).toBe(screen.getByRole("button"));
+        expect(onClick).not.toHaveBeenCalled();
+      },
+    );
+
+    it('aria-disabled="true"와 data-loading이 붙는다', () => {
+      // given, when
+      render(<Button loading>저장</Button>);
+
+      // then
+      const button = screen.getByRole("button");
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      expect(button.getAttribute("data-loading")).toBe("");
+    });
+
+    it('접근 가능한 이름이 "라벨 로딩 중"이다', () => {
+      // given, when
+      render(<Button loading>저장</Button>);
+
+      // then
+      expect(screen.getByRole("button", { name: "저장 로딩 중" })).toBeTruthy();
+    });
+
+    it("loadingLabel을 주면 라벨 없이 그 문구만 이름이 된다", () => {
+      // given, when
+      render(
+        <Button loading loadingLabel="보내는 중">
+          저장
+        </Button>,
+      );
+
+      // then
+      expect(screen.getByRole("button", { name: "보내는 중" })).toBeTruthy();
+    });
+
+    it("loading이 아니면 loadingLabel이 이름에 붙지 않는다", () => {
+      // given, when
+      render(<Button loadingLabel="보내는 중">저장</Button>);
+
+      // then
+      expect(screen.getByRole("button", { name: "저장" })).toBeTruthy();
+    });
+
+    it("클릭한 버튼에 loading을 켜도 포커스가 body로 빠지지 않는다", async () => {
+      // given
+      const user = userEvent.setup();
+      render(<SaveButton />);
+
+      // when
+      await user.click(screen.getByRole("button", { name: "저장" }));
+
+      // then
+      const button = screen.getByRole("button", { name: "저장 로딩 중" });
+      expect(document.activeElement).toBe(button);
+    });
+
+    describe("disabled와 함께 켜면", () => {
+      it("탭으로 포커스를 받는다", async () => {
+        // given
+        const user = userEvent.setup();
+        render(
+          <Button disabled loading>
+            저장
+          </Button>,
+        );
+
+        // when
+        await user.tab();
+
+        // then
+        expect(document.activeElement).toBe(screen.getByRole("button"));
+      });
+
+      it("data-loading이 붙는다", () => {
+        // given, when
+        render(
+          <Button disabled loading>
+            저장
+          </Button>,
+        );
+
+        // then
+        expect(screen.getByRole("button").getAttribute("data-loading")).toBe(
+          "",
+        );
+      });
+    });
+
+    it("loading이 아니면 data-loading이 없다", () => {
+      // given, when
+      render(<Button>저장</Button>);
+
+      // then
+      expect(screen.getByRole("button").hasAttribute("data-loading")).toBe(
+        false,
+      );
+    });
+  });
+
   describe("render와 nativeButton={false}로 다른 요소로 그리면", () => {
     it('role="button"이 붙는다', () => {
       // given, when
@@ -192,3 +339,13 @@ describeConformance({
   element: <Button />,
   refInstanceof: HTMLButtonElement,
 });
+
+/** 누르면 자기 `loading`을 켜는 Button. 실행 중에 loading으로 바뀌는 흔한 사용을 흉내 낸다 */
+function SaveButton() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <Button loading={loading} onClick={() => setLoading(true)}>
+      저장
+    </Button>
+  );
+}
