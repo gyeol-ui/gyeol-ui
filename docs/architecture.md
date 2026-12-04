@@ -443,6 +443,8 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
   - oxlint는 다른 소스와 같은 설정으로 검사한다. 따로 바꾼 설정은 없다.
 - 예시를 만드는 규칙(모든 Code Connect template 공통)
   - import는 컴포넌트 subpath에서 한다(`import { Button } from "@gyeol-ui/react/button"`). Icon도 subpath(`@gyeol-ui/icons/<name>`)다.
+    - 사용자가 예시를 복사한 코드가 개발 중에 컴포넌트 하나의 모듈만 불러오게 하려는 것이다. Vite dev 서버처럼 번들하지 않는 환경에서는 루트 진입점이 모든 컴포넌트 모듈을 불러와 시작과 HMR이 느려진다. 배포 빌드는 ESM과 `sideEffects`로 tree-shaking되므로 번들 크기에는 차이가 없다.
+    - 화면 하나에 컴포넌트를 여러 개 조립할 때(Figma ⑤) import가 컴포넌트마다 한 줄씩 생기는 것은 받아들인다. spec #234는 이 이유로 루트 import를 정했지만 #236 구현 중에 바꿨다.
   - `cva`의 `defaultVariants`와 같은 값은 예시에서 뺀다. Figma의 기본 variant가 `defaultVariants`와 같다는 규칙("Figma 컴포넌트 이름")에 기댄다. `getEnum`에서 기본값을 `undefined`로 매핑한다.
   - 값이 `true`/`false`인 VARIANT(`disabled`, `loading`)는 `true`이면 prop 이름만 쓰고(`disabled`), `false`이면 뺀다. `getEnum(name, { true: true, false: undefined })`로 읽고 `figma.helpers.react.renderProp`으로 쓴다.
   - `interaction`은 읽지 않는다("Figma 컴포넌트 이름").
