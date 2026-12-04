@@ -1,0 +1,92 @@
+name: Figma Code Connect
+
+# main의 Code Connect template을 Figma에 publish한다. Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드 예시가 보이게 한다.
+# 규칙과 토큰 갱신 방법은 docs/architecture.md "Code Connect"의 "publish workflow"에 있다.
+# 실패하면 이유를 job 로그와 job summary에 남긴다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/react/src/**/*.figma.ts"
+      - "figma.config.json"
+      # 이 workflow가 바뀌어도 다시 publish한다. 이 workflow를 더하는 PR이 merge되면 첫 publish가 돈다
+      - ".github/workflows/figma-code-connect.yml"
+  # Figma에서 라이브러리만 다시 publish했을 때 손으로 실행한다
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # publish는 하나씩만 돈다. 대기 중인 실행은 새 실행으로 바뀐다
+  group: figma-code-connect
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # shell을 적으면 bash가 -eo pipefail로 돈다. tee 앞의 publish가 실패하면 step이 실패한다
+        shell: bash
+    steps:
+      # workflow_dispatch는 어느 브랜치의 workflow로도 실행할 수 있다. main의 Code Connect template만 publish한다
+      - name: Require main
+        if: ${{ github.ref != 'refs/heads/main' }}
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::figma-code-connect는 main에서만 돈다(지금 ref: $REF)"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 버전은 package.json의 packageManager에서 읽는다
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # Code Connect CLI(@figma/code-connect)는 루트 devDependency다. 루트의 의존성만 lockfile 그대로 설치하고,
+      # 워크스페이스 패키지와 설치 스크립트는 건너뛴다. 이 job은 Figma 토큰을 쓰므로 받는 코드를 줄이려는 것이다
+      - name: Install Code Connect CLI
+        run: pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts
+
+      # label과 language는 figma.config.json에서 읽는다(React, tsx)
+      - name: Publish
+        env:
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+          LOG_FILE: ${{ runner.temp }}/publish.log
+        run: |
+          pnpm exec figma connect publish --exit-on-unreadable-files --skip-update-check 2>&1 | tee "$LOG_FILE"
+          {
+            echo "## Code Connect publish 성공"
+            echo
+            echo '```text'
+            cat "$LOG_FILE"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # 토큰 만료(403 Invalid token), 읽을 수 없는 Code Connect template 같은 실패 이유를 summary에 남긴다
+      - name: Report failure
+        if: ${{ failure() }}
+        env:
+          LOG_FILE: ${{ runner.temp }}/publish.log
+        run: |
+          {
+            echo "## Code Connect publish 실패"
+            echo
+            if [ -f "$LOG_FILE" ]; then
+              echo '```text'
+              cat "$LOG_FILE"
+              echo '```'
+              echo
+              echo "403 Invalid token이면 docs/architecture.md \"Code Connect\"의 토큰 갱신 절차를 따른다."
+            else
+              echo 'publish 전 단계에서 실패했다. job 로그를 본다.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

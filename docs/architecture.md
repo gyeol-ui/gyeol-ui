@@ -452,6 +452,24 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
   - CI의 check job이 `figma connect parse --exit-on-unreadable-files`를 돌린다. 읽을 수 없는 Code Connect template(지원하지 않는 import, `// url=` 주석 없음 등)이 있으면 실패한다. 토큰과 네트워크가 필요 없어 fork PR에서도 돈다.
   - 출력이 맞는지는 잡지 않는다. `publish --dry-run`과 `preview`는 Figma 서버를 불러 토큰이 필요하므로 PR CI에 두지 않는다. Code Connect template을 더하거나 고친 PR의 출력 확인은 [`workflow.md`](./workflow.md)의 "Code Connect template을 고치는 코드 티켓"을 따른다.
   - `parse`는 문법 오류를 잡지 않는다. 문법 오류는 typecheck가 잡는다.
+- publish workflow
+  - `figma-code-connect` workflow가 `main`의 Code Connect template을 `figma connect publish --exit-on-unreadable-files`로 publish한다. label과 language는 config에서 읽는다.
+  - 다음에 돈다.
+    - `main` push 중 `packages/react/src/**/*.figma.ts`, `figma.config.json`, 이 workflow 파일이 바뀐 경우
+    - 수동 `workflow_dispatch`. Figma에서 라이브러리만 다시 publish했을 때 쓴다. 동기화 workflow처럼 `main` ref가 아니면 실패한다.
+  - concurrency group 하나로 하나씩 돈다. 대기 중인 실행은 새 실행으로 바뀐다.
+  - 루트 의존성만 lockfile 그대로 설치한다(`pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts`). CLI는 루트 devDependency이고, Figma 토큰을 쓰는 job이라 받는 코드를 줄이려는 것이다.
+  - CLI 출력을 job 로그와 job summary에 남긴다. 실패하면 summary 제목이 "Code Connect publish 실패"다.
+  - 0.x 동안 Dev Mode는 `main`의 코드를 보여 준다. 그래서 아직 npm에 배포되지 않은 prop이 잠시 보일 수 있다. 릴리스에 맞춰 publish하면 release-please 흐름에 단계가 하나 더 붙어 고르지 않았다.
+- 토큰
+  - secret `FIGMA_ACCESS_TOKEN`은 저장소 관리자(Figma 팀 admin)의 Figma personal access token(PAT)이다. Professional 플랜에서는 Figma CLI plan access token(PLANT)을 발급할 수 없다(Admin → Settings → Resources → Code Connect에 발급 항목이 없다).
+  - scope는 `file_content:read`와 `file_code_connect:write` 둘뿐이다.
+  - PAT는 최대 90일 후 만료된다. 지금 토큰은 2027-03-04에 만료된다.
+  - 갱신: 만료 전에(publish가 `403 Invalid token`으로 실패하면 바로) 같은 계정으로 Figma Settings → Security → Personal access tokens에서 위 두 scope, 만료 90일로 새 PAT를 만들고, 저장소 Settings → Secrets and variables → Actions의 `FIGMA_ACCESS_TOKEN`을 덮어쓴다. `figma-code-connect`를 수동 실행해 성공하는지 보고, 옛 PAT를 지운 뒤 이 문서의 만료일을 고친다.
+- Professional 플랜
+  - Professional 플랜은 Code Connect의 active library와 active framework가 하나씩이다. 관리자가 Admin → Settings → Resources → Code Connect에서 고른다. Library는 `gyeol-ui`(`dXV2PHLnvNOd0h2pJwh2Db`), Framework는 `React`로 지정했다.
+  - publish는 label `React`로만 한다. 다른 label로 시험 publish하지 않는다. active framework가 아닌 label의 연결은 Dev Mode에 보이지 않는다.
+  - 처음 publish한 뒤와 config의 `label`을 바꿀 때는 같은 화면에서 active library와 framework가 위와 같은지 확인한다.
 
 확인한 사실(2026-12, `@figma/code-connect` 2.1.1, 직접 실행):
 
@@ -462,6 +480,8 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
 - 양쪽 Icon을 켠 Button instance를 Figma에 임시로 만들고 `// url=`을 그 instance로 바꾼 사본으로 `preview`하면 `getInstanceSwap`이 Icon instance(`plus`, `chevron-right`)를 찾았다. Icon에 Code Connect가 없어 `<Button>{/* startIcon — no Code Connect template found */}Button{/* endIcon — no Code Connect template found */}</Button>`로 나왔다. 같은 명령에 `plus`를 가리키는 로컬 Code Connect template을 함께 넘겨도 결과는 같았다. 로컬 `preview`는 중첩 instance를 publish된 연결로만 잇는다. 그래서 Button 안에 Icon 예시가 끼워지는 모습은 Icon을 publish한 뒤 Dev Mode에서 확인한다.
 - oxlint(1.95)는 설정을 바꾸지 않아도 `Button.figma.ts`를 검사한다. 떠다니는 Promise를 일부러 넣으면 타입 인식 규칙 `typescript/no-floating-promises`가 error를 냈고, `import figma from "figma"`에는 아무것도 내지 않았다.
 - `preview`의 출력 표에는 `imports`가 나오지 않는다. `parse` 결과의 Code Connect template에는 그대로 들어 있다.
+- `publish --dry-run`도 Figma 서버에서 노드 정보를 읽어 검증한다. 잘못된 토큰이면 `Failed to to fetch node info (403): 403 Invalid token`, 토큰이 없으면 `Couldn't find a Figma access token`을 출력하고 둘 다 exit 1이다. 그래서 `publish`도 토큰 문제로 실패하면 exit 1로 job이 실패한다.
+- `pnpm install --frozen-lockfile --filter gyeol-ui --ignore-scripts`는 루트 `devDependencies`만 설치하고 워크스페이스 패키지의 `node_modules`는 만들지 않는다. 이 상태에서 `parse`와 `publish --dry-run`이 돈다(새 clone에서 확인).
 
 ## 아이콘
 
