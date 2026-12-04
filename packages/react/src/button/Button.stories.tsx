@@ -7,7 +7,13 @@ import { Button } from "./index.ts";
 const meta: Meta<typeof Button> = {
   title: "Button",
   component: Button,
-  args: { children: "Button", variant: "primary", size: "md", disabled: false },
+  args: {
+    children: "Button",
+    variant: "primary",
+    size: "md",
+    disabled: false,
+    loading: false,
+  },
   argTypes: {
     variant: {
       control: "inline-radio",
@@ -15,6 +21,8 @@ const meta: Meta<typeof Button> = {
     },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     disabled: { control: "boolean" },
+    loading: { control: "boolean" },
+    loadingLabel: { control: "text" },
   },
 };
 
@@ -22,7 +30,7 @@ export default meta;
 
 type Story = StoryObj<typeof Button>;
 
-/** controls로 `variant`, `size`, `disabled`를 바꿔 본다 */
+/** controls로 `variant`, `size`, `disabled`, `loading`을 바꿔 본다 */
 export const Default: Story = {};
 
 /** Figma `Button`의 `variant` × `size` 조합이다 */
@@ -37,6 +45,21 @@ export const Disabled: Story = {
   args: { disabled: true },
   parameters: { controls: { disable: true } },
   render: (args) => <VariantGrid {...args} />,
+};
+
+/**
+ * `loading`이면 클릭을 막고 포커스는 유지하며, 너비를 그대로 둔 채 가운데에 스피너를 보여 준다.
+ * 아래 줄은 `disabled`를 함께 켠 경우다. 비활성 색이 아니라 variant 색으로 보인다
+ */
+export const Loading: Story = {
+  args: { loading: true },
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div className="flex flex-col gap-8">
+      <VariantGrid {...args} />
+      <VariantGrid {...args} disabled />
+    </div>
+  ),
 };
 
 /** Icon은 children에 라벨과 함께 넣는다. 크기와 간격은 `size`가 정한다 */

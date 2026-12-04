@@ -308,6 +308,7 @@ tools/
 | State Attribute | 붙는 Part |
 |---|---|
 | `data-disabled` | Button, IconButton, Checkbox, Radio, Switch, TextField, Tab, Menu `Item` |
+| `data-loading` | Button(Base UI 어휘에 없다. loading 중에는 `data-disabled`도 함께 붙는다) |
 | `data-checked` / `data-unchecked` | Checkbox, Radio, Switch, 체크할 수 있는 Menu `Item` |
 | `data-indeterminate` | Checkbox |
 | `data-readonly`, `data-required`, `data-invalid` | Checkbox, Radio, Switch, TextField |
@@ -360,6 +361,8 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - 값은 모두 Variables와 Style에 바인딩한다. 색, 간격, 모서리, 테두리 두께는 Variables에, 글자는 Text Style에, 그림자는 Effect Style에 묶는다. raw 값은 쓰지 않는다. 코드가 토큰 유틸리티만 쓰는 것과 짝을 맞추려는 것이다. 바인딩할 토큰이 없으면 raw 값으로 메우지 않는다. Figma에서 토큰을 먼저 더하고 동기화한다. 새 범주이면 "토큰 범주를 더하는 절차"를 따른다.
 - 바인딩 규칙의 예외는 Figma가 값을 변수에 묶을 수 없는 곳뿐이다.
   - 포커스 링 offset: Figma stroke에는 CSS `outline-offset` 같은 빈틈이 없어, `interaction=focus-visible`의 포커스 링은 버튼 밖에 절대 위치로 놓은 `focus-ring` 사각형으로 그린다. 색, 두께, 모서리는 바인딩하고, 버튼과 링 사이의 틈(`outline.offset.focus`)은 좌표로만 표현된다. Figma는 좌표를 변수에 바인딩할 수 없으므로, `outline.offset.focus`를 바꾸면 Figma 링 위치도 손으로 고친다.
+  - loading 내용 레이어의 opacity: `loading=true` variant에서 라벨과 Icon 레이어의 opacity를 0%로 둔다. 코드의 `opacity-0`과 짝이다. 0%와 100%는 디자인 값이 아니라 숨기고 보이는 스위치이므로 바인딩하지 않는다.
+- `spinner`의 위치는 바인딩 예외가 아니다. `spinner`는 절대 위치에 constraints Center/Center로 놓이고 크기는 변수에 바인딩돼 있어, x·y는 constraints가 계산한 결과일 뿐 손으로 맞춘 값이 아니고 이어진 토큰도 없다(2026-12 Figma에서 loading variant 9개 확인). 포커스 링 offset과 달리 토큰을 바꿔도 손으로 고칠 곳이 없다.
 - 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
 - variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
 - Text가 들어간 컴포넌트를 `use_figma`로 만들 때는 "확인한 사실(2026-12)"의 Pretendard 우회를 쓴다. 에이전트는 `font/family/sans`를 임시 글꼴로 두고 만들어 바인딩하고, 사람이 변수 값을 `Pretendard`로 되돌린다. `use_figma` 런타임은 Pretendard를 불러올 수 없기 때문이다.

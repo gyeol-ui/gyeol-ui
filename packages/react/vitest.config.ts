@@ -23,6 +23,7 @@ const config: ViteUserConfig = defineConfig({
             "@testing-library/react",
             "@testing-library/user-event",
             "@base-ui/react/*",
+            "@gyeol-ui/icons/*",
             "class-variance-authority",
             "clsx",
             "tailwind-merge",
