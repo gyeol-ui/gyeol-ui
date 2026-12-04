@@ -21,7 +21,7 @@ const disabled = button.getEnum("disabled", { true: true, false: undefined });
 const loading = button.getEnum("loading", { true: true, false: undefined });
 
 const label = button.getString("label");
-// 켜진 Icon만 그 Icon의 Code Connect 예시를 끼워 넣는다. import는 Code Connect가 위로 모은다
+// 켜진 Icon만 그 Icon의 Code Connect 예시를 끼워 넣는다
 const startIcon = button.getBoolean("showStartIcon")
   ? button.getInstanceSwap("startIcon")?.executeTemplate().example
   : undefined;

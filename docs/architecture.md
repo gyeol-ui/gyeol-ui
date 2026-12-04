@@ -460,6 +460,7 @@ Figma Dev Mode에서 Figma 컴포넌트 instance를 선택하면 gyeol-ui 코드
 - `figma connect parse --exit-on-unreadable-files`는 토큰(`FIGMA_ACCESS_TOKEN`) 없이, 바깥 네트워크 연결을 막은 상태(macOS `sandbox-exec`, `curl`이 연결 실패하는 것을 함께 확인)에서 exit 0으로 끝났다. Code Connect template에 `react`의 named import를 더하면 "Exiting due to unreadable files"로 exit 1이었다. `export default {{`처럼 문법이 틀린 파일은 exit 0이었다(TypeScript `transpileModule`로만 바꾸기 때문이다).
 - config에 `parser`가 없으면 CLI가 `Using "html" parser as package.json containing no other supported web frameworks was found`를 출력하지만, Code Connect template 파일은 parser와 상관없이 읽힌다.
 - `preview`는 토큰이 필요하고 Figma 서버의 컴포넌트 정보로 그린다. 로컬 `preview`에서는 Button 안의 Icon instance를 찾지 못했다. `showStartIcon=true`나 `INSTANCE_SWAP:startIcon=<Icon 노드 id>`를 줘도 `getInstanceSwap`은 값이 없고, `findInstance("startIcon")`은 `CHILD_LAYER_NOT_FOUND`이며, 자식으로는 `label` 텍스트만 보였다. 기본 variant에서 Icon 레이어가 숨겨져 있기 때문으로 보이지만 확인하지 못했다. 그래서 Button 안 Icon의 출력은 publish 뒤 Dev Mode에서 확인한다.
+- oxlint(1.95)는 설정을 바꾸지 않아도 `Button.figma.ts`를 검사한다. 떠다니는 Promise를 일부러 넣으면 타입 인식 규칙 `typescript/no-floating-promises`가 error를 냈고, `import figma from "figma"`에는 아무것도 내지 않았다.
 - `preview`의 출력 표에는 `imports`가 나오지 않는다. `parse` 결과의 Code Connect template에는 그대로 들어 있다.
 
 ## 아이콘

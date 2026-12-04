@@ -38,8 +38,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Code Connect template을 읽을 수 없으면(지원하지 않는 import, url 주석 없음 등) 실패한다.
-      # 토큰과 네트워크 없이 돌아 fork PR에서도 돈다. 출력이 맞는지는 보지 않고, 문법 오류는 typecheck가 잡는다.
+      # Code Connect template을 읽을 수 없으면 실패한다. 무엇을 잡고 무엇을 안 잡는지는 docs/architecture.md "Code Connect"의 "PR 검사"에 있다.
       # stdout의 parse 결과 JSON은 버린다
       - name: Code Connect template 읽기 검사
         run: pnpm exec figma connect parse --exit-on-unreadable-files --skip-update-check > /dev/null

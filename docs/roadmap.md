@@ -52,7 +52,7 @@
    - CI `react-18` job
    - `@gyeol-ui/react` README의 설치·설정 부분, Storybook `main.ts`에 `packages/*/src/**/*.mdx` 추가
 3. **Button** (완료, spec: [#210](https://github.com/gyeol-ui/gyeol-ui/issues/210)): 첫 컴포넌트. 스펙 마지막에 `@gyeol-ui/react`를 `0.1.0`으로 처음 배포한다([아키텍처](./architecture.md)의 "릴리스").
-4. **Figma ④ Code Connect** (spec: [#234](https://github.com/gyeol-ui/gyeol-ui/issues/234)): Button template을 첫 예로 만든다(아래 "Figma 연동 단계").
+4. **Figma ④ Code Connect** (spec: [#234](https://github.com/gyeol-ui/gyeol-ui/issues/234)): Button Code Connect template을 첫 예로 만든다(아래 "Figma 연동 단계").
 5. **IconButton**: Base UI `Button` 위에 만든다. Icon만 있는 컨트롤의 접근 가능한 이름.
 6. **Text/Heading**: Base UI 없이 `useRender`로 직접 만든다. Figma 컴포넌트는 없다.
 7. **Checkbox**: 첫 폼 컨트롤.
