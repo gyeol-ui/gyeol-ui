@@ -364,6 +364,8 @@ Figma 라이브러리의 컴포넌트, Part, property 이름은 React 코드의 
 - 페이지는 컴포넌트마다 하나이고 이름은 React 값 이름이다(`Button`, `Tabs`). Part 컴포넌트(`Tabs.Tab`)와 조립용 부품(`.button-base`)은 부모와 같은 페이지에 둔다. Icon은 `Icons` 페이지에 둔다.
 - variant 행렬은 일어날 수 없는 조합만 빼고 모두 그린다. 예를 들어 `disabled=true`에는 `interaction=default`만 둔다. 디자이너가 instance에서 고른 조합이 비어 있지 않게 하려는 것이다.
 - Text/Heading은 Figma 컴포넌트로 만들지 않는다. 디자이너는 Text Style을 텍스트 레이어에 그대로 쓴다. 컴포넌트로 감싸면 글자를 고칠 때마다 instance 안으로 들어가야 하기 때문이다. 그래서 Text/Heading에는 Code Connect template도 없다.
+- 기본값에서 숨겨진 레이어(켜는 Icon 등)가 있는 컴포넌트는 페이지의 variant 행렬 아래에 그 레이어를 켠 예제를 행렬과 같은 모양(행 라벨, 열 제목)으로 그린다. component set의 variant는 숨겨진 레이어를 끈 기본값이라, 켠 모습을 디자이너와 개발자가 볼 곳이 없기 때문이다. 예제는 instance라 publish되지 않는다. Dev Mode에서 실제로 쓰일 모양의 Code Connect 예시를 보거나 에이전트가 `preview`할 대상으로도 쓴다.
+  - Button: "Button with icons" frame. 행은 variant / size 9개, 열은 `startIcon`, `endIcon`, `startIcon + endIcon`이다.
 - Code Connect template은 Button이 첫 예다. Button 다음 스펙부터는 코드 티켓이 컴포넌트의 Code Connect template(`<컴포넌트>.figma.ts`)을 함께 더한다. 쓰는 규칙은 "Code Connect"를 따른다.
 
 ## Figma
