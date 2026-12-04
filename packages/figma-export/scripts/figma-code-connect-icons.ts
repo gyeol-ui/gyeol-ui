@@ -3,7 +3,7 @@
 //
 // 입력(환경 변수)
 // - FIGMA_FILE_KEY: 라이브러리 파일의 file key
-// - FIGMA_ACCESS_TOKEN: Figma PAT. scope file_content:read로 REST를 부른다
+// - FIGMA_ACCESS_TOKEN: Figma PAT. REST GET /v1/files/:file_key/components는 scope library_content:read가 필요하다
 // - FIGMA_COMPONENTS_FILE: 있으면 REST를 부르지 않고 이 파일을 REST 응답으로 읽는다. 토큰이 없는 PR CI가
 //   응답 fixture(fixtures/figma-components.json)로 batch JSON을 만들어 `figma connect parse`가 Icon batch template도 읽게 하려는 것이다
 //

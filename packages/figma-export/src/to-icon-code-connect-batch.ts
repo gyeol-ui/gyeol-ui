@@ -1,12 +1,10 @@
-import {
-  checkIconNameUnique,
-  toIconComponentName,
-} from "./parse-figma-icons.helper/check-icon-name-unique.ts";
-import { checkIconName } from "./parse-figma-icons.helper/check-icon-name.ts";
+import { toIconComponentName } from "./@shared/check-icon-name-unique.ts";
+import { checkIconNames } from "./@shared/check-icon-names.ts";
+import { compareText } from "./@shared/compare-text.ts";
 import { IconValidationError } from "./@shared/icon-validation-error.ts";
 import { isObject } from "./read-figma-export.ts";
 
-/** Code Connect batch JSON(`*.figma.batch.json`)의 Icon 하나. `url` 말고는 Icon batch template이 `figma.batch`로 읽는다 */
+/** Code Connect batch JSON(`*.figma.batch.json`)의 Icon 하나 */
 export interface IconCodeConnectEntry {
   /** Icon 컴포넌트(Figma)의 노드 URL. 예: `https://www.figma.com/design/<file key>?node-id=46-15` */
   url: string;
@@ -42,7 +40,7 @@ export function toIconCodeConnectBatch({
   /** 라이브러리 파일의 file key. 노드 URL에 쓴다 */
   fileKey: string;
 }): IconCodeConnectBatch {
-  const icons = readComponents(response)
+  const icons = parseComponents(response)
     .filter(({ containing_frame }) => containing_frame.pageName === ICONS_PAGE)
     .toSorted((a, b) => compareText({ a: a.name, b: b.name }));
   if (icons.length === 0) {
@@ -51,14 +49,7 @@ export function toIconCodeConnectBatch({
     );
   }
   // Figma 컴포넌트 이름이 곧 아이콘 원본 SVG의 파일 이름이므로, 아이콘 이름 규칙을 그 파일 이름으로 검사한다
-  const files = icons.map(({ name }) => `${name}.svg`);
-  const nameViolations = files.flatMap((file) => checkIconName(file));
-  const violations = [
-    ...nameViolations,
-    ...checkIconNameUnique(
-      files.filter((file) => !nameViolations.some((v) => v.file === file)),
-    ),
-  ].toSorted((a, b) => compareText({ a: a.file, b: b.file }));
+  const violations = checkIconNames(icons.map(({ name }) => `${name}.svg`));
   if (violations.length > 0) throw new IconValidationError(violations);
   return {
     templateFile: ICON_BATCH_TEMPLATE,
@@ -80,7 +71,7 @@ interface PublishedComponent {
 }
 
 /** REST 응답에서 컴포넌트 목록을 꺼낸다. 쓰는 필드의 모양이 다르면 던진다 */
-function readComponents(response: unknown): PublishedComponent[] {
+function parseComponents(response: unknown): PublishedComponent[] {
   const components =
     isObject(response) && isObject(response.meta)
       ? response.meta.components
@@ -104,7 +95,3 @@ const ICONS_PAGE = "Icons";
 
 /** Icon batch template의 batch JSON 기준 경로. 둘 다 `packages/icons/src/`에 있다 */
 const ICON_BATCH_TEMPLATE = "./icon.figma.batch.ts";
-
-/** locale에 상관없이 UTF-16 코드 순서로 비교한다. 플러그인과 Node에서 순서가 같게 하려는 것이다 */
-const compareText = ({ a, b }: { a: string; b: string }): number =>
-  a < b ? -1 : a > b ? 1 : 0;

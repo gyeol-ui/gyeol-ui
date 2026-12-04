@@ -49,8 +49,8 @@ export {
   type Token,
   type TypographyField,
 } from "./read-figma-export.ts";
+export { IconValidationError } from "./@shared/icon-validation-error.ts";
 export {
-  IconValidationError,
   parseFigmaIcons,
   safeParseFigmaIcons,
   type FigmaIcon,

@@ -58,7 +58,7 @@ describe(toIconCodeConnectBatch.name, () => {
     const response = {
       meta: {
         components: [
-          component({ name: "variant=primary", pageName: "Button" }),
+          toPublishedComponent({ name: "variant=primary", pageName: "Button" }),
         ],
       },
     };
@@ -74,10 +74,10 @@ describe(toIconCodeConnectBatch.name, () => {
     const response = {
       meta: {
         components: [
-          component({ nodeId: "1:1", name: "ChevronDown" }),
-          component({ nodeId: "1:2", name: "arrow-2" }),
-          component({ nodeId: "1:3", name: "arrow2" }),
-          component({ nodeId: "1:4", name: "check" }),
+          toPublishedComponent({ nodeId: "1:1", name: "ChevronDown" }),
+          toPublishedComponent({ nodeId: "1:2", name: "arrow-2" }),
+          toPublishedComponent({ nodeId: "1:3", name: "arrow2" }),
+          toPublishedComponent({ nodeId: "1:4", name: "check" }),
         ],
       },
     };
@@ -136,7 +136,7 @@ describe(toIconCodeConnectBatch.name, () => {
 });
 
 /** REST 응답의 컴포넌트 하나. 검사에 쓰는 필드만 둔다 */
-const component = ({
+const toPublishedComponent = ({
   nodeId = "1:1",
   name,
   pageName = "Icons",
