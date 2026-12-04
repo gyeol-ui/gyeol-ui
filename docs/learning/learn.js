@@ -83,6 +83,16 @@ const learnFolders = [
         title: "컬렉션: 형제 항목 목록을 누가 만드나",
         tags: ["react"],
       },
+      {
+        file: "base-ui-button-apg.html",
+        title: "Base UI Button은 APG Button 패턴을 어떻게 구현하나",
+        tags: ["react"],
+      },
+      {
+        file: "isolated-declarations.html",
+        title: "isolatedDeclarations: 타입 검사기 없이 선언 파일 만들기",
+        tags: ["typescript"],
+      },
     ],
   },
 ];

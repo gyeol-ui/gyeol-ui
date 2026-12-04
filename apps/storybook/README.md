@@ -56,7 +56,7 @@ pnpm --filter @gyeol-ui/storybook exec playwright install chromium
 
 규칙을 꺼야 하는 스토리는 그 스토리의 `parameters.a11y.config.rules`에서 규칙 하나씩 `enabled: false`로 끄고 이유를 주석으로 남깁니다. `a11y.test: 'off'`로 스토리 전체를 빼지 않습니다.
 
-`tags: ['!dev']`를 붙인 스토리는 사이드바에 보이지 않지만 이 테스트에는 들어갑니다. `@gyeol-ui/react`의 임시 fixture 스토리가 그렇습니다.
+`tags: ['!dev']`를 붙인 스토리는 사이드바에 보이지 않지만 이 테스트에는 들어갑니다.
 
 ## 컴포넌트 클래스
 

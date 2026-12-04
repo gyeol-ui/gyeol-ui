@@ -33,6 +33,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "default": "./dist/button/index.js"
+    },
     "./tailwind.css": {
       "style": "./tailwind.css",
       "default": "./tailwind.css"
@@ -61,9 +65,12 @@
     "tailwindcss": "^4"
   },
   "devDependencies": {
+    "@gyeol-ui/icons": "workspace:*",
     "@gyeol-ui/tailwind": "workspace:*",
+    "@storybook/addon-docs": "catalog:",
     "@storybook/react-vite": "catalog:",
     "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "14.6.13",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

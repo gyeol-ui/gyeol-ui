@@ -13,8 +13,8 @@ import { afterEach, describe, expect, it } from "vitest";
  * Part의 바깥 요소는 그린 container의 첫 자식으로 찾는다. 각 `it`이 끝나면 그린 것을 document에서 지운다(`afterEach(cleanup)`).
  *
  * @example
- * describeConformance({ element: <FixtureButton />, refInstanceof: HTMLButtonElement });
- * // describe("<FixtureButton /> conformance")
+ * describeConformance({ element: <Button />, refInstanceof: HTMLButtonElement });
+ * // describe("<Button /> conformance")
  * //   it("ref를 바깥 요소로 넘긴다")                         ref.current가 refInstanceof의 인스턴스다
  * //   it("나머지 props를 바깥 요소로 넘긴다")                 id, data-*가 DOM에 있다
  * //   it("문자열 className을 컴포넌트 클래스와 병합한다")      컴포넌트 클래스와 사용자 클래스가 함께 있다
