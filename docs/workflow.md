@@ -87,7 +87,7 @@ Figma 컴포넌트가 있는 컴포넌트 스펙(Text/Heading 제외)은 Figma �
 
 - 에이전트가 로컬에서 `figma connect preview <파일> --props …`로 대표 조합(기본, 기본이 아닌 variant, 켤 수 있는 VARIANT와 BOOLEAN, `interaction`이 출력에 영향이 없는 것)의 출력을 뽑아 PR 본문에 붙인다. `preview`는 Figma 토큰(`FIGMA_ACCESS_TOKEN`)이 필요하다.
 - fork 기여자가 토큰이 없어 `preview`를 돌리지 못하면 관리자가 대신 돌려 PR 댓글로 붙인다.
-- merge 뒤 publish되면 사람이 Dev Mode에서 그 컴포넌트 instance를 한 번 선택해 예시를 확인한다. 로컬 `preview`가 그리지 못하는 출력(자식 Icon 등)이 있기 때문이다.
+- merge 뒤 publish되면 사람이 Dev Mode에서 그 컴포넌트 instance를 한 번 선택해 예시를 확인한다. 로컬 `preview`는 component set의 숨겨진 레이어를 켜서 그리지 못하고, 중첩 instance를 publish된 연결로만 잇기 때문이다. 숨겨진 레이어(켜는 Icon 등)를 꼭 봐야 하면 그 레이어를 켠 instance를 Figma에 임시로 만들어 `// url=`을 바꾼 사본으로 `preview`하고, 확인 뒤 instance를 지운다.
 
 ### 4. 구현
 
