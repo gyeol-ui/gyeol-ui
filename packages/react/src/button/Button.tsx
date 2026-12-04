@@ -44,7 +44,7 @@ const buttonVariants: (props?: {
   variant?: "primary" | "secondary" | "ghost" | null | undefined;
   size?: "sm" | "md" | "lg" | null | undefined;
 }) => string = cva(
-  "inline-flex items-center justify-center rounded-md border-default border-transparent transition-colors focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus",
+  "inline-flex items-center justify-center rounded-md border-default border-transparent transition-colors select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus data-disabled:cursor-not-allowed",
   {
     variants: {
       variant: {
