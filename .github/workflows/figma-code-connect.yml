@@ -28,7 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        # shell을 적으면 bash가 -eo pipefail로 돈다. tee 앞의 publish가 실패하면 step이 실패한다
+        # 파이프(`A | tee`)의 종료 코드는 기본으로 마지막 명령(tee)의 것이라, publish가 실패해도 step이 성공한다.
+        # shell을 bash로 적으면 GitHub Actions가 pipefail을 켜서(bash -eo pipefail) publish 실패로 step이 실패한다
         shell: bash
     steps:
       # workflow_dispatch는 어느 브랜치의 workflow로도 실행할 수 있다. main의 Code Connect template만 publish한다
