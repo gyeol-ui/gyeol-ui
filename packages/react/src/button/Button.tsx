@@ -41,8 +41,8 @@ export namespace Button {
 // Tailwind는 `data-disabled:` 규칙을 `hover:`·`active:` 뒤에 내보내므로, 비활성 버튼에 포인터를 올려도 비활성 색이 이긴다.
 // 모든 variant에 같은 두께의 테두리를 두어(secondary 말고는 투명) variant가 바뀌어도 크기가 같게 한다
 const buttonVariants: (props?: {
-  variant?: "primary" | "secondary" | "ghost" | null | undefined;
-  size?: "sm" | "md" | "lg" | null | undefined;
+  variant?: "primary" | "secondary" | "ghost" | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
 }) => string = cva(
   "inline-flex cursor-pointer items-center justify-center rounded-md border-default border-transparent transition-colors select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-outline-focus data-disabled:cursor-not-allowed",
   {
@@ -67,7 +67,7 @@ const buttonVariants: (props?: {
 
 // Icon 크기는 Button의 size가 정한다. 사용자가 Icon에 준 크기 클래스(`size-6`)보다 명시도가 높은 자손 선택자(`[&_svg]:`)로 준다
 const buttonContentVariants: (props?: {
-  size?: "sm" | "md" | "lg" | null | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
 }) => string = cva("inline-flex items-center [&_svg]:shrink-0", {
   variants: {
     size: {
