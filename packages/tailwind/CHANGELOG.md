@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tailwind@0.2.0...@gyeol-ui/tailwind@0.3.0) (2026-12-04)
+
+
+### Features
+
+* border.width 토큰 범주를 더한다 ([#224](https://github.com/gyeol-ui/gyeol-ui/issues/224)) ([461a004](https://github.com/gyeol-ui/gyeol-ui/commit/461a0046145835934f5af37d7dc06116fc8c10f9))
+* **tailwind:** Tailwind 기본 애니메이션을 그대로 쓴다 ([#225](https://github.com/gyeol-ui/gyeol-ui/issues/225)) ([904e626](https://github.com/gyeol-ui/gyeol-ui/commit/904e6266ce027b295ba043153c6ee319a3d37f6a)), closes [#213](https://github.com/gyeol-ui/gyeol-ui/issues/213)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @gyeol-ui/tokens bumped to 0.4.0
+
 ## [0.2.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tailwind@0.1.1...@gyeol-ui/tailwind@0.2.0) (2026-12-03)
 
 

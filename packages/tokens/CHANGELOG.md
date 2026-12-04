@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tokens@0.3.0...@gyeol-ui/tokens@0.4.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tokens:** Figma 토큰을 동기화한다 ([#226](https://github.com/gyeol-ui/gyeol-ui/issues/226))
+
+### Features
+
+* border.width 토큰 범주를 더한다 ([#224](https://github.com/gyeol-ui/gyeol-ui/issues/224)) ([461a004](https://github.com/gyeol-ui/gyeol-ui/commit/461a0046145835934f5af37d7dc06116fc8c10f9))
+* **tokens:** Figma 토큰을 동기화한다 ([#219](https://github.com/gyeol-ui/gyeol-ui/issues/219)) ([35a18fe](https://github.com/gyeol-ui/gyeol-ui/commit/35a18fed5df8dc0283f33125217a74da2300581c))
+* **tokens:** Figma 토큰을 동기화한다 ([#226](https://github.com/gyeol-ui/gyeol-ui/issues/226)) ([25a0255](https://github.com/gyeol-ui/gyeol-ui/commit/25a0255b0e4a8bff5676f9691eab35fda4ea7d0a))
+* **tokens:** Figma 토큰을 동기화한다 ([#227](https://github.com/gyeol-ui/gyeol-ui/issues/227)) ([69fdf6b](https://github.com/gyeol-ui/gyeol-ui/commit/69fdf6b1a3b7544e97a27ee71df4302744c2aa37))
+* **tokens:** Figma 토큰을 동기화한다 ([#228](https://github.com/gyeol-ui/gyeol-ui/issues/228)) ([4c57349](https://github.com/gyeol-ui/gyeol-ui/commit/4c5734951bfd2e198b9d9ad8e0beb493a4bed01e))
+
 ## [0.3.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/tokens@0.2.0...@gyeol-ui/tokens@0.3.0) (2026-12-03)
 
 

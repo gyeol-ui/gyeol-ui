@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/icons@0.1.1...@gyeol-ui/icons@0.2.0) (2026-12-04)
+
+
+### Features
+
+* **icons:** Figma 아이콘을 동기화한다 ([#220](https://github.com/gyeol-ui/gyeol-ui/issues/220)) ([d3e2ff5](https://github.com/gyeol-ui/gyeol-ui/commit/d3e2ff55c332200b35c9eaeae2044b74578b7cfb))
+
 ## [0.1.1](https://github.com/gyeol-ui/gyeol-ui/compare/@gyeol-ui/icons@0.1.0...@gyeol-ui/icons@0.1.1) (2026-12-03)
 
 
