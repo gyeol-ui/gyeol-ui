@@ -88,6 +88,11 @@ const learnFolders = [
         title: "Base UI Button은 APG Button 패턴을 어떻게 구현하나",
         tags: ["react"],
       },
+      {
+        file: "isolated-declarations.html",
+        title: "isolatedDeclarations: 타입 검사기 없이 선언 파일 만들기",
+        tags: ["typescript"],
+      },
     ],
   },
 ];

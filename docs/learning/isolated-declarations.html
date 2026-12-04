@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>isolatedDeclarations: 타입 검사기 없이 선언 파일 만들기</title>
+    <link rel="stylesheet" href="learn.css" />
+    <script src="vendor/highlightjs/highlight.min.js" defer></script>
+    <script src="learn.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <nav aria-label="목차">
+        <strong>목차</strong>
+        <ol>
+          <li><a href="#trigger">학습하게 된 계기</a></li>
+          <li><a href="#dts">먼저: .d.ts는 무엇인가</a></li>
+          <li><a href="#problem">이 옵션이 푸는 문제</a></li>
+          <li><a href="#solution">어떻게 푸는가</a></li>
+          <li><a href="#rules">무엇을 적어야 하나</a></li>
+          <li><a href="#tsdown">tsdown이 빠른 길을 고르는 방법</a></li>
+          <li><a href="#cost">대가</a></li>
+          <li><a href="#check">점검 문제</a></li>
+          <li><a href="#code">쓰인 곳</a></li>
+          <li><a href="#sources">출처</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>isolatedDeclarations: 타입 검사기 없이 선언 파일 만들기</h1>
+        <p class="lead">
+          gyeol-ui가 켜 둔 <code>isolatedDeclarations</code>가 왜 생겼고, 무슨
+          문제를 어떻게 푸는지 다룬다. 핵심은 "export의 타입을 소스에 드러내게
+          해서, 타입 검사기 없이 파일 하나만 보고 <code>.d.ts</code>를 만들 수
+          있게 한다"이다. 빨라지는 것은 그 결과다. 예시의 오류와 출력은 이
+          저장소의 TypeScript 7.0.2와 tsdown 0.23.7이 쓰는 oxc로 직접 실행해
+          얻었다.
+        </p>
+
+        <section id="trigger">
+          <h2>학습하게 된 계기</h2>
+          <p>
+            Button 컴포넌트(<code>packages/react/src/button/Button.tsx</code>)를
+            만들 때, <code>cva</code>와 <code>forwardRef</code>의 결과에 긴
+            타입을 손으로 적어야 했다. 적지 않으면 타입 검사가
+            <strong>TS9010</strong>으로 실패한다.
+          </p>
+          <pre><code class="language-tsx" data-lines="1-4">const buttonVariants: (props?: {
+  variant?: "primary" | "secondary" | "ghost" | null | undefined;
+  size?: "sm" | "md" | "lg" | null | undefined;
+}) => string = cva("inline-flex …", {
+  variants: {
+    variant: { primary: "…", secondary: "…", ghost: "…" },
+    size: { sm: "…", md: "…", lg: "…" },
+  },
+});</code></pre>
+          <p>
+            칠한 줄은 <code>cva</code>가 이미 알고 있는 타입을 다시 적은 것이다.
+            TypeScript는 이 타입을 스스로 추론할 수 있는데 왜 굳이 적게 할까?
+            "빠르게 선언 파일을 만들려고 생긴 옵션인가?"라는 질문에서 이 노트가
+            시작됐다.
+          </p>
+          <div class="callout">
+            <p>
+              짧은 답: 반은 맞다. 공식 목적은 "Require sufficient annotation on
+              exports so other tools can trivially generate declaration
+              files"이다. <strong>다른 도구가</strong>,
+              <strong>타입 검사 없이</strong> 선언 파일을 만들 수 있게 하는 것이
+              목적이고, 빨라지는 것과 병렬로 만들 수 있는 것은 그 결과다.
+            </p>
+          </div>
+        </section>
+
+        <section id="dts">
+          <h2>먼저: .d.ts는 무엇인가</h2>
+          <p>
+            라이브러리를 배포하면 사용자는 JS 파일을 실행하고, 타입은
+            <code>.d.ts</code>(선언 파일)에서 읽는다. <code>.d.ts</code>는
+            코드에서 구현을 지우고 <strong>export의 타입만</strong> 남긴 텍스트
+            파일이다.
+          </p>
+          <div class="compare">
+            <div class="compare-card blue">
+              <div class="compare-title">소스<small>a.ts</small></div>
+              <dl class="compare-facts">
+                <dt>내용</dt>
+                <dd>
+                  <code
+                    >export function add(a: number, b: number) { return a + b;
+                    }</code
+                  >
+                </dd>
+              </dl>
+              <p class="compare-result">실행할 코드와 타입이 함께 있다</p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">선언 파일<small>a.d.ts</small></div>
+              <dl class="compare-facts">
+                <dt>내용</dt>
+                <dd>
+                  <code
+                    >export declare function add(a: number, b: number):
+                    number;</code
+                  >
+                </dd>
+              </dl>
+              <p class="compare-result">
+                구현이 없고, 반환 타입 <code>number</code>가 새로 적혔다
+              </p>
+            </div>
+          </div>
+          <p>
+            오른쪽의 반환 타입인 <code>: number</code>는 소스에 없던 글자다.
+            누군가 <code>a + b</code>의 타입을 알아내서 적어 넣어야 한다. 이
+            "알아내는 일"이 문제의 출발점이다. <code>.d.ts</code>에 타입을
+            글자로 적는 과정은
+            <a href="ts2742-flat-types.html">TS2742와 평평한 타입 내보내기</a
+            >에서 더 자세히 다룬다.
+          </p>
+        </section>
+
+        <section id="problem">
+          <h2>이 옵션이 푸는 문제</h2>
+
+          <h3>추론하려면 다른 파일을 읽어야 한다</h3>
+          <p>
+            소스에 타입이 적혀 있지 않으면 <code>.d.ts</code>를 만드는 쪽이
+            추론해야 한다. 그런데 추론은 그 파일 하나만 봐서는 끝나지 않는
+            경우가 많다. <code>cva</code>를 쓴 파일을
+            <code>isolatedDeclarations</code>를 끄고 <code>tsc</code>로 선언
+            파일을 만들면 이렇게 된다.
+          </p>
+          <ol class="trace">
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >b.ts<small>소스, 타입을 적지 않음</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">import { cva } from "class-variance-authority";
+export const buttonVariants = cva("btn", {
+  variants: { size: { sm: "h-8", md: "h-10" } },
+});</code></pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>tsc가 추론한다</strong>
+              <code>cva</code>의 타입을 알려면
+              <code>class-variance-authority</code> 패키지의 선언 파일을 읽고,
+              넘긴 객체로 제네릭을 풀어야 한다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where">b.d.ts<small>tsc 출력</small></span>
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">export declare const buttonVariants: (props?: ({
+    size?: "md" | "sm" | null | undefined;
+} & <b>import("class-variance-authority/types").ClassProp</b>) | undefined) => string;</code></pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            출력에 <code>b.ts</code>에는 없는
+            <code>import("class-variance-authority/types").ClassProp</code>가
+            나타났다. 다른 패키지의 타입 정의를 읽어야만 쓸 수 있는 글자다. 같은
+            저장소의 다른 파일에서 가져온 값도 마찬가지다.
+          </p>
+          <ol class="trace">
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >size.ts<small>size를 선언한 파일</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">export const size = 3;</code></pre>
+              </div>
+              <div class="trace-at">
+                <span class="trace-where"
+                  >doubled.ts<small>size를 가져와 쓰는 파일</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">import { size } from "./size";
+export const doubled = size * 2;</code></pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>tsc가 두 파일을 함께 읽는다</strong>
+              <code>doubled.ts</code>만 봐서는 <code>size</code>가 무엇인지
+              모른다. <code>size.ts</code>를 열어 <code>size</code>가 숫자라는
+              것을 알아낸 뒤에야 <code>size * 2</code>가 <code>number</code>라고
+              정한다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where"
+                  >doubled.d.ts<small
+                    >isolatedDeclarations: false인 tsc 출력</small
+                  ></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">export declare const doubled: <b>number</b>;</code></pre>
+              </div>
+              <div class="trace-at bad">
+                <span class="trace-where"
+                  >isolatedDeclarations: true<small
+                    >같은 doubled.ts를 검사</small
+                  ></span
+                >
+                <pre class="trace-val">
+doubled.ts(2,14): error TS9010: Variable must have an explicit type annotation with --isolatedDeclarations.</pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            <code>export const doubled = size * 2</code>의 타입은
+            <code>size</code>가 선언된 파일을 읽어야 안다.
+            <code>doubled.d.ts</code>의 <code>number</code>는
+            <code>doubled.ts</code> 어디에도 없는 글자다.
+            <code>isolatedDeclarations</code>를 켜면 이 줄이 TS9010으로 멈추고,
+            <code>export const doubled: number = size * 2;</code>로 타입을
+            적어야 통과한다.
+          </p>
+          <div class="callout">
+            <p>
+              타입을 추론하는 일은 프로젝트 전체를 아는
+              <strong>타입 검사기</strong>만 할 수 있다. 그래서 원래
+              <code>.d.ts</code>는 TypeScript 컴파일러만 만들 수 있었다.
+            </p>
+          </div>
+
+          <h3>그래서 생기는 두 가지 문제</h3>
+          <ol class="steps blue">
+            <li>
+              <strong>다른 도구가 끼어들 수 없다</strong>
+              JS 변환은 esbuild, swc, oxc 같은 도구가 파일 하나씩 따로 처리해서
+              빠르다. 타입을 지우기만 하면 되기 때문이다(그렇게 해도 되는지
+              검사하는 옵션이 <code>isolatedModules</code>다). 하지만
+              <code>.d.ts</code>는 추론이 필요하니, 이 도구들은 타입 검사기를
+              통째로 다시 만들지 않는 한 선언 파일을 만들 수 없었다.
+            </li>
+            <li>
+              <strong>모노레포에서 줄줄이 기다린다</strong>
+              패키지 B가 A를 쓰면, B의 타입을 추론하는 데 A의
+              <code>.d.ts</code>가 필요하다. 그래서 A의 타입 검사와 선언 파일
+              생성이 끝나야 B를 시작할 수 있다. 의존 관계가 길면 그만큼 순서대로
+              기다린다.
+            </li>
+          </ol>
+          <div class="flow">
+            <div class="lane blue">
+              <div class="lane-title">
+                isolatedDeclarations 없이: 의존 순서대로
+              </div>
+              <ol class="chain">
+                <li><span>A 검사 + A.d.ts</span></li>
+                <li><span>B 검사 + B.d.ts</span></li>
+                <li><span>C 검사 + C.d.ts</span></li>
+              </ol>
+            </div>
+            <div class="lane green">
+              <div class="lane-title">
+                isolatedDeclarations를 켜면: 먼저 모든 .d.ts, 그다음 검사
+              </div>
+              <ol class="chain">
+                <li><span>A.d.ts · B.d.ts · C.d.ts 동시에</span></li>
+                <li><span>A · B · C 검사 동시에</span></li>
+              </ol>
+            </div>
+          </div>
+          <p>
+            아래 줄이 TypeScript 5.5 릴리스 노트가 말하는 "Parallel Declaration
+            Emit and Parallel Checking"이다. 선언 파일이 먼저 다 나와 있으면, 각
+            패키지의 타입 검사는 서로를 기다릴 필요가 없다. 그림은 순서만 보여
+            주고, 걸리는 시간은 재지 않았다.
+          </p>
+        </section>
+
+        <section id="solution">
+          <h2>어떻게 푸는가</h2>
+
+          <h3>추론할 일을 없앤다</h3>
+          <p>
+            발상은 단순하다. 추론이 문제라면 <strong>추론할 일을 없애면</strong>
+            된다. export하는 값의 타입이 소스에 모두 적혀 있으면,
+            <code>.d.ts</code> 만들기는 "구현을 지우고 타입 주석만 남기는"
+            <strong>문법 변환</strong>이 된다. 문법 변환은 파일 하나만 보면
+            되고, 타입 검사기가 필요 없다.
+          </p>
+          <p>
+            <code>isolatedDeclarations</code>는 그 상태를 강제한다. 타입 검사기
+            없이는 <code>.d.ts</code>로 바꿀 수 없는 export가 있으면 오류를
+            낸다.
+          </p>
+          <div class="callout warn">
+            <p>
+              이 옵션은 TypeScript가 선언 파일을 만드는 방식을 바꾸지 않는다.
+              릴리스 노트 원문은 "<code>isolatedDeclarations</code> does not
+              change how TypeScript performs emit – just how it reports
+              errors"이다. 옵션은 <strong>검사</strong>만 하고, 실제로 빠르게
+              만드는 일은 oxc 같은 다른 도구가 한다.
+            </p>
+          </div>
+
+          <h3>정말 파일 하나만 보는지 확인하기</h3>
+          <p>
+            tsdown이 쓰는 oxc의 <code>isolatedDeclarationSync</code>에 파일
+            하나의 문자열만 넘겨 봤다. import하는 파일과 패키지는
+            <strong>일부러 존재하지 않는 것</strong>으로 적었다.
+          </p>
+          <ol class="trace">
+            <li class="trace-phase">타입을 다 적은 파일</li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >annotated.ts<small>입력 문자열</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">import { helper } from "./does-not-exist";
+import type { Size } from "some-package-not-installed";
+export const size: <b>Size</b> = helper();
+export function add(a: number, b: number): <b>number</b> {
+  return helper(a, b);
+}
+export const label = "md";
+export const sizes = ["sm", "md"] <b>as const</b>;</code></pre>
+              </div>
+            </li>
+            <li class="trace-step">
+              <strong>oxc가 문법만 바꾼다</strong>
+              구현을 지우고 적힌 타입을 옮긴다. <code>helper</code>가 무엇을
+              돌려주는지는 보지 않는다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at ok">
+                <span class="trace-where">출력<small>오류 없음</small></span>
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">import type { Size } from "some-package-not-installed";
+export declare const size: Size;
+export declare function add(a: number, b: number): number;
+export declare const label = "md";
+export declare const sizes: readonly ["sm", "md"];</code></pre>
+              </div>
+            </li>
+            <li class="trace-phase green">타입을 적지 않은 파일</li>
+            <li class="trace-stop">
+              <div class="trace-at">
+                <span class="trace-where"
+                  >missing.ts<small>입력 문자열</small></span
+                >
+                <pre
+                  class="trace-val"
+                ><code class="language-ts">import { helper } from "./does-not-exist";
+export const size = helper();
+export function add(a: number, b: number) {
+  return a + b;
+}</code></pre>
+              </div>
+            </li>
+            <li class="trace-step green">
+              <strong>oxc가 멈춘다</strong>
+              <code>helper()</code>와 <code>a + b</code>의 타입은 파일 밖을
+              봐야(또는 추론해야) 알 수 있다
+            </li>
+            <li class="trace-stop">
+              <div class="trace-at bad">
+                <span class="trace-where">오류</span>
+                <pre class="trace-val">
+TS9010: Variable must have an explicit type annotation with --isolatedDeclarations.
+TS9007: Function must have an explicit return type annotation with --isolatedDeclarations.</pre>
+              </div>
+            </li>
+          </ol>
+          <p>
+            위쪽은 import한 파일이 없어도 <code>.d.ts</code>가 나왔다.
+            <code>Size</code>가 무엇인지 몰라도 그 이름을 그대로 옮기기만 하면
+            되기 때문이다. 이것이 "파일마다 따로, 동시에" 만들 수 있는 이유다.
+          </p>
+
+          <h3>isolatedDeclarations를 끄고 켤 때</h3>
+          <div class="compare">
+            <div class="compare-card blue">
+              <div class="compare-title">
+                끔<small>isolatedDeclarations: false</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>export 타입</dt>
+                <dd>생략해도 된다. 추론에 맡긴다</dd>
+                <dt>.d.ts를 만드는 것</dt>
+                <dd><strong>타입 검사기</strong>(tsc, tsgo)</dd>
+                <dt>읽는 범위</dt>
+                <dd>프로젝트 전체와 의존 패키지의 선언 파일</dd>
+                <dt>병렬화</dt>
+                <dd>의존 순서를 기다린다</dd>
+              </dl>
+              <p class="compare-result">
+                코드는 짧지만, 선언 파일은 전체 타입 검사를 거쳐야 나온다
+              </p>
+            </div>
+            <div class="compare-card green">
+              <div class="compare-title">
+                켬<small>isolatedDeclarations: true</small>
+              </div>
+              <dl class="compare-facts">
+                <dt>export 타입</dt>
+                <dd><strong>직접 적어야 한다</strong>. 빠지면 TS90xx 오류</dd>
+                <dt>.d.ts를 만드는 것</dt>
+                <dd>문법 변환 도구(oxc, swc)도 가능</dd>
+                <dt>읽는 범위</dt>
+                <dd>그 파일 하나</dd>
+                <dt>병렬화</dt>
+                <dd>파일마다, 패키지마다 동시에</dd>
+              </dl>
+              <p class="compare-result">
+                타입을 더 적는 대신, 선언 파일을 타입 검사 없이 빠르게 만든다
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="rules">
+          <h2>무엇을 적어야 하나</h2>
+          <p>
+            "모든 export에 타입을 적는다"는 아니다. 값만 보고 타입이 정해지는
+            경우는 적지 않아도 된다. 기준은 하나다:
+            <strong>그 줄의 글자만 보고 타입을 옮겨 적을 수 있는가?</strong>
+            아래는 <code>isolatedDeclarations</code>를 켠 TypeScript 7.0.2로
+            직접 검사한 결과다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>코드</th>
+                  <th>결과</th>
+                  <th>이유와 고치는 법</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>export const size = 3;</code></td>
+                  <td><span class="badge green">통과</span></td>
+                  <td>리터럴이라 <code>= 3</code> 그대로 옮긴다</td>
+                </tr>
+                <tr>
+                  <td><code>export const label = "md";</code></td>
+                  <td><span class="badge green">통과</span></td>
+                  <td>위와 같다</td>
+                </tr>
+                <tr>
+                  <td><code>export const sizes = ["sm", "md"];</code></td>
+                  <td><span class="badge warn">TS9017</span></td>
+                  <td>
+                    배열은 <code>string[]</code>인지 튜플인지 글자만으로 정할 수
+                    없다. <code>as const</code>를 붙이거나
+                    <code>: string[]</code>를 적는다
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>export const doubled = size * 2;</code></td>
+                  <td><span class="badge warn">TS9010</span></td>
+                  <td>
+                    계산 결과의 타입은 추론해야 안다.
+                    <code>: number</code>를 적는다
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>export const fromCall = Math.max(1, 2);</code></td>
+                  <td><span class="badge warn">TS9010</span></td>
+                  <td>
+                    함수 호출 결과는 그 함수의 선언을 읽어야 안다.
+                    <code>cva(…)</code>, <code>forwardRef(…)</code>가 여기에
+                    해당한다
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code
+                      >export function add(a: number, b: number) { return a + b;
+                      }</code
+                    >
+                  </td>
+                  <td><span class="badge warn">TS9013</span></td>
+                  <td>
+                    반환 타입을 추론해야 한다. <code>: number</code>를 적는다.
+                    <small>
+                      tsc 7.0.2는 <code>return</code> 식에 TS9013을, oxc는 함수
+                      이름에 TS9007을 낸다</small
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>export const config = { gap: 4, gaps: [1, 2] };</code>
+                  </td>
+                  <td><span class="badge warn">TS9017</span></td>
+                  <td>
+                    객체의 <code>gap: 4</code>는 괜찮지만 안의 배열이 걸린다
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            이 규칙은 <strong>export되는 것</strong>과 export된 타입이 참조하는
+            것에만 걸린다. 파일 안에서만 쓰는 지역 변수와 함수 본문은 그대로
+            추론에 맡긴다. 그래서 Button의 <code>buttonVariants</code>처럼
+            export하지 않는 상수라도 공개 타입(<code>Button.Props</code>의
+            <code>VariantProps&lt;typeof buttonVariants&gt;</code>)이 참조하면
+            타입을 적어야 한다.
+          </p>
+        </section>
+
+        <section id="tsdown">
+          <h2>tsdown이 빠른 길을 고르는 방법</h2>
+          <p>
+            이 저장소의 패키지는 tsdown으로 빌드하고 <code>dts: true</code>로
+            선언 파일을 만든다. tsdown은 선언 파일 생성을
+            <code>rolldown-plugin-dts</code>(0.30.2)에 맡기는데, 이 플러그인은
+            만드는 도구(generator)를 이렇게 고른다.
+          </p>
+          <ol class="gates">
+            <li>
+              <div class="gate-check">
+                설정에서 <code>generator</code>를 직접 지정했나?<small
+                  >gyeol-ui는 지정하지 않는다</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>지정한 도구를 쓴다</strong>tsc, oxc, tsgo, tsrs 중 하나
+              </div>
+            </li>
+            <li>
+              <div class="gate-check">
+                tsconfig에 <code>isolatedDeclarations</code>가 켜져 있나?<small
+                  >tsconfig.base.json에서 켠다</small
+                >
+              </div>
+              <div class="gate-fail">
+                <strong>꺼져 있으면 tsgo나 tsc</strong>TypeScript 7이면 tsgo,
+                아니면 tsc. 타입 검사기로 만든다
+              </div>
+            </li>
+            <li class="pass">
+              <div class="gate-check">
+                oxc로 만든다<small
+                  >파일마다 isolatedDeclarationSync(파일 이름, 코드)</small
+                >
+              </div>
+            </li>
+          </ol>
+          <p>
+            oxc 경로의 함수는 파일 이름과 코드 문자열만 받는다. 다른 파일을 읽을
+            방법이 처음부터 없는 구조다. 이 경로에서는 tsdown의
+            <code>typecheck</code> 옵션도 쓸 수 없다. 타입 검사는 CI의
+            <code>typecheck</code>(<code>tsc --noEmit</code>)가 따로 맡는다.
+          </p>
+        </section>
+
+        <section id="cost">
+          <h2>대가</h2>
+          <p>
+            릴리스 노트는 이 옵션을 무조건 좋은 것으로 소개하지 않는다. export
+            타입을 손으로 적는 것을 "controversially"라고 표현하고, 개발 편의를
+            일부 잃으니("There are some developer ergonomics that are lost")
+            프로젝트마다 판단해서 쓰라고 한다. Button의
+            <code>forwardRef</code> 타입처럼 적기 까다로운 타입도 생긴다.
+          </p>
+          <p>릴리스 노트가 오류를 내는 쪽의 장점으로 드는 것은 두 가지다.</p>
+          <ol class="steps green">
+            <li>
+              <strong>미리 알려 준다</strong>
+              다른 도구가 선언 파일을 만들다 막힐 코드를 타입 검사 단계에서 미리
+              알려 준다.
+            </li>
+            <li>
+              <strong>quick fix</strong>
+              빠진 타입 주석을 채워 주는 quick fix를 에디터에서 쓸 수 있다.
+            </li>
+          </ol>
+          <p>
+            공개 API의 타입이 소스에 드러나 리뷰할 때 바로 보인다는 점은 공식
+            문서가 드는 이유는 아니다. 타입을 적게 되면서 따라오는 효과로 보는
+            것이 정확하다.
+          </p>
+        </section>
+
+        <section id="check">
+          <h2>점검 문제</h2>
+          <div class="quiz">
+            <p class="quiz-q">
+              1. <code>isolatedDeclarations</code>를 켜면
+              <code>tsc --noEmit</code>(타입 검사)가 빨라지는가?
+            </p>
+            <p class="quiz-context">"어떻게 푸는가"의 주의 상자를 본다.</p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  이 옵션 자체로는 빨라지지 않는다. 옵션은 TypeScript의 동작을
+                  바꾸지 않고 오류만 더 낸다. 빨라지는 것은 oxc처럼 타입 검사
+                  없이 선언 파일을 만드는 도구를 쓸 수 있게 된 빌드 쪽이다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              2. <code>packages/react</code>에 export하지 않는 도우미 함수를
+              추가했다. 반환 타입을 적지 않으면 오류가 나는가?
+            </p>
+            <pre><code class="language-ts">function toPx(n: number) {
+  return `${n}px`;
+}
+export const Gap = (props: { size: number }): string => toPx(props.size);</code></pre>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  나지 않는다. <code>toPx</code>는 export되지 않고, export된
+                  <code>Gap</code>의 타입에도 나오지 않는다. <code>Gap</code>은
+                  반환 타입 <code>string</code>이 적혀 있으니 본문에서
+                  <code>toPx</code>를 부르는 것은 상관없다.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="quiz">
+            <p class="quiz-q">
+              3. <code>apps/storybook</code>은 왜
+              <code>isolatedDeclarations</code>를 끄는가?
+            </p>
+            <p class="quiz-context">
+              <code>apps/storybook/tsconfig.json</code>은
+              <code>declaration</code>도 <code>false</code>로 둔다.
+            </p>
+            <details class="quiz-answer">
+              <summary>답 보기</summary>
+              <div class="fold-body">
+                <p>
+                  배포하지 않는 앱이라 선언 파일을 만들지 않기 때문이다. 이
+                  옵션은 선언 파일을 타입 검사 없이 만들 수 있게 하는 것이
+                  목적이니, 선언 파일이 없으면 타입을 더 적는 대가만 남는다.
+                  <code>packages/figma-plugin</code>도 같은 이유로 끈다.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="code">
+          <h2>쓰인 곳</h2>
+          <ul>
+            <li>
+              <code>tsconfig.base.json</code>: <code>declaration</code>과
+              <code>isolatedDeclarations</code>를 켠다. 모든 패키지가 이 설정을
+              물려받는다.
+            </li>
+            <li>
+              <code>packages/figma-plugin/tsconfig.json</code>,
+              <code>apps/storybook/tsconfig.json</code>: 배포하지 않아 두 옵션을
+              끈다.
+            </li>
+            <li>
+              <code>packages/react/src/button/Button.tsx</code>:
+              <code>Button</code>(<code>forwardRef</code> 결과)과
+              <code>buttonVariants</code>,
+              <code>buttonContentVariants</code>(<code>cva</code>
+              결과)에 타입을 직접 적는다.
+            </li>
+            <li>
+              <code>packages/*/tsdown.config.ts</code>:
+              <code>const config: UserConfig = defineConfig(…)</code>처럼 설정
+              파일에도 타입을 적는다. 같은 tsconfig 규칙이 걸리기 때문이다.
+              <code>dts: true</code>가 oxc 경로로 선언 파일을 만든다.
+            </li>
+            <li>
+              <code>docs/coding-standards.md</code>: 공개 타입이 참조하는 값에
+              타입을 적는 규칙과 <code>cva</code>, <code>forwardRef</code>
+              결과를 적는 방법.
+            </li>
+            <li>
+              <code>docs/architecture.md</code>: TypeScript 설정 목록과,
+              tsdown이 <code>isolatedDeclarations</code>를 켜면 빠른 경로로,
+              끄면 TypeScript 7로 선언 파일을 만든다는 확인 기록.
+            </li>
+          </ul>
+        </section>
+
+        <section id="sources">
+          <h2>출처</h2>
+          <p>
+            "추론하려면 다른 파일을 읽어야 한다"의 출력과 "무엇을 적어야 하나"의
+            결과는 이 저장소의 TypeScript 7.0.2로 임시 디렉터리에서 직접
+            컴파일해 얻었다. "정말 파일 하나만 보는지 확인하기"는 tsdown
+            0.23.7이 의존하는 rolldown의
+            <code>isolatedDeclarationSync</code>를 직접 불러 얻었다. generator를
+            고르는 순서는 설치된 <code>rolldown-plugin-dts</code> 0.30.2의
+            README와 <code>dist/index.mjs</code>에서 확인했다.
+          </p>
+          <ul>
+            <li>
+              TypeScript,
+              <a
+                href="https://devblogs.microsoft.com/typescript/announcing-typescript-5-5/"
+                >Announcing TypeScript 5.5: Isolated Declarations</a
+              >: 도입 배경, 두 가지 쓰임새(Faster Declaration Emit Tools,
+              Parallel Declaration Emit and Parallel Checking), 오류만 바꾼다는
+              점, 개발 편의의 대가, Bloomberg와 Google의 협업
+            </li>
+            <li>
+              TypeScript,
+              <a
+                href="https://www.typescriptlang.org/tsconfig/#isolatedDeclarations"
+                >TSConfig: isolatedDeclarations</a
+              >: 옵션의 공식 설명
+            </li>
+            <li>
+              <a href="https://github.com/sxzz/rolldown-plugin-dts"
+                >rolldown-plugin-dts</a
+              >: generator 종류와 자동 선택 순서
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
